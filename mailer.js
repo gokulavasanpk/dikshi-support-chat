@@ -1,15 +1,22 @@
 const nodemailer = require('nodemailer');
 
 function isSmtpConfigured() {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+  return Boolean(
+    process.env.RESEND_API_KEY ||
+    process.env.BREVO_API_KEY ||
+    (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
+  );
 }
 
 function createTransporter() {
-  if (!isSmtpConfigured()) return null;
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT || 587),
     secure: String(process.env.SMTP_SECURE || 'false').toLowerCase() === 'true',
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
@@ -17,20 +24,53 @@ function createTransporter() {
   });
 }
 
-async function sendOtpEmail(toEmail, code, name) {
-  const transporter = createTransporter();
-  if (!transporter) {
-    console.log(`[DEV EMAIL OTP] To: ${toEmail} | Name: ${name} | Code: ${code}`);
-    return { sentViaSmtp: false, demoCode: code };
+async function sendViaHttpsApi({ toEmail, subject, text, html }) {
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER || 'Dikshi Support <onboarding@resend.dev>';
+  if (process.env.RESEND_API_KEY) {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ from, to: [toEmail], subject, text, html }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Resend API error: ${errText}`);
+    }
+    return true;
   }
+  if (process.env.BREVO_API_KEY) {
+    const senderEmail = (from.match(/<([^>]+)>/)?.[1] || from).trim();
+    const senderName = from.includes('<') ? from.split('<')[0].replace(/"/g, '').trim() : 'Dikshi Support';
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: senderName, email: senderEmail },
+        to: [{ email: toEmail }],
+        subject,
+        textContent: text,
+        htmlContent: html,
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Brevo API error: ${errText}`);
+    }
+    return true;
+  }
+  return false;
+}
 
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
-  await transporter.sendMail({
-    from,
-    to: toEmail,
-    subject: `Your Support Chat Verification Code: ${code}`,
-    text: `Hi ${name || 'there'},\n\nYour 6-digit verification code for Support Chat is: ${code}\nThis code expires in 10 minutes.\n`,
-    html: `
+async function sendOtpEmail(toEmail, code, name) {
+  const subject = `Your Support Chat Verification Code: ${code}`;
+  const text = `Hi ${name || 'there'},\n\nYour 6-digit verification code for Support Chat is: ${code}\nThis code expires in 10 minutes.\n`;
+  const html = `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
         <h2 style="color: #075e54; margin-top: 0;">Support Chat Verification</h2>
         <p>Hi ${escapeHtml(name || 'there')},</p>
@@ -40,8 +80,20 @@ async function sendOtpEmail(toEmail, code, name) {
         </div>
         <p style="color: #6b7280; font-size: 13px;">This code expires in 10 minutes. If you didn't request this, you can safely ignore this email.</p>
       </div>
-    `,
-  });
+    `;
+
+  if (await sendViaHttpsApi({ toEmail, subject, text, html })) {
+    return { sentViaSmtp: true };
+  }
+
+  const transporter = createTransporter();
+  if (!transporter) {
+    console.log(`[DEV EMAIL OTP] To: ${toEmail} | Name: ${name} | Code: ${code}`);
+    return { sentViaSmtp: false, demoCode: code };
+  }
+
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
+  await transporter.sendMail({ from, to: toEmail, subject, text, html });
 
   return { sentViaSmtp: true };
 }
