@@ -203,24 +203,13 @@
   }
 
   function renderCustomerInfoBar(user) {
-    if (!user || !customerInfoBar) return;
+    if (!user) return;
     currentUser = user;
     renderAvatarBox(userRailAvatarBox, user.avatar_url, user.name);
-    customerInfoBar.innerHTML = '';
-    const items = [
-      `Name: ${user.name || '—'}`,
-      `Shop: ${user.shop_name || '—'}`,
-      `Phone: ${user.phone || '—'}`,
-      `Email: ${user.email || '—'}`,
-      ...(user.location ? [`Location: ${user.location}`] : []),
-    ];
-    items.forEach((text) => {
-      const pill = document.createElement('span');
-      pill.className = 'customer-info-pill';
-      pill.textContent = text;
-      customerInfoBar.appendChild(pill);
-    });
-    customerInfoBar.classList.remove('wa-hidden');
+    if (customerInfoBar) {
+      customerInfoBar.innerHTML = '';
+      customerInfoBar.classList.add('wa-hidden');
+    }
   }
 
   async function enterChat(token) {
