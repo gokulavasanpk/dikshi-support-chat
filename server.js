@@ -129,7 +129,12 @@ app.get('/admin', (_req, res) => {
 });
 
 app.get('/health', (_req, res) => {
-  res.json({ ok: true, smtpConfigured: mailer.isSmtpConfigured(), instantLogin: INSTANT_EMAIL_LOGIN });
+  res.json({
+    ok: true,
+    database: db.isPg ? 'postgres' : 'sqlite',
+    smtpConfigured: mailer.isSmtpConfigured(),
+    instantLogin: INSTANT_EMAIL_LOGIN,
+  });
 });
 
 app.get('/swagger.json', (_req, res) => {
