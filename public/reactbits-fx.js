@@ -124,8 +124,8 @@
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !is24h });
   };
 
-  const SINGLE_TICK_SVG = '<svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M11.071 1.414L4.707 7.778 1.929 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const DOUBLE_TICK_SVG = '<svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M11.071 1.414L4.707 7.778 1.929 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 1.414L8.136 7.778 6.8 6.442" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const SINGLE_TICK_SVG = '<svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M11.071 1.414L4.707 7.778 1.929 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const DOUBLE_TICK_SVG = '<svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M11.071 1.414L4.707 7.778 1.929 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 1.414L8.136 7.778 6.8 6.442" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   window.renderWaTicks = function renderWaTicks(status) {
     if (status === 'read') return `<span class="wa-ticks read" data-status="read">${DOUBLE_TICK_SVG}</span>`;
