@@ -597,7 +597,7 @@
         width: 100% !important;
         height: 56px;
         flex-direction: row !important;
-        justify-content: space-around;
+        justify-content: space-evenly;
         align-items: center;
         padding: 0 8px !important;
         border-right: none !important;
@@ -605,11 +605,10 @@
         z-index: 40;
       }
       .wa-rail-group {
-        display: flex;
-        flex-direction: row !important;
-        align-items: center;
-        gap: 18px !important;
-        margin: 0 !important;
+        display: contents;
+      }
+      #railChatsBtn {
+        display: none;
       }
       .wa-app.chat-open .wa-rail {
         display: none;
