@@ -133,19 +133,11 @@
 
   function renderConversations() {
     const totalUnread = conversations.reduce((sum, c) => sum + (Number(c.unread_count) || 0), 0);
-    const unassignedCount = conversations.filter((c) => !c.assigned_to).length;
-    const resolvedCount = conversations.filter((c) => c.chat_status === 'resolved').length;
     if (allFilterChip) {
       allFilterChip.textContent = `All ${conversations.length}`;
     }
     if (unreadFilterChip) {
       unreadFilterChip.textContent = totalUnread > 0 ? `Unread ${totalUnread}` : 'Unread';
-    }
-    if (unassignedFilterChip) {
-      unassignedFilterChip.textContent = unassignedCount > 0 ? `Unassigned ${unassignedCount}` : 'Unassigned';
-    }
-    if (resolvedFilterChip) {
-      resolvedFilterChip.textContent = resolvedCount > 0 ? `Resolved ${resolvedCount}` : 'Resolved';
     }
     if (railUnreadBadge) {
       railUnreadBadge.textContent = String(totalUnread);
