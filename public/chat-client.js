@@ -1,6 +1,7 @@
 (() => {
   const TOKEN_KEY = 'wa_support_user_token';
   const USER_CACHE_KEY = 'wa_support_user_cache';
+  const LAST_USER_KEY = 'wa_support_last_user';
   const params = new URLSearchParams(window.location.search);
   const isEmbedded = params.get('embed') === '1';
 
@@ -10,6 +11,12 @@
 
   const loginView = document.getElementById('loginView');
   const chatView = document.getElementById('chatView');
+  const returningUserCard = document.getElementById('returningUserCard');
+  const returningAvatarBox = document.getElementById('returningAvatarBox');
+  const returningNameText = document.getElementById('returningNameText');
+  const returningEmailText = document.getElementById('returningEmailText');
+  const returningContinueBtn = document.getElementById('returningContinueBtn');
+  const useDifferentAccountBtn = document.getElementById('useDifferentAccountBtn');
   const emailStepForm = document.getElementById('emailStepForm');
   const otpStepForm = document.getElementById('otpStepForm');
   const userNameInput = document.getElementById('userName');
@@ -207,7 +214,10 @@
   function renderCustomerInfoBar(user) {
     if (!user) return;
     currentUser = user;
-    try { localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user)); } catch {}
+    try {
+      localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user));
+      localStorage.setItem(LAST_USER_KEY, JSON.stringify(user));
+    } catch {}
     renderAvatarBox(userRailAvatarBox, user.avatar_url, user.name);
     if (customerInfoBar) {
       customerInfoBar.innerHTML = '';
@@ -269,6 +279,25 @@
     connectSocket(token);
   }
 
+  function renderReturningUserCard() {
+    if (!returningUserCard) return;
+    let lastUser = null;
+    try {
+      lastUser = JSON.parse(localStorage.getItem(LAST_USER_KEY) || 'null');
+    } catch {}
+    if (lastUser && lastUser.email && lastUser.name) {
+      renderAvatarBox(returningAvatarBox, lastUser.avatar_url, lastUser.name);
+      returningNameText.textContent = lastUser.name;
+      returningEmailText.textContent = lastUser.email;
+      returningContinueBtn.textContent = `Continue as ${lastUser.name}`;
+      returningUserCard.classList.remove('wa-hidden');
+      emailStepForm.classList.add('wa-hidden');
+    } else {
+      returningUserCard.classList.add('wa-hidden');
+      emailStepForm.classList.remove('wa-hidden');
+    }
+  }
+
   function showLogin() {
     if (socket) {
       socket.disconnect();
@@ -284,6 +313,8 @@
     logoutBtn.classList.add('wa-hidden');
     userRailProfileBtn?.classList.add('wa-hidden');
     userRailLogoutBtn?.classList.add('wa-hidden');
+    otpStepForm.classList.add('wa-hidden');
+    renderReturningUserCard();
     loginView.classList.remove('wa-hidden');
   }
 
@@ -680,9 +711,61 @@
     window.ChatMedia.exportChatTranscript(messagesList, 'dikshi-support-chat');
   });
 
+  if (returningContinueBtn) {
+    returningContinueBtn.addEventListener('click', async () => {
+      clearAlerts();
+      let lastUser = null;
+      try {
+        lastUser = JSON.parse(localStorage.getItem(LAST_USER_KEY) || 'null');
+      } catch {}
+      if (!lastUser || !lastUser.email) {
+        renderReturningUserCard();
+        return;
+      }
+      returningContinueBtn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: lastUser.name || '',
+            shopName: lastUser.shop_name || '',
+            phone: lastUser.phone || '',
+            email: lastUser.email,
+            location: lastUser.location || '',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'Could not sign in.');
+          return;
+        }
+        if (data.mode === 'instant' && data.token) {
+          localStorage.setItem(TOKEN_KEY, data.token);
+          await enterChat(data.token);
+        }
+      } catch {
+        showError('Network error. Please try again.');
+      } finally {
+        returningContinueBtn.disabled = false;
+      }
+    });
+  }
+
+  if (useDifferentAccountBtn) {
+    useDifferentAccountBtn.addEventListener('click', () => {
+      clearAlerts();
+      returningUserCard?.classList.add('wa-hidden');
+      emailStepForm.classList.remove('wa-hidden');
+      userNameInput.focus();
+    });
+  }
+
   // Auto-resume session if token exists
   const savedToken = localStorage.getItem(TOKEN_KEY);
   if (savedToken) {
     enterChat(savedToken).catch(() => {});
+  } else {
+    renderReturningUserCard();
   }
 })();
