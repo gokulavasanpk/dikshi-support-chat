@@ -74,7 +74,7 @@ async function signAdminToken(admin) {
   return jwt.sign(
     { role: 'admin', email: current.email, name: current.name },
     JWT_SECRET,
-    { expiresIn: '7d' }
+    { expiresIn: '30d' }
   );
 }
 

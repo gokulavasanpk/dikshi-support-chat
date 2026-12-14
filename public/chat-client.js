@@ -234,13 +234,28 @@
     userRailProfileBtn?.classList.remove('wa-hidden');
     userRailLogoutBtn?.classList.remove('wa-hidden');
 
-    const res = await fetch('/api/messages', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    let res;
+    try {
+      res = await fetch('/api/messages', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      // Server might be waking up; keep token and retry once
+      setTimeout(() => {
+        if (localStorage.getItem(TOKEN_KEY) === token) enterChat(token);
+      }, 2500);
+      return;
+    }
 
     if (!res.ok) {
-      localStorage.removeItem(TOKEN_KEY);
-      showLogin();
+      if (res.status === 401 || res.status === 403 || res.status === 404) {
+        localStorage.removeItem(TOKEN_KEY);
+        showLogin();
+      } else {
+        setTimeout(() => {
+          if (localStorage.getItem(TOKEN_KEY) === token) enterChat(token);
+        }, 2500);
+      }
       return;
     }
 
@@ -658,6 +673,6 @@
   // Auto-resume session if token exists
   const savedToken = localStorage.getItem(TOKEN_KEY);
   if (savedToken) {
-    enterChat(savedToken);
+    enterChat(savedToken).catch(() => {});
   }
 })();

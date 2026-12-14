@@ -1187,18 +1187,36 @@
     });
   }
 
-  // Auto-resume admin session
-  const saved = localStorage.getItem(ADMIN_TOKEN_KEY);
-  if (saved) {
-    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${saved}` } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((me) => {
+  // Auto-resume admin session (never wipe token on transient network/wake-up errors)
+  function resumeAdminSession(token) {
+    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (r) => {
+        if (r.status === 401 || r.status === 403) {
+          localStorage.removeItem(ADMIN_TOKEN_KEY);
+          return;
+        }
+        if (!r.ok) {
+          setTimeout(() => {
+            if (localStorage.getItem(ADMIN_TOKEN_KEY) === token) resumeAdminSession(token);
+          }, 2500);
+          return;
+        }
+        const me = await r.json();
         if (me?.role === 'admin') {
-          enterDashboard(saved, me.admin);
+          enterDashboard(token, me.admin);
         } else {
           localStorage.removeItem(ADMIN_TOKEN_KEY);
         }
       })
-      .catch(() => localStorage.removeItem(ADMIN_TOKEN_KEY));
+      .catch(() => {
+        setTimeout(() => {
+          if (localStorage.getItem(ADMIN_TOKEN_KEY) === token) resumeAdminSession(token);
+        }, 2500);
+      });
+  }
+
+  const saved = localStorage.getItem(ADMIN_TOKEN_KEY);
+  if (saved) {
+    resumeAdminSession(saved);
   }
 })();
