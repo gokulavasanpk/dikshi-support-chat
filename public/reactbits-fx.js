@@ -72,6 +72,7 @@
   const THEME_KEY = 'wa_theme';
   const FONT_KEY = 'wa_font_size';
   const SOUND_KEY = 'wa_sound';
+  const TIME_FORMAT_KEY = 'wa_time_format';
 
   const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
   const MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -113,9 +114,33 @@
     });
   }
 
+  window.formatWaTime = function formatWaTime(isoOrSqlite) {
+    if (!isoOrSqlite) return '';
+    const normalized = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
+    const d = new Date(normalized);
+    if (Number.isNaN(d.getTime())) return '';
+    const is24h = localStorage.getItem(TIME_FORMAT_KEY) === '24h';
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !is24h });
+  };
+
+  function applyTimeFormat(fmt) {
+    const next = fmt === '24h' ? '24h' : '12h';
+    localStorage.setItem(TIME_FORMAT_KEY, next);
+    document.querySelectorAll('[data-time-format-toggle]').forEach((btn) => {
+      btn.textContent = next === '24h' ? 'Railway (24h)' : 'Normal (12h)';
+    });
+    document.querySelectorAll('[data-time-format-label]').forEach((el) => {
+      el.textContent = next === '24h' ? 'Railway (24-hour)' : 'Normal (12-hour AM/PM)';
+    });
+    document.querySelectorAll('[data-raw-time]').forEach((el) => {
+      el.textContent = window.formatWaTime(el.dataset.rawTime);
+    });
+  }
+
   applyTheme(localStorage.getItem(THEME_KEY) || 'light');
   applyFontSize(localStorage.getItem(FONT_KEY) || 14);
   applySoundPref(localStorage.getItem(SOUND_KEY) || 'on');
+  applyTimeFormat(localStorage.getItem(TIME_FORMAT_KEY) || '12h');
 
   document.addEventListener('click', (e) => {
     const openSettings = e.target.closest('[data-open-settings]');
@@ -140,6 +165,9 @@
       if (cur === 'off' && 'Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission().catch(() => {});
       }
+    } else if (e.target.closest('[data-time-format-toggle]')) {
+      const cur = localStorage.getItem(TIME_FORMAT_KEY) || '12h';
+      applyTimeFormat(cur === '24h' ? '12h' : '24h');
     } else if (e.target.closest('[data-font-dec]')) {
       const cur = Number(localStorage.getItem(FONT_KEY) || 14);
       applyFontSize(cur - 1);

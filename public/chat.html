@@ -36,13 +36,35 @@
     }
 
     @media (max-width: 600px) {
+      .chat-app-wrap {
+        flex-direction: column;
+      }
       .wa-rail {
-        width: 46px;
+        order: 2;
+        width: 100% !important;
+        height: 50px;
+        flex-direction: row !important;
+        justify-content: space-around;
+        align-items: center;
+        padding: 0 8px !important;
+        border-right: none !important;
+        border-top: 1px solid #e2e8f0;
         flex-shrink: 0;
       }
+      .wa-rail-group {
+        display: flex;
+        flex-direction: row !important;
+        align-items: center;
+        gap: 22px !important;
+        margin: 0 !important;
+      }
       .chat-shell {
+        order: 1;
         flex: 1 1 0%;
+        min-height: 0;
+        height: auto !important;
         min-width: 0 !important;
+        width: 100%;
         max-width: 100%;
         overflow-x: hidden;
       }
@@ -529,6 +551,13 @@
           </div>
           <button type="button" class="wa-btn" data-sound-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Sound: On</button>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-weight:600;font-size:14px;">Time Format</div>
+            <div style="font-size:12px;color:var(--wa-muted);">Current: <span data-time-format-label>Normal (12-hour AM/PM)</span></div>
+          </div>
+          <button type="button" class="wa-btn" data-time-format-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Normal (12h)</button>
+        </div>
         <div style="display:flex;justify-content:flex-end;margin-top:4px;">
           <button type="button" class="wa-btn wa-btn-primary" data-close-settings="userSettingsModal">Done</button>
         </div>
@@ -537,8 +566,8 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/reactbits-fx.js?v=37"></script>
-  <script src="/chat-media.js?v=37"></script>
-  <script src="/chat-client.js?v=37"></script>
+  <script src="/reactbits-fx.js?v=38"></script>
+  <script src="/chat-media.js?v=38"></script>
+  <script src="/chat-client.js?v=38"></script>
 </body>
 </html>

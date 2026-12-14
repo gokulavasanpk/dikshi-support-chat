@@ -1013,6 +1013,13 @@
           </div>
           <button type="button" class="wa-btn" data-sound-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Sound: On</button>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-weight:600;font-size:14px;">Time Format</div>
+            <div style="font-size:12px;color:var(--wa-muted);">Current: <span data-time-format-label>Normal (12-hour AM/PM)</span></div>
+          </div>
+          <button type="button" class="wa-btn" data-time-format-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Normal (12h)</button>
+        </div>
         <div style="display:flex;justify-content:flex-end;margin-top:4px;">
           <button type="button" class="wa-btn wa-btn-primary" data-close-settings="adminSettingsModal">Done</button>
         </div>
@@ -1069,8 +1076,8 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/reactbits-fx.js?v=39"></script>
-  <script src="/chat-media.js?v=39"></script>
-  <script src="/admin-client.js?v=39"></script>
+  <script src="/reactbits-fx.js?v=40"></script>
+  <script src="/chat-media.js?v=40"></script>
+  <script src="/admin-client.js?v=40"></script>
 </body>
 </html>

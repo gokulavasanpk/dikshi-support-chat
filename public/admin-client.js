@@ -118,11 +118,12 @@
   }
 
   function formatTime(isoOrSqlite) {
+    if (window.formatWaTime) return window.formatWaTime(isoOrSqlite);
     if (!isoOrSqlite) return '';
     const normalized = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
     const d = new Date(normalized);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
   }
 
   function renderTicks(status) {
@@ -214,6 +215,7 @@
       nameEl.textContent = c.name;
       const timeEl = document.createElement('span');
       timeEl.className = 'wa-conv-time';
+      timeEl.dataset.rawTime = c.last_message_at || '';
       timeEl.textContent = formatTime(c.last_message_at);
       top.append(nameEl, timeEl);
 
@@ -346,7 +348,7 @@
 
     const meta = document.createElement('span');
     meta.className = 'wa-msg-meta';
-    meta.innerHTML = `${formatTime(msg.created_at)}${msg.sender_role === 'admin' && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
+    meta.innerHTML = `<span data-raw-time="${msg.created_at || ''}">${formatTime(msg.created_at)}</span>${msg.sender_role === 'admin' && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
 
     bubble.appendChild(meta);
 

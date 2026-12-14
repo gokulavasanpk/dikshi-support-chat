@@ -105,11 +105,12 @@
   }
 
   function formatTime(isoOrSqlite) {
+    if (window.formatWaTime) return window.formatWaTime(isoOrSqlite);
     if (!isoOrSqlite) return '';
     const normalized = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
     const d = new Date(normalized);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
   }
 
   function updateAdminPresence(isOnline) {
@@ -147,7 +148,7 @@
 
     const meta = document.createElement('span');
     meta.className = 'wa-msg-meta';
-    meta.innerHTML = `${formatTime(msg.created_at)}${isOut && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
+    meta.innerHTML = `<span data-raw-time="${msg.created_at || ''}">${formatTime(msg.created_at)}</span>${isOut && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
 
     bubble.appendChild(meta);
 
