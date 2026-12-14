@@ -232,6 +232,24 @@ app.post('/api/auth/verify-otp', async (req, res) => {
   return res.json({ ok: true, token, user: result.user });
 });
 
+app.post('/api/auth/quick-resume', async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const phone = String(req.body?.phone || '').trim();
+
+  if (!isValidEmail(email) || !phone) {
+    return res.status(400).json({ error: 'Email and phone are required.' });
+  }
+
+  const user = await db.getUserByEmail(email);
+  if (!user || String(user.phone || '').trim() !== phone) {
+    return res.status(404).json({ error: 'Account not found. Please verify with OTP.' });
+  }
+
+  await ensureWelcomeMessage(user);
+  const token = signUserToken(user);
+  return res.json({ ok: true, mode: 'instant', token, user });
+});
+
 app.post('/api/auth/admin-login', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');

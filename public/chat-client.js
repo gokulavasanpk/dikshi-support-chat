@@ -777,6 +777,24 @@
       }
       returningContinueBtn.disabled = true;
       try {
+        // Returning verified customer: 1-click resume without re-sending OTP
+        const quickRes = await fetch('/api/auth/quick-resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: lastUser.email,
+            phone: lastUser.phone || '',
+          }),
+        });
+        if (quickRes.ok) {
+          const quickData = await quickRes.json();
+          if (quickData.token) {
+            localStorage.setItem(TOKEN_KEY, quickData.token);
+            await enterChat(quickData.token);
+            return;
+          }
+        }
+
         const res = await fetch('/api/auth/request-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
