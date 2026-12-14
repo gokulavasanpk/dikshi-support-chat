@@ -1,0 +1,540 @@
+window.ChatMedia = (() => {
+  function renderMessageContent(bubble, msg) {
+    if (msg.deleted_for_everyone) {
+      const del = document.createElement('span');
+      del.className = 'wa-deleted-text';
+      del.textContent = '🚫 This message was deleted';
+      bubble.appendChild(del);
+      return;
+    }
+
+    if (msg.msg_type === 'request') {
+      try {
+        const req = JSON.parse(msg.body || '{}');
+        const card = document.createElement('div');
+        card.className = 'wa-request-card';
+
+        const titles = {
+          call: '📞 Call Request',
+          demo: '🖥️ Product Demo Request',
+          ultraviewer: '🔗 UltraViewer Remote Connect',
+        };
+        const titleEl = document.createElement('div');
+        titleEl.className = 'wa-request-title';
+        titleEl.textContent = titles[req.kind] || 'Support Request';
+        card.appendChild(titleEl);
+
+        if (req.shop || req.phone) {
+          const infoRow = document.createElement('div');
+          infoRow.className = 'wa-request-row';
+          infoRow.textContent = [req.shop ? `Shop: ${req.shop}` : '', req.phone ? `Phone: ${req.phone}` : '']
+            .filter(Boolean)
+            .join(' • ');
+          card.appendChild(infoRow);
+        }
+
+        if (req.kind === 'ultraviewer') {
+          const idRow = document.createElement('div');
+          idRow.className = 'wa-request-row';
+          idRow.innerHTML = '<strong>UltraViewer ID:</strong> ';
+          const idVal = document.createElement('span');
+          idVal.textContent = req.uvId || 'Not provided';
+          idRow.appendChild(idVal);
+
+          if (req.uvId) {
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'wa-copy-btn';
+            copyBtn.textContent = 'Copy ID';
+            copyBtn.addEventListener('click', () => {
+              navigator.clipboard?.writeText(req.uvId);
+              copyBtn.textContent = 'Copied!';
+              setTimeout(() => {
+                copyBtn.textContent = 'Copy ID';
+              }, 1500);
+            });
+            idRow.appendChild(copyBtn);
+          }
+          card.appendChild(idRow);
+
+          if (req.uvPass) {
+            const passRow = document.createElement('div');
+            passRow.className = 'wa-request-row';
+            passRow.innerHTML = '<strong>Password:</strong> ';
+            const passVal = document.createElement('span');
+            passVal.textContent = req.uvPass;
+            passRow.appendChild(passVal);
+            card.appendChild(passRow);
+          }
+        }
+
+        if (req.note) {
+          const noteRow = document.createElement('div');
+          noteRow.className = 'wa-request-row';
+          noteRow.innerHTML = '<strong>Note:</strong> ';
+          const noteVal = document.createElement('span');
+          noteVal.textContent = req.note;
+          noteRow.appendChild(noteVal);
+          card.appendChild(noteRow);
+        }
+
+        bubble.appendChild(card);
+        return;
+      } catch {
+        // fallback to plain text below
+      }
+    }
+
+    if (msg.msg_type === 'image' && msg.file_url) {
+      const link = document.createElement('a');
+      link.href = msg.file_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+
+      const img = document.createElement('img');
+      img.src = msg.file_url;
+      img.alt = msg.file_name || 'Photo';
+      img.className = 'wa-media-img';
+      link.appendChild(img);
+      bubble.appendChild(link);
+    } else if (msg.msg_type === 'audio' && msg.file_url) {
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.src = msg.file_url;
+      audio.className = 'wa-media-audio';
+      bubble.appendChild(audio);
+    } else if (msg.msg_type === 'file' && msg.file_url) {
+      const fileCard = document.createElement('a');
+      fileCard.href = msg.file_url;
+      fileCard.download = msg.file_name || 'download';
+      fileCard.target = '_blank';
+      fileCard.rel = 'noopener noreferrer';
+      fileCard.className = 'wa-media-file';
+      fileCard.textContent = `📄 ${msg.file_name || 'Download file'}`;
+      bubble.appendChild(fileCard);
+    }
+
+    if (msg.body) {
+      const textSpan = document.createElement('span');
+      textSpan.textContent = msg.body;
+      bubble.appendChild(textSpan);
+    }
+  }
+
+  async function uploadChatFile(file, token) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Upload failed');
+    }
+    return data;
+  }
+
+  function setupVoiceRecorder({
+    recordBtn,
+    recordingBar,
+    timerEl,
+    cancelBtn,
+    stopSendBtn,
+    onRecorded,
+  }) {
+    let mediaRecorder = null;
+    let stream = null;
+    let chunks = [];
+    let cancelled = false;
+    let timerInterval = null;
+    let seconds = 0;
+
+    function resetUI() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      seconds = 0;
+      timerEl.textContent = '0:00';
+      recordingBar.classList.add('wa-hidden');
+      recordBtn.disabled = false;
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      mediaRecorder = null;
+    }
+
+    recordBtn.addEventListener('click', async () => {
+      if (mediaRecorder) return;
+      if (!navigator.mediaDevices?.getUserMedia) {
+        alert('Audio recording is not supported in this browser.');
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        cancelled = false;
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          const wasCancelled = cancelled;
+          const mimeType = mediaRecorder?.mimeType || 'audio/webm';
+          const blob = new Blob(chunks, { type: mimeType });
+          resetUI();
+
+          if (!wasCancelled && blob.size > 0) {
+            const ext = mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp4') ? 'm4a' : 'webm';
+            const file = new File([blob], `voice-${Date.now()}.${ext}`, { type: mimeType });
+            await onRecorded(file);
+          }
+        };
+
+        mediaRecorder.start();
+        recordBtn.disabled = true;
+        recordingBar.classList.remove('wa-hidden');
+        seconds = 0;
+        timerEl.textContent = '0:00';
+        timerInterval = setInterval(() => {
+          seconds += 1;
+          const m = Math.floor(seconds / 60);
+          const s = String(seconds % 60).padStart(2, '0');
+          timerEl.textContent = `${m}:${s}`;
+        }, 1000);
+      } catch {
+        resetUI();
+        alert('Microphone permission is required to record audio.');
+      }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      if (!mediaRecorder) return;
+      cancelled = true;
+      mediaRecorder.stop();
+    });
+
+    stopSendBtn.addEventListener('click', () => {
+      if (!mediaRecorder) return;
+      cancelled = false;
+      mediaRecorder.stop();
+    });
+  }
+
+  let activeDropdown = null;
+  document.addEventListener('click', () => {
+    if (activeDropdown) {
+      activeDropdown.dropdown.classList.add('wa-hidden');
+      activeDropdown.btn.classList.remove('open');
+      activeDropdown = null;
+    }
+  });
+
+  function attachBubbleMenu(bubble, onDeleteEveryone) {
+    const menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.className = 'wa-bubble-menu-btn';
+    menuBtn.title = 'Message options';
+    menuBtn.setAttribute('aria-label', 'Message options');
+    menuBtn.textContent = '▾';
+
+    const dropdown = document.createElement('div');
+    dropdown.className = 'wa-bubble-dropdown wa-hidden';
+
+    const delItem = document.createElement('button');
+    delItem.type = 'button';
+    delItem.className = 'wa-bubble-dropdown-item';
+    delItem.textContent = 'Delete for everyone';
+    delItem.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.add('wa-hidden');
+      menuBtn.classList.remove('open');
+      activeDropdown = null;
+      onDeleteEveryone();
+    });
+
+    dropdown.appendChild(delItem);
+
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isCurrentlyOpen = !dropdown.classList.contains('wa-hidden');
+      if (activeDropdown && activeDropdown.dropdown !== dropdown) {
+        activeDropdown.dropdown.classList.add('wa-hidden');
+        activeDropdown.btn.classList.remove('open');
+      }
+      if (isCurrentlyOpen) {
+        dropdown.classList.add('wa-hidden');
+        menuBtn.classList.remove('open');
+        activeDropdown = null;
+      } else {
+        dropdown.classList.remove('wa-hidden');
+        menuBtn.classList.add('open');
+        activeDropdown = { dropdown, btn: menuBtn };
+      }
+    });
+
+    bubble.appendChild(menuBtn);
+    bubble.appendChild(dropdown);
+  }
+
+  function setupCameraCapture({ cameraBtn, onCaptured }) {
+    let modal = null;
+    let stream = null;
+
+    function closeCamera() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      if (modal) {
+        modal.remove();
+        modal = null;
+      }
+    }
+
+    cameraBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        // Fallback for browsers without getUserMedia
+        const fallbackInput = document.createElement('input');
+        fallbackInput.type = 'file';
+        fallbackInput.accept = 'image/*';
+        fallbackInput.capture = 'environment';
+        fallbackInput.onchange = () => {
+          const f = fallbackInput.files?.[0];
+          if (f) onCaptured(f);
+        };
+        fallbackInput.click();
+        return;
+      }
+
+      try {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: false,
+          });
+        } catch {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+
+        modal = document.createElement('div');
+        modal.className = 'wa-camera-modal';
+        modal.innerHTML = `
+          <div class="wa-camera-card">
+            <div class="wa-camera-header">
+              <span>Take Photo</span>
+              <button type="button" class="wa-btn wa-btn-ghost" data-cam-close style="color:#fff;padding:2px 8px;">✕</button>
+            </div>
+            <video class="wa-camera-video" autoplay playsinline muted></video>
+            <div class="wa-camera-actions">
+              <button type="button" class="wa-btn" data-cam-close style="background:#e2e8f0;color:#0f172a;">Cancel</button>
+              <button type="button" class="wa-btn wa-btn-primary" data-cam-snap>Capture &amp; Send</button>
+            </div>
+          </div>
+        `;
+
+        document.body.appendChild(modal);
+        const video = modal.querySelector('video');
+        video.srcObject = stream;
+
+        modal.querySelectorAll('[data-cam-close]').forEach((btn) => {
+          btn.addEventListener('click', closeCamera);
+        });
+
+        modal.querySelector('[data-cam-snap]').addEventListener('click', () => {
+          if (!video.videoWidth || !video.videoHeight) return;
+          const canvas = document.createElement('canvas');
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+          canvas.toBlob(
+            async (blob) => {
+              closeCamera();
+              if (blob) {
+                const file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+                await onCaptured(file);
+              }
+            },
+            'image/jpeg',
+            0.9
+          );
+        });
+      } catch {
+        closeCamera();
+        alert('Camera permission is required to take a photo.');
+      }
+    });
+  }
+
+  function formatDateLabel(isoOrSqlite) {
+    if (!isoOrSqlite) return '';
+    const normalized = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
+    const d = new Date(normalized);
+    if (Number.isNaN(d.getTime())) return '';
+
+    const now = new Date();
+    const todayStr = now.toDateString();
+    const yest = new Date(now);
+    yest.setDate(now.getDate() - 1);
+
+    if (d.toDateString() === todayStr) return 'TODAY';
+    if (d.toDateString() === yest.toDateString()) return 'YESTERDAY';
+    return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function maybeAppendDateDivider(container, isoOrSqlite) {
+    const label = formatDateLabel(isoOrSqlite);
+    if (!label) return;
+    if (container.dataset.lastDateLabel === label) return;
+    container.dataset.lastDateLabel = label;
+
+    const pill = document.createElement('div');
+    pill.className = 'wa-date-divider';
+    pill.textContent = label;
+    container.appendChild(pill);
+  }
+
+  function setupInChatSearch({
+    searchBtn,
+    searchBar,
+    searchInput,
+    countEl,
+    closeBtn,
+    messagesContainer,
+  }) {
+    function runFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+      const rows = messagesContainer.querySelectorAll('.wa-msg-row');
+      let matches = 0;
+      let firstMatch = null;
+
+      rows.forEach((row) => {
+        row.classList.remove('wa-search-match', 'wa-search-dim');
+        if (!q) return;
+        const text = (row.textContent || '').toLowerCase();
+        if (text.includes(q)) {
+          matches += 1;
+          row.classList.add('wa-search-match');
+          if (!firstMatch) firstMatch = row;
+        } else {
+          row.classList.add('wa-search-dim');
+        }
+      });
+
+      if (!q) {
+        countEl.textContent = '';
+      } else {
+        countEl.textContent = `${matches} found`;
+        if (firstMatch) {
+          firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function openSearch() {
+      searchBar.classList.remove('wa-hidden');
+      searchInput.focus();
+    }
+
+    function closeSearch() {
+      searchInput.value = '';
+      runFilter();
+      searchBar.classList.add('wa-hidden');
+    }
+
+    searchBtn.addEventListener('click', () => {
+      if (searchBar.classList.contains('wa-hidden')) openSearch();
+      else closeSearch();
+    });
+
+    closeBtn.addEventListener('click', closeSearch);
+    searchInput.addEventListener('input', runFilter);
+
+    return { openSearch, closeSearch };
+  }
+
+  function exportChatTranscript(messagesContainer, filePrefix = 'dikshi-chat') {
+    const rows = messagesContainer.querySelectorAll('.wa-msg-row');
+    const lines = [];
+    rows.forEach((row) => {
+      const who = row.classList.contains('out') ? 'Sent' : 'Received';
+      const text = (row.innerText || '').replace(/\s+/g, ' ').trim();
+      if (text) lines.push(`[${who}] ${text}`);
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${filePrefix}-${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  let audioCtx = null;
+
+  function playNotificationChime() {
+    if (localStorage.getItem('wa_sound') === 'off') return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      [660, 880].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.08);
+        osc.stop(now + idx * 0.08 + 0.17);
+      });
+    } catch {
+      // Ignore audio errors if autoplay policy blocks
+    }
+  }
+
+  function notifyIncoming(title, body) {
+    playNotificationChime();
+    if (
+      document.hidden &&
+      'Notification' in window &&
+      Notification.permission === 'granted'
+    ) {
+      try {
+        new Notification(title, {
+          body: String(body || '').slice(0, 120),
+          icon: '/images/dikshi-logo.jpg',
+        });
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  return {
+    renderMessageContent,
+    uploadChatFile,
+    setupVoiceRecorder,
+    attachBubbleMenu,
+    setupCameraCapture,
+    maybeAppendDateDivider,
+    setupInChatSearch,
+    exportChatTranscript,
+    notifyIncoming,
+  };
+})();

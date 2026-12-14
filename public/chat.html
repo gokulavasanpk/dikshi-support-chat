@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dikshi Technologies — Support Chat</title>
+  <link rel="icon" href="/images/dikshi-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=35" />
+  <style>
+    .chat-app-wrap {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+    }
+
+    .chat-shell {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      background: #fff;
+      box-shadow: none;
+    }
+
+    body.embedded .wa-rail {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .wa-rail {
+        width: 48px;
+      }
+    }
+
+    body.embedded .chat-shell {
+      max-width: 100%;
+      box-shadow: none;
+    }
+
+    .chat-header {
+      background: #ffffff;
+      color: #111b21;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #e9edef;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .chat-header-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111b21;
+      word-break: break-word;
+    }
+
+    .customer-info-bar {
+      background: #eff6ff;
+      border-bottom: 1px solid #dbeafe;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .customer-info-pill {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      color: #0f3a85;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      word-break: break-word;
+    }
+
+    .chat-header-sub {
+      font-size: 12px;
+      color: #667781;
+    }
+
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-icon-btn {
+      background: #f0f2f5;
+      border: 1px solid #e2e8f0;
+      color: #0f3a85;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .header-icon-btn:hover {
+      background: #dbeafe;
+    }
+
+    [data-theme="dark"] .chat-shell,
+    [data-theme="dark"] .chat-header {
+      background: #202c33;
+      border-bottom-color: #2a3942;
+      color: #e9edef;
+    }
+    [data-theme="dark"] .chat-header-title {
+      color: #e9edef;
+    }
+    [data-theme="dark"] .chat-header-sub {
+      color: #94a3b8;
+    }
+    [data-theme="dark"] .header-icon-btn {
+      background: #2a3942;
+      border-color: #374751;
+      color: #e9edef;
+    }
+    [data-theme="dark"] .customer-info-bar {
+      background: #111b21;
+      border-bottom-color: #2a3942;
+    }
+    [data-theme="dark"] .customer-info-pill {
+      background: #202c33;
+      border-color: #2a3942;
+      color: #93c5fd;
+    }
+
+    /* Email Login Screen */
+    .login-view {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .login-card h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      color: var(--wa-teal-dark);
+    }
+
+    .login-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--wa-muted);
+      line-height: 1.45;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #3b4a54;
+    }
+
+    .chat-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .typing-bar {
+      padding: 4px 18px 8px;
+      font-size: 12px;
+      color: var(--wa-teal);
+      font-style: italic;
+      background: var(--wa-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-app-wrap">
+    <!-- Left Icon Rail (matches Admin WhatsApp Web rail) -->
+    <nav class="wa-rail" aria-label="Chat Navigation">
+      <div class="wa-rail-group">
+        <button type="button" class="wa-rail-btn active" title="Support Chat">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="wa-rail-group">
+        <button type="button" class="wa-rail-btn" data-open-settings="userSettingsModal" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="userRailProfileBtn" type="button" class="wa-rail-btn wa-hidden" title="Edit Profile" style="padding:3px;">
+          <div id="userRailAvatarBox" style="width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#123472;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;overflow:hidden;border:1px solid #cbd5e1;">U</div>
+        </button>
+        <button id="userRailLogoutBtn" type="button" class="wa-rail-btn wa-hidden" title="Switch Email / Sign out">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div class="chat-shell">
+    <header class="chat-header">
+      <div class="chat-header-left">
+        <div class="wa-avatar" style="background:#fff;padding:2px;">
+          <img src="/images/dikshi-logo.jpg" alt="Dikshi Technologies" style="width:100%;height:100%;border-radius:50%;object-fit:contain;" />
+          <span id="adminStatusDot" class="wa-dot"></span>
+        </div>
+        <div>
+          <div class="chat-header-title">Dikshi Support Team</div>
+          <div id="adminStatusText" class="chat-header-sub">1-on-1 private chat</div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button id="userChatSearchBtn" type="button" class="wa-icon-btn wa-hidden" title="Search messages in this chat" style="width:34px;height:34px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <div class="wa-menu-wrap">
+          <button id="userChatMenuBtn" type="button" class="wa-icon-btn" title="More options" style="width:34px;height:34px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+          </button>
+          <div id="userChatDropdown" class="wa-header-dropdown wa-hidden">
+            <button id="menuUserSearchBtn" type="button" class="wa-header-dropdown-item wa-hidden">Search messages</button>
+            <button id="editProfileBtn" type="button" class="wa-header-dropdown-item wa-hidden">Edit profile</button>
+            <button type="button" class="wa-header-dropdown-item" data-open-settings="userSettingsModal">Settings</button>
+            <button id="menuExportUserChatBtn" type="button" class="wa-header-dropdown-item wa-hidden">Export chat (.txt)</button>
+            <button id="logoutBtn" type="button" class="wa-header-dropdown-item danger wa-hidden">Switch email</button>
+          </div>
+        </div>
+        <button id="closeWidgetBtn" class="header-icon-btn wa-hidden" title="Close">✕</button>
+      </div>
+    </header>
+
+    <!-- Email Login View -->
+    <main id="loginView" class="login-view" style="background:radial-gradient(circle at 80% 25%, #0d2b73 0%, #071a4a 50%, #040d21 100%);">
+      <div class="login-card rb-spotlight" style="box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+        <div style="margin-bottom:10px;">
+          <span class="rb-live-pill" style="color:#059669;background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);">1-on-1 Live Support</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <img src="/images/dikshi-logo.jpg" alt="Dikshi Technologies" style="width:38px;height:38px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid #e2e8f0;padding:2px;" />
+          <h2 class="rb-blur-text" style="margin:0;color:#071a4a;">Dikshi Technologies Support</h2>
+        </div>
+        <p>Enter your details to start a private 1-on-1 chat with our service team.</p>
+
+        <div id="loginAlert" class="wa-alert wa-alert-error wa-hidden"></div>
+        <div id="demoOtpAlert" class="wa-alert wa-alert-info wa-hidden"></div>
+
+        <form id="emailStepForm">
+          <div class="form-group">
+            <label for="userName">Your Name</label>
+            <input id="userName" class="wa-input" type="text" placeholder="e.g. Rahul Sharma" required />
+          </div>
+          <div class="form-group">
+            <label for="userShopName">Shop Name</label>
+            <input id="userShopName" class="wa-input" type="text" placeholder="e.g. Sharma Electronics" required />
+          </div>
+          <div class="form-group">
+            <label for="userPhone">Phone Number</label>
+            <input id="userPhone" class="wa-input" type="tel" placeholder="e.g. 9876543210" required />
+          </div>
+          <div class="form-group">
+            <label for="userEmail">Email Address</label>
+            <input id="userEmail" class="wa-input" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="userLocation">Location (Optional)</label>
+            <input id="userLocation" class="wa-input" type="text" placeholder="e.g. Chennai, TN" />
+          </div>
+          <button id="requestOtpBtn" class="wa-btn wa-btn-primary" style="width: 100%;" type="submit">
+            Continue with Email
+          </button>
+        </form>
+
+        <form id="otpStepForm" class="wa-hidden">
+          <div class="form-group">
+            <label for="otpCode">Enter 6-digit Verification Code</label>
+            <input id="otpCode" class="wa-input" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required />
+          </div>
+          <button id="verifyOtpBtn" class="wa-btn wa-btn-primary" style="width: 100%;" type="submit">
+            Verify &amp; Start Chat
+          </button>
+          <button id="backToEmailBtn" class="wa-btn wa-btn-ghost" style="width: 100%; margin-top: 8px; color: var(--wa-muted);" type="button">
+            Use a different email
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Active Chat View -->
+    <section id="chatView" class="chat-body wa-wallpaper wa-hidden">
+      <div id="customerInfoBar" class="customer-info-bar wa-hidden"></div>
+      <div id="userChatSearchBar" class="wa-chat-search-bar wa-hidden">
+        <input id="userChatSearchInput" type="search" placeholder="Search messages in this chat..." />
+        <span id="userChatSearchCount" class="wa-search-count"></span>
+        <button id="userChatSearchClose" type="button" class="wa-icon-btn" style="width:28px;height:28px;" title="Close search">✕</button>
+      </div>
+      <div id="messagesList" class="wa-messages wa-wallpaper"></div>
+      <div id="typingBar" class="typing-bar wa-hidden">Support Team is typing...</div>
+      <div class="wa-quick-bar">
+        <button id="reqCallBtn" type="button" class="wa-quick-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span>Request Call</span>
+        </button>
+        <button id="reqDemoBtn" type="button" class="wa-quick-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Request Demo</span>
+        </button>
+        <button id="reqUltraBtn" type="button" class="wa-quick-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Request UltraViewer</span>
+        </button>
+      </div>
+      <div id="userRecordingBar" class="wa-recording-bar wa-hidden">
+        <span><span class="wa-rec-dot"></span>Recording audio... <span id="userRecTimer">0:00</span></span>
+        <div class="wa-rec-actions">
+          <button id="userRecCancel" class="wa-rec-btn wa-rec-cancel" type="button">Cancel</button>
+          <button id="userRecSend" class="wa-rec-btn wa-rec-send" type="button">Send Audio</button>
+        </div>
+      </div>
+      <form id="composerForm" class="wa-composer">
+        <input id="userFileInput" type="file" accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" class="wa-hidden" />
+        <button id="userAttachBtn" class="wa-icon-btn" type="button" title="Attach photo, audio, or file">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <button id="userCameraBtn" class="wa-icon-btn" type="button" title="Take photo with camera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button id="userRecordBtn" class="wa-icon-btn" type="button" title="Record voice audio">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <input id="messageInput" type="text" placeholder="Type your doubt or message..." autocomplete="off" />
+        <button class="wa-send-btn" type="submit" aria-label="Send message">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </form>
+    </section>
+  </div>
+  </div>
+
+  <!-- Customer Profile Edit Modal -->
+  <div id="userProfileModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:400px;">
+      <div class="wa-camera-header">
+        <span>Edit Your Profile</span>
+        <button id="closeUserProfileBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="userProfileForm" style="padding:18px;">
+        <div id="userProfileAlert" class="wa-alert wa-alert-error wa-hidden"></div>
+        <div class="form-group" style="display:flex;align-items:center;gap:12px;">
+          <div id="editUserAvatarPreviewBox" style="width:52px;height:52px;border-radius:50%;background:#dbeafe;color:#123472;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;overflow:hidden;border:1px solid var(--wa-border);flex-shrink:0;">U</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <input id="editUserAvatarFile" type="file" accept="image/*" class="wa-hidden" />
+            <div style="display:flex;gap:6px;">
+              <button id="chooseUserAvatarBtn" type="button" class="wa-btn" style="background:#e0ecff;color:#0f3a85;padding:6px 10px;font-size:12px;">Upload Photo (Optional)</button>
+              <button id="removeUserAvatarBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;padding:6px 10px;font-size:12px;">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editUserName">Your Name</label>
+          <input id="editUserName" class="wa-input" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="editUserShop">Shop Name</label>
+          <input id="editUserShop" class="wa-input" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="editUserPhone">Phone Number</label>
+          <input id="editUserPhone" class="wa-input" type="tel" required />
+        </div>
+        <div class="form-group">
+          <label for="editUserEmail">Email Address</label>
+          <input id="editUserEmail" class="wa-input" type="email" required />
+        </div>
+        <div class="form-group">
+          <label for="editUserLocation">Location (Optional)</label>
+          <input id="editUserLocation" class="wa-input" type="text" placeholder="e.g. Chennai, TN" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button id="cancelUserProfileBtn" type="button" class="wa-btn" style="background:#e2e8f0;color:#0f172a;">Cancel</button>
+          <button id="saveUserProfileBtn" type="submit" class="wa-btn wa-btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Request Modal (Call / Demo / UltraViewer) -->
+  <div id="quickRequestModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header">
+        <span id="quickReqTitle">Support Request</span>
+        <button id="closeQuickReqBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="quickReqForm" style="padding:18px;">
+        <div id="uvFields" class="wa-hidden">
+          <p style="margin:0 0 10px;font-size:12px;color:var(--wa-muted);">
+            Share your UltraViewer ID &amp; Password so our developer can connect to your laptop.
+            <a href="https://www.ultraviewer.net/en/download.html" target="_blank" rel="noopener noreferrer" style="color:var(--wa-teal);font-weight:600;">Download UltraViewer</a>
+          </p>
+          <div class="form-group">
+            <label for="uvIdInput">UltraViewer Your ID</label>
+            <input id="uvIdInput" class="wa-input" type="text" placeholder="e.g. 12 345 678" />
+          </div>
+          <div class="form-group">
+            <label for="uvPassInput">UltraViewer Password</label>
+            <input id="uvPassInput" class="wa-input" type="text" placeholder="e.g. 4589" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="quickReqNote">Message / Issue Details (Optional)</label>
+          <input id="quickReqNote" class="wa-input" type="text" placeholder="e.g. Need help with billing setup..." />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button id="cancelQuickReqBtn" type="button" class="wa-btn" style="background:#e2e8f0;color:#0f172a;">Cancel</button>
+          <button id="sendQuickReqBtn" type="submit" class="wa-btn wa-btn-primary">Send Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Settings Modal -->
+  <div id="userSettingsModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:360px;">
+      <div class="wa-camera-header">
+        <span>Settings</span>
+        <button type="button" class="wa-btn wa-btn-ghost" data-close-settings="userSettingsModal" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:18px;display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-weight:600;font-size:14px;">Theme</div>
+            <div style="font-size:12px;color:var(--wa-muted);">Current: <span data-theme-label>Light</span></div>
+          </div>
+          <button type="button" class="wa-btn" data-theme-toggle data-theme-btn-text="1" style="background:#e0ecff;color:#0f3a85;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:12px;"></button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-weight:600;font-size:14px;">Chat Font Size</div>
+            <div style="font-size:12px;color:var(--wa-muted);">Current: <span data-font-label>14px</span></div>
+          </div>
+          <div class="wa-font-controls">
+            <button type="button" class="wa-font-btn" data-font-dec>A-</button>
+            <span data-font-label style="font-size:11px;font-weight:600;padding:0 4px;color:var(--wa-muted);">14px</span>
+            <button type="button" class="wa-font-btn" data-font-inc>A+</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-weight:600;font-size:14px;">Notification Sound</div>
+            <div style="font-size:12px;color:var(--wa-muted);">Current: <span data-sound-label>On</span></div>
+          </div>
+          <button type="button" class="wa-btn" data-sound-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Sound: On</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="wa-btn wa-btn-primary" data-close-settings="userSettingsModal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/reactbits-fx.js?v=35"></script>
+  <script src="/chat-media.js?v=35"></script>
+  <script src="/chat-client.js?v=35"></script>
+</body>
+</html>

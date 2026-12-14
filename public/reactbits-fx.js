@@ -1,0 +1,151 @@
+(() => {
+  // 1. React Bits SpotlightCard mouse tracker
+  document.addEventListener('mousemove', (e) => {
+    const cards = document.querySelectorAll('.rb-spotlight');
+    cards.forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty('--rb-x', `${x}px`);
+      card.style.setProperty('--rb-y', `${y}px`);
+    });
+  });
+
+  // 2. React Bits ClickSpark particle burst on primary actions
+  function spawnClickSpark(x, y, color = '#1d6ce0') {
+    const count = 8;
+    for (let i = 0; i < count; i += 1) {
+      const spark = document.createElement('span');
+      const angle = (Math.PI * 2 * i) / count;
+      const dist = 22 + Math.random() * 14;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+
+      spark.style.cssText = [
+        'position:fixed',
+        `left:${x}px`,
+        `top:${y}px`,
+        'width:6px',
+        'height:2px',
+        `background:${color}`,
+        'border-radius:2px',
+        'pointer-events:none',
+        'z-index:99999',
+        `transform:translate(-50%,-50%) rotate(${(angle * 180) / Math.PI}deg)`,
+        'transition:transform 0.42s cubic-bezier(0.22,1,0.36,1),opacity 0.42s ease',
+        'opacity:1',
+      ].join(';');
+
+      document.body.appendChild(spark);
+      requestAnimationFrame(() => {
+        spark.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${(angle * 180) / Math.PI}deg) scaleX(0.4)`;
+        spark.style.opacity = '0';
+      });
+      setTimeout(() => spark.remove(), 450);
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.wa-btn-primary, .wa-send-btn, .cta-btn, .nav-link-primary');
+    if (btn) {
+      spawnClickSpark(e.clientX, e.clientY, '#3b82f6');
+    }
+  });
+
+  // 3. React Bits Magnet subtle cursor pull
+  document.addEventListener('mousemove', (e) => {
+    document.querySelectorAll('.rb-magnet').forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      if (Math.abs(dx) < rect.width && Math.abs(dy) < rect.height) {
+        el.style.transform = `translate(${dx * 0.14}px, ${dy * 0.14}px)`;
+      } else {
+        el.style.transform = '';
+      }
+    });
+  });
+
+  // 4. Shared Dark/Light Theme & Font Size (A- / A+) Preferences
+  const THEME_KEY = 'wa_theme';
+  const FONT_KEY = 'wa_font_size';
+  const SOUND_KEY = 'wa_sound';
+
+  const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  const MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+  function applyTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(THEME_KEY, next);
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      if (btn.dataset.themeBtnText === '1') {
+        btn.innerHTML = `${next === 'dark' ? SUN_SVG : MOON_SVG}<span>${next === 'dark' ? 'Switch to Light' : 'Switch to Dark'}</span>`;
+      } else {
+        btn.innerHTML = next === 'dark' ? SUN_SVG : MOON_SVG;
+      }
+      btn.title = next === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+    });
+    document.querySelectorAll('[data-theme-label]').forEach((el) => {
+      el.textContent = next === 'dark' ? 'Dark' : 'Light';
+    });
+  }
+
+  function applyFontSize(size) {
+    const clamped = Math.min(20, Math.max(12, Number(size) || 14));
+    document.documentElement.style.setProperty('--wa-font-size', `${clamped}px`);
+    localStorage.setItem(FONT_KEY, String(clamped));
+    document.querySelectorAll('[data-font-label]').forEach((el) => {
+      el.textContent = `${clamped}px`;
+    });
+  }
+
+  function applySoundPref(val) {
+    const enabled = val !== 'off';
+    localStorage.setItem(SOUND_KEY, enabled ? 'on' : 'off');
+    document.querySelectorAll('[data-sound-toggle]').forEach((btn) => {
+      btn.textContent = enabled ? 'Sound: On' : 'Sound: Off';
+    });
+    document.querySelectorAll('[data-sound-label]').forEach((el) => {
+      el.textContent = enabled ? 'On' : 'Off';
+    });
+  }
+
+  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+  applyFontSize(localStorage.getItem(FONT_KEY) || 14);
+  applySoundPref(localStorage.getItem(SOUND_KEY) || 'on');
+
+  document.addEventListener('click', (e) => {
+    const openSettings = e.target.closest('[data-open-settings]');
+    const closeSettings = e.target.closest('[data-close-settings]');
+    if (openSettings) {
+      const targetId = openSettings.getAttribute('data-open-settings');
+      document.getElementById(targetId)?.classList.remove('wa-hidden');
+      return;
+    }
+    if (closeSettings) {
+      const targetId = closeSettings.getAttribute('data-close-settings');
+      document.getElementById(targetId)?.classList.add('wa-hidden');
+      return;
+    }
+
+    if (e.target.closest('[data-theme-toggle]')) {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    } else if (e.target.closest('[data-sound-toggle]')) {
+      const cur = localStorage.getItem(SOUND_KEY) || 'on';
+      applySoundPref(cur === 'off' ? 'on' : 'off');
+      if (cur === 'off' && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    } else if (e.target.closest('[data-font-dec]')) {
+      const cur = Number(localStorage.getItem(FONT_KEY) || 14);
+      applyFontSize(cur - 1);
+    } else if (e.target.closest('[data-font-inc]')) {
+      const cur = Number(localStorage.getItem(FONT_KEY) || 14);
+      applyFontSize(cur + 1);
+    }
+  });
+})();

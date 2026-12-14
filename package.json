@@ -1,0 +1,26 @@
+{
+  "name": "whatsapp-email-support-chat",
+  "version": "1.0.0",
+  "description": "WhatsApp-style 1-on-1 website support chatbot with email login, embeddable widget, and Admin Service Team dashboard.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node --check db.js && node --check server.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "nodemailer": "^6.10.0",
+    "pg": "^8.23.1",
+    "socket.io": "^4.8.1"
+  }
+}

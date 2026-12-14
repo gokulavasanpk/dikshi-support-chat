@@ -1,0 +1,1204 @@
+(() => {
+  const ADMIN_TOKEN_KEY = 'wa_support_admin_token';
+
+  const adminLoginView = document.getElementById('adminLoginView');
+  const adminLoginForm = document.getElementById('adminLoginForm');
+  const adminEmailInput = document.getElementById('adminEmail');
+  const adminPasswordInput = document.getElementById('adminPassword');
+  const adminLoginError = document.getElementById('adminLoginError');
+  const adminLoginBtn = document.getElementById('adminLoginBtn');
+
+  const adminApp = document.getElementById('adminApp');
+  const adminTitleText = document.getElementById('adminTitleText');
+  const adminIdentity = document.getElementById('adminIdentity');
+  const adminEditProfileBtn = document.getElementById('adminEditProfileBtn');
+  const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+  const adminProfileModal = document.getElementById('adminProfileModal');
+  const adminProfileForm = document.getElementById('adminProfileForm');
+  const adminProfileAlert = document.getElementById('adminProfileAlert');
+  const editAdminName = document.getElementById('editAdminName');
+  const editAdminEmail = document.getElementById('editAdminEmail');
+  const editAdminPassword = document.getElementById('editAdminPassword');
+  const adminRailAvatarImg = document.getElementById('adminRailAvatarImg');
+  const editAdminAvatarPreview = document.getElementById('editAdminAvatarPreview');
+  const editAdminAvatarFile = document.getElementById('editAdminAvatarFile');
+  const chooseAdminAvatarBtn = document.getElementById('chooseAdminAvatarBtn');
+  const removeAdminAvatarBtn = document.getElementById('removeAdminAvatarBtn');
+  const closeAdminProfileBtn = document.getElementById('closeAdminProfileBtn');
+  const cancelAdminProfileBtn = document.getElementById('cancelAdminProfileBtn');
+  const saveAdminProfileBtn = document.getElementById('saveAdminProfileBtn');
+  const searchInput = document.getElementById('searchInput');
+  const assignFilterSelect = document.getElementById('assignFilterSelect');
+  const allFilterChip = document.getElementById('allFilterChip');
+  const unreadFilterChip = document.getElementById('unreadFilterChip');
+  const unassignedFilterChip = document.getElementById('unassignedFilterChip');
+  const resolvedFilterChip = document.getElementById('resolvedFilterChip');
+  const statusChatSelect = document.getElementById('statusChatSelect');
+  const quickRepliesBtn = document.getElementById('quickRepliesBtn');
+  const quickRepliesMenu = document.getElementById('quickRepliesMenu');
+  const railUnreadBadge = document.getElementById('railUnreadBadge');
+  const railChatsBtn = document.getElementById('railChatsBtn');
+  const railTeamBtn = document.getElementById('railTeamBtn');
+  const adminSidebar = document.getElementById('adminSidebar');
+  const sidebarResizer = document.getElementById('sidebarResizer');
+  const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+  const emptyUnreadBtn = document.getElementById('emptyUnreadBtn');
+  const shortcutTeamBtn = document.getElementById('shortcutTeamBtn');
+  const shortcutProfileBtn = document.getElementById('shortcutProfileBtn');
+  const assignChatSelect = document.getElementById('assignChatSelect');
+  const teamMembersModal = document.getElementById('teamMembersModal');
+  const teamMembersError = document.getElementById('teamMembersError');
+  const addMemberForm = document.getElementById('addMemberForm');
+  const newMemberNameInput = document.getElementById('newMemberNameInput');
+  const addMemberBtn = document.getElementById('addMemberBtn');
+  const teamMembersList = document.getElementById('teamMembersList');
+  const closeTeamModalBtn = document.getElementById('closeTeamModalBtn');
+  const cancelTeamModalBtn = document.getElementById('cancelTeamModalBtn');
+  const convList = document.getElementById('convList');
+
+  const emptyState = document.getElementById('emptyState');
+  const activeChatWrap = document.getElementById('activeChatWrap');
+  const mobileBackBtn = document.getElementById('mobileBackBtn');
+  const activeAvatarText = document.getElementById('activeAvatarText');
+  const activeOnlineDot = document.getElementById('activeOnlineDot');
+  const activeUserName = document.getElementById('activeUserName');
+  const activeUserSub = document.getElementById('activeUserSub');
+  const activeContactTrigger = document.getElementById('activeContactTrigger');
+  const viewContactInfoBtn = document.getElementById('viewContactInfoBtn');
+  const menuContactInfoBtn = document.getElementById('menuContactInfoBtn');
+  const customerDetailsModal = document.getElementById('customerDetailsModal');
+  const closeCustomerDetailsBtn = document.getElementById('closeCustomerDetailsBtn');
+  const doneCustomerDetailsBtn = document.getElementById('doneCustomerDetailsBtn');
+  const cdAvatarBox = document.getElementById('cdAvatarBox');
+  const cdName = document.getElementById('cdName');
+  const cdOnline = document.getElementById('cdOnline');
+  const cdShop = document.getElementById('cdShop');
+  const cdPhone = document.getElementById('cdPhone');
+  const cdEmail = document.getElementById('cdEmail');
+  const cdLocation = document.getElementById('cdLocation');
+  const cdAssigned = document.getElementById('cdAssigned');
+  const cdStatus = document.getElementById('cdStatus');
+  const adminChatSearchBtn = document.getElementById('adminChatSearchBtn');
+  const adminChatSearchBar = document.getElementById('adminChatSearchBar');
+  const adminChatSearchInput = document.getElementById('adminChatSearchInput');
+  const adminChatSearchCount = document.getElementById('adminChatSearchCount');
+  const adminChatSearchClose = document.getElementById('adminChatSearchClose');
+  const adminChatMenuBtn = document.getElementById('adminChatMenuBtn');
+  const adminChatDropdown = document.getElementById('adminChatDropdown');
+  const menuSearchChatBtn = document.getElementById('menuSearchChatBtn');
+  const menuExportAdminChatBtn = document.getElementById('menuExportAdminChatBtn');
+  const menuCloseAdminChatBtn = document.getElementById('menuCloseAdminChatBtn');
+  const deleteChatBtn = document.getElementById('deleteChatBtn');
+  const adminMessagesList = document.getElementById('adminMessagesList');
+  const adminComposerForm = document.getElementById('adminComposerForm');
+  const adminMessageInput = document.getElementById('adminMessageInput');
+  const adminFileInput = document.getElementById('adminFileInput');
+  const adminAttachBtn = document.getElementById('adminAttachBtn');
+  const adminCameraBtn = document.getElementById('adminCameraBtn');
+  const adminRecordBtn = document.getElementById('adminRecordBtn');
+  const adminRecordingBar = document.getElementById('adminRecordingBar');
+  const adminRecTimer = document.getElementById('adminRecTimer');
+  const adminRecCancel = document.getElementById('adminRecCancel');
+  const adminRecSend = document.getElementById('adminRecSend');
+
+  let socket = null;
+  let token = null;
+  let currentAdmin = null;
+  let conversations = [];
+  let teamMembers = [];
+  let quickFilter = 'all';
+  let activeUserId = null;
+  let renderedMsgIds = new Set();
+  let typingTimer = null;
+  const typingUsers = new Set();
+
+  function initials(name) {
+    const parts = String(name || 'U').trim().split(/\s+/);
+    return (parts[0]?.[0] || 'U').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
+  }
+
+  function formatTime(isoOrSqlite) {
+    if (!isoOrSqlite) return '';
+    const normalized = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
+    const d = new Date(normalized);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderTicks(status) {
+    if (status === 'read') return '<span class="wa-ticks read">✓✓</span>';
+    if (status === 'delivered') return '<span class="wa-ticks">✓✓</span>';
+    return '<span class="wa-ticks">✓</span>';
+  }
+
+  function renderConversations() {
+    const totalUnread = conversations.reduce((sum, c) => sum + (Number(c.unread_count) || 0), 0);
+    const unassignedCount = conversations.filter((c) => !c.assigned_to).length;
+    const resolvedCount = conversations.filter((c) => c.chat_status === 'resolved').length;
+    if (allFilterChip) {
+      allFilterChip.textContent = `All ${conversations.length}`;
+    }
+    if (unreadFilterChip) {
+      unreadFilterChip.textContent = totalUnread > 0 ? `Unread ${totalUnread}` : 'Unread';
+    }
+    if (unassignedFilterChip) {
+      unassignedFilterChip.textContent = unassignedCount > 0 ? `Unassigned ${unassignedCount}` : 'Unassigned';
+    }
+    if (resolvedFilterChip) {
+      resolvedFilterChip.textContent = resolvedCount > 0 ? `Resolved ${resolvedCount}` : 'Resolved';
+    }
+    if (railUnreadBadge) {
+      railUnreadBadge.textContent = String(totalUnread);
+      railUnreadBadge.classList.toggle('wa-hidden', totalUnread === 0);
+    }
+    document.title = totalUnread > 0
+      ? `(${totalUnread}) Dikshi Technologies — Service Team Inbox`
+      : 'Dikshi Technologies — Service Team Inbox';
+
+    const q = searchInput.value.trim().toLowerCase();
+    const filterAssignee = assignFilterSelect ? assignFilterSelect.value : 'all';
+
+    const filtered = conversations.filter((c) => {
+      if (quickFilter === 'unread' && !(c.unread_count > 0)) return false;
+      if (quickFilter === 'unassigned' && c.assigned_to) return false;
+      if (quickFilter === 'resolved' && c.chat_status !== 'resolved') return false;
+      if (filterAssignee === 'unassigned' && c.assigned_to) return false;
+      if (filterAssignee !== 'all' && filterAssignee !== 'unassigned' && c.assigned_to !== filterAssignee) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        String(c.name || '').toLowerCase().includes(q) ||
+        String(c.shop_name || '').toLowerCase().includes(q) ||
+        String(c.phone || '').toLowerCase().includes(q) ||
+        String(c.email || '').toLowerCase().includes(q) ||
+        String(c.location || '').toLowerCase().includes(q) ||
+        String(c.assigned_to || '').toLowerCase().includes(q)
+      );
+    });
+
+    convList.innerHTML = '';
+    if (filtered.length === 0) {
+      convList.innerHTML = '<div style="padding:20px;text-align:center;color:#667781;font-size:13px;">No customer chats yet.</div>';
+      return;
+    }
+
+    filtered.forEach((c, idx) => {
+      const item = document.createElement('div');
+      item.className = `wa-conv-item rb-spotlight ${c.user_id === activeUserId ? 'active' : ''} ${c.unread_count > 0 ? 'has-unread' : ''}`;
+      item.style.animationDelay = `${Math.min(idx, 10) * 30}ms`;
+      item.addEventListener('click', () => openConversation(c.user_id));
+
+      const avatar = document.createElement('div');
+      avatar.className = 'wa-avatar';
+      if (c.avatar_url) {
+        const img = document.createElement('img');
+        img.src = c.avatar_url;
+        img.alt = c.name;
+        img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;';
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = initials(c.name);
+      }
+      const dot = document.createElement('span');
+      dot.className = `wa-dot ${c.online ? 'online' : ''}`;
+      avatar.appendChild(dot);
+
+      const info = document.createElement('div');
+      info.className = 'wa-conv-info';
+
+      const top = document.createElement('div');
+      top.className = 'wa-conv-top';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'wa-conv-name';
+      nameEl.textContent = c.name;
+      const timeEl = document.createElement('span');
+      timeEl.className = 'wa-conv-time';
+      timeEl.textContent = formatTime(c.last_message_at);
+      top.append(nameEl, timeEl);
+
+      const bottom = document.createElement('div');
+      bottom.className = 'wa-conv-bottom';
+      const shopOrTyping = document.createElement('span');
+      shopOrTyping.className = 'wa-conv-email';
+      if (typingUsers.has(c.user_id)) {
+        shopOrTyping.textContent = 'typing...';
+        shopOrTyping.style.color = '#1d6ce0';
+        shopOrTyping.style.fontStyle = 'italic';
+      } else {
+        shopOrTyping.textContent = c.shop_name || '';
+      }
+
+      const rightMeta = document.createElement('div');
+      rightMeta.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
+
+      const assignPill = document.createElement('span');
+      assignPill.className = `wa-assigned-pill ${c.assigned_to ? '' : 'unassigned'}`;
+      assignPill.textContent = c.assigned_to || 'Unassigned';
+      rightMeta.appendChild(assignPill);
+
+      if (c.chat_status && c.chat_status !== 'open') {
+        const stPill = document.createElement('span');
+        stPill.className = `wa-status-pill wa-status-${c.chat_status}`;
+        stPill.textContent = c.chat_status;
+        rightMeta.appendChild(stPill);
+      }
+
+      if (c.unread_count > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'wa-unread-badge';
+        badge.textContent = String(c.unread_count);
+        rightMeta.appendChild(badge);
+      }
+
+      bottom.append(shopOrTyping, rightMeta);
+
+      info.append(top, bottom);
+      item.append(avatar, info);
+      convList.appendChild(item);
+    });
+  }
+
+  function updateActiveHeader(conv) {
+    if (!conv) return;
+    if (conv.avatar_url) {
+      activeAvatarText.innerHTML = `<img src="${conv.avatar_url}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;" />`;
+    } else {
+      activeAvatarText.textContent = initials(conv.name);
+    }
+    activeOnlineDot.className = `wa-dot ${conv.online ? 'online' : ''}`;
+    activeUserName.textContent = conv.name;
+
+    if (typingUsers.has(conv.user_id)) {
+      activeUserSub.textContent = 'typing...';
+      activeUserSub.style.color = '#1d6ce0';
+    } else if (conv.online) {
+      activeUserSub.textContent = 'Online';
+      activeUserSub.style.color = '#1daa61';
+    } else {
+      activeUserSub.textContent = 'Offline';
+      activeUserSub.style.color = 'var(--wa-muted)';
+    }
+  }
+
+  function openCustomerDetailsModal() {
+    if (!activeUserId) return;
+    const conv = conversations.find((c) => c.user_id === activeUserId);
+    if (!conv) return;
+
+    if (conv.avatar_url) {
+      cdAvatarBox.innerHTML = `<img src="${conv.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+    } else {
+      cdAvatarBox.textContent = initials(conv.name);
+    }
+
+    cdName.textContent = conv.name || '—';
+    cdOnline.textContent = conv.online ? '● Online' : 'Offline';
+    cdOnline.style.color = conv.online ? '#1daa61' : 'var(--wa-muted)';
+    const cdShopRow = document.getElementById('cdShopRow');
+    if (cdShopRow) cdShopRow.style.display = conv.shop_name ? '' : 'none';
+    cdShop.textContent = conv.shop_name || '';
+    cdPhone.innerHTML = conv.phone
+      ? `<a href="tel:${conv.phone}" style="color:var(--wa-teal);text-decoration:none;">${conv.phone}</a>`
+      : '—';
+    cdEmail.innerHTML = conv.email
+      ? `<a href="mailto:${conv.email}" style="color:var(--wa-teal);text-decoration:none;">${conv.email}</a>`
+      : '—';
+    const cdLocationRow = document.getElementById('cdLocationRow');
+    if (cdLocationRow) cdLocationRow.style.display = conv.location ? '' : 'none';
+    cdLocation.textContent = conv.location || '';
+    cdAssigned.textContent = conv.assigned_to || 'Unassigned';
+    cdStatus.textContent = conv.chat_status || 'open';
+
+    customerDetailsModal.classList.remove('wa-hidden');
+  }
+
+  function closeCustomerDetailsModal() {
+    customerDetailsModal.classList.add('wa-hidden');
+  }
+
+  function renderMessageBubble(row, msg) {
+    const isOut = msg.sender_role === 'admin' || msg.sender_role === 'bot';
+    row.className = `wa-msg-row ${isOut ? 'out' : 'in'} ${msg.sender_role === 'bot' ? 'bot' : ''}`;
+    row.innerHTML = '';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'wa-bubble';
+
+    if (msg.sender_role === 'bot') {
+      const tag = document.createElement('div');
+      tag.className = 'wa-sender-tag';
+      tag.textContent = 'Auto Greeting';
+      bubble.appendChild(tag);
+    } else if (
+      msg.sender_role === 'admin' &&
+      msg.sender_name &&
+      msg.sender_name !== 'Support Team' &&
+      !msg.deleted_for_everyone
+    ) {
+      const tag = document.createElement('div');
+      tag.className = 'wa-sender-tag';
+      tag.textContent = msg.sender_name;
+      bubble.appendChild(tag);
+    }
+
+    window.ChatMedia.renderMessageContent(bubble, msg);
+
+    const meta = document.createElement('span');
+    meta.className = 'wa-msg-meta';
+    meta.innerHTML = `${formatTime(msg.created_at)}${msg.sender_role === 'admin' && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
+
+    bubble.appendChild(meta);
+
+    if (isOut && !msg.deleted_for_everyone) {
+      bubble.style.paddingRight = '28px';
+      window.ChatMedia.attachBubbleMenu(bubble, () => {
+        if (!socket || !confirm('Delete this message for everyone?')) return;
+        socket.emit('message:delete_everyone', { messageId: msg.id }, (ack) => {
+          if (ack && !ack.ok) alert(ack.reason || 'Could not delete message');
+        });
+      });
+    }
+
+    row.appendChild(bubble);
+  }
+
+  function appendMessage(msg) {
+    if (renderedMsgIds.has(msg.id)) return;
+    renderedMsgIds.add(msg.id);
+
+    window.ChatMedia.maybeAppendDateDivider(adminMessagesList, msg.created_at);
+    const row = document.createElement('div');
+    row.dataset.msgId = msg.id;
+    renderMessageBubble(row, msg);
+    adminMessagesList.appendChild(row);
+    adminMessagesList.scrollTop = adminMessagesList.scrollHeight;
+  }
+
+  function updateDeletedMessage(msg) {
+    const row = adminMessagesList.querySelector(`[data-msg-id="${msg.id}"]`);
+    if (row) renderMessageBubble(row, msg);
+    const conv = conversations.find((c) => c.user_id === msg.user_id);
+    if (conv) {
+      loadConversations();
+    }
+  }
+
+  async function openConversation(userId) {
+    activeUserId = userId;
+    adminApp.classList.add('chat-open');
+    emptyState.classList.add('wa-hidden');
+    activeChatWrap.classList.remove('wa-hidden');
+
+    const res = await fetch(`/api/admin/conversations/${userId}/messages`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return;
+
+    const data = await res.json();
+    const conv = conversations.find((c) => c.user_id === userId);
+    if (conv) {
+      conv.unread_count = 0;
+      conv.online = data.user.online;
+      conv.phone = data.user.phone || '';
+      conv.shop_name = data.user.shop_name || '';
+      conv.location = data.user.location || '';
+      conv.avatar_url = data.user.avatar_url || '';
+      conv.assigned_to = data.user.assigned_to || '';
+      conv.chat_status = data.user.chat_status || 'open';
+      assignChatSelect.value = conv.assigned_to;
+      if (statusChatSelect) statusChatSelect.value = conv.chat_status;
+      updateActiveHeader(conv);
+    }
+
+    renderConversations();
+    adminMessagesList.innerHTML = '';
+    delete adminMessagesList.dataset.lastDateLabel;
+    renderedMsgIds = new Set();
+    data.messages.forEach(appendMessage);
+    adminMessageInput.focus();
+  }
+
+  async function loadConversations() {
+    const res = await fetch('/api/admin/conversations', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      logout();
+      return;
+    }
+    const data = await res.json();
+    conversations = data.conversations || [];
+    renderConversations();
+  }
+
+  function connectSocket() {
+    if (socket) socket.disconnect();
+    socket = io({ auth: { token } });
+
+    socket.on('admin:new_user_message', ({ user, message }) => {
+      let conv = conversations.find((c) => c.user_id === user.id);
+      if (!conv) {
+        conv = {
+          user_id: user.id,
+          email: user.email,
+          name: user.name,
+          phone: user.phone || '',
+          shop_name: user.shop_name || '',
+          assigned_to: user.assigned_to || '',
+          online: true,
+          unread_count: 0,
+        };
+        conversations.unshift(conv);
+      } else {
+        conv.phone = user.phone || conv.phone;
+        conv.shop_name = user.shop_name || conv.shop_name;
+      }
+
+      conv.last_message = message.body;
+      conv.last_sender_role = 'user';
+      conv.last_message_at = message.created_at;
+      conv.online = true;
+
+      if (activeUserId === user.id) {
+        appendMessage(message);
+        socket.emit('admin:mark_read', { userId: user.id });
+      } else {
+        conv.unread_count = (conv.unread_count || 0) + 1;
+      }
+
+      // Move updated conversation to top
+      conversations = [conv, ...conversations.filter((c) => c.user_id !== conv.user_id)];
+      renderConversations();
+
+      const preview = message.msg_type === 'request'
+        ? 'New support request'
+        : (message.body || message.file_name || 'New attachment');
+      window.ChatMedia.notifyIncoming(`${user.name}${user.shop_name ? ` (${user.shop_name})` : ''}`, preview);
+    });
+
+    socket.on('admin:message_sent', ({ userId, message }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.last_message = message.body;
+        conv.last_sender_role = 'admin';
+        conv.last_message_at = message.created_at;
+        conversations = [conv, ...conversations.filter((c) => c.user_id !== conv.user_id)];
+        renderConversations();
+      }
+      if (activeUserId === userId) {
+        appendMessage(message);
+      }
+    });
+
+    socket.on('user:presence', ({ userId, online }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.online = online;
+        renderConversations();
+        if (activeUserId === userId) {
+          updateActiveHeader(conv);
+        }
+      }
+    });
+
+    socket.on('user:typing', ({ userId, isTyping }) => {
+      if (isTyping) typingUsers.add(userId);
+      else typingUsers.delete(userId);
+      renderConversations();
+      if (activeUserId === userId) {
+        const conv = conversations.find((c) => c.user_id === userId);
+        updateActiveHeader(conv);
+      }
+    });
+
+    socket.on('messages:read_ack', ({ userId, by }) => {
+      if (by === 'user' && activeUserId === userId) {
+        document.querySelectorAll('#adminMessagesList .wa-msg-row.out .wa-ticks').forEach((el) => {
+          el.textContent = '✓✓';
+          el.classList.add('read');
+        });
+      }
+    });
+
+    socket.on('message:deleted', (msg) => {
+      updateDeletedMessage(msg);
+    });
+
+    socket.on('user:profile_updated', (updatedUser) => {
+      const conv = conversations.find((c) => c.user_id === updatedUser.id);
+      if (conv) {
+        conv.name = updatedUser.name;
+        conv.shop_name = updatedUser.shop_name;
+        conv.phone = updatedUser.phone;
+        conv.email = updatedUser.email;
+        conv.location = updatedUser.location || '';
+        conv.avatar_url = updatedUser.avatar_url || '';
+        conv.online = updatedUser.online;
+        renderConversations();
+        if (activeUserId === updatedUser.id) {
+          updateActiveHeader(conv);
+        }
+      }
+    });
+
+    socket.on('admin:conversation_deleted', ({ userId }) => {
+      removeConversationFromUI(userId);
+    });
+
+    socket.on('admin:conversation_assigned', ({ userId, assignedTo }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.assigned_to = assignedTo;
+        renderConversations();
+        if (activeUserId === userId) {
+          assignChatSelect.value = assignedTo;
+        }
+      }
+    });
+
+    socket.on('admin:team_members_updated', ({ members }) => {
+      teamMembers = members || [];
+      renderTeamSelects();
+      if (!teamMembersModal.classList.contains('wa-hidden')) {
+        renderTeamMembersModalList();
+      }
+    });
+
+    socket.on('admin:conversation_status', ({ userId, chatStatus }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.chat_status = chatStatus;
+        renderConversations();
+        if (activeUserId === userId && statusChatSelect) {
+          statusChatSelect.value = chatStatus;
+        }
+      }
+    });
+  }
+
+  function renderTeamSelects() {
+    const prevFilter = assignFilterSelect.value;
+    assignFilterSelect.innerHTML = '<option value="all">All Chats</option><option value="unassigned">Unassigned</option>';
+    teamMembers.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m.name;
+      opt.textContent = m.name;
+      assignFilterSelect.appendChild(opt);
+    });
+    if ([...assignFilterSelect.options].some((o) => o.value === prevFilter)) {
+      assignFilterSelect.value = prevFilter;
+    }
+
+    assignChatSelect.innerHTML = '<option value="">Unassigned</option>';
+    teamMembers.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m.name;
+      opt.textContent = `Assign: ${m.name}`;
+      assignChatSelect.appendChild(opt);
+    });
+
+    if (activeUserId) {
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      if (conv) assignChatSelect.value = conv.assigned_to || '';
+    }
+  }
+
+  async function loadTeamMembers() {
+    const res = await fetch('/api/admin/team-members', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    teamMembers = data.members || [];
+    renderTeamSelects();
+  }
+
+  function removeConversationFromUI(userId) {
+    conversations = conversations.filter((c) => c.user_id !== userId);
+    if (activeUserId === userId) {
+      activeUserId = null;
+      adminApp.classList.remove('chat-open');
+      activeChatWrap.classList.add('wa-hidden');
+      emptyState.classList.remove('wa-hidden');
+      adminMessagesList.innerHTML = '';
+    }
+    renderConversations();
+  }
+
+  function applyAdminIdentity(adminInfo) {
+    if (!adminInfo) return;
+    currentAdmin = adminInfo;
+    if (adminInfo.name && adminTitleText) {
+      adminTitleText.textContent = adminInfo.name;
+    }
+    if (adminRailAvatarImg) {
+      adminRailAvatarImg.src = adminInfo.avatar_url || '/images/dikshi-logo.jpg';
+    }
+  }
+
+  async function enterDashboard(savedToken, adminInfo) {
+    token = savedToken;
+    adminLoginView.classList.add('wa-hidden');
+    adminApp.classList.remove('wa-hidden');
+    applyAdminIdentity(adminInfo);
+    await loadTeamMembers();
+    await loadConversations();
+    connectSocket();
+  }
+
+  function logout() {
+    localStorage.removeItem(ADMIN_TOKEN_KEY);
+    token = null;
+    if (socket) {
+      socket.disconnect();
+      socket = null;
+    }
+    adminApp.classList.add('wa-hidden');
+    adminLoginView.classList.remove('wa-hidden');
+  }
+
+  adminLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    adminLoginError.classList.add('wa-hidden');
+    adminLoginBtn.disabled = true;
+
+    try {
+      const res = await fetch('/api/auth/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: adminEmailInput.value.trim(),
+          password: adminPasswordInput.value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        adminLoginError.textContent = data.error || 'Login failed';
+        adminLoginError.classList.remove('wa-hidden');
+        return;
+      }
+
+      localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+      await enterDashboard(data.token, data.admin);
+    } catch {
+      adminLoginError.textContent = 'Network error. Please try again.';
+      adminLoginError.classList.remove('wa-hidden');
+    } finally {
+      adminLoginBtn.disabled = false;
+    }
+  });
+
+  adminLogoutBtn.addEventListener('click', logout);
+  searchInput.addEventListener('input', renderConversations);
+  assignFilterSelect.addEventListener('change', renderConversations);
+
+  document.querySelectorAll('[data-quick-filter]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      quickFilter = chip.dataset.quickFilter || 'all';
+      document.querySelectorAll('[data-quick-filter]').forEach((b) => {
+        b.classList.toggle('active', b === chip);
+      });
+      renderConversations();
+    });
+  });
+
+  if (emptyUnreadBtn) {
+    emptyUnreadBtn.addEventListener('click', () => {
+      const chip = document.querySelector('[data-quick-filter="unread"]');
+      chip?.click();
+    });
+  }
+  if (railTeamBtn) railTeamBtn.addEventListener('click', openTeamModal);
+  if (shortcutTeamBtn) shortcutTeamBtn.addEventListener('click', openTeamModal);
+  if (shortcutProfileBtn) shortcutProfileBtn.addEventListener('click', () => adminEditProfileBtn.click());
+
+  // Shrink / Expand & Drag-to-Resize Left Chat List
+  const SIDEBAR_WIDTH_KEY = 'wa_admin_sidebar_width';
+  const savedWidth = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+  if (savedWidth >= 260 && savedWidth <= 580 && adminSidebar) {
+    adminSidebar.style.width = `${savedWidth}px`;
+  }
+
+  function setSidebarCollapsed(collapsed) {
+    if (!adminSidebar) return;
+    adminSidebar.classList.toggle('collapsed', collapsed);
+    if (sidebarResizer) sidebarResizer.classList.toggle('wa-hidden', collapsed);
+    if (railChatsBtn) railChatsBtn.classList.toggle('active', !collapsed);
+  }
+
+  if (toggleSidebarBtn) {
+    toggleSidebarBtn.addEventListener('click', () => {
+      setSidebarCollapsed(!adminSidebar.classList.contains('collapsed'));
+    });
+  }
+
+  if (railChatsBtn) {
+    railChatsBtn.addEventListener('click', () => {
+      setSidebarCollapsed(!adminSidebar.classList.contains('collapsed'));
+    });
+  }
+
+  if (sidebarResizer && adminSidebar) {
+    let isResizing = false;
+    sidebarResizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      isResizing = true;
+      adminSidebar.classList.add('resizing');
+      sidebarResizer.classList.add('active');
+      document.body.style.cursor = 'col-resize';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isResizing) return;
+      const railWidth = 58;
+      const nextWidth = Math.min(580, Math.max(260, e.clientX - railWidth));
+      adminSidebar.style.width = `${nextWidth}px`;
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (!isResizing) return;
+      isResizing = false;
+      adminSidebar.classList.remove('resizing');
+      sidebarResizer.classList.remove('active');
+      document.body.style.cursor = '';
+      const currentW = parseInt(adminSidebar.style.width, 10);
+      if (currentW >= 260 && currentW <= 580) {
+        localStorage.setItem(SIDEBAR_WIDTH_KEY, String(currentW));
+      }
+    });
+  }
+
+  assignChatSelect.addEventListener('change', async () => {
+    if (!activeUserId || !token) return;
+    const assignedTo = assignChatSelect.value;
+    try {
+      const res = await fetch(`/api/admin/conversations/${activeUserId}/assign`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ assignedTo }),
+      });
+      if (res.ok) {
+        const conv = conversations.find((c) => c.user_id === activeUserId);
+        if (conv) {
+          conv.assigned_to = assignedTo;
+          renderConversations();
+        }
+      }
+    } catch {
+      alert('Failed to assign chat');
+    }
+  });
+
+  function renderTeamMembersModalList() {
+    teamMembersList.innerHTML = '';
+    if (teamMembers.length === 0) {
+      teamMembersList.innerHTML = '<div style="font-size:13px;color:var(--wa-muted);text-align:center;padding:12px;">No members added yet.</div>';
+      return;
+    }
+
+    teamMembers.forEach((m) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;';
+
+      const nameWrap = document.createElement('div');
+      nameWrap.style.cssText = 'font-size:14px;font-weight:600;color:#0f172a;display:flex;align-items:center;gap:8px;';
+      nameWrap.textContent = m.name;
+
+      if (m.in_use) {
+        const badge = document.createElement('span');
+        badge.textContent = 'In active chat';
+        badge.style.cssText = 'font-size:11px;background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-weight:600;';
+        nameWrap.appendChild(badge);
+      }
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.textContent = 'Remove';
+      removeBtn.className = 'wa-btn';
+      removeBtn.style.cssText = m.in_use
+        ? 'padding:5px 10px;font-size:12px;background:#f1f5f9;color:#94a3b8;cursor:not-allowed;'
+        : 'padding:5px 10px;font-size:12px;background:#fee2e2;color:#b91c1c;';
+
+      removeBtn.addEventListener('click', async () => {
+        teamMembersError.classList.add('wa-hidden');
+        try {
+          const res = await fetch(`/api/admin/team-members/${m.id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            teamMembersError.textContent = data.error || 'Cannot remove member';
+            teamMembersError.classList.remove('wa-hidden');
+            return;
+          }
+          teamMembers = data.members || [];
+          renderTeamSelects();
+          renderTeamMembersModalList();
+        } catch {
+          teamMembersError.textContent = 'Network error. Please try again.';
+          teamMembersError.classList.remove('wa-hidden');
+        }
+      });
+
+      row.append(nameWrap, removeBtn);
+      teamMembersList.appendChild(row);
+    });
+  }
+
+  async function openTeamModal() {
+    teamMembersError.classList.add('wa-hidden');
+    await loadTeamMembers();
+    renderTeamMembersModalList();
+    teamMembersModal.classList.remove('wa-hidden');
+    newMemberNameInput.focus();
+  }
+
+  function closeTeamModal() {
+    teamMembersModal.classList.add('wa-hidden');
+  }
+  closeTeamModalBtn.addEventListener('click', closeTeamModal);
+  cancelTeamModalBtn.addEventListener('click', closeTeamModal);
+
+  addMemberForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    teamMembersError.classList.add('wa-hidden');
+    const name = newMemberNameInput.value.trim();
+    if (!name || !token) return;
+
+    addMemberBtn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/team-members', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        teamMembersError.textContent = data.error || 'Could not add member';
+        teamMembersError.classList.remove('wa-hidden');
+        return;
+      }
+      newMemberNameInput.value = '';
+      teamMembers = data.members || [];
+      renderTeamSelects();
+      renderTeamMembersModalList();
+    } catch {
+      teamMembersError.textContent = 'Network error. Please try again.';
+      teamMembersError.classList.remove('wa-hidden');
+    } finally {
+      addMemberBtn.disabled = false;
+    }
+  });
+  mobileBackBtn.addEventListener('click', () => {
+    adminApp.classList.remove('chat-open');
+  });
+
+  adminComposerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const body = adminMessageInput.value.trim();
+    if (!body || !activeUserId || !socket) return;
+
+    adminMessageInput.value = '';
+    socket.emit('admin:typing', { userId: activeUserId, isTyping: false });
+    socket.emit('admin:send_message', { userId: activeUserId, body }, (ack) => {
+      if (ack?.ok && ack.message) {
+        appendMessage(ack.message);
+      }
+    });
+  });
+
+  adminMessageInput.addEventListener('input', () => {
+    if (!socket || !activeUserId) return;
+    socket.emit('admin:typing', { userId: activeUserId, isTyping: true });
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+      socket?.emit('admin:typing', { userId: activeUserId, isTyping: false });
+    }, 1200);
+  });
+
+  async function uploadAndSendAdminFile(file) {
+    if (!token || !socket || !activeUserId || !file) return;
+
+    adminAttachBtn.disabled = true;
+    try {
+      const uploaded = await window.ChatMedia.uploadChatFile(file, token);
+      const caption = adminMessageInput.value.trim();
+      adminMessageInput.value = '';
+      socket.emit('admin:send_message', { userId: activeUserId, body: caption, ...uploaded }, (ack) => {
+        if (ack?.ok && ack.message) {
+          appendMessage(ack.message);
+        }
+      });
+    } catch (err) {
+      alert(err.message || 'Failed to upload file');
+    } finally {
+      adminAttachBtn.disabled = false;
+      adminFileInput.value = '';
+    }
+  }
+
+  adminAttachBtn.addEventListener('click', () => {
+    if (!activeUserId) return;
+    adminFileInput.click();
+  });
+
+  adminFileInput.addEventListener('change', () => {
+    const file = adminFileInput.files?.[0];
+    if (file) uploadAndSendAdminFile(file);
+  });
+
+  window.ChatMedia.setupVoiceRecorder({
+    recordBtn: adminRecordBtn,
+    recordingBar: adminRecordingBar,
+    timerEl: adminRecTimer,
+    cancelBtn: adminRecCancel,
+    stopSendBtn: adminRecSend,
+    onRecorded: uploadAndSendAdminFile,
+  });
+
+  window.ChatMedia.setupCameraCapture({
+    cameraBtn: adminCameraBtn,
+    onCaptured: uploadAndSendAdminFile,
+  });
+
+  let pendingAdminAvatarUrl = '';
+
+  function openAdminProfileModal() {
+    adminProfileAlert.classList.add('wa-hidden');
+    editAdminName.value = currentAdmin?.name || adminTitleText?.textContent || '';
+    editAdminEmail.value = currentAdmin?.email || adminIdentity?.textContent || '';
+    editAdminPassword.value = '';
+    pendingAdminAvatarUrl = currentAdmin?.avatar_url || '';
+    editAdminAvatarPreview.src = pendingAdminAvatarUrl || '/images/dikshi-logo.jpg';
+    adminProfileModal.classList.remove('wa-hidden');
+  }
+
+  chooseAdminAvatarBtn.addEventListener('click', () => editAdminAvatarFile.click());
+  removeAdminAvatarBtn.addEventListener('click', () => {
+    pendingAdminAvatarUrl = '';
+    editAdminAvatarPreview.src = '/images/dikshi-logo.jpg';
+    editAdminAvatarFile.value = '';
+  });
+
+  editAdminAvatarFile.addEventListener('change', async () => {
+    const file = editAdminAvatarFile.files?.[0];
+    if (!file || !token) return;
+    chooseAdminAvatarBtn.disabled = true;
+    try {
+      const uploaded = await window.ChatMedia.uploadChatFile(file, token);
+      pendingAdminAvatarUrl = uploaded.file_url;
+      editAdminAvatarPreview.src = pendingAdminAvatarUrl;
+    } catch (err) {
+      adminProfileAlert.textContent = err.message || 'Failed to upload photo';
+      adminProfileAlert.classList.remove('wa-hidden');
+    } finally {
+      chooseAdminAvatarBtn.disabled = false;
+      editAdminAvatarFile.value = '';
+    }
+  });
+
+  function closeAdminProfileModal() {
+    adminProfileModal.classList.add('wa-hidden');
+  }
+
+  adminEditProfileBtn.addEventListener('click', openAdminProfileModal);
+  closeAdminProfileBtn.addEventListener('click', closeAdminProfileModal);
+  cancelAdminProfileBtn.addEventListener('click', closeAdminProfileModal);
+
+  adminProfileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    adminProfileAlert.classList.add('wa-hidden');
+    if (!token) return;
+
+    saveAdminProfileBtn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: editAdminName.value.trim(),
+          email: editAdminEmail.value.trim(),
+          password: editAdminPassword.value,
+          avatarUrl: pendingAdminAvatarUrl,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        adminProfileAlert.textContent = data.error || 'Failed to update profile';
+        adminProfileAlert.classList.remove('wa-hidden');
+        return;
+      }
+
+      if (data.token) {
+        token = data.token;
+        localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+      }
+      applyAdminIdentity(data.admin);
+      closeAdminProfileModal();
+    } catch {
+      adminProfileAlert.textContent = 'Network error. Please try again.';
+      adminProfileAlert.classList.remove('wa-hidden');
+    } finally {
+      saveAdminProfileBtn.disabled = false;
+    }
+  });
+
+  deleteChatBtn.addEventListener('click', async () => {
+    if (!activeUserId || !token) return;
+    if (!confirm('Delete this entire customer chat and all its messages? This cannot be undone.')) {
+      return;
+    }
+
+    deleteChatBtn.disabled = true;
+    try {
+      const res = await fetch(`/api/admin/conversations/${activeUserId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || 'Failed to delete chat');
+        return;
+      }
+      removeConversationFromUI(activeUserId);
+    } catch {
+      alert('Network error. Please try again.');
+    } finally {
+      deleteChatBtn.disabled = false;
+    }
+  });
+
+  // In-chat Search & 3-Dot Menu
+  const adminInChatSearch = window.ChatMedia.setupInChatSearch({
+    searchBtn: adminChatSearchBtn,
+    searchBar: adminChatSearchBar,
+    searchInput: adminChatSearchInput,
+    countEl: adminChatSearchCount,
+    closeBtn: adminChatSearchClose,
+    messagesContainer: adminMessagesList,
+  });
+
+  adminChatMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    adminChatDropdown.classList.toggle('wa-hidden');
+  });
+
+  document.addEventListener('click', () => {
+    adminChatDropdown.classList.add('wa-hidden');
+  });
+
+  menuSearchChatBtn.addEventListener('click', () => {
+    adminChatDropdown.classList.add('wa-hidden');
+    adminInChatSearch.openSearch();
+  });
+
+  menuContactInfoBtn?.addEventListener('click', () => {
+    adminChatDropdown.classList.add('wa-hidden');
+    openCustomerDetailsModal();
+  });
+  viewContactInfoBtn?.addEventListener('click', openCustomerDetailsModal);
+  activeContactTrigger?.addEventListener('click', openCustomerDetailsModal);
+  closeCustomerDetailsBtn?.addEventListener('click', closeCustomerDetailsModal);
+  doneCustomerDetailsBtn?.addEventListener('click', closeCustomerDetailsModal);
+
+  menuExportAdminChatBtn.addEventListener('click', () => {
+    adminChatDropdown.classList.add('wa-hidden');
+    const name = (activeUserName.textContent || 'customer').replace(/\s+/g, '-').toLowerCase();
+    window.ChatMedia.exportChatTranscript(adminMessagesList, `dikshi-chat-${name}`);
+  });
+
+  menuCloseAdminChatBtn.addEventListener('click', () => {
+    adminChatDropdown.classList.add('wa-hidden');
+    activeUserId = null;
+    adminApp.classList.remove('chat-open');
+    activeChatWrap.classList.add('wa-hidden');
+    emptyState.classList.remove('wa-hidden');
+    adminInChatSearch.closeSearch();
+    renderConversations();
+  });
+
+  if (statusChatSelect) {
+    statusChatSelect.addEventListener('change', async () => {
+      if (!activeUserId || !token) return;
+      const status = statusChatSelect.value;
+      try {
+        const res = await fetch(`/api/admin/conversations/${activeUserId}/status`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ status }),
+        });
+        if (res.ok) {
+          const conv = conversations.find((c) => c.user_id === activeUserId);
+          if (conv) {
+            conv.chat_status = status;
+            renderConversations();
+          }
+        }
+      } catch {
+        alert('Failed to update status');
+      }
+    });
+  }
+
+  // Quick Replies (Canned Responses)
+  const QUICK_REPLIES = [
+    'Hello! Thank you for contacting Dikshi Technologies. How can we help you today?',
+    'Please share your UltraViewer ID and Password so our developer can connect and check.',
+    'We are checking this with our technical team and will update you shortly.',
+    'Could you please share a photo or screenshot of the screen/error?',
+    'Your issue has been resolved. Please verify on your system and let us know!',
+  ];
+
+  if (quickRepliesMenu && quickRepliesBtn) {
+    QUICK_REPLIES.forEach((text) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wa-quick-reply-item';
+      btn.textContent = text;
+      btn.addEventListener('click', () => {
+        adminMessageInput.value = text;
+        quickRepliesMenu.classList.add('wa-hidden');
+        adminMessageInput.focus();
+      });
+      quickRepliesMenu.appendChild(btn);
+    });
+
+    quickRepliesBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      quickRepliesMenu.classList.toggle('wa-hidden');
+    });
+
+    document.addEventListener('click', () => {
+      quickRepliesMenu.classList.add('wa-hidden');
+    });
+  }
+
+  // Auto-resume admin session
+  const saved = localStorage.getItem(ADMIN_TOKEN_KEY);
+  if (saved) {
+    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${saved}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => {
+        if (me?.role === 'admin') {
+          enterDashboard(saved, me.admin);
+        } else {
+          localStorage.removeItem(ADMIN_TOKEN_KEY);
+        }
+      })
+      .catch(() => localStorage.removeItem(ADMIN_TOKEN_KEY));
+  }
+})();

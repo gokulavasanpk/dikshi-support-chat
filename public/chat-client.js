@@ -1,0 +1,663 @@
+(() => {
+  const TOKEN_KEY = 'wa_support_user_token';
+  const params = new URLSearchParams(window.location.search);
+  const isEmbedded = params.get('embed') === '1';
+
+  if (isEmbedded) {
+    document.body.classList.add('embedded');
+  }
+
+  const loginView = document.getElementById('loginView');
+  const chatView = document.getElementById('chatView');
+  const emailStepForm = document.getElementById('emailStepForm');
+  const otpStepForm = document.getElementById('otpStepForm');
+  const userNameInput = document.getElementById('userName');
+  const userShopNameInput = document.getElementById('userShopName');
+  const userPhoneInput = document.getElementById('userPhone');
+  const userEmailInput = document.getElementById('userEmail');
+  const userLocationInput = document.getElementById('userLocation');
+  const otpCodeInput = document.getElementById('otpCode');
+  const loginAlert = document.getElementById('loginAlert');
+  const demoOtpAlert = document.getElementById('demoOtpAlert');
+  const requestOtpBtn = document.getElementById('requestOtpBtn');
+  const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+  const backToEmailBtn = document.getElementById('backToEmailBtn');
+  const editProfileBtn = document.getElementById('editProfileBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const userRailProfileBtn = document.getElementById('userRailProfileBtn');
+  const userRailAvatarBox = document.getElementById('userRailAvatarBox');
+  const userRailLogoutBtn = document.getElementById('userRailLogoutBtn');
+  const closeWidgetBtn = document.getElementById('closeWidgetBtn');
+  const userChatSearchBtn = document.getElementById('userChatSearchBtn');
+  const userChatSearchBar = document.getElementById('userChatSearchBar');
+  const userChatSearchInput = document.getElementById('userChatSearchInput');
+  const userChatSearchCount = document.getElementById('userChatSearchCount');
+  const userChatSearchClose = document.getElementById('userChatSearchClose');
+  const userChatMenuBtn = document.getElementById('userChatMenuBtn');
+  const userChatDropdown = document.getElementById('userChatDropdown');
+  const menuUserSearchBtn = document.getElementById('menuUserSearchBtn');
+  const menuExportUserChatBtn = document.getElementById('menuExportUserChatBtn');
+  const userProfileModal = document.getElementById('userProfileModal');
+  const userProfileForm = document.getElementById('userProfileForm');
+  const userProfileAlert = document.getElementById('userProfileAlert');
+  const editUserName = document.getElementById('editUserName');
+  const editUserShop = document.getElementById('editUserShop');
+  const editUserPhone = document.getElementById('editUserPhone');
+  const editUserEmail = document.getElementById('editUserEmail');
+  const editUserLocation = document.getElementById('editUserLocation');
+  const editUserAvatarPreviewBox = document.getElementById('editUserAvatarPreviewBox');
+  const editUserAvatarFile = document.getElementById('editUserAvatarFile');
+  const chooseUserAvatarBtn = document.getElementById('chooseUserAvatarBtn');
+  const removeUserAvatarBtn = document.getElementById('removeUserAvatarBtn');
+  const closeUserProfileBtn = document.getElementById('closeUserProfileBtn');
+  const cancelUserProfileBtn = document.getElementById('cancelUserProfileBtn');
+  const saveUserProfileBtn = document.getElementById('saveUserProfileBtn');
+
+  const messagesList = document.getElementById('messagesList');
+  const customerInfoBar = document.getElementById('customerInfoBar');
+  const composerForm = document.getElementById('composerForm');
+  const messageInput = document.getElementById('messageInput');
+  const userFileInput = document.getElementById('userFileInput');
+  const userAttachBtn = document.getElementById('userAttachBtn');
+  const userCameraBtn = document.getElementById('userCameraBtn');
+  const userRecordBtn = document.getElementById('userRecordBtn');
+  const userRecordingBar = document.getElementById('userRecordingBar');
+  const userRecTimer = document.getElementById('userRecTimer');
+  const userRecCancel = document.getElementById('userRecCancel');
+  const userRecSend = document.getElementById('userRecSend');
+  const typingBar = document.getElementById('typingBar');
+  const adminStatusDot = document.getElementById('adminStatusDot');
+  const adminStatusText = document.getElementById('adminStatusText');
+  const reqCallBtn = document.getElementById('reqCallBtn');
+  const reqDemoBtn = document.getElementById('reqDemoBtn');
+  const reqUltraBtn = document.getElementById('reqUltraBtn');
+  const quickRequestModal = document.getElementById('quickRequestModal');
+  const quickReqTitle = document.getElementById('quickReqTitle');
+  const quickReqForm = document.getElementById('quickReqForm');
+  const uvFields = document.getElementById('uvFields');
+  const uvIdInput = document.getElementById('uvIdInput');
+  const uvPassInput = document.getElementById('uvPassInput');
+  const quickReqNote = document.getElementById('quickReqNote');
+  const closeQuickReqBtn = document.getElementById('closeQuickReqBtn');
+  const cancelQuickReqBtn = document.getElementById('cancelQuickReqBtn');
+
+  if (isEmbedded) {
+    closeWidgetBtn.classList.remove('wa-hidden');
+    closeWidgetBtn.addEventListener('click', () => {
+      window.parent.postMessage({ type: 'wa-widget:close' }, '*');
+    });
+  }
+
+  let socket = null;
+  let currentUser = null;
+  let pendingEmail = '';
+  let typingTimer = null;
+  let renderedIds = new Set();
+
+  function showError(msg) {
+    loginAlert.textContent = msg;
+    loginAlert.classList.remove('wa-hidden');
+  }
+
+  function clearAlerts() {
+    loginAlert.classList.add('wa-hidden');
+    demoOtpAlert.classList.add('wa-hidden');
+  }
+
+  function formatTime(isoOrSqlite) {
+    if (!isoOrSqlite) return '';
+    const normalized = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
+    const d = new Date(normalized);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function updateAdminPresence(isOnline) {
+    if (isOnline) {
+      adminStatusDot.classList.add('online');
+      adminStatusText.textContent = 'Online • 1-on-1 support';
+    } else {
+      adminStatusDot.classList.remove('online');
+      adminStatusText.textContent = '1-on-1 private chat';
+    }
+  }
+
+  function renderTicks(status) {
+    if (status === 'read') return '<span class="wa-ticks read">✓✓</span>';
+    if (status === 'delivered') return '<span class="wa-ticks">✓✓</span>';
+    return '<span class="wa-ticks">✓</span>';
+  }
+
+  function renderMessageBubble(row, msg) {
+    const isOut = msg.sender_role === 'user';
+    row.className = `wa-msg-row ${isOut ? 'out' : 'in'} ${msg.sender_role === 'bot' ? 'bot' : ''}`;
+    row.innerHTML = '';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'wa-bubble';
+
+    if (msg.sender_role === 'bot') {
+      const tag = document.createElement('div');
+      tag.className = 'wa-sender-tag';
+      tag.textContent = 'Auto Greeting';
+      bubble.appendChild(tag);
+    }
+
+    window.ChatMedia.renderMessageContent(bubble, msg);
+
+    const meta = document.createElement('span');
+    meta.className = 'wa-msg-meta';
+    meta.innerHTML = `${formatTime(msg.created_at)}${isOut && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
+
+    bubble.appendChild(meta);
+
+    if (isOut && !msg.deleted_for_everyone) {
+      bubble.style.paddingRight = '28px';
+      window.ChatMedia.attachBubbleMenu(bubble, () => {
+        if (!socket || !confirm('Delete this message for everyone?')) return;
+        socket.emit('message:delete_everyone', { messageId: msg.id }, (ack) => {
+          if (ack && !ack.ok) alert(ack.reason || 'Could not delete message');
+        });
+      });
+    }
+
+    row.appendChild(bubble);
+  }
+
+  function appendMessage(msg) {
+    if (renderedIds.has(msg.id)) return;
+    renderedIds.add(msg.id);
+
+    window.ChatMedia.maybeAppendDateDivider(messagesList, msg.created_at);
+    const row = document.createElement('div');
+    row.dataset.msgId = msg.id;
+    renderMessageBubble(row, msg);
+    messagesList.appendChild(row);
+    messagesList.scrollTop = messagesList.scrollHeight;
+  }
+
+  function updateDeletedMessage(msg) {
+    const row = messagesList.querySelector(`[data-msg-id="${msg.id}"]`);
+    if (row) renderMessageBubble(row, msg);
+  }
+
+  function markAllOutgoingRead() {
+    document.querySelectorAll('.wa-msg-row.out .wa-ticks').forEach((el) => {
+      el.textContent = '✓✓';
+      el.classList.add('read');
+    });
+  }
+
+  function getInitials(name) {
+    const parts = String(name || 'U').trim().split(/\s+/);
+    return (parts[0]?.[0] || 'U').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
+  }
+
+  function renderAvatarBox(box, avatarUrl, name) {
+    if (!box) return;
+    if (avatarUrl) {
+      box.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+    } else {
+      box.textContent = getInitials(name);
+    }
+  }
+
+  function renderCustomerInfoBar(user) {
+    if (!user || !customerInfoBar) return;
+    currentUser = user;
+    renderAvatarBox(userRailAvatarBox, user.avatar_url, user.name);
+    customerInfoBar.innerHTML = '';
+    const items = [
+      `Name: ${user.name || '—'}`,
+      `Shop: ${user.shop_name || '—'}`,
+      `Phone: ${user.phone || '—'}`,
+      `Email: ${user.email || '—'}`,
+      ...(user.location ? [`Location: ${user.location}`] : []),
+    ];
+    items.forEach((text) => {
+      const pill = document.createElement('span');
+      pill.className = 'customer-info-pill';
+      pill.textContent = text;
+      customerInfoBar.appendChild(pill);
+    });
+    customerInfoBar.classList.remove('wa-hidden');
+  }
+
+  async function enterChat(token) {
+    loginView.classList.add('wa-hidden');
+    chatView.classList.remove('wa-hidden');
+    userChatSearchBtn.classList.remove('wa-hidden');
+    menuUserSearchBtn.classList.remove('wa-hidden');
+    menuExportUserChatBtn.classList.remove('wa-hidden');
+    editProfileBtn.classList.remove('wa-hidden');
+    logoutBtn.classList.remove('wa-hidden');
+    userRailProfileBtn?.classList.remove('wa-hidden');
+    userRailLogoutBtn?.classList.remove('wa-hidden');
+
+    const res = await fetch('/api/messages', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) {
+      localStorage.removeItem(TOKEN_KEY);
+      showLogin();
+      return;
+    }
+
+    const data = await res.json();
+    renderCustomerInfoBar(data.user);
+
+    messagesList.innerHTML = '';
+    delete messagesList.dataset.lastDateLabel;
+    renderedIds = new Set();
+    data.messages.forEach(appendMessage);
+    updateAdminPresence(data.adminOnline);
+
+    connectSocket(token);
+  }
+
+  function showLogin() {
+    if (socket) {
+      socket.disconnect();
+      socket = null;
+    }
+    currentUser = null;
+    chatView.classList.add('wa-hidden');
+    userChatSearchBtn.classList.add('wa-hidden');
+    menuUserSearchBtn.classList.add('wa-hidden');
+    menuExportUserChatBtn.classList.add('wa-hidden');
+    editProfileBtn.classList.add('wa-hidden');
+    logoutBtn.classList.add('wa-hidden');
+    userRailProfileBtn?.classList.add('wa-hidden');
+    userRailLogoutBtn?.classList.add('wa-hidden');
+    loginView.classList.remove('wa-hidden');
+  }
+
+  function connectSocket(token) {
+    if (socket) socket.disconnect();
+    socket = io({ auth: { token } });
+
+    socket.on('chat:new_message', (msg) => {
+      appendMessage(msg);
+      if (msg.sender_role !== 'user') {
+        socket.emit('user:mark_read');
+        window.ChatMedia.notifyIncoming(
+          'Dikshi Support Team',
+          msg.body || msg.file_name || 'New reply'
+        );
+        if (isEmbedded) {
+          window.parent.postMessage({ type: 'wa-widget:new_reply' }, '*');
+        }
+      }
+    });
+
+    socket.on('admin:presence', ({ online }) => {
+      updateAdminPresence(online);
+    });
+
+    socket.on('admin:typing', ({ isTyping }) => {
+      typingBar.classList.toggle('wa-hidden', !isTyping);
+      if (isTyping) {
+        messagesList.scrollTop = messagesList.scrollHeight;
+      }
+    });
+
+    socket.on('messages:read_ack', ({ by }) => {
+      if (by === 'admin') {
+        markAllOutgoingRead();
+      }
+    });
+
+    socket.on('message:deleted', (msg) => {
+      updateDeletedMessage(msg);
+    });
+
+    socket.on('user:conversation_deleted', () => {
+      localStorage.removeItem(TOKEN_KEY);
+      showLogin();
+    });
+  }
+
+  emailStepForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearAlerts();
+
+    const name = userNameInput.value.trim();
+    const shopName = userShopNameInput.value.trim();
+    const phone = userPhoneInput.value.trim();
+    const email = userEmailInput.value.trim();
+    const location = userLocationInput?.value.trim() || '';
+    requestOtpBtn.disabled = true;
+
+    try {
+      const res = await fetch('/api/auth/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, shopName, phone, email, location }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Could not sign in.');
+        return;
+      }
+
+      if (data.mode === 'instant' && data.token) {
+        localStorage.setItem(TOKEN_KEY, data.token);
+        await enterChat(data.token);
+        return;
+      }
+
+      pendingEmail = email;
+      emailStepForm.classList.add('wa-hidden');
+      otpStepForm.classList.remove('wa-hidden');
+      otpCodeInput.focus();
+
+      if (data.demoCode) {
+        demoOtpAlert.textContent = `Demo Mode (no SMTP set): Your OTP code is ${data.demoCode}`;
+        demoOtpAlert.classList.remove('wa-hidden');
+      } else {
+        demoOtpAlert.textContent = `A 6-digit code was sent to ${email}.`;
+        demoOtpAlert.classList.remove('wa-hidden');
+      }
+    } catch {
+      showError('Network error. Please try again.');
+    } finally {
+      requestOtpBtn.disabled = false;
+    }
+  });
+
+  otpStepForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearAlerts();
+    verifyOtpBtn.disabled = true;
+
+    try {
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: pendingEmail, code: otpCodeInput.value.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || 'Verification failed.');
+        return;
+      }
+
+      localStorage.setItem(TOKEN_KEY, data.token);
+      await enterChat(data.token);
+    } catch {
+      showError('Network error. Please try again.');
+    } finally {
+      verifyOtpBtn.disabled = false;
+    }
+  });
+
+  backToEmailBtn.addEventListener('click', () => {
+    clearAlerts();
+    otpStepForm.classList.add('wa-hidden');
+    emailStepForm.classList.remove('wa-hidden');
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    localStorage.removeItem(TOKEN_KEY);
+    otpStepForm.classList.add('wa-hidden');
+    emailStepForm.classList.remove('wa-hidden');
+    otpCodeInput.value = '';
+    clearAlerts();
+    showLogin();
+  });
+
+  composerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const body = messageInput.value.trim();
+    if (!body || !socket) return;
+
+    messageInput.value = '';
+    socket.emit('user:typing', { isTyping: false });
+    socket.emit('user:send_message', { body }, (ack) => {
+      if (ack?.ok && ack.message) {
+        appendMessage(ack.message);
+      }
+    });
+  });
+
+  messageInput.addEventListener('input', () => {
+    if (!socket) return;
+    socket.emit('user:typing', { isTyping: true });
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+      socket?.emit('user:typing', { isTyping: false });
+    }, 1200);
+  });
+
+  async function uploadAndSendFile(file) {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token || !socket || !file) return;
+
+    userAttachBtn.disabled = true;
+    try {
+      const uploaded = await window.ChatMedia.uploadChatFile(file, token);
+      const caption = messageInput.value.trim();
+      messageInput.value = '';
+      socket.emit('user:send_message', { body: caption, ...uploaded }, (ack) => {
+        if (ack?.ok && ack.message) {
+          appendMessage(ack.message);
+        }
+      });
+    } catch (err) {
+      alert(err.message || 'Failed to upload file');
+    } finally {
+      userAttachBtn.disabled = false;
+      userFileInput.value = '';
+    }
+  }
+
+  userAttachBtn.addEventListener('click', () => userFileInput.click());
+  userFileInput.addEventListener('change', () => {
+    const file = userFileInput.files?.[0];
+    if (file) uploadAndSendFile(file);
+  });
+
+  window.ChatMedia.setupVoiceRecorder({
+    recordBtn: userRecordBtn,
+    recordingBar: userRecordingBar,
+    timerEl: userRecTimer,
+    cancelBtn: userRecCancel,
+    stopSendBtn: userRecSend,
+    onRecorded: uploadAndSendFile,
+  });
+
+  window.ChatMedia.setupCameraCapture({
+    cameraBtn: userCameraBtn,
+    onCaptured: uploadAndSendFile,
+  });
+
+  let pendingUserAvatarUrl = '';
+
+  function openUserProfileModal() {
+    if (!currentUser) return;
+    userProfileAlert.classList.add('wa-hidden');
+    editUserName.value = currentUser.name || '';
+    editUserShop.value = currentUser.shop_name || '';
+    editUserPhone.value = currentUser.phone || '';
+    editUserEmail.value = currentUser.email || '';
+    if (editUserLocation) editUserLocation.value = currentUser.location || '';
+    pendingUserAvatarUrl = currentUser.avatar_url || '';
+    renderAvatarBox(editUserAvatarPreviewBox, pendingUserAvatarUrl, currentUser.name);
+    userProfileModal.classList.remove('wa-hidden');
+  }
+
+  chooseUserAvatarBtn.addEventListener('click', () => editUserAvatarFile.click());
+  removeUserAvatarBtn.addEventListener('click', () => {
+    pendingUserAvatarUrl = '';
+    renderAvatarBox(editUserAvatarPreviewBox, '', currentUser?.name);
+    editUserAvatarFile.value = '';
+  });
+
+  editUserAvatarFile.addEventListener('change', async () => {
+    const file = editUserAvatarFile.files?.[0];
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!file || !token) return;
+    chooseUserAvatarBtn.disabled = true;
+    try {
+      const uploaded = await window.ChatMedia.uploadChatFile(file, token);
+      pendingUserAvatarUrl = uploaded.file_url;
+      renderAvatarBox(editUserAvatarPreviewBox, pendingUserAvatarUrl, currentUser?.name);
+    } catch (err) {
+      userProfileAlert.textContent = err.message || 'Failed to upload photo';
+      userProfileAlert.classList.remove('wa-hidden');
+    } finally {
+      chooseUserAvatarBtn.disabled = false;
+      editUserAvatarFile.value = '';
+    }
+  });
+
+  function closeUserProfileModal() {
+    userProfileModal.classList.add('wa-hidden');
+  }
+
+  editProfileBtn.addEventListener('click', openUserProfileModal);
+  userRailProfileBtn?.addEventListener('click', openUserProfileModal);
+  userRailLogoutBtn?.addEventListener('click', () => logoutBtn.click());
+  closeUserProfileBtn.addEventListener('click', closeUserProfileModal);
+  cancelUserProfileBtn.addEventListener('click', closeUserProfileModal);
+
+  userProfileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    userProfileAlert.classList.add('wa-hidden');
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return;
+
+    saveUserProfileBtn.disabled = true;
+    try {
+      const res = await fetch('/api/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: editUserName.value.trim(),
+          shopName: editUserShop.value.trim(),
+          phone: editUserPhone.value.trim(),
+          email: editUserEmail.value.trim(),
+          location: editUserLocation?.value.trim() || '',
+          avatarUrl: pendingUserAvatarUrl,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        userProfileAlert.textContent = data.error || 'Failed to update profile';
+        userProfileAlert.classList.remove('wa-hidden');
+        return;
+      }
+
+      if (data.token) {
+        localStorage.setItem(TOKEN_KEY, data.token);
+      }
+      renderCustomerInfoBar(data.user);
+      closeUserProfileModal();
+    } catch {
+      userProfileAlert.textContent = 'Network error. Please try again.';
+      userProfileAlert.classList.remove('wa-hidden');
+    } finally {
+      saveUserProfileBtn.disabled = false;
+    }
+  });
+
+  // Quick Request Modal (Call / Demo / UltraViewer)
+  let activeQuickReqKind = 'call';
+
+  function openQuickRequestModal(kind) {
+    activeQuickReqKind = kind;
+    const titles = {
+      call: '📞 Request a Support Call',
+      demo: '🖥️ Request a Product Demo',
+      ultraviewer: '🔗 Request UltraViewer Connect',
+    };
+    quickReqTitle.textContent = titles[kind] || 'Support Request';
+    uvFields.classList.toggle('wa-hidden', kind !== 'ultraviewer');
+    uvIdInput.required = kind === 'ultraviewer';
+    uvIdInput.value = '';
+    uvPassInput.value = '';
+    quickReqNote.value = '';
+    quickRequestModal.classList.remove('wa-hidden');
+    if (kind === 'ultraviewer') uvIdInput.focus();
+    else quickReqNote.focus();
+  }
+
+  function closeQuickRequestModal() {
+    quickRequestModal.classList.add('wa-hidden');
+  }
+
+  reqCallBtn.addEventListener('click', () => openQuickRequestModal('call'));
+  reqDemoBtn.addEventListener('click', () => openQuickRequestModal('demo'));
+  reqUltraBtn.addEventListener('click', () => openQuickRequestModal('ultraviewer'));
+  closeQuickReqBtn.addEventListener('click', closeQuickRequestModal);
+  cancelQuickReqBtn.addEventListener('click', closeQuickRequestModal);
+
+  quickReqForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!socket) return;
+
+    const payloadObj = {
+      kind: activeQuickReqKind,
+      name: currentUser?.name || '',
+      shop: currentUser?.shop_name || '',
+      phone: currentUser?.phone || '',
+      uvId: activeQuickReqKind === 'ultraviewer' ? uvIdInput.value.trim() : '',
+      uvPass: activeQuickReqKind === 'ultraviewer' ? uvPassInput.value.trim() : '',
+      note: quickReqNote.value.trim(),
+    };
+
+    socket.emit(
+      'user:send_message',
+      {
+        body: JSON.stringify(payloadObj),
+        msg_type: 'request',
+        file_name: activeQuickReqKind,
+      },
+      (ack) => {
+        if (ack?.ok && ack.message) {
+          appendMessage(ack.message);
+          closeQuickRequestModal();
+        }
+      }
+    );
+  });
+
+  // In-chat Search & 3-Dot Menu
+  const userInChatSearch = window.ChatMedia.setupInChatSearch({
+    searchBtn: userChatSearchBtn,
+    searchBar: userChatSearchBar,
+    searchInput: userChatSearchInput,
+    countEl: userChatSearchCount,
+    closeBtn: userChatSearchClose,
+    messagesContainer: messagesList,
+  });
+
+  userChatMenuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    userChatDropdown.classList.toggle('wa-hidden');
+  });
+
+  document.addEventListener('click', () => {
+    userChatDropdown.classList.add('wa-hidden');
+  });
+
+  menuUserSearchBtn.addEventListener('click', () => {
+    userChatDropdown.classList.add('wa-hidden');
+    userInChatSearch.openSearch();
+  });
+
+  menuExportUserChatBtn.addEventListener('click', () => {
+    userChatDropdown.classList.add('wa-hidden');
+    window.ChatMedia.exportChatTranscript(messagesList, 'dikshi-support-chat');
+  });
+
+  // Auto-resume session if token exists
+  const savedToken = localStorage.getItem(TOKEN_KEY);
+  if (savedToken) {
+    enterChat(savedToken);
+  }
+})();

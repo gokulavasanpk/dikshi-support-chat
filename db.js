@@ -1,0 +1,651 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const DATABASE_URL = String(process.env.DATABASE_URL || '').trim();
+const isPg = Boolean(DATABASE_URL);
+
+let sqliteDb = null;
+let pgPool = null;
+
+if (isPg) {
+  const { Pool } = require('pg');
+  const isLocalPg = DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1');
+  pgPool = new Pool({
+    connectionString: DATABASE_URL,
+    ssl: isLocalPg ? false : { rejectUnauthorized: false },
+  });
+} else {
+  const { DatabaseSync } = require('node:sqlite');
+  const dataDir = path.join(__dirname, 'data');
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+  const dbPath = path.join(dataDir, 'chat.db');
+  sqliteDb = new DatabaseSync(dbPath);
+}
+
+function toPgSql(sql) {
+  let idx = 0;
+  return sql.replace(/\?/g, () => `$${++idx}`);
+}
+
+async function queryAll(sql, params = []) {
+  if (isPg) {
+    const res = await pgPool.query(toPgSql(sql), params);
+    return res.rows;
+  }
+  return sqliteDb.prepare(sql).all(...params);
+}
+
+async function queryOne(sql, params = []) {
+  if (isPg) {
+    const res = await pgPool.query(toPgSql(sql), params);
+    return res.rows[0] || undefined;
+  }
+  return sqliteDb.prepare(sql).get(...params);
+}
+
+async function execute(sql, params = []) {
+  if (isPg) {
+    const res = await pgPool.query(toPgSql(sql), params);
+    return {
+      changes: res.rowCount || 0,
+      lastInsertRowid: res.rows?.[0]?.id,
+    };
+  }
+  const info = sqliteDb.prepare(sql).run(...params);
+  return {
+    changes: info.changes || 0,
+    lastInsertRowid: info.lastInsertRowid,
+  };
+}
+
+function ensureSqliteColumn(table, column, definition) {
+  const cols = sqliteDb.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((c) => c.name === column)) {
+    sqliteDb.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+let initPromise = null;
+
+async function initDb() {
+  if (initPromise) return initPromise;
+  initPromise = (async () => {
+    if (isPg) {
+      await pgPool.query(`
+        CREATE TABLE IF NOT EXISTS users (
+          id SERIAL PRIMARY KEY,
+          email TEXT UNIQUE NOT NULL,
+          name TEXT NOT NULL,
+          phone TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          assigned_to TEXT NOT NULL DEFAULT '',
+          avatar_url TEXT NOT NULL DEFAULT '',
+          location TEXT NOT NULL DEFAULT '',
+          chat_status TEXT NOT NULL DEFAULT 'open',
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),
+          last_seen TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
+
+        CREATE TABLE IF NOT EXISTS otp_codes (
+          email TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          phone TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          location TEXT NOT NULL DEFAULT '',
+          code TEXT NOT NULL,
+          expires_at BIGINT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS messages (
+          id SERIAL PRIMARY KEY,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          sender_role TEXT NOT NULL CHECK (sender_role IN ('user', 'admin', 'bot')),
+          sender_name TEXT NOT NULL DEFAULT '',
+          body TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'delivered', 'read')),
+          msg_type TEXT NOT NULL DEFAULT 'text',
+          file_url TEXT NOT NULL DEFAULT '',
+          file_name TEXT NOT NULL DEFAULT '',
+          file_mime TEXT NOT NULL DEFAULT '',
+          deleted_for_everyone INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
+
+        CREATE TABLE IF NOT EXISTS admin_profile (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          email TEXT NOT NULL,
+          password TEXT NOT NULL,
+          name TEXT NOT NULL,
+          avatar_url TEXT NOT NULL DEFAULT ''
+        );
+
+        CREATE TABLE IF NOT EXISTS team_members (
+          id SERIAL PRIMARY KEY,
+          name TEXT UNIQUE NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
+      `);
+    } else {
+      sqliteDb.exec(`
+        PRAGMA journal_mode = WAL;
+        PRAGMA foreign_keys = ON;
+
+        CREATE TABLE IF NOT EXISTS users (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          email TEXT UNIQUE NOT NULL,
+          name TEXT NOT NULL,
+          phone TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          last_seen TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE TABLE IF NOT EXISTS otp_codes (
+          email TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          phone TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          code TEXT NOT NULL,
+          expires_at INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS messages (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          sender_role TEXT NOT NULL CHECK (sender_role IN ('user', 'admin', 'bot')),
+          body TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'delivered', 'read')),
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS admin_profile (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          email TEXT NOT NULL,
+          password TEXT NOT NULL,
+          name TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS team_members (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT UNIQUE NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
+      `);
+
+      const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
+      if (row && row.sql && row.sql.includes('BETWEEN 1 AND 5')) {
+        sqliteDb.exec(`
+          CREATE TABLE team_members_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT UNIQUE NOT NULL
+          );
+          INSERT OR IGNORE INTO team_members_new (name) SELECT name FROM team_members ORDER BY id ASC;
+          DROP TABLE team_members;
+          ALTER TABLE team_members_new RENAME TO team_members;
+        `);
+      }
+
+      ensureSqliteColumn('users', 'phone', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'shop_name', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'assigned_to', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'location', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'chat_status', "TEXT NOT NULL DEFAULT 'open'");
+      ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('otp_codes', 'location', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('messages', 'msg_type', "TEXT NOT NULL DEFAULT 'text'");
+      ensureSqliteColumn('messages', 'file_url', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('messages', 'file_name', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('messages', 'file_mime', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('messages', 'deleted_for_everyone', 'INTEGER NOT NULL DEFAULT 0');
+      ensureSqliteColumn('messages', 'sender_name', "TEXT NOT NULL DEFAULT ''");
+    }
+
+    const countRow = await queryOne('SELECT COUNT(*) AS c FROM team_members');
+    if (Number(countRow?.c || 0) === 0) {
+      for (let i = 1; i <= 5; i += 1) {
+        if (isPg) {
+          await execute('INSERT INTO team_members (name) VALUES (?) ON CONFLICT (name) DO NOTHING', [`Member ${i}`]);
+        } else {
+          await execute('INSERT OR IGNORE INTO team_members (name) VALUES (?)', [`Member ${i}`]);
+        }
+      }
+    }
+  })();
+
+  return initPromise;
+}
+
+function nowUtcSql() {
+  return isPg
+    ? "TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')"
+    : "datetime('now')";
+}
+
+function normalizeEmail(email) {
+  return String(email || '').trim().toLowerCase();
+}
+
+async function upsertUser(email, name, phone = '', shopName = '', location = '') {
+  await initDb();
+  const cleanEmail = normalizeEmail(email);
+  const cleanName = String(name || '').trim() || cleanEmail.split('@')[0];
+  const cleanPhone = String(phone || '').trim();
+  const cleanShop = String(shopName || '').trim();
+  const cleanLocation = String(location || '').trim();
+
+  const existing = await queryOne('SELECT * FROM users WHERE email = ?', [cleanEmail]);
+  if (existing) {
+    await execute(
+      `
+      UPDATE users
+      SET name = ?,
+          phone = COALESCE(NULLIF(?, ''), phone),
+          shop_name = COALESCE(NULLIF(?, ''), shop_name),
+          location = COALESCE(NULLIF(?, ''), location),
+          last_seen = ${nowUtcSql()}
+      WHERE id = ?
+      `,
+      [cleanName, cleanPhone, cleanShop, cleanLocation, existing.id]
+    );
+    return queryOne('SELECT * FROM users WHERE id = ?', [existing.id]);
+  }
+
+  const insertSql = isPg
+    ? 'INSERT INTO users (email, name, phone, shop_name, location) VALUES (?, ?, ?, ?, ?) RETURNING id'
+    : 'INSERT INTO users (email, name, phone, shop_name, location) VALUES (?, ?, ?, ?, ?)';
+  const result = await execute(insertSql, [cleanEmail, cleanName, cleanPhone, cleanShop, cleanLocation]);
+  return queryOne('SELECT * FROM users WHERE id = ?', [result.lastInsertRowid]);
+}
+
+async function updateUserLastSeen(userId) {
+  await initDb();
+  await execute(`UPDATE users SET last_seen = ${nowUtcSql()} WHERE id = ?`, [userId]);
+}
+
+async function getUserById(userId) {
+  await initDb();
+  return queryOne('SELECT * FROM users WHERE id = ?', [userId]);
+}
+
+async function getUserByEmail(email) {
+  await initDb();
+  return queryOne('SELECT * FROM users WHERE email = ?', [normalizeEmail(email)]);
+}
+
+async function saveOtp(email, name, phone, shopName, code, ttlMs = 10 * 60 * 1000, location = '') {
+  await initDb();
+  const cleanEmail = normalizeEmail(email);
+  const cleanName = String(name || '').trim() || cleanEmail.split('@')[0];
+  const cleanPhone = String(phone || '').trim();
+  const cleanShop = String(shopName || '').trim();
+  const cleanLocation = String(location || '').trim();
+  const expiresAt = Date.now() + ttlMs;
+
+  await execute(
+    `
+    INSERT INTO otp_codes (email, name, phone, shop_name, location, code, expires_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(email) DO UPDATE SET
+      name = excluded.name,
+      phone = excluded.phone,
+      shop_name = excluded.shop_name,
+      location = excluded.location,
+      code = excluded.code,
+      expires_at = excluded.expires_at
+    `,
+    [cleanEmail, cleanName, cleanPhone, cleanShop, cleanLocation, String(code), expiresAt]
+  );
+}
+
+async function verifyOtp(email, code) {
+  await initDb();
+  const cleanEmail = normalizeEmail(email);
+  const row = await queryOne('SELECT * FROM otp_codes WHERE email = ?', [cleanEmail]);
+  if (!row) return { ok: false, reason: 'No OTP requested for this email.' };
+  if (Date.now() > Number(row.expires_at)) {
+    await execute('DELETE FROM otp_codes WHERE email = ?', [cleanEmail]);
+    return { ok: false, reason: 'OTP has expired. Please request a new code.' };
+  }
+  if (row.code !== String(code).trim()) {
+    return { ok: false, reason: 'Invalid verification code.' };
+  }
+
+  await execute('DELETE FROM otp_codes WHERE email = ?', [cleanEmail]);
+  const user = await upsertUser(cleanEmail, row.name, row.phone, row.shop_name, row.location || '');
+  return { ok: true, user };
+}
+
+async function addMessage(userId, senderRole, body, status = 'sent', attachment = null, senderName = '') {
+  await initDb();
+  const cleanBody = String(body || '').trim();
+  const msgType = attachment?.msg_type || 'text';
+  const fileUrl = String(attachment?.file_url || '');
+  const fileName = String(attachment?.file_name || '');
+  const fileMime = String(attachment?.file_mime || '');
+  const cleanSenderName = String(senderName || '').trim();
+
+  if (!cleanBody && !fileUrl) {
+    throw new Error('Message body or attachment is required');
+  }
+
+  const insertSql = isPg
+    ? `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+    : `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+  const info = await execute(insertSql, [
+    userId,
+    senderRole,
+    cleanSenderName,
+    cleanBody,
+    status,
+    msgType,
+    fileUrl,
+    fileName,
+    fileMime,
+  ]);
+
+  return queryOne('SELECT * FROM messages WHERE id = ?', [info.lastInsertRowid]);
+}
+
+async function getMessagesForUser(userId) {
+  await initDb();
+  return queryAll(
+    `
+    SELECT id, user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, deleted_for_everyone, created_at
+    FROM messages
+    WHERE user_id = ?
+    ORDER BY id ASC
+    `,
+    [userId]
+  );
+}
+
+async function deleteMessageForEveryone(messageId, requesterRole, requesterUserId = null) {
+  await initDb();
+  const msg = await queryOne('SELECT * FROM messages WHERE id = ?', [Number(messageId)]);
+  if (!msg) return { ok: false, reason: 'Message not found' };
+
+  if (requesterRole === 'user') {
+    if (Number(msg.user_id) !== Number(requesterUserId) || msg.sender_role !== 'user') {
+      return { ok: false, reason: 'You can only delete your own messages' };
+    }
+  } else if (requesterRole === 'admin') {
+    if (msg.sender_role !== 'admin' && msg.sender_role !== 'bot') {
+      return { ok: false, reason: 'Support team can only delete support messages' };
+    }
+  } else {
+    return { ok: false, reason: 'Unauthorized' };
+  }
+
+  await execute(
+    `
+    UPDATE messages
+    SET deleted_for_everyone = 1,
+        body = 'This message was deleted',
+        msg_type = 'text',
+        file_url = '',
+        file_name = '',
+        file_mime = ''
+    WHERE id = ?
+    `,
+    [msg.id]
+  );
+
+  const updated = await queryOne('SELECT * FROM messages WHERE id = ?', [msg.id]);
+  return { ok: true, message: updated, oldFileUrl: msg.file_url };
+}
+
+async function markMessagesRead(userId, readerRole) {
+  await initDb();
+  if (readerRole === 'admin') {
+    const res = await execute(
+      `
+      UPDATE messages
+      SET status = 'read'
+      WHERE user_id = ? AND sender_role = 'user' AND status != 'read'
+      `,
+      [userId]
+    );
+    return res.changes;
+  }
+
+  const res = await execute(
+    `
+    UPDATE messages
+    SET status = 'read'
+    WHERE user_id = ? AND sender_role IN ('admin', 'bot') AND status != 'read'
+    `,
+    [userId]
+  );
+  return res.changes;
+}
+
+async function getConversationsForAdmin() {
+  await initDb();
+  const rows = await queryAll(`
+    SELECT
+      u.id AS user_id,
+      u.email,
+      u.name,
+      u.phone,
+      u.shop_name,
+      u.assigned_to,
+      u.avatar_url,
+      u.location,
+      u.chat_status,
+      u.last_seen,
+      u.created_at,
+      m.body AS last_message,
+      m.msg_type AS last_msg_type,
+      m.file_name AS last_file_name,
+      m.deleted_for_everyone AS last_deleted,
+      m.sender_role AS last_sender_role,
+      m.created_at AS last_message_at,
+      (
+        SELECT COUNT(*)
+        FROM messages um
+        WHERE um.user_id = u.id AND um.sender_role = 'user' AND um.status != 'read'
+      ) AS unread_count
+    FROM users u
+    LEFT JOIN messages m ON m.id = (
+      SELECT id FROM messages WHERE user_id = u.id ORDER BY id DESC LIMIT 1
+    )
+    ORDER BY COALESCE(m.id, 0) DESC, u.id DESC
+  `);
+  return rows.map((r) => ({ ...r, unread_count: Number(r.unread_count || 0) }));
+}
+
+async function ensureAdminProfile(email, password, name) {
+  await initDb();
+  const existing = await queryOne('SELECT * FROM admin_profile WHERE id = 1');
+  if (!existing) {
+    await execute('INSERT INTO admin_profile (id, email, password, name) VALUES (1, ?, ?, ?)', [
+      normalizeEmail(email),
+      String(password),
+      String(name || 'Support Team'),
+    ]);
+  }
+  return queryOne('SELECT * FROM admin_profile WHERE id = 1');
+}
+
+async function getAdminProfile() {
+  await initDb();
+  return queryOne('SELECT * FROM admin_profile WHERE id = 1');
+}
+
+async function updateAdminProfile({ name, email, password, avatarUrl }) {
+  await initDb();
+  const current = await getAdminProfile();
+  if (!current) return null;
+
+  const cleanName = String(name || '').trim() || current.name;
+  const cleanEmail = email ? normalizeEmail(email) : current.email;
+  const cleanPassword = password ? String(password) : current.password;
+  const cleanAvatar = avatarUrl !== undefined ? String(avatarUrl || '').trim() : (current.avatar_url || '');
+
+  await execute('UPDATE admin_profile SET name = ?, email = ?, password = ?, avatar_url = ? WHERE id = 1', [
+    cleanName,
+    cleanEmail,
+    cleanPassword,
+    cleanAvatar,
+  ]);
+
+  const updated = await getAdminProfile();
+  return { email: updated.email, name: updated.name, avatar_url: updated.avatar_url || '', role: 'admin' };
+}
+
+async function updateUserProfile(userId, { name, shopName, phone, email, avatarUrl, location }) {
+  await initDb();
+  const current = await getUserById(userId);
+  if (!current) return { ok: false, reason: 'User not found' };
+
+  const cleanName = String(name || '').trim();
+  const cleanShop = String(shopName || '').trim();
+  const cleanPhone = String(phone || '').trim();
+  const cleanEmail = normalizeEmail(email);
+  const cleanAvatar = avatarUrl !== undefined ? String(avatarUrl || '').trim() : (current.avatar_url || '');
+  const cleanLocation = location !== undefined ? String(location || '').trim() : (current.location || '');
+
+  if (!cleanName || !cleanShop || !cleanPhone || !cleanEmail) {
+    return { ok: false, reason: 'Name, Shop Name, Phone Number, and Email are all required.' };
+  }
+
+  if (cleanEmail !== current.email) {
+    const conflict = await getUserByEmail(cleanEmail);
+    if (conflict && Number(conflict.id) !== Number(current.id)) {
+      return { ok: false, reason: 'That email is already used by another account.' };
+    }
+  }
+
+  await execute(
+    `
+    UPDATE users
+    SET name = ?, shop_name = ?, phone = ?, email = ?, avatar_url = ?, location = ?, last_seen = ${nowUtcSql()}
+    WHERE id = ?
+    `,
+    [cleanName, cleanShop, cleanPhone, cleanEmail, cleanAvatar, cleanLocation, current.id]
+  );
+
+  return { ok: true, user: await getUserById(current.id) };
+}
+
+async function isMemberInUse(memberName) {
+  await initDb();
+  const assignedCount = await queryOne('SELECT COUNT(*) AS c FROM users WHERE assigned_to = ?', [memberName]);
+  const chattedCount = await queryOne(
+    "SELECT COUNT(*) AS c FROM messages WHERE sender_role = 'admin' AND sender_name = ?",
+    [memberName]
+  );
+  return Number(assignedCount?.c || 0) > 0 || Number(chattedCount?.c || 0) > 0;
+}
+
+async function getTeamMembers() {
+  await initDb();
+  const rows = await queryAll('SELECT id, name FROM team_members ORDER BY id ASC');
+  return Promise.all(rows.map(async (m) => ({ ...m, in_use: await isMemberInUse(m.name) })));
+}
+
+async function addTeamMember(name) {
+  await initDb();
+  const cleanName = String(name || '').trim();
+  if (!cleanName) return { ok: false, reason: 'Member name is required.' };
+  const exists = await queryOne('SELECT id FROM team_members WHERE LOWER(name) = LOWER(?)', [cleanName]);
+  if (exists) return { ok: false, reason: 'A member with this name already exists.' };
+
+  await execute('INSERT INTO team_members (name) VALUES (?)', [cleanName]);
+  return { ok: true, members: await getTeamMembers() };
+}
+
+async function removeTeamMember(memberId) {
+  await initDb();
+  const member = await queryOne('SELECT id, name FROM team_members WHERE id = ?', [Number(memberId)]);
+  if (!member) return { ok: false, reason: 'Member not found.' };
+
+  if (await isMemberInUse(member.name)) {
+    return {
+      ok: false,
+      reason: `Cannot remove "${member.name}" because they are assigned to or have chatted in an active conversation. Delete that chat first.`,
+    };
+  }
+
+  await execute('DELETE FROM team_members WHERE id = ?', [member.id]);
+  return { ok: true, members: await getTeamMembers() };
+}
+
+async function assignConversation(userId, assignedTo) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) {
+    return { ok: false, reason: 'Conversation not found' };
+  }
+  const cleanMember = String(assignedTo || '').trim();
+  await execute('UPDATE users SET assigned_to = ? WHERE id = ?', [cleanMember, id]);
+  return { ok: true, userId: id, assignedTo: cleanMember };
+}
+
+async function updateConversationStatus(userId, status) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) {
+    return { ok: false, reason: 'Conversation not found' };
+  }
+  const allowed = new Set(['open', 'pending', 'resolved']);
+  const cleanStatus = allowed.has(status) ? status : 'open';
+  await execute('UPDATE users SET chat_status = ? WHERE id = ?', [cleanStatus, id]);
+  return { ok: true, userId: id, chatStatus: cleanStatus };
+}
+
+async function deleteConversationForAdmin(userId) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) {
+    return { ok: false, reason: 'Conversation not found' };
+  }
+
+  const files = (
+    await queryAll("SELECT file_url FROM messages WHERE user_id = ? AND file_url != ''", [id])
+  ).map((r) => r.file_url);
+
+  await execute('DELETE FROM messages WHERE user_id = ?', [id]);
+  await execute('DELETE FROM users WHERE id = ?', [id]);
+  return { ok: true, fileUrls: files };
+}
+
+module.exports = {
+  isPg,
+  initDb,
+  upsertUser,
+  updateUserLastSeen,
+  getUserById,
+  getUserByEmail,
+  updateUserProfile,
+  ensureAdminProfile,
+  getAdminProfile,
+  updateAdminProfile,
+  saveOtp,
+  verifyOtp,
+  addMessage,
+  getMessagesForUser,
+  deleteMessageForEveryone,
+  deleteConversationForAdmin,
+  getTeamMembers,
+  addTeamMember,
+  removeTeamMember,
+  assignConversation,
+  updateConversationStatus,
+  markMessagesRead,
+  getConversationsForAdmin,
+};
