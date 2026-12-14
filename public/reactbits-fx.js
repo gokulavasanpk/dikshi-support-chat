@@ -72,6 +72,7 @@
   const THEME_KEY = 'wa_theme';
   const FONT_KEY = 'wa_font_size';
   const SOUND_KEY = 'wa_sound';
+  const VOLUME_KEY = 'wa_sound_volume';
   const TIME_FORMAT_KEY = 'wa_time_format';
 
   const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
@@ -137,9 +138,22 @@
     });
   }
 
+  function applySoundVolume(val) {
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(val))));
+    localStorage.setItem(VOLUME_KEY, String(clamped));
+    document.querySelectorAll('[data-volume-slider]').forEach((el) => {
+      el.value = String(clamped);
+    });
+    document.querySelectorAll('[data-volume-label]').forEach((el) => {
+      el.textContent = `${clamped}%`;
+    });
+  }
+
   applyTheme(localStorage.getItem(THEME_KEY) || 'light');
   applyFontSize(localStorage.getItem(FONT_KEY) || 14);
   applySoundPref(localStorage.getItem(SOUND_KEY) || 'on');
+  const savedVol = localStorage.getItem(VOLUME_KEY);
+  applySoundVolume(savedVol === null ? 85 : savedVol);
   applyTimeFormat(localStorage.getItem(TIME_FORMAT_KEY) || '12h');
 
   document.addEventListener('click', (e) => {
@@ -174,6 +188,23 @@
     } else if (e.target.closest('[data-font-inc]')) {
       const cur = Number(localStorage.getItem(FONT_KEY) || 14);
       applyFontSize(cur + 1);
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const slider = e.target.closest('[data-volume-slider]');
+    if (slider) {
+      applySoundVolume(slider.value);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const slider = e.target.closest('[data-volume-slider]');
+    if (slider) {
+      applySoundVolume(slider.value);
+      if (window.ChatMedia?.playNotificationChime) {
+        window.ChatMedia.playNotificationChime();
+      }
     }
   });
 })();

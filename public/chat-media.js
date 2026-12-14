@@ -483,6 +483,10 @@ window.ChatMedia = (() => {
 
   function playNotificationChime() {
     if (localStorage.getItem('wa_sound') === 'off') return;
+    const rawVol = localStorage.getItem('wa_sound_volume');
+    const volPct = rawVol === null ? 85 : Math.max(0, Math.min(100, Number(rawVol)));
+    if (volPct <= 0) return;
+    const peakGain = Math.max(0.02, (volPct / 100) * 0.65);
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
@@ -490,18 +494,18 @@ window.ChatMedia = (() => {
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
       const now = audioCtx.currentTime;
-      [660, 880].forEach((freq, idx) => {
+      [784, 988, 1175].forEach((freq, idx) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.08 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.16);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(peakGain, now + idx * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.24);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.08);
-        osc.stop(now + idx * 0.08 + 0.17);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.25);
       });
     } catch {
       // Ignore audio errors if autoplay policy blocks
@@ -535,6 +539,7 @@ window.ChatMedia = (() => {
     maybeAppendDateDivider,
     setupInChatSearch,
     exportChatTranscript,
+    playNotificationChime,
     notifyIncoming,
   };
 })();
