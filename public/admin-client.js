@@ -29,10 +29,9 @@
   const saveAdminProfileBtn = document.getElementById('saveAdminProfileBtn');
   const searchInput = document.getElementById('searchInput');
   const assignFilterSelect = document.getElementById('assignFilterSelect');
+  const statusFilterSelect = document.getElementById('statusFilterSelect');
   const allFilterChip = document.getElementById('allFilterChip');
   const unreadFilterChip = document.getElementById('unreadFilterChip');
-  const unassignedFilterChip = document.getElementById('unassignedFilterChip');
-  const resolvedFilterChip = document.getElementById('resolvedFilterChip');
   const statusChatSelect = document.getElementById('statusChatSelect');
   const quickRepliesBtn = document.getElementById('quickRepliesBtn');
   const quickRepliesMenu = document.getElementById('quickRepliesMenu');
@@ -158,11 +157,14 @@
 
     const q = searchInput.value.trim().toLowerCase();
     const filterAssignee = assignFilterSelect ? assignFilterSelect.value : 'all';
+    const filterStatus = statusFilterSelect ? statusFilterSelect.value : 'all';
 
     const filtered = conversations.filter((c) => {
       if (quickFilter === 'unread' && !(c.unread_count > 0)) return false;
-      if (quickFilter === 'unassigned' && c.assigned_to) return false;
-      if (quickFilter === 'resolved' && c.chat_status !== 'resolved') return false;
+      if (filterStatus === 'unassigned' && c.assigned_to) return false;
+      if (filterStatus === 'open' && (c.chat_status || 'open') !== 'open') return false;
+      if (filterStatus === 'pending' && c.chat_status !== 'pending') return false;
+      if (filterStatus === 'resolved' && c.chat_status !== 'resolved') return false;
       if (filterAssignee === 'unassigned' && c.assigned_to) return false;
       if (filterAssignee !== 'all' && filterAssignee !== 'unassigned' && c.assigned_to !== filterAssignee) {
         return false;
@@ -694,6 +696,7 @@
   adminLogoutBtn.addEventListener('click', logout);
   searchInput.addEventListener('input', renderConversations);
   assignFilterSelect.addEventListener('change', renderConversations);
+  if (statusFilterSelect) statusFilterSelect.addEventListener('change', renderConversations);
 
   document.querySelectorAll('[data-quick-filter]').forEach((chip) => {
     chip.addEventListener('click', () => {

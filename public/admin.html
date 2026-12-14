@@ -780,8 +780,13 @@
         <div class="wa-filter-chips">
           <button id="allFilterChip" type="button" class="wa-chip active" data-quick-filter="all">All</button>
           <button id="unreadFilterChip" type="button" class="wa-chip" data-quick-filter="unread">Unread</button>
-          <button id="unassignedFilterChip" type="button" class="wa-chip" data-quick-filter="unassigned">Unassigned</button>
-          <button id="resolvedFilterChip" type="button" class="wa-chip" data-quick-filter="resolved">Resolved</button>
+          <select id="statusFilterSelect" class="wa-chip-select" title="Filter by status">
+            <option value="all">All Status</option>
+            <option value="unassigned">Unassigned</option>
+            <option value="open">Open</option>
+            <option value="pending">Pending</option>
+            <option value="resolved">Resolved</option>
+          </select>
           <select id="assignFilterSelect" class="wa-chip-select" title="Filter by team member">
             <option value="all">By Member</option>
             <option value="unassigned">Unassigned</option>
@@ -1075,8 +1080,8 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/reactbits-fx.js?v=40"></script>
-  <script src="/chat-media.js?v=40"></script>
-  <script src="/admin-client.js?v=40"></script>
+  <script src="/reactbits-fx.js?v=41"></script>
+  <script src="/chat-media.js?v=41"></script>
+  <script src="/admin-client.js?v=41"></script>
 </body>
 </html>
