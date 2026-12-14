@@ -126,6 +126,7 @@
   }
 
   function renderTicks(status) {
+    if (window.renderWaTicks) return window.renderWaTicks(status);
     if (status === 'read') return '<span class="wa-ticks read">✓✓</span>';
     if (status === 'delivered') return '<span class="wa-ticks">✓✓</span>';
     return '<span class="wa-ticks">✓</span>';
@@ -428,9 +429,42 @@
     renderConversations();
   }
 
+  async function syncAdminState() {
+    if (!token || adminApp.classList.contains('wa-hidden')) return;
+    await loadConversations().catch(() => {});
+    if (activeUserId) {
+      try {
+        const data = await api(`/api/admin/conversations/${activeUserId}/messages`);
+        data.messages.forEach((msg) => {
+          if (!renderedMsgIds.has(msg.id)) {
+            appendMessage(msg);
+          } else if (msg.sender_role === 'admin') {
+            const row = adminMessagesList.querySelector(`[data-msg-id="${msg.id}"]`);
+            const tickEl = row?.querySelector('.wa-ticks');
+            if (tickEl && tickEl.dataset.status !== msg.status && window.renderWaTicks) {
+              tickEl.outerHTML = window.renderWaTicks(msg.status);
+            }
+          }
+        });
+      } catch {}
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncAdminState();
+  });
+
   function connectSocket() {
     if (socket) socket.disconnect();
+    let hasConnectedOnce = false;
     socket = io({ auth: { token } });
+
+    socket.on('connect', () => {
+      if (hasConnectedOnce) {
+        syncAdminState();
+      }
+      hasConnectedOnce = true;
+    });
 
     socket.on('admin:new_user_message', ({ user, message }) => {
       let conv = conversations.find((c) => c.user_id === user.id);
@@ -494,6 +528,9 @@
         renderConversations();
         if (activeUserId === userId) {
           updateActiveHeader(conv);
+          if (online && window.upgradeWaTicks) {
+            window.upgradeWaTicks('#adminMessagesList .wa-msg-row.out .wa-ticks', 'delivered');
+          }
         }
       }
     });
@@ -510,10 +547,14 @@
 
     socket.on('messages:read_ack', ({ userId, by }) => {
       if (by === 'user' && activeUserId === userId) {
-        document.querySelectorAll('#adminMessagesList .wa-msg-row.out .wa-ticks').forEach((el) => {
-          el.textContent = '✓✓';
-          el.classList.add('read');
-        });
+        if (window.upgradeWaTicks) {
+          window.upgradeWaTicks('#adminMessagesList .wa-msg-row.out .wa-ticks', 'read');
+        } else {
+          document.querySelectorAll('#adminMessagesList .wa-msg-row.out .wa-ticks').forEach((el) => {
+            el.textContent = '✓✓';
+            el.classList.add('read');
+          });
+        }
       }
     });
 

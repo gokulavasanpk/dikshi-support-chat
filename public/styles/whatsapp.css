@@ -253,13 +253,16 @@ html, body {
 }
 
 .wa-ticks {
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 3px;
   line-height: 1;
   color: var(--wa-muted);
 }
 
 .wa-ticks.read {
-  color: var(--wa-blue-tick);
+  color: #53bdeb;
 }
 
 .wa-sender-tag {

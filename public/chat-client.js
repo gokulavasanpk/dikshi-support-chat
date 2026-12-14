@@ -132,6 +132,7 @@
   }
 
   function renderTicks(status) {
+    if (window.renderWaTicks) return window.renderWaTicks(status);
     if (status === 'read') return '<span class="wa-ticks read">✓✓</span>';
     if (status === 'delivered') return '<span class="wa-ticks">✓✓</span>';
     return '<span class="wa-ticks">✓</span>';
@@ -191,10 +192,20 @@
   }
 
   function markAllOutgoingRead() {
+    if (window.upgradeWaTicks) {
+      window.upgradeWaTicks('.wa-msg-row.out .wa-ticks', 'read');
+      return;
+    }
     document.querySelectorAll('.wa-msg-row.out .wa-ticks').forEach((el) => {
       el.textContent = '✓✓';
       el.classList.add('read');
     });
+  }
+
+  function markAllOutgoingDelivered() {
+    if (window.upgradeWaTicks) {
+      window.upgradeWaTicks('.wa-msg-row.out .wa-ticks', 'delivered');
+    }
   }
 
   function getInitials(name) {
@@ -318,9 +329,50 @@
     loginView.classList.remove('wa-hidden');
   }
 
+  async function syncUserMessages() {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token || chatView.classList.contains('wa-hidden')) return;
+    try {
+      const res = await fetch('/api/messages', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      updateAdminPresence(data.adminOnline);
+      let addedNew = false;
+      data.messages.forEach((msg) => {
+        if (!renderedIds.has(msg.id)) {
+          appendMessage(msg);
+          if (msg.sender_role !== 'user') addedNew = true;
+        } else if (msg.sender_role === 'user') {
+          const row = messagesList.querySelector(`[data-msg-id="${msg.id}"]`);
+          const tickEl = row?.querySelector('.wa-ticks');
+          if (tickEl && tickEl.dataset.status !== msg.status && window.renderWaTicks) {
+            tickEl.outerHTML = window.renderWaTicks(msg.status);
+          }
+        }
+      });
+      if (addedNew && socket?.connected) {
+        socket.emit('user:mark_read');
+      }
+    } catch {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncUserMessages();
+  });
+
   function connectSocket(token) {
     if (socket) socket.disconnect();
+    let hasConnectedOnce = false;
     socket = io({ auth: { token } });
+
+    socket.on('connect', () => {
+      if (hasConnectedOnce) {
+        syncUserMessages();
+      }
+      hasConnectedOnce = true;
+    });
 
     socket.on('chat:new_message', (msg) => {
       appendMessage(msg);
@@ -338,6 +390,7 @@
 
     socket.on('admin:presence', ({ online }) => {
       updateAdminPresence(online);
+      if (online) markAllOutgoingDelivered();
     });
 
     socket.on('admin:typing', ({ isTyping }) => {
