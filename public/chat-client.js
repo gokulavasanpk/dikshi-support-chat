@@ -743,7 +743,19 @@
         if (data.mode === 'instant' && data.token) {
           localStorage.setItem(TOKEN_KEY, data.token);
           await enterChat(data.token);
+          return;
         }
+        pendingEmail = lastUser.email;
+        returningUserCard?.classList.add('wa-hidden');
+        emailStepForm.classList.add('wa-hidden');
+        otpStepForm.classList.remove('wa-hidden');
+        otpCodeInput.focus();
+        if (data.demoCode) {
+          demoOtpAlert.textContent = `Demo Mode (no SMTP set): Your OTP code is ${data.demoCode}`;
+        } else {
+          demoOtpAlert.textContent = `A 6-digit code was sent to ${lastUser.email}.`;
+        }
+        demoOtpAlert.classList.remove('wa-hidden');
       } catch {
         showError('Network error. Please try again.');
       } finally {

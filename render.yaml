@@ -19,4 +19,4 @@ services:
       - key: ADMIN_NAME
         value: Support Team
       - key: INSTANT_EMAIL_LOGIN
-        value: "true"
+        value: "false"
