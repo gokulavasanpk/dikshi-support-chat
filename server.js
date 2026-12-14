@@ -12,6 +12,8 @@ const { Server } = require('socket.io');
 
 const db = require('./db');
 const mailer = require('./mailer');
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./swagger');
 
 const PORT = Number(process.env.PORT || 3000);
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
@@ -129,6 +131,14 @@ app.get('/admin', (_req, res) => {
 app.get('/health', (_req, res) => {
   res.json({ ok: true, smtpConfigured: mailer.isSmtpConfigured(), instantLogin: INSTANT_EMAIL_LOGIN });
 });
+
+app.get('/swagger.json', (_req, res) => {
+  res.json(swaggerSpec);
+});
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customSiteTitle: 'Dikshi Support Chat — Swagger API Docs',
+}));
 
 // --- File / Photo / Audio Upload API ---
 app.post('/api/upload', authMiddleware(), upload.single('file'), (req, res) => {
