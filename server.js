@@ -457,6 +457,26 @@ io.use((socket, next) => {
   }
 });
 
+function parseSocketAttachment(payload) {
+  if (payload?.file_url) {
+    return {
+      msg_type: payload.msg_type || 'file',
+      file_url: String(payload.file_url),
+      file_name: String(payload.file_name || 'file'),
+      file_mime: String(payload.file_mime || ''),
+    };
+  }
+  if (payload?.msg_type === 'request') {
+    return {
+      msg_type: 'request',
+      file_url: '',
+      file_name: String(payload.file_name || 'request'),
+      file_mime: '',
+    };
+  }
+  return null;
+}
+
 io.on('connection', async (socket) => {
   const { role } = socket.auth;
 
@@ -482,21 +502,7 @@ io.on('connection', async (socket) => {
     socket.on('user:send_message', async (payload, ack) => {
       try {
         const body = String(payload?.body || '').trim();
-        const attachment = payload?.file_url
-          ? {
-              msg_type: payload.msg_type || 'file',
-              file_url: String(payload.file_url),
-              file_name: String(payload.file_name || 'file'),
-              file_mime: String(payload.file_mime || ''),
-            }
-          : payload?.msg_type === 'request'
-            ? {
-                msg_type: 'request',
-                file_url: '',
-                file_name: String(payload.file_name || 'request'),
-                file_mime: '',
-              }
-            : null;
+        const attachment = parseSocketAttachment(payload);
 
         if (!body && !attachment) return ack?.({ ok: false, error: 'Empty message' });
 
@@ -571,21 +577,7 @@ io.on('connection', async (socket) => {
       try {
         const userId = Number(payload?.userId);
         const body = String(payload?.body || '').trim();
-        const attachment = payload?.file_url
-          ? {
-              msg_type: payload.msg_type || 'file',
-              file_url: String(payload.file_url),
-              file_name: String(payload.file_name || 'file'),
-              file_mime: String(payload.file_mime || ''),
-            }
-          : payload?.msg_type === 'request'
-            ? {
-                msg_type: 'request',
-                file_url: '',
-                file_name: String(payload.file_name || 'request'),
-                file_mime: '',
-              }
-            : null;
+        const attachment = parseSocketAttachment(payload);
 
         if (!userId || (!body && !attachment)) {
           return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });

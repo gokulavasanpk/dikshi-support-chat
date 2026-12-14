@@ -10,6 +10,7 @@ const swaggerSpec = {
       '- Admin: `admin:send_message`, `admin:typing`, `admin:mark_read`, `message:delete_everyone`',
   },
   servers: [
+    { url: '/', description: 'Current Server' },
     { url: 'https://dikshi-support-chat.onrender.com', description: 'Live Render Server' },
     { url: 'http://localhost:3000', description: 'Local Development Server' },
   ],
@@ -89,6 +90,31 @@ const swaggerSpec = {
         responses: {
           200: { description: 'Verified — returns JWT token and user' },
           400: { description: 'Invalid or expired OTP' },
+        },
+      },
+    },
+    '/api/auth/quick-resume': {
+      post: {
+        tags: ['Auth'],
+        summary: '1-click sign-in for returning verified customer after Sign Out',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email', 'phone'],
+                properties: {
+                  email: { type: 'string', example: 'rahul@shop.com' },
+                  phone: { type: 'string', example: '9876543210' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Returns JWT token and user' },
+          404: { description: 'Account not found' },
         },
       },
     },
