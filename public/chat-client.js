@@ -1,5 +1,6 @@
 (() => {
   const TOKEN_KEY = 'wa_support_user_token';
+  const USER_CACHE_KEY = 'wa_support_user_cache';
   const params = new URLSearchParams(window.location.search);
   const isEmbedded = params.get('embed') === '1';
 
@@ -206,6 +207,7 @@
   function renderCustomerInfoBar(user) {
     if (!user) return;
     currentUser = user;
+    try { localStorage.setItem(USER_CACHE_KEY, JSON.stringify(user)); } catch {}
     renderAvatarBox(userRailAvatarBox, user.avatar_url, user.name);
     if (customerInfoBar) {
       customerInfoBar.innerHTML = '';
@@ -214,6 +216,12 @@
   }
 
   async function enterChat(token) {
+    if (!currentUser) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(USER_CACHE_KEY) || 'null');
+        if (cached) renderCustomerInfoBar(cached);
+      } catch {}
+    }
     loginView.classList.add('wa-hidden');
     chatView.classList.remove('wa-hidden');
     userChatSearchBtn.classList.remove('wa-hidden');
@@ -267,6 +275,7 @@
       socket = null;
     }
     currentUser = null;
+    localStorage.removeItem(USER_CACHE_KEY);
     chatView.classList.add('wa-hidden');
     userChatSearchBtn.classList.add('wa-hidden');
     menuUserSearchBtn.classList.add('wa-hidden');
@@ -479,7 +488,18 @@
 
   let pendingUserAvatarUrl = '';
 
-  function openUserProfileModal() {
+  async function openUserProfileModal() {
+    if (!currentUser) {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) return;
+      try {
+        const r = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+        if (r.ok) {
+          const me = await r.json();
+          if (me?.user) renderCustomerInfoBar(me.user);
+        }
+      } catch {}
+    }
     if (!currentUser) return;
     userProfileAlert.classList.add('wa-hidden');
     editUserName.value = currentUser.name || '';
