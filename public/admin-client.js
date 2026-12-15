@@ -1225,6 +1225,34 @@
     });
   }
 
+  // Smooth horizontal wheel & drag scrolling for filter chips on desktop when sidebar is shrunk
+  const filterChipsBar = document.querySelector('.wa-filter-chips');
+  if (filterChipsBar) {
+    filterChipsBar.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        filterChipsBar.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    let isChipDragging = false;
+    let chipStartX = 0;
+    let chipStartScroll = 0;
+    filterChipsBar.addEventListener('mousedown', (e) => {
+      if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') return;
+      isChipDragging = true;
+      chipStartX = e.pageX;
+      chipStartScroll = filterChipsBar.scrollLeft;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isChipDragging) return;
+      filterChipsBar.scrollLeft = chipStartScroll - (e.pageX - chipStartX);
+    });
+    window.addEventListener('mouseup', () => {
+      isChipDragging = false;
+    });
+  }
+
   // Auto-resume admin session (never wipe token on transient network/wake-up errors)
   function resumeAdminSession(token) {
     fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } })
