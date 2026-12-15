@@ -60,7 +60,7 @@
     'transition:transform 0.15s ease',
   ].join(';');
 
-  button.innerHTML = `<img src="${serverOrigin}/images/dikshi-logo.png" alt="Dikshi Support" style="width:100%;height:100%;border-radius:50%;object-fit:contain;pointer-events:none;" />`;
+  button.innerHTML = `<img src="${serverOrigin}/images/app-icon.jpg" alt="Dikshi Support" style="width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none;" />`;
 
   const badge = document.createElement('span');
   badge.style.cssText = [
