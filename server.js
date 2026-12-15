@@ -340,9 +340,11 @@ app.put('/api/admin/profile', authMiddleware('admin'), async (req, res) => {
 app.get('/api/messages', authMiddleware('user'), async (req, res) => {
   const user = await db.getUserById(req.auth.userId);
   const messages = await db.getMessagesForUser(req.auth.userId);
-  const changed = await db.markMessagesRead(req.auth.userId, 'user');
-  if (changed > 0) {
-    io.to('admins').emit('messages:read_ack', { userId: req.auth.userId, by: 'user' });
+  if (req.query.peek !== '1') {
+    const changed = await db.markMessagesRead(req.auth.userId, 'user');
+    if (changed > 0) {
+      io.to('admins').emit('messages:read_ack', { userId: req.auth.userId, by: 'user' });
+    }
   }
   return res.json({
     user,

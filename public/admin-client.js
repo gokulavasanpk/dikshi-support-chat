@@ -450,7 +450,17 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) syncAdminState();
+    if (!document.hidden) {
+      if (activeUserId && socket?.connected) {
+        const activeConv = conversations.find((c) => c.user_id === activeUserId);
+        if (activeConv && activeConv.unread_count > 0) {
+          activeConv.unread_count = 0;
+          renderConversations();
+        }
+        socket.emit('admin:mark_read', { userId: activeUserId });
+      }
+      syncAdminState();
+    }
   });
 
   function connectSocket() {
@@ -491,7 +501,11 @@
 
       if (activeUserId === user.id) {
         appendMessage(message);
-        socket.emit('admin:mark_read', { userId: user.id });
+        if (!document.hidden) {
+          socket.emit('admin:mark_read', { userId: user.id });
+        } else {
+          conv.unread_count = (conv.unread_count || 0) + 1;
+        }
       } else {
         conv.unread_count = (conv.unread_count || 0) + 1;
       }

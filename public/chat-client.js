@@ -333,7 +333,8 @@
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token || chatView.classList.contains('wa-hidden')) return;
     try {
-      const res = await fetch('/api/messages', {
+      const url = document.hidden ? '/api/messages?peek=1' : '/api/messages';
+      const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return;
@@ -352,7 +353,7 @@
           }
         }
       });
-      if (addedNew && socket?.connected) {
+      if (addedNew && !document.hidden && socket?.connected) {
         socket.emit('user:mark_read');
       }
     } catch {}
@@ -364,6 +365,9 @@
     if (!document.hidden) {
       hiddenUnreadCount = 0;
       window.updateAppBadge?.(0);
+      if (socket?.connected && !chatView.classList.contains('wa-hidden')) {
+        socket.emit('user:mark_read');
+      }
       syncUserMessages();
     }
   });
@@ -383,8 +387,9 @@
     socket.on('chat:new_message', (msg) => {
       appendMessage(msg);
       if (msg.sender_role !== 'user') {
-        socket.emit('user:mark_read');
-        if (document.hidden) {
+        if (!document.hidden) {
+          socket.emit('user:mark_read');
+        } else {
           hiddenUnreadCount += 1;
           window.updateAppBadge?.(hiddenUnreadCount);
         }
