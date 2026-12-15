@@ -519,13 +519,21 @@ window.ChatMedia = (() => {
       'Notification' in window &&
       Notification.permission === 'granted'
     ) {
-      try {
-        new Notification(title, {
-          body: String(body || '').slice(0, 120),
-          icon: '/images/app-icon.png',
-        });
-      } catch {
-        // ignore
+      const opts = {
+        body: String(body || '').slice(0, 120),
+        icon: '/images/app-icon.png?v=4',
+        badge: '/images/app-icon.png?v=4',
+        tag: 'dikshi-chat-msg',
+        renotify: true,
+      };
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready
+          .then((reg) => reg.showNotification(title, opts))
+          .catch(() => {
+            try { new Notification(title, opts); } catch {}
+          });
+      } else {
+        try { new Notification(title, opts); } catch {}
       }
     }
   }
