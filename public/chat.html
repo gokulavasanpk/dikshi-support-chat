@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=38" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=39" />
   <style>
     .chat-app-wrap {
       display: flex;
@@ -101,6 +101,18 @@
         width: 34px !important;
         height: 34px !important;
         flex-shrink: 0;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .wa-quick-btn {
+        font-size: 9.5px !important;
+        padding: 4px 4px !important;
+        gap: 2px !important;
+      }
+      .wa-quick-btn svg {
+        width: 10px;
+        height: 10px;
       }
     }
 
