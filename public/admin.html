@@ -204,7 +204,18 @@
       gap: 6px;
       margin-top: 10px;
       padding-bottom: 2px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .wa-filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wa-filter-chips > * {
+      flex-shrink: 0;
     }
 
     .wa-chip {
