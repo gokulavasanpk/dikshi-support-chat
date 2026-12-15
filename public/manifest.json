@@ -1,6 +1,6 @@
 {
   "name": "Dikshi Support Desk",
-  "short_name": "Dikshi Chat",
+  "short_name": "Dikshi Admin",
   "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
