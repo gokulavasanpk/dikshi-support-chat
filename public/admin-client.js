@@ -144,9 +144,7 @@
       railUnreadBadge.textContent = String(totalUnread);
       railUnreadBadge.classList.toggle('wa-hidden', totalUnread === 0);
     }
-    document.title = totalUnread > 0
-      ? `(${totalUnread}) Dikshi Technologies — Service Team Inbox`
-      : 'Dikshi Technologies — Service Team Inbox';
+    document.title = 'Dikshi Technologies — Service Team Inbox';
 
     const q = searchInput.value.trim().toLowerCase();
     const filterAssignee = assignFilterSelect ? assignFilterSelect.value : 'all';
