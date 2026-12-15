@@ -36,32 +36,14 @@
     }
 
     @media (max-width: 600px) {
-      .chat-app-wrap {
-        flex-direction: column;
-      }
       .wa-rail {
-        order: 2;
-        width: 100% !important;
-        height: 50px;
-        flex-direction: row !important;
-        justify-content: space-evenly;
-        align-items: center;
-        padding: 0 8px !important;
-        border-right: none !important;
-        border-top: 1px solid #e2e8f0;
-        flex-shrink: 0;
-      }
-      .wa-rail-group {
-        display: contents;
-      }
-      .wa-rail-group:first-child {
-        display: none;
+        display: none !important;
       }
       .chat-shell {
-        order: 1;
         flex: 1 1 0%;
         min-height: 0;
-        height: auto !important;
+        height: 100vh;
+        height: 100dvh;
         min-width: 0 !important;
         width: 100%;
         max-width: 100%;
@@ -77,6 +59,8 @@
         gap: 4px !important;
         flex-wrap: nowrap !important;
         justify-content: space-between;
+        overflow-x: auto;
+        scrollbar-width: none;
       }
       .wa-quick-btn {
         font-size: 10.5px !important;
