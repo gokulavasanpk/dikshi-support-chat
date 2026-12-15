@@ -522,7 +522,7 @@ window.ChatMedia = (() => {
       try {
         new Notification(title, {
           body: String(body || '').slice(0, 120),
-          icon: '/images/app-icon.jpg',
+          icon: '/images/app-icon.png',
         });
       } catch {
         // ignore
