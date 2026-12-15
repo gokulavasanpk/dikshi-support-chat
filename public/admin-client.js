@@ -695,6 +695,7 @@
     await loadTeamMembers();
     await loadConversations();
     connectSocket();
+    window.subscribeToWebPush?.(token);
   }
 
   function logout() {

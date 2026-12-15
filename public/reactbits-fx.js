@@ -229,11 +229,59 @@
       }
     }
   });
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; i += 1) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
+  let activePushToken = null;
+
+  window.subscribeToWebPush = async function subscribeToWebPush(authToken) {
+    if (authToken) activePushToken = authToken;
+    const token = activePushToken;
+    if (!token || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        const res = await fetch('/api/push/vapid-public-key');
+        if (!res.ok) return;
+        const { publicKey } = await res.json();
+        if (!publicKey) return;
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey),
+        });
+      }
+      await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub }),
+      });
+    } catch {
+      // ignore push subscribe failures
+    }
+  };
+
   let askedNotifPerm = false;
   document.addEventListener('click', () => {
     if (!askedNotifPerm && 'Notification' in window && Notification.permission === 'default') {
       askedNotifPerm = true;
-      Notification.requestPermission().catch(() => {});
+      Notification.requestPermission()
+        .then((perm) => {
+          if (perm === 'granted') window.subscribeToWebPush?.();
+        })
+        .catch(() => {});
     }
   }, { passive: true });
 

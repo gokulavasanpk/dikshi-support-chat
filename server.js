@@ -8,6 +8,7 @@ const express = require('express');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
+const webpush = require('web-push');
 const { Server } = require('socket.io');
 
 const db = require('./db');
@@ -144,6 +145,42 @@ app.get('/swagger.json', (_req, res) => {
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customSiteTitle: 'Dikshi Support Chat — Swagger API Docs',
 }));
+
+let vapidPublicKey = '';
+
+async function sendWebPush(role, userId, payload) {
+  if (!vapidPublicKey) return;
+  try {
+    const subs = await db.getPushSubscriptions(role, userId);
+    if (!subs.length) return;
+    const jsonPayload = JSON.stringify(payload);
+    await Promise.all(
+      subs.map((sub) =>
+        webpush.sendNotification(sub, jsonPayload).catch((err) => {
+          if (err.statusCode === 404 || err.statusCode === 410) {
+            return db.deletePushSubscriptionByEndpoint(sub.endpoint);
+          }
+          return null;
+        })
+      )
+    );
+  } catch {
+    // ignore push errors
+  }
+}
+
+app.get('/api/push/vapid-public-key', (_req, res) => {
+  res.json({ publicKey: vapidPublicKey });
+});
+
+app.post('/api/push/subscribe', authMiddleware(), async (req, res) => {
+  const subscription = req.body?.subscription;
+  if (!subscription || !subscription.endpoint) {
+    return res.status(400).json({ error: 'Valid push subscription is required' });
+  }
+  await db.savePushSubscription(req.auth.role, req.auth.userId || null, subscription);
+  return res.json({ ok: true });
+});
 
 // --- File / Photo / Audio Upload API ---
 app.post('/api/upload', authMiddleware(), upload.single('file'), (req, res) => {
@@ -529,6 +566,13 @@ io.on('connection', async (socket) => {
           message,
         });
 
+        sendWebPush('admin', null, {
+          title: `${user.name}${user.shop_name ? ` (${user.shop_name})` : ''}`,
+          body: body || attachment?.file_name || 'New message',
+          url: '/admin',
+          tag: `dikshi-user-${user.id}`,
+        });
+
         ack?.({ ok: true, message });
       } catch (err) {
         ack?.({ ok: false, error: err.message });
@@ -600,8 +644,15 @@ io.on('connection', async (socket) => {
         io.to('admins').emit('admin:message_sent', { userId, message });
         io.to('admins').emit('admin:team_members_updated', { members: await db.getTeamMembers() });
 
+        const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
+        sendWebPush('user', userId, {
+          title: 'Dikshi Support Team',
+          body: preview || 'New reply from Support Team',
+          url: '/chat',
+          tag: 'dikshi-support-reply',
+        });
+
         if (!userOnline) {
-          const preview = body || `[${attachment.msg_type}] ${attachment.file_name}`;
           mailer.sendAdminReplyNotification(targetUser.email, targetUser.name, preview);
         }
 
@@ -650,6 +701,14 @@ io.on('connection', async (socket) => {
 async function startServer() {
   await db.initDb();
   await db.ensureAdminProfile(ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME);
+
+  const envPub = process.env.VAPID_PUBLIC_KEY;
+  const envPriv = process.env.VAPID_PRIVATE_KEY;
+  const vapidKeys = (envPub && envPriv)
+    ? { publicKey: envPub, privateKey: envPriv }
+    : await db.getOrCreateVapidKeys(() => webpush.generateVAPIDKeys());
+  vapidPublicKey = vapidKeys.publicKey;
+  webpush.setVapidDetails(`mailto:${ADMIN_EMAIL}`, vapidKeys.publicKey, vapidKeys.privateKey);
 
   server.listen(PORT, () => {
     console.log(`WhatsApp-style Support Chat running at http://localhost:${PORT} (${db.isPg ? 'PostgreSQL' : 'SQLite'})`);

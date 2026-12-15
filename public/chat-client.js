@@ -288,6 +288,7 @@
     updateAdminPresence(data.adminOnline);
 
     connectSocket(token);
+    window.subscribeToWebPush?.(token);
   }
 
   function renderReturningUserCard() {

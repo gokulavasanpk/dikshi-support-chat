@@ -126,6 +126,20 @@ async function initDb() {
           name TEXT UNIQUE NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS app_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS push_subscriptions (
+          id SERIAL PRIMARY KEY,
+          role TEXT NOT NULL,
+          user_id INTEGER,
+          endpoint TEXT UNIQUE NOT NULL,
+          subscription_json TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
+
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
       `);
     } else {
@@ -172,6 +186,20 @@ async function initDb() {
         CREATE TABLE IF NOT EXISTS team_members (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           name TEXT UNIQUE NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS app_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS push_subscriptions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          role TEXT NOT NULL,
+          user_id INTEGER,
+          endpoint TEXT UNIQUE NOT NULL,
+          subscription_json TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
@@ -624,6 +652,60 @@ async function deleteConversationForAdmin(userId) {
   return { ok: true, fileUrls: files };
 }
 
+async function getOrCreateVapidKeys(generateFn) {
+  await initDb();
+  const row = await queryOne("SELECT value FROM app_settings WHERE key = 'vapid_keys'");
+  if (row && row.value) {
+    try {
+      return JSON.parse(row.value);
+    } catch {}
+  }
+  const keys = generateFn();
+  await execute(
+    `INSERT INTO app_settings (key, value) VALUES ('vapid_keys', ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    [JSON.stringify(keys)]
+  );
+  return keys;
+}
+
+async function savePushSubscription(role, userId, subscription) {
+  await initDb();
+  const endpoint = String(subscription?.endpoint || '').trim();
+  if (!endpoint) return false;
+  await execute(
+    `INSERT INTO push_subscriptions (role, user_id, endpoint, subscription_json)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(endpoint) DO UPDATE SET
+       role = excluded.role,
+       user_id = excluded.user_id,
+       subscription_json = excluded.subscription_json`,
+    [role, userId ? Number(userId) : null, endpoint, JSON.stringify(subscription)]
+  );
+  return true;
+}
+
+async function getPushSubscriptions(role, userId = null) {
+  await initDb();
+  const rows = role === 'admin'
+    ? await queryAll("SELECT endpoint, subscription_json FROM push_subscriptions WHERE role = 'admin'")
+    : await queryAll("SELECT endpoint, subscription_json FROM push_subscriptions WHERE role = 'user' AND user_id = ?", [Number(userId)]);
+  return rows
+    .map((r) => {
+      try {
+        return JSON.parse(r.subscription_json);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+}
+
+async function deletePushSubscriptionByEndpoint(endpoint) {
+  await initDb();
+  await execute('DELETE FROM push_subscriptions WHERE endpoint = ?', [String(endpoint || '')]);
+}
+
 module.exports = {
   isPg,
   initDb,
@@ -648,4 +730,8 @@ module.exports = {
   updateConversationStatus,
   markMessagesRead,
   getConversationsForAdmin,
+  getOrCreateVapidKeys,
+  savePushSubscription,
+  getPushSubscriptions,
+  deletePushSubscriptionByEndpoint,
 };
