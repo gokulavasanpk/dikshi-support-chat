@@ -670,7 +670,7 @@
       adminTitleText.textContent = adminInfo.name;
     }
     if (adminRailAvatarImg) {
-      adminRailAvatarImg.src = adminInfo.avatar_url || '/images/dikshi-logo.jpg';
+      adminRailAvatarImg.src = adminInfo.avatar_url || '/images/dikshi-logo.png';
     }
   }
 
@@ -1015,14 +1015,14 @@
     editAdminEmail.value = currentAdmin?.email || adminIdentity?.textContent || '';
     editAdminPassword.value = '';
     pendingAdminAvatarUrl = currentAdmin?.avatar_url || '';
-    editAdminAvatarPreview.src = pendingAdminAvatarUrl || '/images/dikshi-logo.jpg';
+    editAdminAvatarPreview.src = pendingAdminAvatarUrl || '/images/dikshi-logo.png';
     adminProfileModal.classList.remove('wa-hidden');
   }
 
   chooseAdminAvatarBtn.addEventListener('click', () => editAdminAvatarFile.click());
   removeAdminAvatarBtn.addEventListener('click', () => {
     pendingAdminAvatarUrl = '';
-    editAdminAvatarPreview.src = '/images/dikshi-logo.jpg';
+    editAdminAvatarPreview.src = '/images/dikshi-logo.png';
     editAdminAvatarFile.value = '';
   });
 

@@ -522,7 +522,7 @@ window.ChatMedia = (() => {
       try {
         new Notification(title, {
           body: String(body || '').slice(0, 120),
-          icon: '/images/dikshi-logo.jpg',
+          icon: '/images/dikshi-logo.png',
         });
       } catch {
         // ignore
