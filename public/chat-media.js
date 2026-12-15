@@ -525,6 +525,7 @@ window.ChatMedia = (() => {
         badge: '/images/app-icon.png?v=4',
         tag: 'dikshi-chat-msg',
         renotify: true,
+        vibrate: [200, 100, 200],
       };
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.ready

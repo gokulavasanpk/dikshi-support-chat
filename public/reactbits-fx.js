@@ -229,6 +229,14 @@
       }
     }
   });
+  let askedNotifPerm = false;
+  document.addEventListener('click', () => {
+    if (!askedNotifPerm && 'Notification' in window && Notification.permission === 'default') {
+      askedNotifPerm = true;
+      Notification.requestPermission().catch(() => {});
+    }
+  }, { passive: true });
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
