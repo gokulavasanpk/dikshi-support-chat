@@ -358,8 +358,14 @@
     } catch {}
   }
 
+  let hiddenUnreadCount = 0;
+
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) syncUserMessages();
+    if (!document.hidden) {
+      hiddenUnreadCount = 0;
+      window.updateAppBadge?.(0);
+      syncUserMessages();
+    }
   });
 
   function connectSocket(token) {
@@ -378,6 +384,10 @@
       appendMessage(msg);
       if (msg.sender_role !== 'user') {
         socket.emit('user:mark_read');
+        if (document.hidden) {
+          hiddenUnreadCount += 1;
+          window.updateAppBadge?.(hiddenUnreadCount);
+        }
         window.ChatMedia.notifyIncoming(
           'Dikshi Support Team',
           msg.body || msg.file_name || 'New reply'

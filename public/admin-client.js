@@ -144,6 +144,7 @@
       railUnreadBadge.textContent = String(totalUnread);
       railUnreadBadge.classList.toggle('wa-hidden', totalUnread === 0);
     }
+    window.updateAppBadge?.(totalUnread);
     document.title = 'Dikshi Technologies — Service Team Inbox';
 
     const q = searchInput.value.trim().toLowerCase();
