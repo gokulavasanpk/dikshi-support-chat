@@ -487,7 +487,8 @@ app.put('/api/admin/conversations/:userId/assign', authMiddleware('admin'), asyn
 app.put('/api/admin/conversations/:userId/status', authMiddleware('admin'), async (req, res) => {
   const userId = Number(req.params.userId);
   const status = String(req.body?.status || 'open').trim().toLowerCase();
-  const result = await db.updateConversationStatus(userId, status);
+  const note = String(req.body?.note || '').trim();
+  const result = await db.updateConversationStatus(userId, status, note);
   if (!result.ok) {
     return res.status(404).json({ error: result.reason });
   }

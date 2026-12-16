@@ -669,7 +669,7 @@ async function assignConversation(userId, assignedTo) {
   return { ok: true, userId: id, assignedTo: cleanMember };
 }
 
-async function updateConversationStatus(userId, status) {
+async function updateConversationStatus(userId, status, resolutionNote = '') {
   await initDb();
   const id = Number(userId);
   const existing = await getUserById(id);
@@ -680,13 +680,17 @@ async function updateConversationStatus(userId, status) {
   const cleanStatus = allowed.has(status) ? status : 'open';
   await execute('UPDATE users SET chat_status = ? WHERE id = ?', [cleanStatus, id]);
   const label = cleanStatus.charAt(0).toUpperCase() + cleanStatus.slice(1);
+  const cleanNote = String(resolutionNote || '').trim();
+  const details = cleanStatus === 'resolved' && cleanNote
+    ? `Resolved: ${cleanNote}`
+    : `Status changed to ${label}`;
   await logActivity({
     userId: id,
     customerName: existing.name,
     shopName: existing.shop_name,
     eventType: 'status',
     actorName: existing.assigned_to || 'Support Team',
-    details: `Status changed to ${label}`,
+    details,
   });
   return { ok: true, userId: id, chatStatus: cleanStatus };
 }

@@ -1361,29 +1361,68 @@
     renderConversations();
   });
 
+  const resolveNoteModal = document.getElementById('resolveNoteModal');
+  const resolveNoteForm = document.getElementById('resolveNoteForm');
+  const resolveNoteInput = document.getElementById('resolveNoteInput');
+  const closeResolveNoteBtn = document.getElementById('closeResolveNoteBtn');
+  const cancelResolveNoteBtn = document.getElementById('cancelResolveNoteBtn');
+
+  async function saveConversationStatus(userId, status, note = '') {
+    try {
+      const res = await fetch(`/api/admin/conversations/${userId}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status, note }),
+      });
+      if (res.ok) {
+        const conv = conversations.find((c) => c.user_id === userId);
+        if (conv) {
+          conv.chat_status = status;
+          renderConversations();
+        }
+      }
+    } catch {
+      alert('Failed to update status');
+    }
+  }
+
+  function closeResolveNoteModal(revertSelect = true) {
+    if (resolveNoteModal) resolveNoteModal.classList.add('wa-hidden');
+    if (revertSelect && activeUserId && statusChatSelect) {
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      statusChatSelect.value = conv?.chat_status || 'open';
+    }
+  }
+
+  if (closeResolveNoteBtn) closeResolveNoteBtn.addEventListener('click', () => closeResolveNoteModal(true));
+  if (cancelResolveNoteBtn) cancelResolveNoteBtn.addEventListener('click', () => closeResolveNoteModal(true));
+  if (resolveNoteForm) {
+    resolveNoteForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUserId || !token) return;
+      const note = resolveNoteInput.value.trim();
+      if (!note) return;
+      await saveConversationStatus(activeUserId, 'resolved', note);
+      closeResolveNoteModal(false);
+    });
+  }
+
   if (statusChatSelect) {
     statusChatSelect.addEventListener('change', async () => {
       if (!activeUserId || !token) return;
       const status = statusChatSelect.value;
-      try {
-        const res = await fetch(`/api/admin/conversations/${activeUserId}/status`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ status }),
-        });
-        if (res.ok) {
-          const conv = conversations.find((c) => c.user_id === activeUserId);
-          if (conv) {
-            conv.chat_status = status;
-            renderConversations();
-          }
+      if (status === 'resolved') {
+        if (resolveNoteInput) resolveNoteInput.value = '';
+        if (resolveNoteModal) {
+          resolveNoteModal.classList.remove('wa-hidden');
+          resolveNoteInput?.focus();
+          return;
         }
-      } catch {
-        alert('Failed to update status');
       }
+      await saveConversationStatus(activeUserId, status);
     });
   }
 
