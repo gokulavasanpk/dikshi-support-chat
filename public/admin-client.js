@@ -1,5 +1,22 @@
 (() => {
-  const ADMIN_TOKEN_KEY = 'wa_support_admin_token';
+  const IS_SUPPORT_PAGE = window.location.pathname === '/support';
+  const ADMIN_TOKEN_KEY = IS_SUPPORT_PAGE ? 'wa_support_member_token' : 'wa_support_admin_token';
+
+  if (IS_SUPPORT_PAGE) {
+    document.title = 'Dikshi Technologies — Support Team Desk';
+    const heading = document.querySelector('#adminLoginView h2');
+    if (heading) heading.textContent = 'Dikshi Support Team Login';
+    const emailLabel = document.querySelector('label[for="adminEmail"]');
+    if (emailLabel) emailLabel.textContent = 'Support Team Email';
+    const sub = document.querySelector('#adminLoginView p');
+    if (sub) sub.textContent = 'Sign in with your Support Team email and password.';
+  } else {
+    document.title = 'Dikshi Technologies — Master Admin Portal';
+    const heading = document.querySelector('#adminLoginView h2');
+    if (heading) heading.textContent = 'Dikshi Master Admin Login';
+    const emailLabel = document.querySelector('label[for="adminEmail"]');
+    if (emailLabel) emailLabel.textContent = 'Admin Email';
+  }
 
   const adminLoginView = document.getElementById('adminLoginView');
   const adminLoginForm = document.getElementById('adminLoginForm');
@@ -805,7 +822,8 @@
     adminLoginBtn.disabled = true;
 
     try {
-      const res = await fetch('/api/auth/admin-login', {
+      const loginUrl = IS_SUPPORT_PAGE ? '/api/auth/support-login' : '/api/auth/admin-login';
+      const res = await fetch(loginUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -821,7 +839,7 @@
       }
 
       localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
-      await enterDashboard(data.token, data.admin);
+      await enterDashboard(data.token, IS_SUPPORT_PAGE ? data.support : data.admin);
     } catch {
       adminLoginError.textContent = 'Network error. Please try again.';
       adminLoginError.classList.remove('wa-hidden');
@@ -1868,7 +1886,9 @@
           return;
         }
         const me = await r.json();
-        if (me?.role === 'admin') {
+        if (IS_SUPPORT_PAGE && me?.role === 'support') {
+          enterDashboard(token, me.support);
+        } else if (!IS_SUPPORT_PAGE && me?.role === 'admin') {
           enterDashboard(token, me.admin);
         } else {
           localStorage.removeItem(ADMIN_TOKEN_KEY);

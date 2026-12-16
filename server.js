@@ -143,6 +143,10 @@ app.get('/admin', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
+app.get('/support', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
 app.get('/developer', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'developer.html'));
 });
@@ -333,27 +337,32 @@ app.post('/api/auth/admin-login', async (req, res) => {
     });
   }
 
-  const member = await db.authenticateTeamMember(email, password);
-  if (member) {
-    const token = jwt.sign(
-      { role: 'admin', isMasterAdmin: false, memberId: member.id, email: member.email, name: member.name },
-      JWT_SECRET,
-      { expiresIn: '30d' }
-    );
-    return res.json({
-      ok: true,
-      token,
-      admin: {
-        email: member.email,
-        name: member.name,
-        avatar_url: '',
-        role: 'admin',
-        isMasterAdmin: false,
-      },
-    });
-  }
+  return res.status(401).json({ error: 'Invalid admin email or password.' });
+});
 
-  return res.status(401).json({ error: 'Invalid support team email or password.' });
+app.post('/api/auth/support-login', async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const member = await db.authenticateTeamMember(email, password);
+  if (!member) {
+    return res.status(401).json({ error: 'Invalid support team email or password.' });
+  }
+  const token = jwt.sign(
+    { role: 'support', isMasterAdmin: false, memberId: member.id, email: member.email, name: member.name },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+  return res.json({
+    ok: true,
+    token,
+    support: {
+      email: member.email,
+      name: member.name,
+      avatar_url: '',
+      role: 'support',
+      isMasterAdmin: false,
+    },
+  });
 });
 
 function requireMasterAdmin(req, res, next) {
@@ -417,6 +426,18 @@ app.post('/api/auth/hardware-login', async (req, res) => {
 });
 
 app.get('/api/auth/me', authMiddleware(), async (req, res) => {
+  if (req.auth.role === 'support') {
+    return res.json({
+      role: 'support',
+      support: {
+        email: req.auth.email,
+        name: req.auth.name,
+        avatar_url: '',
+        role: 'support',
+        isMasterAdmin: false,
+      },
+    });
+  }
   if (req.auth.role === 'hardware') {
     return res.json({
       role: 'hardware',
@@ -517,7 +538,7 @@ app.get('/api/messages', authMiddleware('user'), async (req, res) => {
 });
 
 // --- Admin Service Team API ---
-app.get('/api/admin/conversations', authMiddleware('admin'), async (_req, res) => {
+app.get('/api/admin/conversations', authMiddleware(['admin', 'support']), async (_req, res) => {
   const conversations = (await db.getConversationsForAdmin()).map((conv) => ({
     ...conv,
     online: onlineUsers.has(conv.user_id),
@@ -525,7 +546,7 @@ app.get('/api/admin/conversations', authMiddleware('admin'), async (_req, res) =
   return res.json({ conversations });
 });
 
-app.get('/api/admin/conversations/:userId/messages', authMiddleware('admin'), async (req, res) => {
+app.get('/api/admin/conversations/:userId/messages', authMiddleware(['admin', 'support']), async (req, res) => {
   const userId = Number(req.params.userId);
   const user = await db.getUserById(userId);
   if (!user) {
@@ -559,13 +580,13 @@ app.delete('/api/admin/conversations/:userId', authMiddleware('admin'), async (r
   return res.json({ ok: true, userId });
 });
 
-app.get('/api/admin/activity', authMiddleware('admin'), async (req, res) => {
+app.get('/api/admin/activity', authMiddleware(['admin', 'support']), async (req, res) => {
   const userId = req.query.userId ? Number(req.query.userId) : null;
   const logs = await db.getActivityLogs({ userId, limit: 200 });
   return res.json({ logs });
 });
 
-app.get('/api/admin/team-members', authMiddleware('admin'), async (_req, res) => {
+app.get('/api/admin/team-members', authMiddleware(['admin', 'support']), async (_req, res) => {
   return res.json({ members: await db.getTeamMembers() });
 });
 
@@ -593,7 +614,7 @@ app.delete('/api/admin/team-members/:memberId', authMiddleware('admin'), require
   return res.json(result);
 });
 
-app.get('/api/admin/developers', authMiddleware('admin'), async (_req, res) => {
+app.get('/api/admin/developers', authMiddleware(['admin', 'support']), async (_req, res) => {
   return res.json({ members: await db.getDeveloperMembers() });
 });
 
@@ -649,7 +670,7 @@ app.delete('/api/admin/hardware-members/:memberId', authMiddleware('admin'), req
   return res.json(result);
 });
 
-app.put('/api/admin/conversations/:userId/assign', authMiddleware('admin'), async (req, res) => {
+app.put('/api/admin/conversations/:userId/assign', authMiddleware(['admin', 'support']), async (req, res) => {
   const userId = Number(req.params.userId);
   const assignedTo = String(req.body?.assignedTo || '').trim();
   const result = await db.assignConversation(userId, assignedTo);
@@ -664,7 +685,7 @@ app.put('/api/admin/conversations/:userId/assign', authMiddleware('admin'), asyn
   return res.json(result);
 });
 
-app.put('/api/admin/conversations/:userId/status', authMiddleware('admin'), async (req, res) => {
+app.put('/api/admin/conversations/:userId/status', authMiddleware(['admin', 'support']), async (req, res) => {
   const userId = Number(req.params.userId);
   const status = String(req.body?.status || 'open').trim().toLowerCase();
   const note = String(req.body?.note || '').trim();
@@ -679,7 +700,7 @@ app.put('/api/admin/conversations/:userId/status', authMiddleware('admin'), asyn
   return res.json(result);
 });
 
-app.put('/api/admin/conversations/:userId/escalate', authMiddleware('admin'), async (req, res) => {
+app.put('/api/admin/conversations/:userId/escalate', authMiddleware(['admin', 'support']), async (req, res) => {
   const userId = Number(req.params.userId);
   const escalated = Boolean(req.body?.escalated);
   const note = String(req.body?.note || '').trim();
@@ -700,7 +721,7 @@ app.put('/api/admin/conversations/:userId/escalate', authMiddleware('admin'), as
   return res.json(result);
 });
 
-app.put('/api/admin/conversations/:userId/hardware', authMiddleware('admin'), async (req, res) => {
+app.put('/api/admin/conversations/:userId/hardware', authMiddleware(['admin', 'support']), async (req, res) => {
   const userId = Number(req.params.userId);
   const escalated = Boolean(req.body?.escalated);
   const note = String(req.body?.note || '').trim();
@@ -794,7 +815,7 @@ app.get('/api/developer/activity', authMiddleware('developer'), async (req, res)
   return res.json({ logs });
 });
 
-app.get('/api/history', authMiddleware(['admin', 'developer', 'hardware']), async (req, res) => {
+app.get('/api/history', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
   const fromIso = String(req.query.fromIso || '').trim();
   const toIso = String(req.query.toIso || '').trim();
   const rows = await db.getOverallHistory({ fromIso, toIso });
@@ -1002,7 +1023,7 @@ io.on('connection', async (socket) => {
         }
       }
     });
-  } else if (role === 'admin') {
+  } else if (role === 'admin' || role === 'support') {
     socket.join('admins');
     onlineAdmins.add(socket.id);
     io.emit('admin:presence', { online: true });
@@ -1024,7 +1045,7 @@ io.on('connection', async (socket) => {
 
         const userOnline = onlineUsers.has(userId);
         const status = userOnline ? 'delivered' : 'sent';
-        const senderName = socket.auth.isMasterAdmin === false
+        const senderName = (socket.auth.role === 'support' || socket.auth.isMasterAdmin === false)
           ? socket.auth.name
           : (targetUser.assigned_to || 'Support Team');
         const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);

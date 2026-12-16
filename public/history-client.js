@@ -1,5 +1,6 @@
 (() => {
   const ADMIN_TOKEN_KEY = 'wa_support_admin_token';
+  const SUPPORT_TOKEN_KEY = 'wa_support_member_token';
   const DEV_TOKEN_KEY = 'wa_support_dev_token';
   const TIME_FORMAT_KEY = 'wa_time_format';
 
@@ -20,7 +21,10 @@
   const kpiPending = document.getElementById('kpiPending');
   const kpiResolved = document.getElementById('kpiResolved');
 
-  const token = localStorage.getItem(ADMIN_TOKEN_KEY) || localStorage.getItem(DEV_TOKEN_KEY);
+  const token =
+    localStorage.getItem(ADMIN_TOKEN_KEY) ||
+    localStorage.getItem(SUPPORT_TOKEN_KEY) ||
+    localStorage.getItem(DEV_TOKEN_KEY);
   let allRows = [];
   let filteredRows = [];
   let supportChart = null;
