@@ -245,12 +245,9 @@
       rightMeta.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
 
       const handledMembers = Array.isArray(c.handled_members) ? c.handled_members : [];
-      const otherMembers = handledMembers.filter((m) => m && m !== c.assigned_to);
       const assignPill = document.createElement('span');
       assignPill.className = `wa-assigned-pill ${c.assigned_to ? '' : 'unassigned'}`;
-      assignPill.textContent = otherMembers.length > 0
-        ? `${c.assigned_to || 'Unassigned'} (+${otherMembers.length})`
-        : (c.assigned_to || 'Unassigned');
+      assignPill.textContent = c.assigned_to || 'Unassigned';
       if (handledMembers.length > 0) {
         assignPill.title = `Handled by: ${handledMembers.join(', ')}`;
       }
