@@ -545,34 +545,35 @@ window.ChatMedia = (() => {
     }
   }
 
-  const WHATSAPP_NAME_COLORS = [
-    '#0f766e', // Teal
-    '#7c3aed', // Violet
-    '#c2410c', // Burnt Orange
-    '#be185d', // Rose
-    '#15803d', // Emerald
-    '#1d4ed8', // Royal Blue
-    '#b45309', // Amber Brown
-    '#9333ea', // Purple
-    '#0369a1', // Ocean Cyan
-    '#b91c1c', // Crimson
-    '#4338ca', // Indigo
-    '#047857', // Deep Green
-  ];
+  const TEAM_PALETTES = {
+    developer: ['#6d28d9', '#7c3aed', '#4338ca', '#9333ea'],
+    field: ['#c2410c', '#b45309', '#ea580c', '#b91c1c'],
+    support: ['#0f766e', '#15803d', '#0369a1', '#1d4ed8'],
+  };
 
-  function getRoleColor(clean) {
-    const key = String(clean || '').trim();
-    if (key === 'Admin') return '#0f3a85';
-    if (key === 'Developer') return '#6d28d9';
-    if (key === 'Field Service') return '#c2410c';
-    if (key === 'Auto Greeting') return '#0284c7';
-    if (key === 'Support Team') return '#1d6ce0';
+  function hashString(str) {
     let hash = 0;
-    const lower = key.toLowerCase();
+    const lower = String(str || '').toLowerCase();
     for (let i = 0; i < lower.length; i += 1) {
       hash = ((hash << 5) - hash + lower.charCodeAt(i)) | 0;
     }
-    return WHATSAPP_NAME_COLORS[Math.abs(hash) % WHATSAPP_NAME_COLORS.length];
+    return Math.abs(hash);
+  }
+
+  function getRoleColor(clean) {
+    const key = String(clean || '').trim();
+    if (key === 'Admin') return '#be185d';
+    if (key === 'Auto Greeting') return '#0284c7';
+    if (key === 'Developer' || key.startsWith('Developer •')) {
+      const p = TEAM_PALETTES.developer;
+      return p[hashString(key) % p.length];
+    }
+    if (key === 'Field Service' || key.startsWith('Field •')) {
+      const p = TEAM_PALETTES.field;
+      return p[hashString(key) % p.length];
+    }
+    const p = TEAM_PALETTES.support;
+    return p[hashString(key) % p.length];
   }
 
   function createExternalAvatar(label) {
