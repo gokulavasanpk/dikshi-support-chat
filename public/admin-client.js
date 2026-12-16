@@ -1544,6 +1544,41 @@
         nameWrap.appendChild(em);
       }
 
+      const actionsWrap = document.createElement('div');
+      actionsWrap.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
+
+      const resetPwBtn = document.createElement('button');
+      resetPwBtn.type = 'button';
+      resetPwBtn.textContent = 'Reset Password';
+      resetPwBtn.className = 'wa-btn';
+      resetPwBtn.style.cssText = 'padding:5px 10px;font-size:12px;background:#e0ecff;color:#0f3a85;';
+      resetPwBtn.addEventListener('click', async () => {
+        const nextPw = window.prompt(`Enter new password for ${m.name} (min 4 characters):`);
+        if (nextPw === null) return;
+        if (nextPw.trim().length < 4) {
+          alert('Password must be at least 4 characters.');
+          return;
+        }
+        try {
+          const res = await fetch(`${getManageEndpoint()}/${m.id}/password`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ password: nextPw }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            alert(data.error || 'Failed to update password');
+            return;
+          }
+          alert(`Password updated for ${m.name}!`);
+        } catch {
+          alert('Network error while updating password.');
+        }
+      });
+
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.textContent = 'Remove';
@@ -1574,7 +1609,8 @@
         }
       });
 
-      row.append(nameWrap, removeBtn);
+      actionsWrap.append(resetPwBtn, removeBtn);
+      row.append(nameWrap, actionsWrap);
       teamMembersList.appendChild(row);
     });
   }

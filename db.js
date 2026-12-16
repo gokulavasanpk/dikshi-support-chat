@@ -1664,6 +1664,16 @@ async function markReminderDone(id) {
   return { ok: true, id: Number(id) };
 }
 
+async function updateStaffMemberPassword(tableName, memberId, newPassword) {
+  await initDb();
+  const allowed = new Set(['team_members', 'developer_members', 'hardware_members']);
+  if (!allowed.has(tableName)) return { ok: false, reason: 'Invalid team table' };
+  const cleanPw = String(newPassword || '');
+  if (cleanPw.length < 4) return { ok: false, reason: 'Password must be at least 4 characters' };
+  await execute(`UPDATE ${tableName} SET password = ? WHERE id = ?`, [cleanPw, Number(memberId)]);
+  return { ok: true };
+}
+
 async function deleteReminder(id) {
   await initDb();
   await execute('DELETE FROM reminders WHERE id = ?', [Number(id)]);
@@ -1829,4 +1839,5 @@ module.exports = {
   deleteReminder,
   saveFeedback,
   getDashboardStats,
+  updateStaffMemberPassword,
 };
