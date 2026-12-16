@@ -849,50 +849,75 @@
       new_chat: 'New Chat',
     };
 
+    const table = document.createElement('table');
+    table.style.cssText = 'width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px;';
+
+    const thead = document.createElement('thead');
+    thead.innerHTML = `
+      <tr style="text-align:left;border-bottom:2px solid var(--wa-border);color:var(--wa-muted);font-size:11px;text-transform:uppercase;">
+        <th style="padding:8px 10px;white-space:nowrap;">Date &amp; Time</th>
+        <th style="padding:8px 10px;">Customer</th>
+        <th style="padding:8px 10px;">Member</th>
+        <th style="padding:8px 10px;">Event / Status</th>
+        <th style="padding:8px 10px;">Query / Solved Details</th>
+      </tr>
+    `;
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
     filtered.forEach((log) => {
-      const row = document.createElement('div');
-      row.style.cssText = 'position:relative;padding:0 0 14px 20px;border-left:2px solid #cbd5e1;margin-left:6px;';
-      const dotColor = colorMap[log.event_type] || '#64748b';
-      const badgeLabel = labelMap[log.event_type] || log.event_type;
+      const tr = document.createElement('tr');
+      tr.style.cssText = 'border-bottom:1px solid var(--wa-border);vertical-align:top;';
 
-      const dot = document.createElement('span');
-      dot.style.cssText = `position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:${dotColor};border:2px solid #fff;box-shadow:0 0 0 1px ${dotColor};`;
+      const isResolvedNote = String(log.details || '').startsWith('Resolved:');
+      const dotColor = isResolvedNote ? '#059669' : (colorMap[log.event_type] || '#64748b');
+      const badgeLabel = isResolvedNote ? 'Solved' : (labelMap[log.event_type] || log.event_type);
 
-      const header = document.createElement('div');
-      header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;';
+      const tdTime = document.createElement('td');
+      tdTime.style.cssText = 'padding:9px 10px;white-space:nowrap;color:var(--wa-muted);font-size:12px;';
+      tdTime.textContent = formatDateTime(log.created_at);
 
-      const left = document.createElement('div');
-      left.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
-      const typeTag = document.createElement('span');
-      typeTag.style.cssText = `font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:${dotColor}18;color:${dotColor};`;
-      typeTag.textContent = badgeLabel;
-      const custName = document.createElement('strong');
-      custName.style.fontSize = '13px';
-      custName.textContent = log.customer_name || `User #${log.user_id}`;
-      left.append(typeTag, custName);
+      const tdCust = document.createElement('td');
+      tdCust.style.cssText = 'padding:9px 10px;';
+      const cName = document.createElement('div');
+      cName.style.fontWeight = '600';
+      cName.textContent = log.customer_name || `User #${log.user_id}`;
+      tdCust.appendChild(cName);
       if (log.shop_name) {
-        const shopEl = document.createElement('span');
-        shopEl.style.cssText = 'font-size:11.5px;color:var(--wa-muted);';
-        shopEl.textContent = `(${log.shop_name})`;
-        left.appendChild(shopEl);
+        const cShop = document.createElement('div');
+        cShop.style.cssText = 'font-size:11px;color:var(--wa-muted);';
+        cShop.textContent = log.shop_name;
+        tdCust.appendChild(cShop);
       }
 
-      const timeEl = document.createElement('span');
-      timeEl.style.cssText = 'font-size:11.5px;color:var(--wa-muted);white-space:nowrap;';
-      timeEl.textContent = formatDateTime(log.created_at);
-      header.append(left, timeEl);
+      const tdMember = document.createElement('td');
+      tdMember.style.cssText = 'padding:9px 10px;font-weight:600;white-space:nowrap;';
+      tdMember.textContent = log.actor_name || 'Support Team';
 
-      const body = document.createElement('div');
-      body.style.cssText = 'font-size:12.5px;color:var(--wa-text);margin-top:4px;';
-      body.textContent = log.details || '';
+      const tdStatus = document.createElement('td');
+      tdStatus.style.cssText = 'padding:9px 10px;white-space:nowrap;';
+      const typeTag = document.createElement('span');
+      typeTag.style.cssText = `display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${dotColor}18;color:${dotColor};`;
+      typeTag.textContent = badgeLabel;
+      const curSt = document.createElement('div');
+      curSt.style.cssText = 'font-size:10.5px;color:var(--wa-muted);margin-top:3px;text-transform:capitalize;';
+      curSt.textContent = `Now: ${log.current_status || 'open'}`;
+      tdStatus.append(typeTag, curSt);
 
-      const meta = document.createElement('div');
-      meta.style.cssText = 'font-size:11px;color:var(--wa-muted);margin-top:2px;';
-      meta.textContent = `By: ${log.actor_name || 'Support Team'} • Current Status: ${(log.current_status || 'open').toUpperCase()}`;
+      const tdDetails = document.createElement('td');
+      tdDetails.style.cssText = 'padding:9px 10px;color:var(--wa-text);word-break:break-word;';
+      if (isResolvedNote) {
+        tdDetails.style.fontWeight = '600';
+        tdDetails.style.color = '#047857';
+      }
+      tdDetails.textContent = log.details || '—';
 
-      row.append(dot, header, body, meta);
-      activityTimelineList.appendChild(row);
+      tr.append(tdTime, tdCust, tdMember, tdStatus, tdDetails);
+      tbody.appendChild(tr);
     });
+
+    table.appendChild(tbody);
+    activityTimelineList.appendChild(table);
   }
 
   async function openActivityDashboard(preselectUserId = '') {
