@@ -954,8 +954,10 @@ app.get('/api/history', authMiddleware(['admin', 'support', 'developer', 'hardwa
   return res.json({ rows });
 });
 
+const DEFAULT_SHEET_WEBHOOK = 'https://script.google.com/macros/s/AKfycbyR3FAbw4eTeayYwGd3Ad9_aKwbfzF8ILJhCbpcLjzVna_Iivymcxc7GQMXH-gruomf/exec';
+
 app.post('/api/history/sync-sheet', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
-  const targetUrl = String(req.body?.webhookUrl || process.env.GOOGLE_SHEET_WEBHOOK_URL || '').trim();
+  const targetUrl = String(req.body?.webhookUrl || process.env.GOOGLE_SHEET_WEBHOOK_URL || DEFAULT_SHEET_WEBHOOK).trim();
   if (!targetUrl || !/^https:\/\/script\.google\.com\/macros\//i.test(targetUrl)) {
     return res.status(400).json({
       needsSetup: true,
