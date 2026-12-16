@@ -74,6 +74,7 @@
   const SOUND_KEY = 'wa_sound';
   const VOLUME_KEY = 'wa_sound_volume';
   const TIME_FORMAT_KEY = 'wa_time_format';
+  const DENSITY_KEY = 'wa_density';
 
   const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
   const MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -171,12 +172,40 @@
     });
   }
 
+  function applyDensity(mode) {
+    const isCompact = mode === 'compact';
+    localStorage.setItem(DENSITY_KEY, isCompact ? 'compact' : 'normal');
+    document.documentElement.setAttribute('data-density', isCompact ? 'compact' : 'normal');
+    document.querySelectorAll('[data-density-toggle]').forEach((btn) => {
+      btn.textContent = isCompact ? 'Compact' : 'Normal';
+    });
+    document.querySelectorAll('[data-density-label]').forEach((el) => {
+      el.textContent = isCompact ? 'Compact' : 'Normal';
+    });
+  }
+
+  function applyBrowserNotifStatus() {
+    const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+    document.querySelectorAll('[data-browser-notif-label]').forEach((el) => {
+      if (perm === 'granted') el.textContent = 'Enabled';
+      else if (perm === 'denied') el.textContent = 'Blocked in Browser';
+      else if (perm === 'unsupported') el.textContent = 'Not Supported';
+      else el.textContent = 'Off (Click to Enable)';
+    });
+    document.querySelectorAll('[data-browser-notif-toggle]').forEach((btn) => {
+      btn.textContent = perm === 'granted' ? 'Enabled ✓' : (perm === 'denied' ? 'Blocked' : 'Enable');
+      btn.disabled = perm === 'denied' || perm === 'unsupported';
+    });
+  }
+
   applyTheme(localStorage.getItem(THEME_KEY) || 'light');
   applyFontSize(localStorage.getItem(FONT_KEY) || 14);
   applySoundPref(localStorage.getItem(SOUND_KEY) || 'on');
   const savedVol = localStorage.getItem(VOLUME_KEY);
   applySoundVolume(savedVol === null ? 85 : savedVol);
   applyTimeFormat(localStorage.getItem(TIME_FORMAT_KEY) || '12h');
+  applyDensity(localStorage.getItem(DENSITY_KEY) || 'normal');
+  applyBrowserNotifStatus();
 
   document.addEventListener('click', (e) => {
     const openSettings = e.target.closest('[data-open-settings]');
@@ -210,6 +239,24 @@
     } else if (e.target.closest('[data-font-inc]')) {
       const cur = Number(localStorage.getItem(FONT_KEY) || 14);
       applyFontSize(cur + 1);
+    } else if (e.target.closest('[data-density-toggle]')) {
+      const cur = localStorage.getItem(DENSITY_KEY) || 'normal';
+      applyDensity(cur === 'compact' ? 'normal' : 'compact');
+    } else if (e.target.closest('[data-test-sound]')) {
+      if (window.ChatMedia?.playNotificationChime) {
+        window.ChatMedia.playNotificationChime();
+      }
+    } else if (e.target.closest('[data-browser-notif-toggle]')) {
+      if ('Notification' in window && Notification.permission !== 'denied') {
+        Notification.requestPermission().then(() => applyBrowserNotifStatus()).catch(() => {});
+      }
+    } else if (e.target.closest('[data-reset-settings]')) {
+      applyTheme('light');
+      applyFontSize(14);
+      applySoundPref('on');
+      applySoundVolume(85);
+      applyTimeFormat('12h');
+      applyDensity('normal');
     }
   });
 

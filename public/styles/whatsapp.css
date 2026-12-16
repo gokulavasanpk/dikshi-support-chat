@@ -1244,3 +1244,10 @@ select.wa-input,
 [data-theme="dark"] .wa-chip-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
+
+[data-density="compact"] .wa-msg-row {
+  margin-bottom: 4px;
+}
+[data-density="compact"] .wa-bubble {
+  padding: 5px 9px;
+}

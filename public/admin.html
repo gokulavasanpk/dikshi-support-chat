@@ -1147,7 +1147,25 @@
           </div>
           <button type="button" class="wa-btn" data-time-format-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Normal (12h)</button>
         </div>
-        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-weight:600;font-size:14px;">Chat Spacing</div>
+            <div style="font-size:12px;color:var(--wa-muted);">Current: <span data-density-label>Normal</span></div>
+          </div>
+          <button type="button" class="wa-btn" data-density-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Normal</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-weight:600;font-size:14px;">Desktop Alerts</div>
+            <div style="font-size:12px;color:var(--wa-muted);">Status: <span data-browser-notif-label>Checking...</span></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="wa-btn" data-test-sound style="background:#f1f5f9;color:#334155;padding:7px 10px;font-size:12px;">Test Sound</button>
+            <button type="button" class="wa-btn" data-browser-notif-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Enable</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+          <button type="button" class="wa-btn" data-reset-settings style="background:#f1f5f9;color:#475569;padding:7px 12px;font-size:12px;">Reset Defaults</button>
           <button type="button" class="wa-btn wa-btn-primary" data-close-settings="adminSettingsModal">Done</button>
         </div>
       </div>
@@ -1385,7 +1403,7 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/reactbits-fx.js?v=50"></script>
+  <script src="/reactbits-fx.js?v=51"></script>
   <script src="/chat-media.js?v=61"></script>
   <script src="/admin-client.js?v=94"></script>
 </body>
