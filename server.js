@@ -993,6 +993,38 @@ app.put('/api/history/:userId', authMiddleware(['admin', 'support']), async (req
   return res.json(result);
 });
 
+// --- Follow-up Reminders / Alarm API ---
+app.get('/api/reminders', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (_req, res) => {
+  const reminders = await db.getReminders();
+  return res.json({ reminders });
+});
+
+app.post('/api/reminders', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
+  const userId = Number(req.body?.userId);
+  const remindAt = String(req.body?.remindAt || '').trim();
+  const note = String(req.body?.note || '').trim();
+  const role = req.auth?.role || 'support';
+  const createdBy = req.auth?.name || (role === 'admin' ? 'Admin' : 'Support Team');
+  const result = await db.createReminder({ userId, remindAt, note, createdBy, role });
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('admins').to('developers').to('hardware').emit('reminders:updated', { reminder: result.reminder });
+  return res.json(result);
+});
+
+app.put('/api/reminders/:id/done', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
+  const result = await db.markReminderDone(Number(req.params.id));
+  io.to('admins').to('developers').to('hardware').emit('reminders:updated', { id: result.id });
+  return res.json(result);
+});
+
+app.delete('/api/reminders/:id', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
+  const result = await db.deleteReminder(Number(req.params.id));
+  io.to('admins').to('developers').to('hardware').emit('reminders:updated', { id: result.id });
+  return res.json(result);
+});
+
 const DEFAULT_SHEET_WEBHOOK = 'https://script.google.com/macros/s/AKfycbyR3FAbw4eTeayYwGd3Ad9_aKwbfzF8ILJhCbpcLjzVna_Iivymcxc7GQMXH-gruomf/exec';
 
 app.post('/api/history/sync-sheet', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {

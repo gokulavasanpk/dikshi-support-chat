@@ -602,6 +602,15 @@
     hwFilterPopover.classList.add('wa-hidden');
   });
 
+  const hwSetReminderBtn = document.getElementById('hwSetReminderBtn');
+  if (hwSetReminderBtn) {
+    hwSetReminderBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      window.StaffReminders?.openSetModal(activeUserId, conv?.name || 'Customer');
+    });
+  }
+
   const hwReassignBtn = document.getElementById('hwReassignBtn');
   const hwReassignModal = document.getElementById('hwReassignModal');
   const hwReassignForm = document.getElementById('hwReassignForm');

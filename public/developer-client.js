@@ -974,6 +974,15 @@
     });
   }
 
+  const devSetReminderBtn = document.getElementById('devSetReminderBtn');
+  if (devSetReminderBtn) {
+    devSetReminderBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      window.StaffReminders?.openSetModal(activeUserId, conv?.name || 'Customer');
+    });
+  }
+
   const devReassignBtn = document.getElementById('devReassignBtn');
   const devReassignModal = document.getElementById('devReassignModal');
   const devReassignForm = document.getElementById('devReassignForm');

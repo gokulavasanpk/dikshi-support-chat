@@ -163,6 +163,20 @@ async function initDb() {
           created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
         );
 
+        CREATE TABLE IF NOT EXISTS reminders (
+          id SERIAL PRIMARY KEY,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          customer_name TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          phone TEXT NOT NULL DEFAULT '',
+          created_by TEXT NOT NULL DEFAULT '',
+          role TEXT NOT NULL DEFAULT 'support',
+          remind_at TEXT NOT NULL,
+          note TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'pending',
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
+
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
@@ -266,6 +280,21 @@ async function initDb() {
           event_type TEXT NOT NULL,
           actor_name TEXT NOT NULL DEFAULT '',
           details TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS reminders (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          customer_name TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          phone TEXT NOT NULL DEFAULT '',
+          created_by TEXT NOT NULL DEFAULT '',
+          role TEXT NOT NULL DEFAULT 'support',
+          remind_at TEXT NOT NULL,
+          note TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'pending',
           created_at TEXT NOT NULL DEFAULT (datetime('now')),
           FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         );
@@ -1560,6 +1589,58 @@ async function updateCustomerQuery(userId, queryText, actorName = '') {
   return { ok: true, userId: id, customerQuery: cleanQuery };
 }
 
+async function createReminder({ userId, remindAt, note, createdBy = 'Support Team', role = 'support' }) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Customer not found' };
+  const cleanNote = String(note || '').trim();
+  const cleanRemindAt = String(remindAt || '').trim();
+  if (!cleanRemindAt) return { ok: false, reason: 'Reminder date/time is required' };
+  const insertSql = isPg
+    ? `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, role, remind_at, note, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending') RETURNING id`
+    : `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, role, remind_at, note, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')`;
+  const info = await execute(insertSql, [
+    id,
+    existing.name || 'Customer',
+    existing.shop_name || '',
+    existing.phone || '',
+    String(createdBy || 'Support Team').trim(),
+    String(role || 'support').trim(),
+    cleanRemindAt,
+    cleanNote,
+  ]);
+  const reminder = await queryOne('SELECT * FROM reminders WHERE id = ?', [info.lastInsertRowid]);
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'status',
+    actorName: String(createdBy || 'Support Team').trim(),
+    details: `Reminder set${cleanNote ? `: ${cleanNote}` : ''}`,
+  });
+  return { ok: true, reminder };
+}
+
+async function getReminders() {
+  await initDb();
+  return queryAll("SELECT * FROM reminders ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, remind_at ASC, id DESC LIMIT 200");
+}
+
+async function markReminderDone(id) {
+  await initDb();
+  await execute("UPDATE reminders SET status = 'done' WHERE id = ?", [Number(id)]);
+  return { ok: true, id: Number(id) };
+}
+
+async function deleteReminder(id) {
+  await initDb();
+  await execute('DELETE FROM reminders WHERE id = ?', [Number(id)]);
+  return { ok: true, id: Number(id) };
+}
+
 module.exports = {
   isPg,
   initDb,
@@ -1615,4 +1696,8 @@ module.exports = {
   escalateConversationToAdmin,
   completeAdminEscalation,
   updateHistoryRow,
+  createReminder,
+  getReminders,
+  markReminderDone,
+  deleteReminder,
 };

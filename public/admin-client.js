@@ -877,6 +877,10 @@
       }
     });
 
+    socket.on('reminders:updated', () => {
+      window.StaffReminders?.refresh();
+    });
+
     socket.on('admin:conversation_admin', ({ userId, escalatedToAdmin, adminNote, adminDoneNote }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
@@ -2057,6 +2061,15 @@
       if (!note) return;
       await setEscalatedToHardware(activeUserId, true, note, assignedHw);
       escalateHwModal?.classList.add('wa-hidden');
+    });
+  }
+
+  const adminSetReminderBtn = document.getElementById('adminSetReminderBtn');
+  if (adminSetReminderBtn) {
+    adminSetReminderBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      window.StaffReminders?.openSetModal(activeUserId, conv?.name || 'Customer');
     });
   }
 
