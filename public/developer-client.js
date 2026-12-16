@@ -302,7 +302,10 @@
     if (!devAssignSelect) return;
     const current = devAssignSelect.value;
     devAssignSelect.innerHTML = '<option value="">Unassigned Dev</option>';
-    developerMembers.forEach((m) => {
+    const visibleDevs = !currentDevInfo?.isMasterDev && currentDevInfo?.name
+      ? [{ name: currentDevInfo.name }]
+      : developerMembers;
+    visibleDevs.forEach((m) => {
       const opt = document.createElement('option');
       opt.value = m.name;
       opt.textContent = m.name;
@@ -990,18 +993,23 @@
     if (!activeUserId) return;
     const note = devResolveNoteInput.value.trim();
     if (!note) return;
-    await api(`/api/developer/conversations/${activeUserId}/resolve`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ note }),
-    });
-    devResolveModal.classList.add('wa-hidden');
-    conversations = conversations.filter((c) => c.user_id !== activeUserId);
-    activeUserId = null;
-    devApp.classList.remove('chat-open');
-    devActiveChat.classList.add('wa-hidden');
-    devEmptyState.classList.remove('wa-hidden');
-    renderConversations();
+    try {
+      await api(`/api/developer/conversations/${activeUserId}/resolve`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note }),
+      });
+      devResolveModal.classList.add('wa-hidden');
+      conversations = conversations.filter((c) => c.user_id !== activeUserId);
+      activeUserId = null;
+      devApp.classList.remove('chat-open');
+      devActiveChat.classList.add('wa-hidden');
+      devEmptyState.classList.remove('wa-hidden');
+      renderDevFilterPopover();
+      renderConversations();
+    } catch (err) {
+      alert('Failed to notify support: ' + (err.message || 'Unknown error'));
+    }
   });
 
   const saved = localStorage.getItem(DEV_TOKEN_KEY);

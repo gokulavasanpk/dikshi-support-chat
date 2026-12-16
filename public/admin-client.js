@@ -763,12 +763,25 @@
       }
     });
 
+    function showSupportToast(title, body, bg = '#15803d') {
+      const toast = document.createElement('div');
+      toast.style.cssText = `position:fixed;top:18px;right:18px;z-index:2000;background:${bg};color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.22);max-width:340px;font-size:13px;line-height:1.4;`;
+      toast.innerHTML = `<div style="font-weight:700;margin-bottom:2px;">${title}</div><div>${body}</div>`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 7000);
+    }
+
     socket.on('admin:dev_completed', ({ userId, note, actorName }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
         conv.dev_done_note = note || 'Fixed';
         conv.chat_status = 'pending';
         renderConversations();
+        showSupportToast(
+          `Developer Fixed (${actorName || 'Developer'}) — ${conv.name}`,
+          `${note} • Ready for Support to mark Resolved`,
+          '#15803d'
+        );
         window.ChatMedia.notifyIncoming(
           `Dev Done (${actorName || 'Developer'}) — ${conv.name}`,
           `${note} • Ready to mark Resolved`
@@ -782,6 +795,11 @@
         conv.hw_done_note = note || 'Completed';
         conv.chat_status = 'pending';
         renderConversations();
+        showSupportToast(
+          `Field Service Done (${actorName || 'Technician'}) — ${conv.name}`,
+          `${note} • Ready for Support to mark Resolved`,
+          '#c2410c'
+        );
         window.ChatMedia.notifyIncoming(
           `Field Service Done (${actorName || 'Technician'}) — ${conv.name}`,
           `${note} • Ready to mark Resolved`
