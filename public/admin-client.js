@@ -250,10 +250,9 @@
       timeEl.textContent = formatTime(c.last_message_at);
       top.append(nameEl, timeEl);
 
-      const bottom = document.createElement('div');
-      bottom.className = 'wa-conv-bottom';
-      const shopOrTyping = document.createElement('span');
+      const shopOrTyping = document.createElement('div');
       shopOrTyping.className = 'wa-conv-email';
+      shopOrTyping.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;';
       if (typingUsers.has(c.user_id)) {
         shopOrTyping.textContent = 'typing...';
         shopOrTyping.style.color = '#1d6ce0';
@@ -262,8 +261,12 @@
         shopOrTyping.textContent = c.shop_name || '';
       }
 
+      const bottom = document.createElement('div');
+      bottom.className = 'wa-conv-bottom';
+      bottom.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin-top:5px;';
+
       const rightMeta = document.createElement('div');
-      rightMeta.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
+      rightMeta.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;flex:1;min-width:0;';
 
       const handledMembers = Array.isArray(c.handled_members) ? c.handled_members : [];
       const assignPill = document.createElement('span');
@@ -310,9 +313,9 @@
         rightMeta.appendChild(badge);
       }
 
-      bottom.append(shopOrTyping, rightMeta);
+      bottom.append(rightMeta);
 
-      info.append(top, bottom);
+      info.append(top, shopOrTyping, bottom);
       item.append(avatar, info);
       convList.appendChild(item);
     });
