@@ -577,7 +577,7 @@
           srEl.innerHTML = srList
             .map(
               (s) =>
-                `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span>${escHtml(s.name)}</span><strong style="color:#b45309;">★ ${s.avgRating} (${s.count})</strong></div>`
+                `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span>${escHtml(s.name)}</span><strong style="color:#b45309;">${s.count > 0 ? `★ ${s.avgRating} (${s.count})` : '— (0)'}</strong></div>`
             )
             .join('');
         }

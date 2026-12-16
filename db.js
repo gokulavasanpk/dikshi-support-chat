@@ -1724,10 +1724,13 @@ async function getDashboardStats({ period = 'overall' } = {}) {
       ? Date.now() - 7 * 24 * 60 * 60 * 1000
       : (cleanPeriod === 'monthly' ? Date.now() - 30 * 24 * 60 * 60 * 1000 : 0);
 
-  const [users, logs, allFeedbacks] = await Promise.all([
+  const [users, logs, allFeedbacks, teamRows, devRows, hwRows] = await Promise.all([
     queryAll('SELECT id, assigned_to, assigned_dev, assigned_hw, chat_status, dev_done_note, hw_done_note, admin_done_note, last_seen FROM users'),
     queryAll("SELECT user_id, event_type, actor_name, details, created_at FROM activity_logs WHERE event_type IN ('status','escalated','hardware','admin_done')"),
     queryAll('SELECT * FROM feedbacks ORDER BY id DESC LIMIT 200'),
+    queryAll('SELECT name FROM team_members ORDER BY name ASC'),
+    queryAll('SELECT name FROM developer_members ORDER BY name ASC'),
+    queryAll('SELECT name FROM hardware_members ORDER BY name ASC'),
   ]);
 
   const inRange = (iso) => !cutoffMs || parseDbTimestampMs(iso) >= cutoffMs;
@@ -1736,6 +1739,9 @@ async function getDashboardStats({ period = 'overall' } = {}) {
   const supportMap = new Map();
   const devMap = new Map();
   const hwMap = new Map();
+  for (const r of teamRows) if (r.name) supportMap.set(r.name, 0);
+  for (const r of devRows) if (r.name) devMap.set(r.name, 0);
+  for (const r of hwRows) if (r.name) hwMap.set(r.name, 0);
   let adminSolvedCount = 0;
 
   for (const u of users) {
@@ -1779,6 +1785,9 @@ async function getDashboardStats({ period = 'overall' } = {}) {
     : 0;
 
   const supRatingMap = new Map();
+  for (const r of teamRows) {
+    if (r.name) supRatingMap.set(r.name, { name: r.name, sum: 0, count: 0, fiveStars: 0 });
+  }
   for (const f of feedbacks) {
     const sup = String(f.support_member || '').trim() || 'Unassigned';
     const cur = supRatingMap.get(sup) || { name: sup, sum: 0, count: 0, fiveStars: 0 };
@@ -1791,11 +1800,11 @@ async function getDashboardStats({ period = 'overall' } = {}) {
   const supportRatings = Array.from(supRatingMap.values())
     .map((x) => ({
       name: x.name,
-      avgRating: Number((x.sum / x.count).toFixed(1)),
+      avgRating: x.count > 0 ? Number((x.sum / x.count).toFixed(1)) : 0,
       count: x.count,
       fiveStars: x.fiveStars,
     }))
-    .sort((a, b) => b.avgRating - a.avgRating || b.count - a.count);
+    .sort((a, b) => b.avgRating - a.avgRating || b.count - a.count || a.name.localeCompare(b.name));
 
   return {
     solvedCounts: {
