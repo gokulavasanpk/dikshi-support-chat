@@ -545,12 +545,34 @@ window.ChatMedia = (() => {
     }
   }
 
+  const WHATSAPP_NAME_COLORS = [
+    '#0f766e', // Teal
+    '#7c3aed', // Violet
+    '#c2410c', // Burnt Orange
+    '#be185d', // Rose
+    '#15803d', // Emerald
+    '#1d4ed8', // Royal Blue
+    '#b45309', // Amber Brown
+    '#9333ea', // Purple
+    '#0369a1', // Ocean Cyan
+    '#b91c1c', // Crimson
+    '#4338ca', // Indigo
+    '#047857', // Deep Green
+  ];
+
   function getRoleColor(clean) {
-    if (clean === 'Admin') return '#0f3a85';
-    if (clean === 'Developer') return '#5b21b6';
-    if (clean === 'Field Service') return '#c2410c';
-    if (clean === 'Auto Greeting') return '#0ea5e9';
-    return '#1d6ce0';
+    const key = String(clean || '').trim();
+    if (key === 'Admin') return '#0f3a85';
+    if (key === 'Developer') return '#6d28d9';
+    if (key === 'Field Service') return '#c2410c';
+    if (key === 'Auto Greeting') return '#0284c7';
+    if (key === 'Support Team') return '#1d6ce0';
+    let hash = 0;
+    const lower = key.toLowerCase();
+    for (let i = 0; i < lower.length; i += 1) {
+      hash = ((hash << 5) - hash + lower.charCodeAt(i)) | 0;
+    }
+    return WHATSAPP_NAME_COLORS[Math.abs(hash) % WHATSAPP_NAME_COLORS.length];
   }
 
   function createExternalAvatar(label) {
