@@ -755,12 +755,13 @@
       }
     });
 
-    socket.on('admin:conversation_escalated', ({ userId, escalatedToDev, escalationNote, devDoneNote }) => {
+    socket.on('admin:conversation_escalated', ({ userId, escalatedToDev, escalationNote, devDoneNote, assignedDev }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
         conv.escalated_to_dev = Number(escalatedToDev || 0);
         conv.escalation_note = escalationNote || '';
         if (devDoneNote !== undefined) conv.dev_done_note = devDoneNote;
+        if (assignedDev !== undefined) conv.assigned_dev = assignedDev;
         renderConversations();
         if (activeUserId === userId) updateEscalateButton(conv);
       }
@@ -810,11 +811,12 @@
       }
     });
 
-    socket.on('admin:conversation_hardware', ({ userId, escalatedToHw, hwNote }) => {
+    socket.on('admin:conversation_hardware', ({ userId, escalatedToHw, hwNote, assignedHw }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
         conv.escalated_to_hw = Number(escalatedToHw || 0);
         conv.hw_note = hwNote || '';
+        if (assignedHw !== undefined) conv.assigned_hw = assignedHw;
         renderConversations();
         if (activeUserId === userId) updateHardwareButton(conv);
       }
@@ -1792,7 +1794,11 @@
   function updateEscalateButton(conv) {
     if (!escalateDevBtn) return;
     const isDev = Number(conv?.escalated_to_dev) === 1;
-    escalateDevBtn.textContent = isDev ? 'With Dev ✓' : 'Send to Dev';
+    const devLabel = conv?.assigned_dev ? `Dev: ${conv.assigned_dev}` : 'Dev: Open';
+    escalateDevBtn.textContent = isDev ? `${devLabel} ✓` : 'Send to Dev';
+    escalateDevBtn.title = isDev
+      ? `Assigned to ${conv?.assigned_dev || 'Open Developer Queue'} (Click to recall)`
+      : 'Send unresolved chat to Developer';
     escalateDevBtn.style.background = isDev ? '#5b21b6' : '#ede9fe';
     escalateDevBtn.style.color = isDev ? '#ffffff' : '#5b21b6';
   }
@@ -1884,7 +1890,11 @@
   function updateHardwareButton(conv) {
     if (!escalateHwBtn) return;
     const isHw = Number(conv?.escalated_to_hw) === 1;
-    escalateHwBtn.textContent = isHw ? 'With Hardware ✓' : 'Send to Hardware';
+    const hwLabel = conv?.assigned_hw ? `Field: ${conv.assigned_hw}` : 'Field: Open';
+    escalateHwBtn.textContent = isHw ? `${hwLabel} ✓` : 'Send to Field';
+    escalateHwBtn.title = isHw
+      ? `Assigned to ${conv?.assigned_hw || 'Open Field Service Queue'} (Click to recall)`
+      : 'Send to Field Service (Printers, Billing Machine, Rolls)';
     escalateHwBtn.style.background = isHw ? '#c2410c' : '#ffedd5';
     escalateHwBtn.style.color = isHw ? '#ffffff' : '#c2410c';
   }
