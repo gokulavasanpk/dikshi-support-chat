@@ -43,7 +43,7 @@
     }
     .hist-kpis {
       display: grid;
-      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      grid-template-columns: repeat(5, minmax(140px, 1fr));
       gap: 10px;
     }
     .hist-kpi {
@@ -139,6 +139,7 @@
       white-space: nowrap;
     }
     .pill-yes { background: #ede9fe; color: #5b21b6; }
+    .pill-hw { background: #ffedd5; color: #c2410c; }
     .pill-no { background: #f1f5f9; color: #64748b; }
     .pill-open { background: #dbeafe; color: #1d4ed8; }
     .pill-pending { background: #fef3c7; color: #b45309; }
@@ -211,6 +212,10 @@
         <div id="kpiDev" class="hist-kpi-val" style="color:#5b21b6;">0</div>
       </div>
       <div class="hist-kpi">
+        <div class="hist-kpi-label">Connected to Hardware</div>
+        <div id="kpiHw" class="hist-kpi-val" style="color:#c2410c;">0</div>
+      </div>
+      <div class="hist-kpi">
         <div class="hist-kpi-label">Pending / Open</div>
         <div id="kpiPending" class="hist-kpi-val" style="color:#b45309;">0</div>
       </div>
@@ -254,6 +259,11 @@
         <option value="yes">Connected to Dev: Yes</option>
         <option value="no">Connected to Dev: No</option>
       </select>
+      <select id="histHwFilter" class="wa-select" style="height:32px;padding:0 10px;font-size:12.5px;border-radius:8px;">
+        <option value="all">Hardware: All</option>
+        <option value="yes">Connected to Hardware: Yes</option>
+        <option value="no">Connected to Hardware: No</option>
+      </select>
       <select id="histStatusFilter" class="wa-select" style="height:32px;padding:0 10px;font-size:12.5px;border-radius:8px;">
         <option value="all">Status: All</option>
         <option value="open">Open</option>
@@ -276,6 +286,8 @@
             <th>Support Member</th>
             <th>Dev Connected?</th>
             <th>Developer</th>
+            <th>Hardware Connected?</th>
+            <th>Hardware Tech</th>
             <th>Status</th>
             <th style="min-width:200px;">Problem Solved / Notes</th>
             <th style="text-align:center;">Msgs</th>
@@ -287,6 +299,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script src="/history-client.js?v=2"></script>
+  <script src="/history-client.js?v=3"></script>
 </body>
 </html>

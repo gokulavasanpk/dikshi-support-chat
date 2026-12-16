@@ -10,6 +10,7 @@
   const histToDate = document.getElementById('histToDate');
   const histSearchInput = document.getElementById('histSearchInput');
   const histDevFilter = document.getElementById('histDevFilter');
+  const histHwFilter = document.getElementById('histHwFilter');
   const histStatusFilter = document.getElementById('histStatusFilter');
   const histRefreshBtn = document.getElementById('histRefreshBtn');
   const histExportCsvBtn = document.getElementById('histExportCsvBtn');
@@ -18,6 +19,7 @@
 
   const kpiTotal = document.getElementById('kpiTotal');
   const kpiDev = document.getElementById('kpiDev');
+  const kpiHw = document.getElementById('kpiHw');
   const kpiPending = document.getElementById('kpiPending');
   const kpiResolved = document.getElementById('kpiResolved');
 
@@ -105,11 +107,14 @@
   function applyClientFilters() {
     const q = (histSearchInput.value || '').trim().toLowerCase();
     const devF = histDevFilter.value;
+    const hwF = histHwFilter?.value || 'all';
     const stF = histStatusFilter.value;
 
     filteredRows = allRows.filter((r) => {
       if (devF === 'yes' && !r.connected_to_dev) return false;
       if (devF === 'no' && r.connected_to_dev) return false;
+      if (hwF === 'yes' && !r.connected_to_hw) return false;
+      if (hwF === 'no' && r.connected_to_hw) return false;
       if (stF !== 'all' && (r.chat_status || 'open') !== stF) return false;
       if (!q) return true;
       return (
@@ -119,12 +124,14 @@
         String(r.query || '').toLowerCase().includes(q) ||
         String(r.support_member || '').toLowerCase().includes(q) ||
         String(r.developer_name || '').toLowerCase().includes(q) ||
+        String(r.hardware_tech || '').toLowerCase().includes(q) ||
         String(r.problem_solved || '').toLowerCase().includes(q)
       );
     });
 
     kpiTotal.textContent = String(filteredRows.length);
     kpiDev.textContent = String(filteredRows.filter((r) => r.connected_to_dev).length);
+    if (kpiHw) kpiHw.textContent = String(filteredRows.filter((r) => r.connected_to_hw).length);
     kpiPending.textContent = String(filteredRows.filter((r) => (r.chat_status || 'open') !== 'resolved').length);
     kpiResolved.textContent = String(filteredRows.filter((r) => r.chat_status === 'resolved').length);
 
@@ -133,7 +140,7 @@
     histTableBody.innerHTML = '';
     if (filteredRows.length === 0) {
       histTableBody.innerHTML =
-        '<tr><td colspan="12" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
+        '<tr><td colspan="14" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
       return;
     }
 
@@ -151,6 +158,8 @@
         <td style="font-weight:600;color:#0f3a85;">${escHtml(r.support_member || 'Unassigned')}</td>
         <td><span class="pill ${r.connected_to_dev ? 'pill-yes' : 'pill-no'}">${r.connected_to_dev ? 'Yes' : 'No'}</span></td>
         <td style="font-weight:600;color:#4c1d95;">${escHtml(r.developer_name || '—')}</td>
+        <td><span class="pill ${r.connected_to_hw ? 'pill-hw' : 'pill-no'}">${r.connected_to_hw ? 'Yes' : 'No'}</span></td>
+        <td style="font-weight:600;color:#c2410c;">${escHtml(r.hardware_tech || '—')}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
         <td>${escHtml(r.problem_solved || '—')}</td>
         <td style="text-align:center;font-weight:600;">${Number(r.message_count || 0)}</td>
@@ -247,6 +256,8 @@
       'Support Member',
       'Connected to Developer',
       'Developer',
+      'Connected to Hardware',
+      'Hardware Tech',
       'Status',
       'Problem Solved / Notes',
       'Messages',
@@ -265,6 +276,8 @@
           r.support_member || 'Unassigned',
           r.connected_to_dev ? 'Yes' : 'No',
           r.developer_name || '',
+          r.connected_to_hw ? 'Yes' : 'No',
+          r.hardware_tech || '',
           (r.chat_status || 'open').toUpperCase(),
           r.problem_solved || '',
           r.message_count || 0,
@@ -298,6 +311,7 @@
 
   histSearchInput.addEventListener('input', applyClientFilters);
   histDevFilter.addEventListener('change', applyClientFilters);
+  if (histHwFilter) histHwFilter.addEventListener('change', applyClientFilters);
   histStatusFilter.addEventListener('change', applyClientFilters);
   histRefreshBtn.addEventListener('click', loadHistory);
   histExportCsvBtn.addEventListener('click', exportCsv);
