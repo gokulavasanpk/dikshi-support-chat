@@ -41,10 +41,33 @@
   const devResolveNoteInput = document.getElementById('devResolveNoteInput');
   const closeDevResolveBtn = document.getElementById('closeDevResolveBtn');
   const cancelDevResolveBtn = document.getElementById('cancelDevResolveBtn');
+  const devManageMembersBtn = document.getElementById('devManageMembersBtn');
+  const devTimelineBtn = document.getElementById('devTimelineBtn');
+  const devFilterBtn = document.getElementById('devFilterBtn');
+  const devFilterPopover = document.getElementById('devFilterPopover');
+  const devFilterPopoverList = document.getElementById('devFilterPopoverList');
+  const devAssignSelect = document.getElementById('devAssignSelect');
+  const devMembersModal = document.getElementById('devMembersModal');
+  const closeDevMembersBtn = document.getElementById('closeDevMembersBtn');
+  const devMembersAlert = document.getElementById('devMembersAlert');
+  const devAddMemberForm = document.getElementById('devAddMemberForm');
+  const devNewMemberInput = document.getElementById('devNewMemberInput');
+  const devMembersList = document.getElementById('devMembersList');
+  const devTimelineModal = document.getElementById('devTimelineModal');
+  const closeDevTimelineBtn = document.getElementById('closeDevTimelineBtn');
+  const devTimelineFilterSelect = document.getElementById('devTimelineFilterSelect');
+  const devTimelineKeyBtn = document.getElementById('devTimelineKeyBtn');
+  const devTimelineAllBtn = document.getElementById('devTimelineAllBtn');
+  const devTimelineRefreshBtn = document.getElementById('devTimelineRefreshBtn');
+  const devTimelineBody = document.getElementById('devTimelineBody');
 
   let token = null;
   let socket = null;
   let conversations = [];
+  let developerMembers = [];
+  let selectedDevFilter = 'all';
+  let timelineMode = 'key';
+  let timelineLogs = [];
   let activeUserId = null;
   let renderedIds = new Set();
 
@@ -87,11 +110,16 @@
 
     const q = (devSearchInput?.value || '').trim().toLowerCase();
     const list = conversations.filter((c) => {
+      if (selectedDevFilter === 'unassigned' && c.assigned_dev) return false;
+      if (selectedDevFilter !== 'all' && selectedDevFilter !== 'unassigned' && c.assigned_dev !== selectedDevFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         String(c.name || '').toLowerCase().includes(q) ||
         String(c.shop_name || '').toLowerCase().includes(q) ||
         String(c.phone || '').toLowerCase().includes(q) ||
+        String(c.assigned_dev || '').toLowerCase().includes(q) ||
         String(c.escalation_note || '').toLowerCase().includes(q)
       );
     });
@@ -142,7 +170,16 @@
       note.style.cssText = 'font-size:11.5px;color:#5b21b6;margin-top:3px;font-weight:600;';
       note.textContent = c.escalation_note ? `Issue: ${c.escalation_note}` : 'Escalated by Support';
 
-      info.append(top, sub, note);
+      const badges = document.createElement('div');
+      badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;';
+      const devPill = document.createElement('span');
+      devPill.style.cssText = c.assigned_dev
+        ? 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#4c1d95;'
+        : 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#f1f5f9;color:#64748b;';
+      devPill.textContent = c.assigned_dev || 'Unassigned Dev';
+      badges.appendChild(devPill);
+
+      info.append(top, sub, note, badges);
       item.append(av, info);
       devConvList.appendChild(item);
     });
@@ -217,6 +254,9 @@
       devEscalationBanner.textContent = conv.escalation_note
         ? `Escalated Issue: ${conv.escalation_note}`
         : 'Escalated by Support Team';
+      if (devAssignSelect) {
+        devAssignSelect.value = conv.assigned_dev || '';
+      }
     }
     renderConversations();
 
@@ -231,6 +271,180 @@
     const data = await api('/api/developer/conversations');
     conversations = data.conversations || [];
     renderConversations();
+  }
+
+  function renderDevAssignOptions() {
+    if (!devAssignSelect) return;
+    const current = devAssignSelect.value;
+    devAssignSelect.innerHTML = '<option value="">Unassigned Dev</option>';
+    developerMembers.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m.name;
+      opt.textContent = m.name;
+      devAssignSelect.appendChild(opt);
+    });
+    if (activeUserId) {
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      devAssignSelect.value = conv?.assigned_dev || '';
+    } else if (current) {
+      devAssignSelect.value = current;
+    }
+  }
+
+  function renderDevFilterPopover() {
+    if (!devFilterPopoverList) return;
+    devFilterPopoverList.innerHTML = '';
+    const options = [
+      { key: 'all', label: `All Escalated (${conversations.length})` },
+      { key: 'unassigned', label: `Unassigned (${conversations.filter((c) => !c.assigned_dev).length})` },
+      ...developerMembers.map((m) => ({
+        key: m.name,
+        label: `${m.name} (${conversations.filter((c) => c.assigned_dev === m.name).length})`,
+      })),
+    ];
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = opt.label;
+      btn.style.cssText = `text-align:left;padding:7px 10px;border-radius:8px;border:none;font-size:12.5px;cursor:pointer;font-weight:${selectedDevFilter === opt.key ? '700' : '500'};background:${selectedDevFilter === opt.key ? '#ede9fe' : 'transparent'};color:${selectedDevFilter === opt.key ? '#4c1d95' : 'var(--wa-text)'};`;
+      btn.addEventListener('click', () => {
+        selectedDevFilter = opt.key;
+        devFilterPopover.classList.add('wa-hidden');
+        devFilterBtn.style.color = selectedDevFilter === 'all' ? '' : '#5b21b6';
+        renderDevFilterPopover();
+        renderConversations();
+      });
+      devFilterPopoverList.appendChild(btn);
+    });
+  }
+
+  function renderDevMembersModal() {
+    if (!devMembersList) return;
+    devMembersList.innerHTML = '';
+    if (developerMembers.length === 0) {
+      devMembersList.innerHTML = '<div style="text-align:center;color:var(--wa-muted);font-size:13px;padding:12px;">No developers added yet.</div>';
+      return;
+    }
+    developerMembers.forEach((m) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid var(--wa-border);border-radius:10px;';
+      const left = document.createElement('div');
+      left.style.cssText = 'font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;';
+      left.textContent = m.name;
+      if (m.in_use) {
+        const badge = document.createElement('span');
+        badge.textContent = 'Active';
+        badge.style.cssText = 'font-size:10.5px;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#4c1d95;font-weight:700;';
+        left.appendChild(badge);
+      }
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'wa-btn';
+      delBtn.textContent = 'Remove';
+      delBtn.style.cssText = 'padding:4px 10px;font-size:11.5px;background:#fee2e2;color:#b91c1c;';
+      delBtn.addEventListener('click', async () => {
+        devMembersAlert.classList.add('wa-hidden');
+        try {
+          const res = await fetch(`/api/developer/members/${m.id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            devMembersAlert.textContent = data.error || 'Could not remove developer.';
+            devMembersAlert.classList.remove('wa-hidden');
+            return;
+          }
+          developerMembers = data.members || [];
+          renderDevMembersModal();
+          renderDevAssignOptions();
+          renderDevFilterPopover();
+        } catch (err) {
+          devMembersAlert.textContent = err.message;
+          devMembersAlert.classList.remove('wa-hidden');
+        }
+      });
+      row.append(left, delBtn);
+      devMembersList.appendChild(row);
+    });
+  }
+
+  async function loadDevelopers() {
+    const data = await api('/api/developer/members');
+    developerMembers = data.members || [];
+    renderDevAssignOptions();
+    renderDevFilterPopover();
+    renderDevMembersModal();
+  }
+
+  function formatFullDateTime(iso) {
+    if (!iso) return '';
+    const norm = iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z';
+    const d = new Date(norm);
+    if (Number.isNaN(d.getTime())) return '';
+    const dateStr = d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+    const timeStr = formatTime(iso);
+    return `${dateStr} • ${timeStr}`;
+  }
+
+  function renderDevTimeline() {
+    if (!devTimelineBody) return;
+    const actorFilter = devTimelineFilterSelect?.value || '';
+    const keyTypes = new Set(['escalated', 'assigned', 'resolved', 'reopened']);
+    const filtered = timelineLogs.filter((l) => {
+      if (timelineMode === 'key' && !keyTypes.has(l.event_type)) return false;
+      if (actorFilter && l.actor_name !== actorFilter) return false;
+      return true;
+    });
+
+    devTimelineBody.innerHTML = '';
+    if (filtered.length === 0) {
+      devTimelineBody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--wa-muted);">No matching timeline entries yet.</td></tr>';
+      return;
+    }
+
+    const stageStyles = {
+      escalated: { bg: '#ede9fe', color: '#5b21b6', label: 'Escalated' },
+      assigned: { bg: '#dbeafe', color: '#1d4ed8', label: 'Assigned' },
+      resolved: { bg: '#dcfce7', color: '#15803d', label: 'Fixed / Solved' },
+      reopened: { bg: '#fef3c7', color: '#b45309', label: 'Reopened' },
+      replied: { bg: '#f1f5f9', color: '#334155', label: 'Replied' },
+    };
+
+    filtered.forEach((l) => {
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--wa-border)';
+      const st = stageStyles[l.event_type] || { bg: '#f1f5f9', color: '#475569', label: l.event_type };
+      tr.innerHTML = `
+        <td style="padding:10px 12px;white-space:nowrap;font-size:12px;color:var(--wa-muted);">${formatFullDateTime(l.created_at)}</td>
+        <td style="padding:10px 12px;">
+          <div style="font-weight:600;color:var(--wa-text);">${l.customer_name || 'Customer'}</div>
+          <div style="font-size:11.5px;color:var(--wa-muted);">${l.shop_name || ''}</div>
+        </td>
+        <td style="padding:10px 12px;font-weight:600;color:#4c1d95;">${l.actor_name || 'System'}</td>
+        <td style="padding:10px 12px;"><span style="padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${st.bg};color:${st.color};">${st.label}</span></td>
+        <td style="padding:10px 12px;color:var(--wa-text);">${l.details || ''}</td>
+      `;
+      devTimelineBody.appendChild(tr);
+    });
+  }
+
+  async function loadDevTimeline() {
+    const data = await api('/api/developer/activity?limit=250');
+    timelineLogs = data.logs || [];
+    if (devTimelineFilterSelect) {
+      const prev = devTimelineFilterSelect.value;
+      const actors = Array.from(new Set(timelineLogs.map((l) => l.actor_name).filter(Boolean)));
+      devTimelineFilterSelect.innerHTML = '<option value="">All Developers &amp; Members</option>';
+      actors.forEach((name) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        devTimelineFilterSelect.appendChild(opt);
+      });
+      devTimelineFilterSelect.value = prev;
+    }
+    renderDevTimeline();
   }
 
   function connectSocket() {
@@ -276,6 +490,21 @@
       if (activeUserId === userId) appendMessage(message);
     });
 
+    socket.on('dev:members_updated', ({ members }) => {
+      developerMembers = members || [];
+      renderDevAssignOptions();
+      renderDevFilterPopover();
+      renderDevMembersModal();
+    });
+
+    socket.on('dev:chat_assigned', ({ userId, assignedDev }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) conv.assigned_dev = assignedDev;
+      if (activeUserId === userId && devAssignSelect) devAssignSelect.value = assignedDev || '';
+      renderDevFilterPopover();
+      renderConversations();
+    });
+
     socket.on('user:presence', ({ userId, online }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
@@ -294,7 +523,7 @@
     token = devToken;
     devLoginView.classList.add('wa-hidden');
     devApp.classList.remove('wa-hidden');
-    await loadConversations();
+    await Promise.all([loadConversations(), loadDevelopers()]);
     connectSocket();
   }
 
@@ -448,7 +677,106 @@
       e.stopPropagation();
       devQuickRepliesMenu.classList.toggle('wa-hidden');
     });
-    document.addEventListener('click', () => devQuickRepliesMenu.classList.add('wa-hidden'));
+    document.addEventListener('click', () => {
+      devQuickRepliesMenu.classList.add('wa-hidden');
+      if (devFilterPopover) devFilterPopover.classList.add('wa-hidden');
+    });
+  }
+
+  if (devAssignSelect) {
+    devAssignSelect.addEventListener('change', async () => {
+      if (!activeUserId) return;
+      const assignedDev = devAssignSelect.value;
+      await api(`/api/developer/conversations/${activeUserId}/assign`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assignedDev }),
+      });
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      if (conv) conv.assigned_dev = assignedDev;
+      renderDevFilterPopover();
+      renderConversations();
+    });
+  }
+
+  if (devFilterBtn) {
+    devFilterBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderDevFilterPopover();
+      devFilterPopover.classList.toggle('wa-hidden');
+    });
+  }
+
+  if (devManageMembersBtn) {
+    devManageMembersBtn.addEventListener('click', async () => {
+      devMembersAlert.classList.add('wa-hidden');
+      await loadDevelopers();
+      devMembersModal.classList.remove('wa-hidden');
+    });
+  }
+  if (closeDevMembersBtn) {
+    closeDevMembersBtn.addEventListener('click', () => devMembersModal.classList.add('wa-hidden'));
+  }
+  if (devAddMemberForm) {
+    devAddMemberForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      devMembersAlert.classList.add('wa-hidden');
+      const name = devNewMemberInput.value.trim();
+      if (!name) return;
+      const res = await fetch('/api/developer/members', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        devMembersAlert.textContent = data.error || 'Failed to add developer.';
+        devMembersAlert.classList.remove('wa-hidden');
+        return;
+      }
+      devNewMemberInput.value = '';
+      developerMembers = data.members || [];
+      renderDevMembersModal();
+      renderDevAssignOptions();
+      renderDevFilterPopover();
+    });
+  }
+
+  if (devTimelineBtn) {
+    devTimelineBtn.addEventListener('click', async () => {
+      devTimelineModal.classList.remove('wa-hidden');
+      await loadDevTimeline();
+    });
+  }
+  if (closeDevTimelineBtn) {
+    closeDevTimelineBtn.addEventListener('click', () => devTimelineModal.classList.add('wa-hidden'));
+  }
+  if (devTimelineFilterSelect) {
+    devTimelineFilterSelect.addEventListener('change', renderDevTimeline);
+  }
+  if (devTimelineKeyBtn && devTimelineAllBtn) {
+    devTimelineKeyBtn.addEventListener('click', () => {
+      timelineMode = 'key';
+      devTimelineKeyBtn.style.background = '#5b21b6';
+      devTimelineKeyBtn.style.color = '#fff';
+      devTimelineAllBtn.style.background = '#f1f5f9';
+      devTimelineAllBtn.style.color = '#475569';
+      renderDevTimeline();
+    });
+    devTimelineAllBtn.addEventListener('click', () => {
+      timelineMode = 'all';
+      devTimelineAllBtn.style.background = '#5b21b6';
+      devTimelineAllBtn.style.color = '#fff';
+      devTimelineKeyBtn.style.background = '#f1f5f9';
+      devTimelineKeyBtn.style.color = '#475569';
+      renderDevTimeline();
+    });
+  }
+  if (devTimelineRefreshBtn) {
+    devTimelineRefreshBtn.addEventListener('click', () => loadDevTimeline());
   }
 
   devMarkFixedBtn.addEventListener('click', () => {

@@ -587,6 +587,50 @@ app.put('/api/developer/conversations/:userId/resolve', authMiddleware('develope
   return res.json({ ok: true, userId });
 });
 
+app.get('/api/developer/members', authMiddleware('developer'), async (_req, res) => {
+  return res.json({ members: await db.getDeveloperMembers() });
+});
+
+app.post('/api/developer/members', authMiddleware('developer'), async (req, res) => {
+  const result = await db.addDeveloperMember(req.body?.name);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('developers').emit('dev:members_updated', { members: result.members });
+  return res.json(result);
+});
+
+app.delete('/api/developer/members/:memberId', authMiddleware('developer'), async (req, res) => {
+  const result = await db.removeDeveloperMember(req.params.memberId);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('developers').emit('dev:members_updated', { members: result.members });
+  return res.json(result);
+});
+
+app.put('/api/developer/conversations/:userId/assign', authMiddleware('developer'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const assignedDev = String(req.body?.assignedDev || '').trim();
+  const result = await db.assignDeveloperConversation(userId, assignedDev);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  io.to('developers').emit('dev:chat_assigned', {
+    userId: result.userId,
+    assignedDev: result.assignedDev,
+  });
+  io.to('developers').emit('dev:members_updated', { members: await db.getDeveloperMembers() });
+  return res.json(result);
+});
+
+app.get('/api/developer/activity', authMiddleware('developer'), async (req, res) => {
+  const userId = req.query.userId ? Number(req.query.userId) : null;
+  const limit = req.query.limit ? Number(req.query.limit) : 200;
+  const logs = await db.getActivityLogs({ userId, limit });
+  return res.json({ logs });
+});
+
 // --- Socket.IO Real-time Messaging ---
 io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
@@ -829,11 +873,13 @@ io.on('connection', async (socket) => {
         }
         const userOnline = onlineUsers.has(userId);
         const status = userOnline ? 'delivered' : 'sent';
-        const message = await db.addMessage(userId, 'admin', body, status, attachment, DEVELOPER_NAME);
+        const senderName = targetUser.assigned_dev || DEVELOPER_NAME;
+        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
 
         io.to(`user:${userId}`).emit('chat:new_message', message);
         io.to('admins').emit('admin:message_sent', { userId, message });
         io.to('developers').emit('dev:message_sent', { userId, message });
+        io.to('developers').emit('dev:members_updated', { members: await db.getDeveloperMembers() });
 
         const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
         await db.logActivity({
@@ -841,7 +887,7 @@ io.on('connection', async (socket) => {
           customerName: targetUser.name,
           shopName: targetUser.shop_name,
           eventType: 'replied',
-          actorName: DEVELOPER_NAME,
+          actorName: senderName,
           details: `Replied: "${preview.slice(0, 70)}${preview.length > 70 ? '...' : ''}"`,
         });
         sendWebPush('user', userId, {

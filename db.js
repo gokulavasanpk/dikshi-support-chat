@@ -126,6 +126,11 @@ async function initDb() {
           name TEXT UNIQUE NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS developer_members (
+          id SERIAL PRIMARY KEY,
+          name TEXT UNIQUE NOT NULL
+        );
+
         CREATE TABLE IF NOT EXISTS app_settings (
           key TEXT PRIMARY KEY,
           value TEXT NOT NULL
@@ -155,6 +160,7 @@ async function initDb() {
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_dev TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -202,6 +208,11 @@ async function initDb() {
           name TEXT UNIQUE NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS developer_members (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT UNIQUE NOT NULL
+        );
+
         CREATE TABLE IF NOT EXISTS app_settings (
           key TEXT PRIMARY KEY,
           value TEXT NOT NULL
@@ -232,6 +243,7 @@ async function initDb() {
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_dev TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -255,6 +267,7 @@ async function initDb() {
       ensureSqliteColumn('users', 'chat_status', "TEXT NOT NULL DEFAULT 'open'");
       ensureSqliteColumn('users', 'escalated_to_dev', 'INTEGER NOT NULL DEFAULT 0');
       ensureSqliteColumn('users', 'escalation_note', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'assigned_dev', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -274,6 +287,17 @@ async function initDb() {
           await execute('INSERT INTO team_members (name) VALUES (?) ON CONFLICT (name) DO NOTHING', [`Member ${i}`]);
         } else {
           await execute('INSERT OR IGNORE INTO team_members (name) VALUES (?)', [`Member ${i}`]);
+        }
+      }
+    }
+
+    const devCountRow = await queryOne('SELECT COUNT(*) AS c FROM developer_members');
+    if (Number(devCountRow?.c || 0) === 0) {
+      for (let i = 1; i <= 3; i += 1) {
+        if (isPg) {
+          await execute('INSERT INTO developer_members (name) VALUES (?) ON CONFLICT (name) DO NOTHING', [`Developer ${i}`]);
+        } else {
+          await execute('INSERT OR IGNORE INTO developer_members (name) VALUES (?)', [`Developer ${i}`]);
         }
       }
     }
@@ -507,6 +531,7 @@ async function getConversationsForAdmin() {
       u.chat_status,
       u.escalated_to_dev,
       u.escalation_note,
+      u.assigned_dev,
       u.last_seen,
       u.created_at,
       m.body AS last_message,
@@ -675,6 +700,69 @@ async function assignConversation(userId, assignedTo) {
     details: cleanMember ? `Assigned chat to ${cleanMember}` : 'Cleared assignment (Unassigned)',
   });
   return { ok: true, userId: id, assignedTo: cleanMember };
+}
+
+async function isDeveloperInUse(devName) {
+  await initDb();
+  const assignedCount = await queryOne('SELECT COUNT(*) AS c FROM users WHERE assigned_dev = ?', [devName]);
+  const chattedCount = await queryOne(
+    "SELECT COUNT(*) AS c FROM messages WHERE sender_role = 'admin' AND sender_name = ?",
+    [devName]
+  );
+  return Number(assignedCount?.c || 0) > 0 || Number(chattedCount?.c || 0) > 0;
+}
+
+async function getDeveloperMembers() {
+  await initDb();
+  const rows = await queryAll('SELECT id, name FROM developer_members ORDER BY id ASC');
+  return Promise.all(rows.map(async (m) => ({ ...m, in_use: await isDeveloperInUse(m.name) })));
+}
+
+async function addDeveloperMember(name) {
+  await initDb();
+  const cleanName = String(name || '').trim();
+  if (!cleanName) return { ok: false, reason: 'Developer name is required.' };
+  const exists = await queryOne('SELECT id FROM developer_members WHERE LOWER(name) = LOWER(?)', [cleanName]);
+  if (exists) return { ok: false, reason: 'A developer with this name already exists.' };
+
+  await execute('INSERT INTO developer_members (name) VALUES (?)', [cleanName]);
+  return { ok: true, members: await getDeveloperMembers() };
+}
+
+async function removeDeveloperMember(memberId) {
+  await initDb();
+  const member = await queryOne('SELECT id, name FROM developer_members WHERE id = ?', [Number(memberId)]);
+  if (!member) return { ok: false, reason: 'Developer not found.' };
+
+  if (await isDeveloperInUse(member.name)) {
+    return {
+      ok: false,
+      reason: `Cannot remove "${member.name}" because they are assigned to or have replied in a conversation.`,
+    };
+  }
+
+  await execute('DELETE FROM developer_members WHERE id = ?', [member.id]);
+  return { ok: true, members: await getDeveloperMembers() };
+}
+
+async function assignDeveloperConversation(userId, assignedDev) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) {
+    return { ok: false, reason: 'Conversation not found' };
+  }
+  const cleanDev = String(assignedDev || '').trim();
+  await execute('UPDATE users SET assigned_dev = ? WHERE id = ?', [cleanDev, id]);
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'assigned',
+    actorName: cleanDev || 'Unassigned Dev',
+    details: cleanDev ? `Assigned to developer ${cleanDev}` : 'Cleared developer assignment',
+  });
+  return { ok: true, userId: id, assignedDev: cleanDev };
 }
 
 async function updateConversationStatus(userId, status, resolutionNote = '') {
@@ -867,4 +955,8 @@ module.exports = {
   getActivityLogs,
   getConversationsForDeveloper,
   escalateConversationToDev,
+  getDeveloperMembers,
+  addDeveloperMember,
+  removeDeveloperMember,
+  assignDeveloperConversation,
 };

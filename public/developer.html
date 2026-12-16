@@ -225,6 +225,21 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           <span id="devRailCountBadge" class="wa-rail-badge wa-hidden" style="background:#5b21b6;">0</span>
         </button>
+        <button id="devManageMembersBtn" type="button" class="wa-rail-btn" title="Manage Developers">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </button>
+        <button id="devTimelineBtn" type="button" class="wa-rail-btn" title="Developer Timeline &amp; History">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+        <div style="position:relative;">
+          <button id="devFilterBtn" type="button" class="wa-rail-btn" title="Filter by Developer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          </button>
+          <div id="devFilterPopover" class="wa-hidden" style="position:absolute;left:56px;top:0;min-width:190px;background:var(--wa-surface,#fff);border:1px solid var(--wa-border);border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,0.16);padding:8px;z-index:120;">
+            <div style="font-size:11px;font-weight:700;color:var(--wa-muted);padding:4px 8px 6px;text-transform:uppercase;">Filter by Developer</div>
+            <div id="devFilterPopoverList" style="display:flex;flex-direction:column;gap:2px;"></div>
+          </div>
+        </div>
       </div>
       <div class="dev-rail-group">
         <button type="button" class="wa-rail-btn" data-open-settings="devSettingsModal" title="Settings">
@@ -281,6 +296,9 @@
             </div>
           </div>
           <div class="dev-chat-topbar-actions">
+            <select id="devAssignSelect" class="wa-select" title="Assign Developer" style="height:34px;border-radius:999px;padding:0 12px;font-size:12.5px;border:1px solid #ddd6fe;background:#f5f3ff;color:#4c1d95;font-weight:600;cursor:pointer;">
+              <option value="">Assign Dev...</option>
+            </select>
             <button id="devMarkFixedBtn" type="button" class="wa-btn" style="background:#059669;color:#fff;height:34px;padding:0 13px;font-size:12px;font-weight:600;border-radius:999px;">
               Mark Fixed ✓
             </button>
@@ -436,9 +454,63 @@
     </div>
   </div>
 
+  <!-- Manage Developers Modal -->
+  <div id="devMembersModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:440px;">
+      <div class="wa-camera-header" style="background:#4c1d95;">
+        <span>Manage Developers</span>
+        <button id="closeDevMembersBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:18px;">
+        <div id="devMembersAlert" class="wa-alert error wa-hidden" style="margin-bottom:10px;"></div>
+        <form id="devAddMemberForm" style="display:flex;gap:8px;margin-bottom:14px;">
+          <input id="devNewMemberInput" class="wa-input" type="text" placeholder="Enter developer name (e.g. Karthik)" required style="flex:1;" />
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Add</button>
+        </form>
+        <div id="devMembersList" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Developer Timeline Dashboard Modal -->
+  <div id="devTimelineModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:860px;width:95vw;">
+      <div class="wa-camera-header" style="background:#4c1d95;">
+        <span>Developer &amp; Support Timeline</span>
+        <button id="closeDevTimelineBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <select id="devTimelineFilterSelect" class="wa-select" style="height:34px;border-radius:8px;padding:0 10px;font-size:12.5px;">
+              <option value="">All Developers &amp; Members</option>
+            </select>
+            <button id="devTimelineKeyBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;border-radius:999px;background:#5b21b6;color:#fff;">Key Events</button>
+            <button id="devTimelineAllBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;border-radius:999px;background:#f1f5f9;color:#475569;">All Activity</button>
+          </div>
+          <button id="devTimelineRefreshBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;background:#ede9fe;color:#4c1d95;">Refresh</button>
+        </div>
+        <div style="max-height:420px;overflow:auto;border:1px solid var(--wa-border);border-radius:10px;">
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;">
+            <thead style="background:#f8fafc;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--wa-border);">
+              <tr>
+                <th style="padding:10px 12px;color:#475569;font-weight:700;white-space:nowrap;">When</th>
+                <th style="padding:10px 12px;color:#475569;font-weight:700;">Customer &amp; Shop</th>
+                <th style="padding:10px 12px;color:#475569;font-weight:700;">Handled By</th>
+                <th style="padding:10px 12px;color:#475569;font-weight:700;">Stage</th>
+                <th style="padding:10px 12px;color:#475569;font-weight:700;">What Happened / Problem Solved</th>
+              </tr>
+            </thead>
+            <tbody id="devTimelineBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/developer-client.js?v=2"></script>
+  <script src="/developer-client.js?v=3"></script>
 </body>
 </html>
