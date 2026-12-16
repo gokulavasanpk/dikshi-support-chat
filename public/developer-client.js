@@ -8,7 +8,6 @@
   const devPassword = document.getElementById('devPassword');
   const devLoginAlert = document.getElementById('devLoginAlert');
   const devLogoutBtn = document.getElementById('devLogoutBtn');
-  const devRailCountBadge = document.getElementById('devRailCountBadge');
   const devSearchInput = document.getElementById('devSearchInput');
   const devConvList = document.getElementById('devConvList');
   const devEmptyState = document.getElementById('devEmptyState');
@@ -104,10 +103,6 @@
   }
 
   function renderConversations() {
-    if (devRailCountBadge) {
-      devRailCountBadge.textContent = String(conversations.length);
-      devRailCountBadge.classList.toggle('wa-hidden', conversations.length === 0);
-    }
 
     const totalUnread = conversations.reduce((s, c) => s + Number(c.unread_count || 0), 0);
     const devUnreadChip = document.getElementById('devUnreadChip');

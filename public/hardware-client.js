@@ -15,7 +15,6 @@
   const hwLoginAlert = document.getElementById('hwLoginAlert');
   const hwLogoutBtn = document.getElementById('hwLogoutBtn');
   const hwIdentityLabel = document.getElementById('hwIdentityLabel');
-  const hwRailCountBadge = document.getElementById('hwRailCountBadge');
   const hwFilterBtn = document.getElementById('hwFilterBtn');
   const hwFilterPopover = document.getElementById('hwFilterPopover');
   const hwFilterPopoverList = document.getElementById('hwFilterPopoverList');
@@ -121,10 +120,6 @@
   }
 
   function renderConversations() {
-    if (hwRailCountBadge) {
-      hwRailCountBadge.textContent = String(conversations.length);
-      hwRailCountBadge.classList.toggle('wa-hidden', conversations.length === 0);
-    }
 
     const totalUnread = conversations.reduce((s, c) => s + Number(c.unread_count || 0), 0);
     const hwUnreadChip = document.getElementById('hwUnreadChip');
