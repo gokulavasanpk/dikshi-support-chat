@@ -477,13 +477,17 @@
     recordingBar: document.getElementById('hwRecordingBar'),
     timerEl: document.getElementById('hwRecTimer'),
     cancelBtn: document.getElementById('hwRecCancelBtn'),
-    sendBtn: document.getElementById('hwRecSendBtn'),
-    getToken: () => token,
-    onRecorded: (uploaded) => {
+    stopSendBtn: document.getElementById('hwRecSendBtn'),
+    onRecorded: async (audioFile) => {
       if (!activeUserId || !socket) return;
-      socket.emit('hw:send_message', { userId: activeUserId, ...uploaded }, (ack) => {
-        if (ack?.ok && ack.message) appendMessage(ack.message);
-      });
+      try {
+        const uploaded = await window.ChatMedia.uploadChatFile(audioFile, token);
+        socket.emit('hw:send_message', { userId: activeUserId, ...uploaded }, (ack) => {
+          if (ack?.ok && ack.message) appendMessage(ack.message);
+        });
+      } catch (err) {
+        alert(err.message || 'Audio upload failed');
+      }
     },
   });
 

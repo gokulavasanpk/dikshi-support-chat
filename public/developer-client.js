@@ -817,20 +817,22 @@
   });
 
   window.ChatMedia.setupCameraCapture({
-    triggerBtn: devCameraBtn,
-    modal: document.getElementById('devCameraModal'),
-    video: document.getElementById('devCameraVideo'),
-    snapBtn: document.getElementById('devCameraSnap'),
-    cancelBtn: document.getElementById('devCameraCancel'),
-    closeBtn: document.getElementById('devCameraClose'),
-    getToken: () => token,
-    onUploaded: (uploaded) => sendDevPayload({
-      body: '',
-      msg_type: uploaded.msg_type,
-      file_url: uploaded.file_url,
-      file_name: uploaded.file_name,
-      file_mime: uploaded.file_mime,
-    }),
+    cameraBtn: devCameraBtn,
+    onCaptured: async (file) => {
+      if (!activeUserId) return;
+      try {
+        const uploaded = await window.ChatMedia.uploadChatFile(file, token);
+        sendDevPayload({
+          body: '',
+          msg_type: uploaded.msg_type,
+          file_url: uploaded.file_url,
+          file_name: uploaded.file_name,
+          file_mime: uploaded.file_mime,
+        });
+      } catch (err) {
+        alert(err.message || 'Camera upload failed');
+      }
+    },
   });
 
   window.ChatMedia.setupVoiceRecorder({
@@ -838,15 +840,22 @@
     recordingBar: document.getElementById('devRecordingBar'),
     timerEl: document.getElementById('devRecTimer'),
     cancelBtn: document.getElementById('devRecCancel'),
-    sendBtn: document.getElementById('devRecSend'),
-    getToken: () => token,
-    onUploaded: (uploaded) => sendDevPayload({
-      body: '',
-      msg_type: uploaded.msg_type,
-      file_url: uploaded.file_url,
-      file_name: uploaded.file_name,
-      file_mime: uploaded.file_mime,
-    }),
+    stopSendBtn: document.getElementById('devRecSend'),
+    onRecorded: async (audioFile) => {
+      if (!activeUserId) return;
+      try {
+        const uploaded = await window.ChatMedia.uploadChatFile(audioFile, token);
+        sendDevPayload({
+          body: '',
+          msg_type: uploaded.msg_type,
+          file_url: uploaded.file_url,
+          file_name: uploaded.file_name,
+          file_mime: uploaded.file_mime,
+        });
+      } catch (err) {
+        alert(err.message || 'Audio upload failed');
+      }
+    },
   });
 
   const DEV_QUICK_REPLIES = [
