@@ -146,10 +146,13 @@
     const bubble = document.createElement('div');
     bubble.className = 'wa-bubble';
 
+    let extLabel = null;
     if (msg.sender_role === 'bot') {
-      bubble.appendChild(window.ChatMedia.createSenderTag('Auto Greeting'));
+      extLabel = 'Auto Greeting';
+      bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
-      bubble.appendChild(window.ChatMedia.createSenderTag(msg.sender_name || 'Support Team'));
+      extLabel = msg.sender_name || 'Support Team';
+      bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 
     window.ChatMedia.renderMessageContent(bubble, msg);
@@ -170,6 +173,10 @@
       });
     }
 
+    if (extLabel && !isOut) {
+      row.classList.add('has-ext-avatar');
+      row.appendChild(window.ChatMedia.createExternalAvatar(extLabel));
+    }
     row.appendChild(bubble);
   }
 

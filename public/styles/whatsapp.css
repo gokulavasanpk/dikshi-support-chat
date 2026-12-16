@@ -190,6 +190,28 @@ html, body {
   align-items: flex-start;
 }
 
+.wa-msg-row.in.has-ext-avatar {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.wa-msg-ext-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  overflow: hidden;
+  margin-top: 1px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+}
+
 .wa-bubble {
   padding: 8px 11px 6px;
   border-radius: 9px;

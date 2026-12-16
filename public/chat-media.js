@@ -539,21 +539,20 @@ window.ChatMedia = (() => {
     }
   }
 
-  function createSenderTag(label) {
+  function getRoleColor(clean) {
+    if (clean === 'Admin') return '#0f3a85';
+    if (clean === 'Developer') return '#5b21b6';
+    if (clean === 'Field Service') return '#c2410c';
+    if (clean === 'Auto Greeting') return '#0ea5e9';
+    return '#1d6ce0';
+  }
+
+  function createExternalAvatar(label) {
     const clean = String(label || 'Support Team').trim();
-    const tag = document.createElement('div');
-    tag.className = 'wa-sender-tag';
-
     const avatar = document.createElement('span');
-    avatar.className = 'wa-sender-mini-avatar';
+    avatar.className = 'wa-msg-ext-avatar';
+    const color = getRoleColor(clean);
 
-    let color = '#1d6ce0';
-    if (clean === 'Admin') color = '#0f3a85';
-    else if (clean === 'Developer') color = '#5b21b6';
-    else if (clean === 'Field Service') color = '#c2410c';
-    else if (clean === 'Auto Greeting') color = '#0ea5e9';
-
-    tag.style.color = color;
     if (clean === 'Auto Greeting') {
       avatar.style.background = '#e0f2fe';
       const img = document.createElement('img');
@@ -570,25 +569,31 @@ window.ChatMedia = (() => {
       avatar.appendChild(img);
     } else if (clean === 'Admin') {
       avatar.style.background = color;
-      avatar.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+      avatar.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
     } else if (clean === 'Developer') {
       avatar.style.background = color;
-      avatar.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+      avatar.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
     } else if (clean === 'Field Service') {
       avatar.style.background = color;
-      avatar.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+      avatar.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
     } else {
       avatar.style.background = color;
       avatar.textContent = clean.charAt(0).toUpperCase();
     }
+    return avatar;
+  }
 
-    const text = document.createElement('span');
-    text.textContent = clean;
-    tag.append(avatar, text);
+  function createSenderTag(label) {
+    const clean = String(label || 'Support Team').trim();
+    const tag = document.createElement('div');
+    tag.className = 'wa-sender-tag';
+    tag.style.color = getRoleColor(clean);
+    tag.textContent = clean;
     return tag;
   }
 
   return {
+    createExternalAvatar,
     createSenderTag,
     renderMessageContent,
     uploadChatFile,
