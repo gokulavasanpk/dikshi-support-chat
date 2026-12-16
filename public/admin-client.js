@@ -2073,6 +2073,9 @@
           renderConversations();
           if (activeUserId === userId) updateAdminEscalateButton(conv);
         }
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || `Failed to update Master Admin request (HTTP ${res.status})`);
       }
     } catch {
       alert('Failed to update Master Admin request');
@@ -2141,6 +2144,9 @@
             updateAdminEscalateButton(conv);
           }
           adminDoneModal?.classList.add('wa-hidden');
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || `Failed to mark Admin Solved (HTTP ${res.status})`);
         }
       } catch {
         alert('Failed to mark Admin Done');
