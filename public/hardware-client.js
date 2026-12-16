@@ -257,7 +257,7 @@
     if (!isOut) {
       const conv = conversations.find((c) => c.user_id === activeUserId);
       row.classList.add('has-ext-avatar');
-      row.appendChild(window.ChatMedia.createExternalAvatar(conv?.name || 'Customer'));
+      row.appendChild(window.ChatMedia.createExternalAvatar(conv?.name || 'Customer', conv?.avatar_url || ''));
       row.appendChild(bubble);
     } else {
       row.appendChild(bubble);
@@ -287,7 +287,11 @@
     const conv = conversations.find((c) => c.user_id === userId);
     if (conv) {
       conv.unread_count = 0;
-      hwAvatarText.textContent = initials(conv.name);
+      if (conv.avatar_url) {
+        hwAvatarText.innerHTML = `<img src="${conv.avatar_url}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;" />`;
+      } else {
+        hwAvatarText.textContent = initials(conv.name);
+      }
       hwOnlineDot.className = `wa-dot ${conv.online ? 'online' : ''}`;
       hwActiveName.textContent = conv.name;
       hwActiveSub.textContent = conv.online ? 'Online' : 'Offline';

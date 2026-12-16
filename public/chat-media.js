@@ -576,13 +576,20 @@ window.ChatMedia = (() => {
     return p[hashString(key) % p.length];
   }
 
-  function createExternalAvatar(label) {
+  function createExternalAvatar(label, customAvatarUrl = '') {
     const clean = String(label || 'Support Team').trim();
     const avatar = document.createElement('span');
     avatar.className = 'wa-msg-ext-avatar';
     const color = getRoleColor(clean);
 
-    if (clean === 'Auto Greeting') {
+    if (customAvatarUrl) {
+      avatar.style.background = '#e0ecff';
+      const img = document.createElement('img');
+      img.src = customAvatarUrl;
+      img.alt = clean;
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
+      avatar.appendChild(img);
+    } else if (clean === 'Auto Greeting') {
       avatar.style.background = '#e0f2fe';
       const img = document.createElement('img');
       img.src = '/images/app-icon.png?v=4';
@@ -618,8 +625,12 @@ window.ChatMedia = (() => {
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
     } else {
-      avatar.style.background = color;
-      avatar.textContent = clean.charAt(0).toUpperCase();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      const initText = (parts[0]?.[0] || 'U').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
+      avatar.style.background = '#dbeafe';
+      avatar.style.color = '#0f3a85';
+      avatar.style.fontSize = '10px';
+      avatar.textContent = initText;
     }
     return avatar;
   }

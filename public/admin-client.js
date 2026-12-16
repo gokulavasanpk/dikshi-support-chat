@@ -472,12 +472,15 @@
       const activeConv = conversations.find((c) => c.user_id === activeUserId);
       const custName = activeConv?.name || 'Customer';
       row.classList.add('has-ext-avatar');
-      row.appendChild(window.ChatMedia.createExternalAvatar(custName));
+      row.appendChild(window.ChatMedia.createExternalAvatar(custName, activeConv?.avatar_url || ''));
       row.appendChild(bubble);
     } else {
       row.appendChild(bubble);
       if (extLabel) {
-        const avatarRole = extLabel === 'Auto Greeting' || extLabel === 'Admin' ? extLabel : 'Support Team';
+        let avatarRole = 'Support Team';
+        if (extLabel === 'Auto Greeting' || extLabel === 'Admin') avatarRole = extLabel;
+        else if (extLabel.startsWith('Developer •')) avatarRole = 'Developer';
+        else if (extLabel.startsWith('Field •')) avatarRole = 'Field Service';
         row.classList.add('has-ext-avatar');
         row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole));
       }
