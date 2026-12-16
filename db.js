@@ -161,6 +161,11 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_dev TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_by TEXT NOT NULL DEFAULT '';
+        ALTER TABLE team_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+        ALTER TABLE team_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
+        ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+        ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -244,6 +249,11 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_dev TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_by TEXT NOT NULL DEFAULT '';
+        ALTER TABLE team_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+        ALTER TABLE team_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
+        ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+        ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -268,6 +278,11 @@ async function initDb() {
       ensureSqliteColumn('users', 'escalated_to_dev', 'INTEGER NOT NULL DEFAULT 0');
       ensureSqliteColumn('users', 'escalation_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'assigned_dev', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'escalated_by', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('team_members', 'email', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('team_members', 'password', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('developer_members', 'email', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('developer_members', 'password', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -532,6 +547,7 @@ async function getConversationsForAdmin() {
       u.escalated_to_dev,
       u.escalation_note,
       u.assigned_dev,
+      u.escalated_by,
       u.last_seen,
       u.created_at,
       m.body AS last_message,
@@ -651,19 +667,35 @@ async function isMemberInUse(memberName) {
 
 async function getTeamMembers() {
   await initDb();
-  const rows = await queryAll('SELECT id, name FROM team_members ORDER BY id ASC');
+  const rows = await queryAll('SELECT id, name, email FROM team_members ORDER BY id ASC');
   return Promise.all(rows.map(async (m) => ({ ...m, in_use: await isMemberInUse(m.name) })));
 }
 
-async function addTeamMember(name) {
+async function addTeamMember(name, email = '', password = '') {
   await initDb();
   const cleanName = String(name || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPass = String(password || '');
   if (!cleanName) return { ok: false, reason: 'Member name is required.' };
   const exists = await queryOne('SELECT id FROM team_members WHERE LOWER(name) = LOWER(?)', [cleanName]);
   if (exists) return { ok: false, reason: 'A member with this name already exists.' };
+  if (cleanEmail) {
+    const emailExists = await queryOne('SELECT id FROM team_members WHERE LOWER(email) = LOWER(?)', [cleanEmail]);
+    if (emailExists) return { ok: false, reason: 'A member with this email already exists.' };
+  }
 
-  await execute('INSERT INTO team_members (name) VALUES (?)', [cleanName]);
-  return { ok: true, members: await getTeamMembers() };
+  await execute('INSERT INTO team_members (name, email, password) VALUES (?, ?, ?)', [cleanName, cleanEmail, cleanPass]);
+  const created = await queryOne('SELECT id, name, email FROM team_members WHERE LOWER(name) = LOWER(?)', [cleanName]);
+  return { ok: true, member: created, members: await getTeamMembers() };
+}
+
+async function authenticateTeamMember(email, password) {
+  await initDb();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !password) return null;
+  const row = await queryOne("SELECT * FROM team_members WHERE LOWER(email) = LOWER(?) AND email != ''", [cleanEmail]);
+  if (!row || row.password !== String(password)) return null;
+  return { id: row.id, name: row.name, email: row.email };
 }
 
 async function removeTeamMember(memberId) {
@@ -714,19 +746,35 @@ async function isDeveloperInUse(devName) {
 
 async function getDeveloperMembers() {
   await initDb();
-  const rows = await queryAll('SELECT id, name FROM developer_members ORDER BY id ASC');
+  const rows = await queryAll('SELECT id, name, email FROM developer_members ORDER BY id ASC');
   return Promise.all(rows.map(async (m) => ({ ...m, in_use: await isDeveloperInUse(m.name) })));
 }
 
-async function addDeveloperMember(name) {
+async function addDeveloperMember(name, email = '', password = '') {
   await initDb();
   const cleanName = String(name || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPass = String(password || '');
   if (!cleanName) return { ok: false, reason: 'Developer name is required.' };
   const exists = await queryOne('SELECT id FROM developer_members WHERE LOWER(name) = LOWER(?)', [cleanName]);
   if (exists) return { ok: false, reason: 'A developer with this name already exists.' };
+  if (cleanEmail) {
+    const emailExists = await queryOne('SELECT id FROM developer_members WHERE LOWER(email) = LOWER(?)', [cleanEmail]);
+    if (emailExists) return { ok: false, reason: 'A developer with this email already exists.' };
+  }
 
-  await execute('INSERT INTO developer_members (name) VALUES (?)', [cleanName]);
-  return { ok: true, members: await getDeveloperMembers() };
+  await execute('INSERT INTO developer_members (name, email, password) VALUES (?, ?, ?)', [cleanName, cleanEmail, cleanPass]);
+  const created = await queryOne('SELECT id, name, email FROM developer_members WHERE LOWER(name) = LOWER(?)', [cleanName]);
+  return { ok: true, member: created, members: await getDeveloperMembers() };
+}
+
+async function authenticateDeveloperMember(email, password) {
+  await initDb();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !password) return null;
+  const row = await queryOne("SELECT * FROM developer_members WHERE LOWER(email) = LOWER(?) AND email != ''", [cleanEmail]);
+  if (!row || row.password !== String(password)) return null;
+  return { id: row.id, name: row.name, email: row.email };
 }
 
 async function removeDeveloperMember(memberId) {
@@ -986,7 +1034,7 @@ async function getConversationsForDeveloper() {
   return all.filter((c) => Number(c.escalated_to_dev) === 1);
 }
 
-async function escalateConversationToDev(userId, escalated, note = '') {
+async function escalateConversationToDev(userId, escalated, note = '', assignedDev = '', escalatedBy = '') {
   await initDb();
   const id = Number(userId);
   const existing = await getUserById(id);
@@ -995,18 +1043,39 @@ async function escalateConversationToDev(userId, escalated, note = '') {
   }
   const flag = escalated ? 1 : 0;
   const cleanNote = escalated ? String(note || '').trim() : '';
-  await execute('UPDATE users SET escalated_to_dev = ?, escalation_note = ? WHERE id = ?', [flag, cleanNote, id]);
+  const cleanDev = escalated ? String(assignedDev || existing.assigned_dev || '').trim() : '';
+  const cleanBy = escalated ? String(escalatedBy || existing.assigned_to || 'Support Team').trim() : '';
+
+  if (escalated) {
+    await execute(
+      'UPDATE users SET escalated_to_dev = 1, escalation_note = ?, assigned_dev = ?, escalated_by = ? WHERE id = ?',
+      [cleanNote, cleanDev, cleanBy, id]
+    );
+  } else {
+    await execute(
+      "UPDATE users SET escalated_to_dev = 0, escalation_note = '', escalated_by = '' WHERE id = ?",
+      [id]
+    );
+  }
+
   await logActivity({
     userId: id,
     customerName: existing.name,
     shopName: existing.shop_name,
     eventType: 'escalated',
-    actorName: existing.assigned_to || 'Support Team',
+    actorName: cleanBy || existing.assigned_to || 'Support Team',
     details: escalated
-      ? `Escalated to Developer${cleanNote ? `: ${cleanNote}` : ''}`
+      ? `Escalated to ${cleanDev || 'Developer'}${cleanNote ? `: ${cleanNote}` : ''}`
       : 'Returned from Developer to Support Team',
   });
-  return { ok: true, userId: id, escalatedToDev: flag, escalationNote: cleanNote };
+  return {
+    ok: true,
+    userId: id,
+    escalatedToDev: flag,
+    escalationNote: cleanNote,
+    assignedDev: cleanDev,
+    escalatedBy: cleanBy,
+  };
 }
 
 async function logActivity({ userId, customerName = '', shopName = '', eventType, actorName = '', details = '' }) {
@@ -1080,4 +1149,6 @@ module.exports = {
   assignDeveloperConversation,
   reopenResolvedConversationIfNeeded,
   getOverallHistory,
+  authenticateTeamMember,
+  authenticateDeveloperMember,
 };

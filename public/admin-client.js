@@ -197,7 +197,7 @@
       const item = document.createElement('div');
       item.className = `wa-conv-item rb-spotlight ${c.user_id === activeUserId ? 'active' : ''} ${c.unread_count > 0 ? 'has-unread' : ''}`;
       item.style.animationDelay = `${Math.min(idx, 10) * 30}ms`;
-      item.addEventListener('click', () => openConversation(c.user_id));
+      item.addEventListener('click', () => handleConversationClick(c));
 
       const avatar = document.createElement('div');
       avatar.className = 'wa-avatar';
@@ -814,6 +814,109 @@
     }
   });
 
+  const adminTabLoginBtn = document.getElementById('adminTabLoginBtn');
+  const adminTabRegisterBtn = document.getElementById('adminTabRegisterBtn');
+  const adminRegisterForm = document.getElementById('adminRegisterForm');
+  const regMemberName = document.getElementById('regMemberName');
+  const regMemberEmail = document.getElementById('regMemberEmail');
+  const regMemberPassword = document.getElementById('regMemberPassword');
+
+  if (adminTabLoginBtn && adminTabRegisterBtn && adminRegisterForm) {
+    adminTabLoginBtn.addEventListener('click', () => {
+      adminLoginError.classList.add('wa-hidden');
+      adminLoginForm.classList.remove('wa-hidden');
+      adminRegisterForm.classList.add('wa-hidden');
+      adminTabLoginBtn.className = 'wa-btn wa-btn-primary';
+      adminTabRegisterBtn.className = 'wa-btn';
+      adminTabRegisterBtn.style.background = '#f1f5f9';
+      adminTabRegisterBtn.style.color = '#334155';
+    });
+    adminTabRegisterBtn.addEventListener('click', () => {
+      adminLoginError.classList.add('wa-hidden');
+      adminLoginForm.classList.add('wa-hidden');
+      adminRegisterForm.classList.remove('wa-hidden');
+      adminTabRegisterBtn.className = 'wa-btn wa-btn-primary';
+      adminTabRegisterBtn.style.background = '';
+      adminTabRegisterBtn.style.color = '';
+      adminTabLoginBtn.className = 'wa-btn';
+      adminTabLoginBtn.style.background = '#f1f5f9';
+      adminTabLoginBtn.style.color = '#334155';
+    });
+    adminRegisterForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      adminLoginError.classList.add('wa-hidden');
+      try {
+        const res = await fetch('/api/auth/team-register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: regMemberName.value.trim(),
+            email: regMemberEmail.value.trim(),
+            password: regMemberPassword.value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          adminLoginError.textContent = data.error || 'Registration failed';
+          adminLoginError.classList.remove('wa-hidden');
+          return;
+        }
+        localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+        await enterDashboard(data.token, data.admin);
+      } catch {
+        adminLoginError.textContent = 'Network error. Please try again.';
+        adminLoginError.classList.remove('wa-hidden');
+      }
+    });
+  }
+
+  const selfAssignModal = document.getElementById('selfAssignModal');
+  const selfAssignText = document.getElementById('selfAssignText');
+  const closeSelfAssignBtn = document.getElementById('closeSelfAssignBtn');
+  const cancelSelfAssignBtn = document.getElementById('cancelSelfAssignBtn');
+  const confirmSelfAssignBtn = document.getElementById('confirmSelfAssignBtn');
+  let pendingSelfAssignUserId = null;
+
+  function handleConversationClick(conv) {
+    if (currentAdmin && currentAdmin.isMasterAdmin === false && !conv.assigned_to && selfAssignModal) {
+      pendingSelfAssignUserId = conv.user_id;
+      if (selfAssignText) {
+        selfAssignText.innerHTML = `This chat with <strong>${conv.name}</strong> is <strong>Unassigned</strong>. Assign it to yourself (<strong>${currentAdmin.name}</strong>) first to open?`;
+      }
+      selfAssignModal.classList.remove('wa-hidden');
+      return;
+    }
+    openConversation(conv.user_id);
+  }
+
+  if (closeSelfAssignBtn) closeSelfAssignBtn.addEventListener('click', () => selfAssignModal?.classList.add('wa-hidden'));
+  if (cancelSelfAssignBtn) cancelSelfAssignBtn.addEventListener('click', () => selfAssignModal?.classList.add('wa-hidden'));
+  if (confirmSelfAssignBtn) {
+    confirmSelfAssignBtn.addEventListener('click', async () => {
+      if (!pendingSelfAssignUserId || !currentAdmin?.name) return;
+      const uid = pendingSelfAssignUserId;
+      confirmSelfAssignBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/conversations/${uid}/assign`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ assignedTo: currentAdmin.name }),
+        });
+        if (res.ok) {
+          const conv = conversations.find((c) => c.user_id === uid);
+          if (conv) conv.assigned_to = currentAdmin.name;
+          selfAssignModal?.classList.add('wa-hidden');
+          await openConversation(uid);
+        }
+      } finally {
+        confirmSelfAssignBtn.disabled = false;
+      }
+    });
+  }
+
   adminLogoutBtn.addEventListener('click', logout);
   searchInput.addEventListener('input', renderConversations);
   if (railMemberFilterBtn && railMemberFilterMenu) {
@@ -1180,6 +1283,8 @@
     e.preventDefault();
     teamMembersError.classList.add('wa-hidden');
     const name = newMemberNameInput.value.trim();
+    const email = document.getElementById('newMemberEmailInput')?.value.trim() || '';
+    const password = document.getElementById('newMemberPasswordInput')?.value || '';
     if (!name || !token) return;
 
     addMemberBtn.disabled = true;
@@ -1190,7 +1295,7 @@
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, email, password }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -1199,6 +1304,10 @@
         return;
       }
       newMemberNameInput.value = '';
+      const emEl = document.getElementById('newMemberEmailInput');
+      const pwEl = document.getElementById('newMemberPasswordInput');
+      if (emEl) emEl.value = '';
+      if (pwEl) pwEl.value = '';
       teamMembers = data.members || [];
       renderTeamSelects();
       renderTeamMembersModalList();
@@ -1443,9 +1552,29 @@
   const escalateDevBtn = document.getElementById('escalateDevBtn');
   const escalateDevModal = document.getElementById('escalateDevModal');
   const escalateDevForm = document.getElementById('escalateDevForm');
+  const escalateDevMemberSelect = document.getElementById('escalateDevMemberSelect');
   const escalateDevNoteInput = document.getElementById('escalateDevNoteInput');
   const closeEscalateDevBtn = document.getElementById('closeEscalateDevBtn');
   const cancelEscalateDevBtn = document.getElementById('cancelEscalateDevBtn');
+
+  async function loadDevelopersForEscalation() {
+    if (!escalateDevMemberSelect || !token) return;
+    try {
+      const res = await fetch('/api/admin/developers', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const devs = data.members || [];
+      escalateDevMemberSelect.innerHTML = '<option value="">Choose a developer...</option>';
+      devs.forEach((d) => {
+        const opt = document.createElement('option');
+        opt.value = d.name;
+        opt.textContent = d.name;
+        escalateDevMemberSelect.appendChild(opt);
+      });
+    } catch {}
+  }
 
   function updateEscalateButton(conv) {
     if (!escalateDevBtn) return;
@@ -1455,7 +1584,7 @@
     escalateDevBtn.style.color = isDev ? '#ffffff' : '#5b21b6';
   }
 
-  async function setEscalatedToDev(userId, escalated, note = '') {
+  async function setEscalatedToDev(userId, escalated, note = '', assignedDev = '') {
     try {
       const res = await fetch(`/api/admin/conversations/${userId}/escalate`, {
         method: 'PUT',
@@ -1463,13 +1592,14 @@
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ escalated, note }),
+        body: JSON.stringify({ escalated, note, assignedDev }),
       });
       if (res.ok) {
         const conv = conversations.find((c) => c.user_id === userId);
         if (conv) {
           conv.escalated_to_dev = escalated ? 1 : 0;
           conv.escalation_note = escalated ? note : '';
+          conv.assigned_dev = escalated ? assignedDev : conv.assigned_dev;
           renderConversations();
           if (activeUserId === userId) updateEscalateButton(conv);
         }
@@ -1480,19 +1610,20 @@
   }
 
   if (escalateDevBtn) {
-    escalateDevBtn.addEventListener('click', () => {
+    escalateDevBtn.addEventListener('click', async () => {
       if (!activeUserId) return;
       const conv = conversations.find((c) => c.user_id === activeUserId);
       if (Number(conv?.escalated_to_dev) === 1) {
         if (confirm('Recall this chat from Developer back to Support Team?')) {
-          setEscalatedToDev(activeUserId, false, '');
+          setEscalatedToDev(activeUserId, false, '', '');
         }
         return;
       }
       if (escalateDevNoteInput) escalateDevNoteInput.value = '';
+      await loadDevelopersForEscalation();
       if (escalateDevModal) {
         escalateDevModal.classList.remove('wa-hidden');
-        escalateDevNoteInput?.focus();
+        escalateDevMemberSelect?.focus();
       }
     });
   }
@@ -1502,9 +1633,10 @@
     escalateDevForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!activeUserId) return;
+      const assignedDev = escalateDevMemberSelect?.value?.trim() || '';
       const note = escalateDevNoteInput.value.trim();
-      if (!note) return;
-      await setEscalatedToDev(activeUserId, true, note);
+      if (!assignedDev || !note) return;
+      await setEscalatedToDev(activeUserId, true, note, assignedDev);
       escalateDevModal?.classList.add('wa-hidden');
     });
   }

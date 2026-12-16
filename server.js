@@ -78,7 +78,7 @@ function signUserToken(user) {
 async function signAdminToken(admin) {
   const current = admin || (await db.getAdminProfile());
   return jwt.sign(
-    { role: 'admin', email: current.email, name: current.name },
+    { role: 'admin', isMasterAdmin: true, email: current.email, name: current.name },
     JWT_SECRET,
     { expiresIn: '30d' }
   );
@@ -314,40 +314,125 @@ app.post('/api/auth/admin-login', async (req, res) => {
   const password = String(req.body?.password || '');
   const adminProfile = await db.getAdminProfile();
 
-  if (!adminProfile || email !== adminProfile.email || password !== adminProfile.password) {
-    return res.status(401).json({ error: 'Invalid admin email or password.' });
+  if (adminProfile && email === adminProfile.email && password === adminProfile.password) {
+    const token = await signAdminToken(adminProfile);
+    return res.json({
+      ok: true,
+      token,
+      admin: {
+        email: adminProfile.email,
+        name: adminProfile.name,
+        avatar_url: adminProfile.avatar_url || '',
+        role: 'admin',
+        isMasterAdmin: true,
+      },
+    });
   }
 
-  const token = await signAdminToken(adminProfile);
-  return res.json({
-    ok: true,
-    token,
-    admin: {
-      email: adminProfile.email,
-      name: adminProfile.name,
-      avatar_url: adminProfile.avatar_url || '',
-      role: 'admin',
-    },
-  });
+  const member = await db.authenticateTeamMember(email, password);
+  if (member) {
+    const token = jwt.sign(
+      { role: 'admin', isMasterAdmin: false, memberId: member.id, email: member.email, name: member.name },
+      JWT_SECRET,
+      { expiresIn: '30d' }
+    );
+    return res.json({
+      ok: true,
+      token,
+      admin: {
+        email: member.email,
+        name: member.name,
+        avatar_url: '',
+        role: 'admin',
+        isMasterAdmin: false,
+      },
+    });
+  }
+
+  return res.status(401).json({ error: 'Invalid support team email or password.' });
 });
 
-app.post('/api/auth/developer-login', (req, res) => {
+app.post('/api/auth/team-register', async (req, res) => {
+  const name = String(req.body?.name || '').trim();
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
-
-  if (email !== DEVELOPER_EMAIL || password !== DEVELOPER_PASSWORD) {
-    return res.status(401).json({ error: 'Invalid developer email or password.' });
+  if (!name || !isValidEmail(email) || password.length < 4) {
+    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
   }
-
+  const result = await db.addTeamMember(name, email, password);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('admins').emit('admin:team_members_updated', { members: result.members });
+  const m = result.member;
   const token = jwt.sign(
-    { role: 'developer', email: DEVELOPER_EMAIL, name: DEVELOPER_NAME },
+    { role: 'admin', isMasterAdmin: false, memberId: m.id, email: m.email, name: m.name },
     JWT_SECRET,
     { expiresIn: '30d' }
   );
   return res.json({
     ok: true,
     token,
-    developer: { email: DEVELOPER_EMAIL, name: DEVELOPER_NAME, role: 'developer' },
+    admin: { email: m.email, name: m.name, avatar_url: '', role: 'admin', isMasterAdmin: false },
+  });
+});
+
+app.post('/api/auth/developer-login', async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+
+  if (email === DEVELOPER_EMAIL && password === DEVELOPER_PASSWORD) {
+    const token = jwt.sign(
+      { role: 'developer', isMasterDev: true, email: DEVELOPER_EMAIL, name: DEVELOPER_NAME },
+      JWT_SECRET,
+      { expiresIn: '30d' }
+    );
+    return res.json({
+      ok: true,
+      token,
+      developer: { email: DEVELOPER_EMAIL, name: DEVELOPER_NAME, role: 'developer', isMasterDev: true },
+    });
+  }
+
+  const dev = await db.authenticateDeveloperMember(email, password);
+  if (dev) {
+    const token = jwt.sign(
+      { role: 'developer', isMasterDev: false, memberId: dev.id, email: dev.email, name: dev.name },
+      JWT_SECRET,
+      { expiresIn: '30d' }
+    );
+    return res.json({
+      ok: true,
+      token,
+      developer: { email: dev.email, name: dev.name, role: 'developer', isMasterDev: false },
+    });
+  }
+
+  return res.status(401).json({ error: 'Invalid developer email or password.' });
+});
+
+app.post('/api/auth/developer-register', async (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  if (!name || !isValidEmail(email) || password.length < 4) {
+    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
+  }
+  const result = await db.addDeveloperMember(name, email, password);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('developers').emit('dev:members_updated', { members: result.members });
+  const d = result.member;
+  const token = jwt.sign(
+    { role: 'developer', isMasterDev: false, memberId: d.id, email: d.email, name: d.name },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+  return res.json({
+    ok: true,
+    token,
+    developer: { email: d.email, name: d.name, role: 'developer', isMasterDev: false },
   });
 });
 
@@ -355,7 +440,12 @@ app.get('/api/auth/me', authMiddleware(), async (req, res) => {
   if (req.auth.role === 'developer') {
     return res.json({
       role: 'developer',
-      developer: { email: req.auth.email, name: req.auth.name || DEVELOPER_NAME, role: 'developer' },
+      developer: {
+        email: req.auth.email,
+        name: req.auth.name || DEVELOPER_NAME,
+        role: 'developer',
+        isMasterDev: Boolean(req.auth.isMasterDev),
+      },
     });
   }
   if (req.auth.role === 'user') {
@@ -364,13 +454,15 @@ app.get('/api/auth/me', authMiddleware(), async (req, res) => {
     return res.json({ role: 'user', user });
   }
   const adminProfile = await db.getAdminProfile();
+  const isMaster = req.auth.isMasterAdmin !== false;
   return res.json({
     role: 'admin',
     admin: {
-      email: adminProfile?.email || req.auth.email,
-      name: adminProfile?.name || req.auth.name,
-      avatar_url: adminProfile?.avatar_url || '',
+      email: isMaster ? (adminProfile?.email || req.auth.email) : req.auth.email,
+      name: isMaster ? (adminProfile?.name || req.auth.name) : req.auth.name,
+      avatar_url: isMaster ? (adminProfile?.avatar_url || '') : '',
       role: 'admin',
+      isMasterAdmin: isMaster,
     },
   });
 });
@@ -492,12 +584,16 @@ app.get('/api/admin/team-members', authMiddleware('admin'), async (_req, res) =>
 });
 
 app.post('/api/admin/team-members', authMiddleware('admin'), async (req, res) => {
-  const result = await db.addTeamMember(req.body?.name);
+  const result = await db.addTeamMember(req.body?.name, req.body?.email, req.body?.password);
   if (!result.ok) {
     return res.status(400).json({ error: result.reason });
   }
   io.to('admins').emit('admin:team_members_updated', { members: result.members });
   return res.json(result);
+});
+
+app.get('/api/admin/developers', authMiddleware('admin'), async (_req, res) => {
+  return res.json({ members: await db.getDeveloperMembers() });
 });
 
 app.delete('/api/admin/team-members/:memberId', authMiddleware('admin'), async (req, res) => {
@@ -543,7 +639,9 @@ app.put('/api/admin/conversations/:userId/escalate', authMiddleware('admin'), as
   const userId = Number(req.params.userId);
   const escalated = Boolean(req.body?.escalated);
   const note = String(req.body?.note || '').trim();
-  const result = await db.escalateConversationToDev(userId, escalated, note);
+  const assignedDev = String(req.body?.assignedDev || '').trim();
+  const escalatedBy = req.auth?.isMasterAdmin === false ? req.auth.name : '';
+  const result = await db.escalateConversationToDev(userId, escalated, note, assignedDev, escalatedBy);
   if (!result.ok) {
     return res.status(404).json({ error: result.reason });
   }
@@ -559,8 +657,12 @@ app.put('/api/admin/conversations/:userId/escalate', authMiddleware('admin'), as
 });
 
 // --- Developer Escalation API ---
-app.get('/api/developer/conversations', authMiddleware('developer'), async (_req, res) => {
-  const conversations = (await db.getConversationsForDeveloper()).map((conv) => ({
+app.get('/api/developer/conversations', authMiddleware('developer'), async (req, res) => {
+  let list = await db.getConversationsForDeveloper();
+  if (!req.auth.isMasterDev && req.auth.name) {
+    list = list.filter((c) => String(c.assigned_dev || '').toLowerCase() === String(req.auth.name).toLowerCase());
+  }
+  const conversations = list.map((conv) => ({
     ...conv,
     online: onlineUsers.has(conv.user_id),
   }));
@@ -599,7 +701,7 @@ app.get('/api/developer/members', authMiddleware('developer'), async (_req, res)
 });
 
 app.post('/api/developer/members', authMiddleware('developer'), async (req, res) => {
-  const result = await db.addDeveloperMember(req.body?.name);
+  const result = await db.addDeveloperMember(req.body?.name, req.body?.email, req.body?.password);
   if (!result.ok) {
     return res.status(400).json({ error: result.reason });
   }
@@ -810,7 +912,9 @@ io.on('connection', async (socket) => {
 
         const userOnline = onlineUsers.has(userId);
         const status = userOnline ? 'delivered' : 'sent';
-        const senderName = targetUser.assigned_to || 'Support Team';
+        const senderName = socket.auth.isMasterAdmin === false
+          ? socket.auth.name
+          : (targetUser.assigned_to || 'Support Team');
         const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
 
         // Strictly 1-on-1: send only to that specific user's room & admin room
@@ -893,7 +997,9 @@ io.on('connection', async (socket) => {
         }
         const userOnline = onlineUsers.has(userId);
         const status = userOnline ? 'delivered' : 'sent';
-        const senderName = targetUser.assigned_dev || DEVELOPER_NAME;
+        const senderName = !socket.auth.isMasterDev && socket.auth.name
+          ? socket.auth.name
+          : (targetUser.assigned_dev || DEVELOPER_NAME);
         const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
 
         io.to(`user:${userId}`).emit('chat:new_message', message);

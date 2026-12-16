@@ -202,6 +202,10 @@
       </div>
       <p style="margin:0 0 16px;font-size:13px;color:var(--wa-muted);">Sign in to handle customer chats escalated by Support Team.</p>
       <div id="devLoginAlert" class="wa-alert wa-alert-error wa-hidden"></div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button id="devTabLoginBtn" type="button" class="wa-btn wa-btn-primary" style="flex:1;font-size:13px;background:#5b21b6;">Sign In</button>
+        <button id="devTabRegisterBtn" type="button" class="wa-btn" style="flex:1;font-size:13px;background:#f1f5f9;color:#334155;">Create Developer Profile</button>
+      </div>
       <form id="devLoginForm">
         <div class="form-group">
           <label for="devEmail">Developer Email</label>
@@ -213,6 +217,23 @@
         </div>
         <button id="devLoginBtn" class="wa-btn wa-btn-primary" style="width:100%;background:#5b21b6;" type="submit">
           Sign in to Developer Desk
+        </button>
+      </form>
+      <form id="devRegisterForm" class="wa-hidden">
+        <div class="form-group">
+          <label for="regDevName">Developer Name</label>
+          <input id="regDevName" class="wa-input" type="text" placeholder="e.g. Karthik" required />
+        </div>
+        <div class="form-group">
+          <label for="regDevEmail">Work Email</label>
+          <input id="regDevEmail" class="wa-input" type="email" placeholder="e.g. karthik@dikshitech.com" required />
+        </div>
+        <div class="form-group">
+          <label for="regDevPassword">Create Password (min 4 chars)</label>
+          <input id="regDevPassword" class="wa-input" type="password" minlength="4" placeholder="Create password" required />
+        </div>
+        <button class="wa-btn wa-btn-primary" style="width:100%;background:#5b21b6;" type="submit">
+          Create Profile &amp; Sign In
         </button>
       </form>
     </div>
@@ -260,7 +281,7 @@
       <div class="dev-sidebar-header">
         <div>
           <div style="font-weight:700;font-size:20px;color:#4c1d95;letter-spacing:-0.3px;">Developer Desk</div>
-          <div style="font-size:11px;color:var(--wa-muted);">Escalated Customer Issues</div>
+          <div id="devIdentityLabel" style="font-size:11px;color:var(--wa-muted);">Escalated Customer Issues</div>
         </div>
       </div>
       <div class="dev-search-box">
@@ -466,9 +487,15 @@
       </div>
       <div style="padding:18px;">
         <div id="devMembersAlert" class="wa-alert error wa-hidden" style="margin-bottom:10px;"></div>
-        <form id="devAddMemberForm" style="display:flex;gap:8px;margin-bottom:14px;">
-          <input id="devNewMemberInput" class="wa-input" type="text" placeholder="Enter developer name (e.g. Karthik)" required style="flex:1;" />
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Add</button>
+        <form id="devAddMemberForm" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          <div style="display:flex;gap:8px;">
+            <input id="devNewMemberInput" class="wa-input" type="text" placeholder="Developer name (e.g. Karthik)" required style="flex:1;" />
+            <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Add</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="devNewEmailInput" class="wa-input" type="email" placeholder="Login email (optional)" style="flex:1;font-size:12px;height:34px;" />
+            <input id="devNewPasswordInput" class="wa-input" type="password" placeholder="Password (optional)" style="flex:1;font-size:12px;height:34px;" />
+          </div>
         </form>
         <div id="devMembersList" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
       </div>
@@ -514,6 +541,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/developer-client.js?v=3"></script>
+  <script src="/developer-client.js?v=4"></script>
 </body>
 </html>

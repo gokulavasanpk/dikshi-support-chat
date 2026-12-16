@@ -146,6 +146,28 @@
       .hist-kpis {
         grid-template-columns: repeat(2, minmax(120px, 1fr));
       }
+      .hist-charts {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    .hist-charts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .hist-chart-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .hist-chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
   </style>
 </head>
@@ -194,6 +216,21 @@
       <div class="hist-kpi">
         <div class="hist-kpi-label">Resolved</div>
         <div id="kpiResolved" class="hist-kpi-val" style="color:#15803d;">0</div>
+      </div>
+    </section>
+
+    <section class="hist-charts">
+      <div class="hist-chart-card">
+        <div class="hist-chart-title">Chats by Support Member</div>
+        <div style="height:180px;"><canvas id="chartSupport"></canvas></div>
+      </div>
+      <div class="hist-chart-card">
+        <div class="hist-chart-title">Status &amp; Developer Split</div>
+        <div style="height:180px;"><canvas id="chartStatus"></canvas></div>
+      </div>
+      <div class="hist-chart-card">
+        <div class="hist-chart-title">Chats by Developer</div>
+        <div style="height:180px;"><canvas id="chartDev"></canvas></div>
       </div>
     </section>
 
@@ -248,6 +285,7 @@
     </div>
   </div>
 
-  <script src="/history-client.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="/history-client.js?v=2"></script>
 </body>
 </html>

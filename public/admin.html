@@ -752,10 +752,14 @@
       </div>
       <p>Sign in to reply 1-on-1 to customer support chats.</p>
       <div id="adminLoginError" class="wa-alert wa-alert-error wa-hidden"></div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button id="adminTabLoginBtn" type="button" class="wa-btn wa-btn-primary" style="flex:1;font-size:13px;">Sign In</button>
+        <button id="adminTabRegisterBtn" type="button" class="wa-btn" style="flex:1;font-size:13px;background:#f1f5f9;color:#334155;">Create Support Profile</button>
+      </div>
       <form id="adminLoginForm">
         <div class="form-group">
-          <label for="adminEmail">Admin Email</label>
-          <input id="adminEmail" class="wa-input" type="email" placeholder="Enter admin email" required />
+          <label for="adminEmail">Support / Admin Email</label>
+          <input id="adminEmail" class="wa-input" type="email" placeholder="Enter your email" required />
         </div>
         <div class="form-group">
           <label for="adminPassword">Password</label>
@@ -765,25 +769,22 @@
           Sign in to Inbox
         </button>
       </form>
-    </div>
-  </div>
-
-  <!-- Escalate to Developer Modal -->
-  <div id="escalateDevModal" class="wa-camera-modal wa-hidden">
-    <div class="wa-camera-card" style="max-width:420px;">
-      <div class="wa-camera-header" style="background:#5b21b6;">
-        <span>Escalate to Developer</span>
-        <button id="closeEscalateDevBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
-      </div>
-      <form id="escalateDevForm" style="padding:18px;">
+      <form id="adminRegisterForm" class="wa-hidden">
         <div class="form-group">
-          <label for="escalateDevNoteInput">Describe the technical problem for the developer:</label>
-          <input id="escalateDevNoteInput" class="wa-input" type="text" maxlength="160" placeholder="e.g. App crashes when printing GST bill" required />
+          <label for="regMemberName">Your Name (Support Member)</label>
+          <input id="regMemberName" class="wa-input" type="text" placeholder="e.g. Illaya" required />
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-          <button id="cancelEscalateDevBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Send to Developer</button>
+        <div class="form-group">
+          <label for="regMemberEmail">Work Email</label>
+          <input id="regMemberEmail" class="wa-input" type="email" placeholder="e.g. illaya@dikshitech.com" required />
         </div>
+        <div class="form-group">
+          <label for="regMemberPassword">Create Password (min 4 chars)</label>
+          <input id="regMemberPassword" class="wa-input" type="password" minlength="4" placeholder="Create password" required />
+        </div>
+        <button class="wa-btn wa-btn-primary" style="width: 100%;" type="submit">
+          Create Profile &amp; Sign In
+        </button>
       </form>
     </div>
   </div>
@@ -1072,9 +1073,15 @@
       </div>
       <div style="padding:18px;">
         <div id="teamMembersError" class="wa-alert wa-alert-error wa-hidden"></div>
-        <form id="addMemberForm" style="display:flex;gap:8px;margin-bottom:14px;">
-          <input id="newMemberNameInput" class="wa-input" type="text" placeholder="Enter new member name..." required />
-          <button id="addMemberBtn" type="submit" class="wa-btn wa-btn-primary" style="white-space:nowrap;">+ Add</button>
+        <form id="addMemberForm" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          <div style="display:flex;gap:8px;">
+            <input id="newMemberNameInput" class="wa-input" type="text" placeholder="Member name..." required style="flex:1;" />
+            <button id="addMemberBtn" type="submit" class="wa-btn wa-btn-primary" style="white-space:nowrap;">+ Add</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="newMemberEmailInput" class="wa-input" type="email" placeholder="Login email (optional)" style="flex:1;font-size:12px;height:34px;" />
+            <input id="newMemberPasswordInput" class="wa-input" type="password" placeholder="Password (optional)" style="flex:1;font-size:12px;height:34px;" />
+          </div>
         </form>
         <div id="teamMembersList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
         <div style="display:flex;justify-content:flex-end;margin-top:14px;">
@@ -1265,27 +1272,52 @@
 
   <!-- Escalate to Developer Modal -->
   <div id="escalateDevModal" class="wa-camera-modal wa-hidden">
-    <div class="wa-camera-card" style="max-width:420px;">
+    <div class="wa-camera-card" style="max-width:440px;">
       <div class="wa-camera-header" style="background:#5b21b6;">
-        <span>Escalate to Developer</span>
+        <span>Assign &amp; Escalate to Developer</span>
         <button id="closeEscalateDevBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
       </div>
       <form id="escalateDevForm" style="padding:18px;">
+        <div class="form-group">
+          <label for="escalateDevMemberSelect">Select Developer:</label>
+          <select id="escalateDevMemberSelect" class="wa-select" required style="width:100%;height:38px;border-radius:8px;padding:0 10px;">
+            <option value="">Choose a developer...</option>
+          </select>
+        </div>
         <div class="form-group">
           <label for="escalateDevNoteInput">Describe the technical problem for the developer:</label>
           <input id="escalateDevNoteInput" class="wa-input" type="text" maxlength="160" placeholder="e.g. App crashes when printing GST bill" required />
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button id="cancelEscalateDevBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Send to Developer</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Assign &amp; Send to Developer</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Self-Assign Gate Modal for Support Team Members -->
+  <div id="selfAssignModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:400px;">
+      <div class="wa-camera-header">
+        <span>Assign Chat First</span>
+        <button id="closeSelfAssignBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:18px;">
+        <p id="selfAssignText" style="margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--wa-text);">
+          This chat is currently <strong>Unassigned</strong>. Assign it to yourself to open and handle this customer?
+        </p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="cancelSelfAssignBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button id="confirmSelfAssignBtn" type="button" class="wa-btn wa-btn-primary">Assign to Me &amp; Open</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/admin-client.js?v=59"></script>
+  <script src="/admin-client.js?v=60"></script>
 </body>
 </html>

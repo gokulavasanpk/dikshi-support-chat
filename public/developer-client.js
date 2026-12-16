@@ -179,6 +179,14 @@
       devPill.textContent = c.assigned_dev || 'Unassigned Dev';
       badges.appendChild(devPill);
 
+      const supportBy = c.escalated_by || c.assigned_to;
+      if (supportBy) {
+        const supPill = document.createElement('span');
+        supPill.style.cssText = 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#e0ecff;color:#0f3a85;';
+        supPill.textContent = `Support: ${supportBy}`;
+        badges.appendChild(supPill);
+      }
+
       info.append(top, sub, note, badges);
       item.append(av, info);
       devConvList.appendChild(item);
@@ -251,9 +259,10 @@
       devActiveName.textContent = conv.name;
       devActiveSub.textContent = conv.online ? 'Online' : 'Offline';
       devActiveSub.style.color = conv.online ? '#1daa61' : 'var(--wa-muted)';
+      const supportBy = conv.escalated_by || conv.assigned_to || 'Support Team';
       devEscalationBanner.textContent = conv.escalation_note
-        ? `Escalated Issue: ${conv.escalation_note}`
-        : 'Escalated by Support Team';
+        ? `Assigned by ${supportBy} • Issue: ${conv.escalation_note}`
+        : `Escalated by ${supportBy}`;
       if (devAssignSelect) {
         devAssignSelect.value = conv.assigned_dev || '';
       }
@@ -519,8 +528,12 @@
     });
   }
 
-  async function enterDashboard(devToken) {
+  async function enterDashboard(devToken, developerInfo = null) {
     token = devToken;
+    const devIdentityLabel = document.getElementById('devIdentityLabel');
+    if (devIdentityLabel && developerInfo?.name) {
+      devIdentityLabel.textContent = `Logged in as: ${developerInfo.name}`;
+    }
     devLoginView.classList.add('wa-hidden');
     devApp.classList.remove('wa-hidden');
     await Promise.all([loadConversations(), loadDevelopers()]);
@@ -546,12 +559,70 @@
         return;
       }
       localStorage.setItem(DEV_TOKEN_KEY, data.token);
-      await enterDashboard(data.token);
+      await enterDashboard(data.token, data.developer);
     } catch {
       devLoginAlert.textContent = 'Network error. Please try again.';
       devLoginAlert.classList.remove('wa-hidden');
     }
   });
+
+  const devTabLoginBtn = document.getElementById('devTabLoginBtn');
+  const devTabRegisterBtn = document.getElementById('devTabRegisterBtn');
+  const devRegisterForm = document.getElementById('devRegisterForm');
+  const regDevName = document.getElementById('regDevName');
+  const regDevEmail = document.getElementById('regDevEmail');
+  const regDevPassword = document.getElementById('regDevPassword');
+
+  if (devTabLoginBtn && devTabRegisterBtn && devRegisterForm) {
+    devTabLoginBtn.addEventListener('click', () => {
+      devLoginAlert.classList.add('wa-hidden');
+      devLoginForm.classList.remove('wa-hidden');
+      devRegisterForm.classList.add('wa-hidden');
+      devTabLoginBtn.className = 'wa-btn wa-btn-primary';
+      devTabLoginBtn.style.background = '#5b21b6';
+      devTabLoginBtn.style.color = '#fff';
+      devTabRegisterBtn.className = 'wa-btn';
+      devTabRegisterBtn.style.background = '#f1f5f9';
+      devTabRegisterBtn.style.color = '#334155';
+    });
+    devTabRegisterBtn.addEventListener('click', () => {
+      devLoginAlert.classList.add('wa-hidden');
+      devLoginForm.classList.add('wa-hidden');
+      devRegisterForm.classList.remove('wa-hidden');
+      devTabRegisterBtn.className = 'wa-btn wa-btn-primary';
+      devTabRegisterBtn.style.background = '#5b21b6';
+      devTabRegisterBtn.style.color = '#fff';
+      devTabLoginBtn.className = 'wa-btn';
+      devTabLoginBtn.style.background = '#f1f5f9';
+      devTabLoginBtn.style.color = '#334155';
+    });
+    devRegisterForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      devLoginAlert.classList.add('wa-hidden');
+      try {
+        const res = await fetch('/api/auth/developer-register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: regDevName.value.trim(),
+            email: regDevEmail.value.trim(),
+            password: regDevPassword.value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          devLoginAlert.textContent = data.error || 'Registration failed';
+          devLoginAlert.classList.remove('wa-hidden');
+          return;
+        }
+        localStorage.setItem(DEV_TOKEN_KEY, data.token);
+        await enterDashboard(data.token, data.developer);
+      } catch {
+        devLoginAlert.textContent = 'Network error. Please try again.';
+        devLoginAlert.classList.remove('wa-hidden');
+      }
+    });
+  }
 
   devLogoutBtn.addEventListener('click', () => {
     localStorage.removeItem(DEV_TOKEN_KEY);
@@ -722,6 +793,8 @@
       e.preventDefault();
       devMembersAlert.classList.add('wa-hidden');
       const name = devNewMemberInput.value.trim();
+      const email = document.getElementById('devNewEmailInput')?.value.trim() || '';
+      const password = document.getElementById('devNewPasswordInput')?.value || '';
       if (!name) return;
       const res = await fetch('/api/developer/members', {
         method: 'POST',
@@ -729,7 +802,7 @@
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, email, password }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -738,6 +811,10 @@
         return;
       }
       devNewMemberInput.value = '';
+      const em = document.getElementById('devNewEmailInput');
+      const pw = document.getElementById('devNewPasswordInput');
+      if (em) em.value = '';
+      if (pw) pw.value = '';
       developerMembers = data.members || [];
       renderDevMembersModal();
       renderDevAssignOptions();
@@ -817,7 +894,7 @@
         }
         if (r.ok) {
           const me = await r.json();
-          if (me?.role === 'developer') enterDashboard(saved);
+          if (me?.role === 'developer') enterDashboard(saved, me.developer);
         }
       })
       .catch(() => {});

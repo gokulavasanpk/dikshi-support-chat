@@ -23,6 +23,9 @@
   const token = localStorage.getItem(ADMIN_TOKEN_KEY) || localStorage.getItem(DEV_TOKEN_KEY);
   let allRows = [];
   let filteredRows = [];
+  let supportChart = null;
+  let statusChart = null;
+  let devChart = null;
 
   if (!token) {
     histAuthGate.classList.remove('wa-hidden');
@@ -121,6 +124,8 @@
     kpiPending.textContent = String(filteredRows.filter((r) => (r.chat_status || 'open') !== 'resolved').length);
     kpiResolved.textContent = String(filteredRows.filter((r) => r.chat_status === 'resolved').length);
 
+    renderCharts(filteredRows);
+
     histTableBody.innerHTML = '';
     if (filteredRows.length === 0) {
       histTableBody.innerHTML =
@@ -147,6 +152,64 @@
         <td style="text-align:center;font-weight:600;">${Number(r.message_count || 0)}</td>
       `;
       histTableBody.appendChild(tr);
+    });
+  }
+
+  function renderCharts(rows) {
+    if (typeof window.Chart === 'undefined') return;
+    const supportCounts = {};
+    const devCounts = {};
+    let openCnt = 0;
+    let pendingCnt = 0;
+    let resolvedCnt = 0;
+
+    rows.forEach((r) => {
+      const sm = r.support_member || 'Unassigned';
+      supportCounts[sm] = (supportCounts[sm] || 0) + 1;
+      if (r.connected_to_dev) {
+        const dv = r.developer_name || 'Unassigned Dev';
+        devCounts[dv] = (devCounts[dv] || 0) + 1;
+      }
+      const st = (r.chat_status || 'open').toLowerCase();
+      if (st === 'resolved') resolvedCnt += 1;
+      else if (st === 'pending') pendingCnt += 1;
+      else openCnt += 1;
+    });
+
+    const supCanvas = document.getElementById('chartSupport');
+    const stCanvas = document.getElementById('chartStatus');
+    const devCanvas = document.getElementById('chartDev');
+    if (!supCanvas || !stCanvas || !devCanvas) return;
+
+    if (supportChart) supportChart.destroy();
+    if (statusChart) statusChart.destroy();
+    if (devChart) devChart.destroy();
+
+    supportChart = new window.Chart(supCanvas, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(supportCounts).length ? Object.keys(supportCounts) : ['None'],
+        datasets: [{ label: 'Chats', data: Object.keys(supportCounts).length ? Object.values(supportCounts) : [0], backgroundColor: '#1d6ce0', borderRadius: 6 }],
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+    });
+
+    statusChart = new window.Chart(stCanvas, {
+      type: 'doughnut',
+      data: {
+        labels: ['Open', 'Pending', 'Resolved'],
+        datasets: [{ data: [openCnt, pendingCnt, resolvedCnt], backgroundColor: ['#3b82f6', '#f59e0b', '#10b981'] }],
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } },
+    });
+
+    devChart = new window.Chart(devCanvas, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(devCounts).length ? Object.keys(devCounts) : ['None'],
+        datasets: [{ label: 'Escalated', data: Object.keys(devCounts).length ? Object.values(devCounts) : [0], backgroundColor: '#7c3aed', borderRadius: 6 }],
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
     });
   }
 
