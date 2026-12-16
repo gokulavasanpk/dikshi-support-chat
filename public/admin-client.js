@@ -430,11 +430,33 @@
     }
   }
 
+  function showMainWorkspace(view) {
+    teamMembersModal?.classList.add('wa-hidden');
+    activityDashboardModal?.classList.add('wa-hidden');
+    emptyState?.classList.add('wa-hidden');
+    activeChatWrap?.classList.add('wa-hidden');
+
+    railChatsBtn?.classList.toggle('active', view === 'chats');
+    railTeamBtn?.classList.toggle('active', view === 'teams');
+    railHistoryBtn?.classList.toggle('active', view === 'activity');
+
+    if (view === 'teams') {
+      adminApp.classList.add('chat-open');
+      teamMembersModal?.classList.remove('wa-hidden');
+    } else if (view === 'activity') {
+      adminApp.classList.add('chat-open');
+      activityDashboardModal?.classList.remove('wa-hidden');
+    } else if (activeUserId) {
+      activeChatWrap?.classList.remove('wa-hidden');
+    } else {
+      emptyState?.classList.remove('wa-hidden');
+    }
+  }
+
   async function openConversation(userId) {
     activeUserId = userId;
     adminApp.classList.add('chat-open');
-    emptyState.classList.add('wa-hidden');
-    activeChatWrap.classList.remove('wa-hidden');
+    showMainWorkspace('chats');
 
     const res = await fetch(`/api/admin/conversations/${userId}/messages`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -1103,7 +1125,7 @@
         actMemberFilter.appendChild(opt);
       });
     }
-    activityDashboardModal.classList.remove('wa-hidden');
+    showMainWorkspace('activity');
     if (activityTimelineList) {
       activityTimelineList.innerHTML = '<div style="padding:20px;text-align:center;color:var(--wa-muted);font-size:13px;">Loading timeline...</div>';
     }
@@ -1139,6 +1161,7 @@
     }
   }
 
+  if (railChatsBtn) railChatsBtn.addEventListener('click', () => showMainWorkspace('chats'));
   if (railHistoryBtn) railHistoryBtn.addEventListener('click', () => openActivityDashboard(''));
   if (viewTimelineFromDetailsBtn) {
     viewTimelineFromDetailsBtn.addEventListener('click', () => {
@@ -1146,8 +1169,8 @@
       if (activeUserId) openActivityDashboard(activeUserId);
     });
   }
-  if (closeActivityModalBtn) closeActivityModalBtn.addEventListener('click', () => activityDashboardModal.classList.add('wa-hidden'));
-  if (doneActivityModalBtn) doneActivityModalBtn.addEventListener('click', () => activityDashboardModal.classList.add('wa-hidden'));
+  if (closeActivityModalBtn) closeActivityModalBtn.addEventListener('click', () => showMainWorkspace('chats'));
+  if (doneActivityModalBtn) doneActivityModalBtn.addEventListener('click', () => showMainWorkspace('chats'));
   if (actCustomerFilter) actCustomerFilter.addEventListener('change', renderActivityTimeline);
   if (actTypeFilter) actTypeFilter.addEventListener('change', renderActivityTimeline);
   if (actMemberFilter) actMemberFilter.addEventListener('change', renderActivityTimeline);
@@ -1352,12 +1375,12 @@
     teamMembersError.classList.add('wa-hidden');
     await loadManagedTabList();
     renderTeamMembersModalList();
-    teamMembersModal.classList.remove('wa-hidden');
+    showMainWorkspace('teams');
     newMemberNameInput.focus();
   }
 
   function closeTeamModal() {
-    teamMembersModal.classList.add('wa-hidden');
+    showMainWorkspace('chats');
   }
   closeTeamModalBtn.addEventListener('click', closeTeamModal);
   cancelTeamModalBtn.addEventListener('click', closeTeamModal);
