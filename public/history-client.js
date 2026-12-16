@@ -505,6 +505,28 @@
     });
   }
 
+  const HIST_VIEW_KEY = 'wa_hist_view';
+  const histChartsSection = document.getElementById('histChartsSection');
+  const histTableSection = document.getElementById('histTableSection');
+  const histViewBtns = Array.from(document.querySelectorAll('.hist-view-btn'));
+
+  function applyHistView(mode) {
+    const valid = mode === 'table' || mode === 'graphs' ? mode : 'both';
+    localStorage.setItem(HIST_VIEW_KEY, valid);
+    if (histChartsSection) histChartsSection.classList.toggle('wa-hidden', valid === 'table');
+    if (histTableSection) histTableSection.classList.toggle('wa-hidden', valid === 'graphs');
+    histViewBtns.forEach((btn) => {
+      const active = btn.dataset.histView === valid;
+      btn.style.background = active ? '#0f3a85' : 'transparent';
+      btn.style.color = active ? '#ffffff' : '#334155';
+    });
+  }
+
+  histViewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyHistView(btn.dataset.histView));
+  });
+  applyHistView(localStorage.getItem(HIST_VIEW_KEY) || 'both');
+
   if (histSyncSheetBtn) histSyncSheetBtn.addEventListener('click', () => syncToGoogleSheet());
   if (closeHistSheetModal) closeHistSheetModal.addEventListener('click', () => histSheetModal?.classList.add('wa-hidden'));
   if (cancelHistSheetModal) cancelHistSheetModal.addEventListener('click', () => histSheetModal?.classList.add('wa-hidden'));

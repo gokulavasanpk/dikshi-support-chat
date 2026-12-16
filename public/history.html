@@ -195,6 +195,11 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div style="display:inline-flex;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:2px;gap:2px;" role="group" aria-label="View toggle">
+          <button type="button" class="wa-btn hist-view-btn active" data-hist-view="both" style="padding:5px 10px;font-size:12px;border-radius:6px;background:#0f3a85;color:#fff;">Both</button>
+          <button type="button" class="wa-btn hist-view-btn" data-hist-view="table" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Table Only</button>
+          <button type="button" class="wa-btn hist-view-btn" data-hist-view="graphs" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Graphs Only</button>
+        </div>
         <a href="/admin" class="wa-btn" style="text-decoration:none;background:#f1f5f9;color:#1e293b;font-size:12.5px;padding:7px 12px;">← Support Desk</a>
         <a href="/developer" class="wa-btn" style="text-decoration:none;background:#ede9fe;color:#4c1d95;font-size:12.5px;padding:7px 12px;">← Developer Desk</a>
         <button id="histExportCsvBtn" type="button" class="wa-btn" style="background:#059669;color:#fff;font-size:12.5px;padding:7px 14px;">
@@ -236,7 +241,7 @@
       </div>
     </section>
 
-    <section class="hist-charts">
+    <section id="histChartsSection" class="hist-charts">
       <div class="hist-chart-card">
         <div class="hist-chart-title">Chats by Support Member</div>
         <div style="height:180px;"><canvas id="chartSupport"></canvas></div>
@@ -287,7 +292,7 @@
       <button id="histRefreshBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;background:#e0ecff;color:#0f3a85;">Refresh</button>
     </section>
 
-    <div class="hist-sheet-wrap">
+    <div id="histTableSection" class="hist-sheet-wrap">
       <table class="excel-table">
         <thead>
           <tr>
@@ -393,6 +398,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="/history-client.js?v=12"></script>
+  <script src="/history-client.js?v=13"></script>
 </body>
 </html>
