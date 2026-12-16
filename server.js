@@ -954,6 +954,36 @@ app.get('/api/history', authMiddleware(['admin', 'support', 'developer', 'hardwa
   return res.json({ rows });
 });
 
+app.post('/api/history/sync-sheet', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
+  const targetUrl = String(req.body?.webhookUrl || process.env.GOOGLE_SHEET_WEBHOOK_URL || '').trim();
+  if (!targetUrl || !/^https:\/\/script\.google\.com\/macros\//i.test(targetUrl)) {
+    return res.status(400).json({
+      needsSetup: true,
+      error: 'Please configure your Google Apps Script Web App URL for the Google Sheet.',
+    });
+  }
+  const headers = Array.isArray(req.body?.headers) ? req.body.headers : [];
+  const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
+  try {
+    const resp = await fetch(targetUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sheetId: '17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4',
+        headers,
+        rows,
+      }),
+    });
+    if (!resp.ok) {
+      const txt = await resp.text().catch(() => '');
+      return res.status(502).json({ error: `Google Sheet responded with HTTP ${resp.status}: ${txt.slice(0, 140)}` });
+    }
+    return res.json({ ok: true, count: rows.length });
+  } catch (err) {
+    return res.status(502).json({ error: err.message || 'Failed to reach Google Sheet webhook' });
+  }
+});
+
 // --- Hardware & Field Service API ---
 app.get('/api/hardware/conversations', authMiddleware('hardware'), async (req, res) => {
   let list = await db.getConversationsForHardware();

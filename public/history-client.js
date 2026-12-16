@@ -300,7 +300,7 @@
     }
   }
 
-  function exportCsv() {
+  function buildHistoryMatrix() {
     const headers = [
       'S.No',
       'Date & Time',
@@ -316,36 +316,119 @@
       'Problem Solved / Notes',
       'Messages',
     ];
+    const dataRows = filteredRows.map((r, i) => [
+      i + 1,
+      formatDateTime(r.last_message_at),
+      r.name,
+      r.shop_name || '',
+      r.phone || '',
+      r.query || '',
+      r.support_member || 'Unassigned',
+      r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need Developer'),
+      r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need Field'),
+      r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Admin Solved' : 'No Need Admin'),
+      (r.chat_status || 'open').toUpperCase(),
+      r.problem_solved || '',
+      Number(r.message_count || 0),
+    ]);
+    return { headers, dataRows };
+  }
+
+  function exportCsv() {
+    const { headers, dataRows } = buildHistoryMatrix();
+    const dateTag = histFromDate.value || 'all';
+    if (window.XLSX) {
+      const ws = window.XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
+      ws['!cols'] = [
+        { wch: 6 },
+        { wch: 20 },
+        { wch: 18 },
+        { wch: 20 },
+        { wch: 14 },
+        { wch: 30 },
+        { wch: 16 },
+        { wch: 22 },
+        { wch: 22 },
+        { wch: 16 },
+        { wch: 12 },
+        { wch: 28 },
+        { wch: 10 },
+      ];
+      const wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, ws, 'Support History');
+      window.XLSX.writeFile(wb, `dikshi-chat-history-${dateTag}.xlsx`);
+      return;
+    }
     const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-    const lines = [headers.map(csvCell).join(',')];
-    filteredRows.forEach((r, i) => {
-      lines.push(
-        [
-          i + 1,
-          formatDateTime(r.last_message_at),
-          r.name,
-          r.shop_name || '',
-          r.phone || '',
-          r.query || '',
-          r.support_member || 'Unassigned',
-          r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need Developer'),
-          r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need Field'),
-          r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Admin Solved' : 'No Need Admin'),
-          (r.chat_status || 'open').toUpperCase(),
-          r.problem_solved || '',
-          r.message_count || 0,
-        ]
-          .map(csvCell)
-          .join(',')
-      );
-    });
+    const lines = [headers.map(csvCell).join(','), ...dataRows.map((row) => row.map(csvCell).join(','))];
     const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `dikshi-chat-history-${histFromDate.value || 'all'}.csv`;
+    a.download = `dikshi-chat-history-${dateTag}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  const SHEET_WEBHOOK_KEY = 'wa_google_sheet_webhook';
+  const histSyncSheetBtn = document.getElementById('histSyncSheetBtn');
+  const histSheetModal = document.getElementById('histSheetModal');
+  const histSheetWebhookInput = document.getElementById('histSheetWebhookInput');
+  const closeHistSheetModal = document.getElementById('closeHistSheetModal');
+  const cancelHistSheetModal = document.getElementById('cancelHistSheetModal');
+  const saveHistSheetWebhookBtn = document.getElementById('saveHistSheetWebhookBtn');
+
+  async function syncToGoogleSheet(explicitUrl = '') {
+    const { headers, dataRows } = buildHistoryMatrix();
+    const webhookUrl = explicitUrl || localStorage.getItem(SHEET_WEBHOOK_KEY) || '';
+    if (histSyncSheetBtn) {
+      histSyncSheetBtn.disabled = true;
+      histSyncSheetBtn.textContent = 'Updating...';
+    }
+    try {
+      const res = await fetch('/api/history/sync-sheet', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ webhookUrl, headers, rows: dataRows }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 400 && data.needsSetup) {
+        if (histSheetWebhookInput) histSheetWebhookInput.value = webhookUrl;
+        histSheetModal?.classList.remove('wa-hidden');
+        return;
+      }
+      if (!res.ok) {
+        alert(data.error || 'Failed to update Google Sheet');
+        return;
+      }
+      alert(`Updated Google Sheet with ${data.count || dataRows.length} rows!`);
+    } catch (err) {
+      alert('Network error: ' + (err.message || 'Unknown error'));
+    } finally {
+      if (histSyncSheetBtn) {
+        histSyncSheetBtn.disabled = false;
+        histSyncSheetBtn.textContent = 'Update Google Sheet';
+      }
+    }
+  }
+
+  if (histSyncSheetBtn) histSyncSheetBtn.addEventListener('click', () => syncToGoogleSheet());
+  if (closeHistSheetModal) closeHistSheetModal.addEventListener('click', () => histSheetModal?.classList.add('wa-hidden'));
+  if (cancelHistSheetModal) cancelHistSheetModal.addEventListener('click', () => histSheetModal?.classList.add('wa-hidden'));
+  if (saveHistSheetWebhookBtn) {
+    saveHistSheetWebhookBtn.addEventListener('click', async () => {
+      const url = histSheetWebhookInput?.value?.trim() || '';
+      if (!/^https:\/\/script\.google\.com\/macros\//i.test(url)) {
+        alert('Please paste a valid Google Apps Script Web App URL (https://script.google.com/macros/...)');
+        return;
+      }
+      localStorage.setItem(SHEET_WEBHOOK_KEY, url);
+      histSheetModal?.classList.add('wa-hidden');
+      await syncToGoogleSheet(url);
+    });
   }
 
   presetBtns.forEach((btn) => {

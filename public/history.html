@@ -197,8 +197,14 @@
         <a href="/admin" class="wa-btn" style="text-decoration:none;background:#f1f5f9;color:#1e293b;font-size:12.5px;padding:7px 12px;">← Support Desk</a>
         <a href="/developer" class="wa-btn" style="text-decoration:none;background:#ede9fe;color:#4c1d95;font-size:12.5px;padding:7px 12px;">← Developer Desk</a>
         <button id="histExportCsvBtn" type="button" class="wa-btn" style="background:#059669;color:#fff;font-size:12.5px;padding:7px 14px;">
-          Export Excel (.csv)
+          Download Excel (.xlsx)
         </button>
+        <button id="histSyncSheetBtn" type="button" class="wa-btn" style="background:#16a34a;color:#fff;font-size:12.5px;padding:7px 14px;">
+          Update Google Sheet
+        </button>
+        <a href="https://docs.google.com/spreadsheets/d/17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="wa-btn" style="text-decoration:none;background:#dcfce7;color:#15803d;font-size:12.5px;padding:7px 12px;">
+          Open Sheet ↗
+        </a>
       </div>
     </header>
 
@@ -304,7 +310,40 @@
     </div>
   </div>
 
+  <div id="histSheetModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:520px;width:94vw;">
+      <div class="wa-camera-header" style="background:#15803d;">
+        <span>Connect Google Sheet Sync</span>
+        <button id="closeHistSheetModal" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:18px;display:flex;flex-direction:column;gap:12px;font-size:13px;">
+        <p style="margin:0;color:#334155;line-height:1.5;">
+          To let the app update your Google Sheet automatically:
+          <br />1. Open your Google Sheet → <strong>Extensions → Apps Script</strong>.
+          <br />2. Paste this code and click <strong>Deploy → New deployment → Web app (Anyone)</strong>:
+        </p>
+        <textarea id="histAppsScriptCode" readonly style="width:100%;height:125px;font-family:monospace;font-size:11.5px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;resize:none;">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  sheet.clearContents();
+  var all = [data.headers].concat(data.rows);
+  if (all.length > 0) sheet.getRange(1, 1, all.length, all[0].length).setValues(all);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+        <div>
+          <label for="histSheetWebhookInput" style="display:block;font-weight:600;font-size:12px;margin-bottom:4px;">Paste Web App URL (https://script.google.com/macros/s/.../exec)</label>
+          <input id="histSheetWebhookInput" class="wa-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="cancelHistSheetModal" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button id="saveHistSheetWebhookBtn" type="button" class="wa-btn wa-btn-primary" style="background:#15803d;">Save &amp; Update Sheet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script src="/history-client.js?v=8"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="/history-client.js?v=9"></script>
 </body>
 </html>
