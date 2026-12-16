@@ -203,7 +203,7 @@
       </div>
       <p style="margin:0 0 16px;font-size:13px;color:var(--wa-muted);">Sign in to handle customer chats escalated by Support Team.</p>
       <div id="devLoginAlert" class="wa-alert wa-alert-error wa-hidden"></div>
-      <form id="devLoginForm">
+      <form id="devLoginForm" onsubmit="return false;">
         <div class="form-group">
           <label for="devEmail">Developer Email</label>
           <input id="devEmail" class="wa-input" type="email" placeholder="Enter developer email" required />
@@ -338,7 +338,7 @@
 
         <div style="position:relative;">
           <div id="devQuickRepliesMenu" class="wa-quick-replies-menu wa-hidden"></div>
-          <form id="devComposerForm" class="wa-composer">
+          <form id="devComposerForm" class="wa-composer" onsubmit="return false;">
             <input id="devFileInput" type="file" accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" class="wa-hidden" />
             <button id="devQuickRepliesBtn" class="wa-icon-btn" type="button" title="Developer Quick Replies">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -522,6 +522,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=50"></script>
   <script src="/chat-media.js?v=56"></script>
-  <script src="/developer-client.js?v=6"></script>
+  <script src="/developer-client.js?v=7"></script>
 </body>
 </html>

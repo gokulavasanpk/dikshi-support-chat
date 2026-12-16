@@ -690,8 +690,13 @@
 
   function sendDevPayload(payload) {
     if (!activeUserId || !socket) return;
+    if (!socket.connected) socket.connect();
     socket.emit('dev:send_message', { userId: activeUserId, ...payload }, (ack) => {
-      if (ack?.ok && ack.message) appendMessage(ack.message);
+      if (ack?.ok && ack.message) {
+        appendMessage(ack.message);
+      } else if (ack && !ack.ok) {
+        alert(ack.error || 'Failed to send message');
+      }
     });
   }
 
