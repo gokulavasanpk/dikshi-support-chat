@@ -21,6 +21,7 @@
   const kpiDev = document.getElementById('kpiDev');
   const kpiHw = document.getElementById('kpiHw');
   const kpiPending = document.getElementById('kpiPending');
+  const kpiUnassigned = document.getElementById('kpiUnassigned');
   const kpiResolved = document.getElementById('kpiResolved');
 
   const token =
@@ -98,6 +99,16 @@
       start.setDate(start.getDate() - 6);
       histFromDate.value = toLocalYmd(start);
       histToDate.value = toLocalYmd(now);
+    } else if (range === '15days') {
+      const start = new Date(now);
+      start.setDate(start.getDate() - 14);
+      histFromDate.value = toLocalYmd(start);
+      histToDate.value = toLocalYmd(now);
+    } else if (range === '30days') {
+      const start = new Date(now);
+      start.setDate(start.getDate() - 29);
+      histFromDate.value = toLocalYmd(start);
+      histToDate.value = toLocalYmd(now);
     } else {
       histFromDate.value = '';
       histToDate.value = '';
@@ -115,7 +126,11 @@
       if (devF === 'no' && r.connected_to_dev) return false;
       if (hwF === 'yes' && !r.connected_to_hw) return false;
       if (hwF === 'no' && r.connected_to_hw) return false;
-      if (stF !== 'all' && (r.chat_status || 'open') !== stF) return false;
+      if (stF === 'unassigned') {
+        if (r.support_member && r.support_member !== 'Unassigned') return false;
+      } else if (stF !== 'all' && (r.chat_status || 'open') !== stF) {
+        return false;
+      }
       if (!q) return true;
       return (
         String(r.name || '').toLowerCase().includes(q) ||
@@ -132,7 +147,11 @@
     kpiTotal.textContent = String(filteredRows.length);
     kpiDev.textContent = String(filteredRows.filter((r) => r.connected_to_dev).length);
     if (kpiHw) kpiHw.textContent = String(filteredRows.filter((r) => r.connected_to_hw).length);
-    kpiPending.textContent = String(filteredRows.filter((r) => (r.chat_status || 'open') !== 'resolved').length);
+    const unassignedCnt = filteredRows.filter((r) => !r.support_member || r.support_member === 'Unassigned').length;
+    if (kpiUnassigned) kpiUnassigned.textContent = String(unassignedCnt);
+    kpiPending.textContent = String(
+      filteredRows.filter((r) => r.chat_status !== 'resolved' && r.support_member && r.support_member !== 'Unassigned').length
+    );
     kpiResolved.textContent = String(filteredRows.filter((r) => r.chat_status === 'resolved').length);
 
     renderCharts(filteredRows);
