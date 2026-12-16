@@ -1251,3 +1251,59 @@ select.wa-input,
 [data-density="compact"] .wa-bubble {
   padding: 5px 9px;
 }
+
+/* WhatsApp Web-style Left Settings Drawer */
+#adminSettingsModal,
+#devSettingsModal,
+#hwSettingsModal,
+#userSettingsModal {
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  background: rgba(15, 23, 42, 0.18) !important;
+}
+
+#adminSettingsModal .wa-camera-card,
+#devSettingsModal .wa-camera-card,
+#hwSettingsModal .wa-camera-card,
+#userSettingsModal .wa-camera-card {
+  margin-left: 58px;
+  width: 350px;
+  max-width: calc(100vw - 58px) !important;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0 !important;
+  border-right: 1px solid var(--wa-border, #e2e8f0);
+  box-shadow: 6px 0 24px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  animation: waDrawerSlideIn 0.18s ease-out;
+}
+
+#adminSettingsModal .wa-camera-header,
+#devSettingsModal .wa-camera-header,
+#hwSettingsModal .wa-camera-header,
+#userSettingsModal .wa-camera-header {
+  padding: 18px 20px;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+@keyframes waDrawerSlideIn {
+  from { transform: translateX(-18px); opacity: 0.6; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 600px) {
+  #adminSettingsModal .wa-camera-card,
+  #devSettingsModal .wa-camera-card,
+  #hwSettingsModal .wa-camera-card,
+  #userSettingsModal .wa-camera-card {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100% !important;
+    padding-bottom: 56px;
+  }
+}
