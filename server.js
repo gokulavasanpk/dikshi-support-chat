@@ -770,6 +770,51 @@ app.put('/api/admin/conversations/:userId/hardware', authMiddleware(['admin', 's
   return res.json(result);
 });
 
+app.put('/api/admin/conversations/:userId/escalate-admin', authMiddleware(['admin', 'support']), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const escalated = Boolean(req.body?.escalated);
+  const note = String(req.body?.note || '').trim();
+  const escalatedBy = req.auth?.role === 'support' ? req.auth.name : (req.auth?.isMasterAdmin ? 'Admin' : '');
+  const result = await db.escalateConversationToAdmin(userId, escalated, note, escalatedBy);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  io.to('admins').emit('admin:conversation_admin', result);
+  if (escalated) {
+    io.to('admins').emit('admin:admin_request_alert', {
+      userId,
+      customerName: result.customerName,
+      shopName: result.shopName,
+      note: result.adminNote,
+      escalatedBy: result.adminEscalatedBy,
+    });
+  }
+  return res.json(result);
+});
+
+app.put('/api/admin/conversations/:userId/admin-done', authMiddleware('admin'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const note = String(req.body?.note || '').trim();
+  const result = await db.completeAdminEscalation(userId, note, 'Admin');
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  io.to('admins').emit('admin:conversation_admin', {
+    userId,
+    escalatedToAdmin: 0,
+    adminNote: '',
+    adminDoneNote: result.note,
+  });
+  io.to('admins').emit('admin:admin_done_alert', {
+    userId,
+    customerName: result.customerName,
+    shopName: result.shopName,
+    note: result.note,
+    actorName: result.actorName,
+  });
+  return res.json(result);
+});
+
 // --- Developer Escalation API ---
 app.get('/api/developer/conversations', authMiddleware('developer'), async (req, res) => {
   let list = await db.getConversationsForDeveloper();

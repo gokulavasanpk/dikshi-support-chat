@@ -849,6 +849,7 @@
             <option value="unassigned">Unassigned</option>
             <option value="open">Open</option>
             <option value="pending">Pending</option>
+            <option value="needs_admin">Needs Admin</option>
             <option value="resolved">Resolved</option>
           </select>
         </div>
@@ -908,6 +909,7 @@
             <button id="editQueryBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#e0f2fe;color:#0369a1;" title="Enter / Edit Customer Query Summary">Query ✎</button>
             <button id="escalateDevBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#ede9fe;color:#5b21b6;" title="Send unresolved chat to Developer">Send to Dev</button>
             <button id="escalateHwBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#ffedd5;color:#c2410c;" title="Send to Field Service (Printers, Billing Machine, Rolls)">Send to Field</button>
+            <button id="escalateAdminBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#fce7f3;color:#be185d;" title="Request Master Admin to handle this issue">Send to Admin</button>
             <select id="statusChatSelect" class="wa-input" style="width:auto;height:34px;padding:0 28px 0 12px;border-radius:999px;font-size:12px;font-weight:600;" title="Query Status">
               <option value="open">Open</option>
               <option value="pending">Pending</option>
@@ -1313,6 +1315,46 @@
     </div>
   </div>
 
+  <!-- Request Master Admin Modal -->
+  <div id="escalateAdminModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header" style="background:#be185d;">
+        <span>Request Master Admin</span>
+        <button id="closeEscalateAdminBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="escalateAdminForm" style="padding:18px;">
+        <div class="form-group">
+          <label for="escalateAdminNoteInput">Why does Master Admin need to handle this?</label>
+          <input id="escalateAdminNoteInput" class="wa-input" type="text" maxlength="160" placeholder="e.g. Needs billing approval / special refund / admin decision" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="cancelEscalateAdminBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#be185d;">Send to Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Master Admin Done Modal -->
+  <div id="adminDoneModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header" style="background:#059669;">
+        <span>Admin Handled — Notify Support</span>
+        <button id="closeAdminDoneBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="adminDoneForm" style="padding:18px;">
+        <div class="form-group">
+          <label for="adminDoneNoteInput">In one line, what did Admin resolve?</label>
+          <input id="adminDoneNoteInput" class="wa-input" type="text" maxlength="160" placeholder="e.g. Approved billing discount &amp; updated account" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="cancelAdminDoneBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#059669;">Mark Done &amp; Notify Support</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Support Member Read-Only Profile Modal -->
   <div id="supportMyProfileModal" class="wa-camera-modal wa-hidden">
     <div class="wa-camera-card" style="max-width:360px;">
@@ -1342,6 +1384,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=50"></script>
   <script src="/chat-media.js?v=56"></script>
-  <script src="/admin-client.js?v=80"></script>
+  <script src="/admin-client.js?v=81"></script>
 </body>
 </html>

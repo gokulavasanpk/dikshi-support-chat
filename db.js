@@ -180,6 +180,10 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_query TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS dev_done_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_done_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_admin INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_escalated_by TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_done_note TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -282,6 +286,10 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_query TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS dev_done_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_done_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_admin INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_escalated_by TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_done_note TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -318,6 +326,10 @@ async function initDb() {
       ensureSqliteColumn('users', 'customer_query', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'dev_done_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'hw_done_note', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'escalated_to_admin', 'INTEGER NOT NULL DEFAULT 0');
+      ensureSqliteColumn('users', 'admin_note', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'admin_escalated_by', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'admin_done_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -618,6 +630,10 @@ async function getConversationsForAdmin() {
       u.customer_query,
       u.dev_done_note,
       u.hw_done_note,
+      u.escalated_to_admin,
+      u.admin_note,
+      u.admin_escalated_by,
+      u.admin_done_note,
       u.last_seen,
       u.created_at,
       m.body AS last_message,
@@ -917,7 +933,7 @@ async function reopenResolvedConversationIfNeeded(userId) {
     return { reopened: false, user: existing };
   }
   await execute(
-    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '', dev_done_note = '', hw_done_note = '' WHERE id = ?",
+    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '', dev_done_note = '', hw_done_note = '', admin_done_note = '' WHERE id = ?",
     [id]
   );
   await logActivity({
@@ -1285,6 +1301,80 @@ async function escalateConversationToHardware(userId, escalated, note = '', esca
   };
 }
 
+async function escalateConversationToAdmin(userId, escalated, note = '', escalatedBy = '') {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Conversation not found' };
+
+  const flag = escalated ? 1 : 0;
+  const cleanNote = escalated ? String(note || '').trim() : '';
+  const cleanBy = escalated ? String(escalatedBy || existing.assigned_to || 'Support Team').trim() : '';
+
+  if (escalated) {
+    const nextQuery = existing.customer_query || cleanNote;
+    await execute(
+      "UPDATE users SET escalated_to_admin = 1, admin_note = ?, admin_escalated_by = ?, admin_done_note = '', customer_query = ? WHERE id = ?",
+      [cleanNote, cleanBy, nextQuery, id]
+    );
+  } else {
+    await execute(
+      "UPDATE users SET escalated_to_admin = 0, admin_note = '', admin_escalated_by = '' WHERE id = ?",
+      [id]
+    );
+  }
+
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'escalated_admin',
+    actorName: cleanBy || existing.assigned_to || 'Support Team',
+    details: escalated
+      ? `Requested Master Admin${cleanNote ? `: ${cleanNote}` : ''}`
+      : 'Recalled from Master Admin',
+  });
+
+  return {
+    ok: true,
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    escalatedToAdmin: flag,
+    adminNote: cleanNote,
+    adminEscalatedBy: cleanBy,
+  };
+}
+
+async function completeAdminEscalation(userId, note, actorName = 'Admin') {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Conversation not found' };
+  const cleanNote = String(note || '').trim() || 'Handled by Master Admin';
+  const cleanActor = String(actorName || 'Admin').trim();
+  await execute(
+    "UPDATE users SET escalated_to_admin = 0, admin_note = '', admin_done_note = ?, chat_status = 'pending' WHERE id = ?",
+    [cleanNote, id]
+  );
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'admin_done',
+    actorName: cleanActor,
+    details: `Master Admin completed (${cleanNote}) — awaiting Support final Resolve`,
+  });
+  return {
+    ok: true,
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    note: cleanNote,
+    actorName: cleanActor,
+  };
+}
+
 async function logActivity({ userId, customerName = '', shopName = '', eventType, actorName = '', details = '' }) {
   await initDb();
   await execute(
@@ -1434,4 +1524,6 @@ module.exports = {
   updateCustomerQuery,
   completeDeveloperEscalation,
   completeHardwareEscalation,
+  escalateConversationToAdmin,
+  completeAdminEscalation,
 };

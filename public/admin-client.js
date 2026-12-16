@@ -193,6 +193,7 @@
       if (filterStatus === 'unassigned' && c.assigned_to) return false;
       if (filterStatus === 'open' && (c.chat_status || 'open') !== 'open') return false;
       if (filterStatus === 'pending' && c.chat_status !== 'pending') return false;
+      if (filterStatus === 'needs_admin' && Number(c.escalated_to_admin) !== 1) return false;
       if (filterStatus === 'resolved' && c.chat_status !== 'resolved') return false;
       if (filterAssignee === 'unassigned' && c.assigned_to) return false;
       if (filterAssignee !== 'all' && filterAssignee !== 'unassigned' && c.assigned_to !== filterAssignee) {
@@ -304,6 +305,20 @@
         devPill.textContent = 'Dev';
         if (c.escalation_note) devPill.title = `Escalated: ${c.escalation_note}`;
         rightMeta.appendChild(devPill);
+      }
+      if (Number(c.escalated_to_admin) === 1) {
+        const admPill = document.createElement('span');
+        admPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fce7f3;color:#be185d;';
+        admPill.textContent = 'Admin';
+        if (c.admin_note) admPill.title = `Needs Admin: ${c.admin_note}`;
+        rightMeta.appendChild(admPill);
+      }
+      if (c.admin_done_note && c.chat_status !== 'resolved') {
+        const admDone = document.createElement('span');
+        admDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
+        admDone.textContent = 'Admin Done ✓';
+        admDone.title = c.admin_done_note;
+        rightMeta.appendChild(admDone);
       }
 
       if (c.unread_count > 0) {
@@ -513,11 +528,15 @@
       conv.escalation_note = data.user.escalation_note || '';
       conv.escalated_to_hw = Number(data.user.escalated_to_hw || 0);
       conv.hw_note = data.user.hw_note || '';
+      conv.escalated_to_admin = Number(data.user.escalated_to_admin || 0);
+      conv.admin_note = data.user.admin_note || '';
+      conv.admin_done_note = data.user.admin_done_note || '';
       conv.customer_query = data.user.customer_query || '';
       assignChatSelect.value = conv.assigned_to;
       if (statusChatSelect) statusChatSelect.value = conv.chat_status;
       updateEscalateButton(conv);
       updateHardwareButton(conv);
+      updateAdminEscalateButton(conv);
       updateQueryButton(conv);
       updateActiveHeader(conv);
     }
@@ -828,6 +847,35 @@
         conv.customer_query = customerQuery || '';
         if (activeUserId === userId) updateQueryButton(conv);
       }
+    });
+
+    socket.on('admin:conversation_admin', ({ userId, escalatedToAdmin, adminNote, adminDoneNote }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.escalated_to_admin = Number(escalatedToAdmin || 0);
+        conv.admin_note = adminNote || '';
+        if (adminDoneNote !== undefined) conv.admin_done_note = adminDoneNote;
+        renderConversations();
+        if (activeUserId === userId) updateAdminEscalateButton(conv);
+      }
+    });
+
+    socket.on('admin:admin_request_alert', ({ customerName, shopName, note, escalatedBy }) => {
+      if (currentSupportMember?.isMasterAdmin) {
+        showSupportToast(
+          `Admin Requested • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
+          `${escalatedBy || 'Support'}: ${note || 'Needs Master Admin attention'}`,
+          '#be185d'
+        );
+      }
+    });
+
+    socket.on('admin:admin_done_alert', ({ customerName, note }) => {
+      showSupportToast(
+        `Master Admin Solved • ${customerName || 'Customer'}`,
+        `${note || 'Handled by Admin'} — please review & mark Resolved.`,
+        '#059669'
+      );
     });
   }
 
@@ -1952,6 +2000,132 @@
       if (!note) return;
       await setEscalatedToHardware(activeUserId, true, note, assignedHw);
       escalateHwModal?.classList.add('wa-hidden');
+    });
+  }
+
+  const escalateAdminBtn = document.getElementById('escalateAdminBtn');
+  const escalateAdminModal = document.getElementById('escalateAdminModal');
+  const escalateAdminForm = document.getElementById('escalateAdminForm');
+  const escalateAdminNoteInput = document.getElementById('escalateAdminNoteInput');
+  const closeEscalateAdminBtn = document.getElementById('closeEscalateAdminBtn');
+  const cancelEscalateAdminBtn = document.getElementById('cancelEscalateAdminBtn');
+
+  const adminDoneModal = document.getElementById('adminDoneModal');
+  const adminDoneForm = document.getElementById('adminDoneForm');
+  const adminDoneNoteInput = document.getElementById('adminDoneNoteInput');
+  const closeAdminDoneBtn = document.getElementById('closeAdminDoneBtn');
+  const cancelAdminDoneBtn = document.getElementById('cancelAdminDoneBtn');
+
+  function updateAdminEscalateButton(conv) {
+    if (!escalateAdminBtn) return;
+    const isAdminReq = Number(conv?.escalated_to_admin) === 1;
+    const isMaster = Boolean(currentSupportMember?.isMasterAdmin);
+    if (isAdminReq) {
+      escalateAdminBtn.textContent = isMaster ? 'Admin Done ✓' : 'With Admin ✓';
+      escalateAdminBtn.title = isMaster
+        ? `Requested by ${conv?.admin_escalated_by || 'Support'}: ${conv?.admin_note || ''} (Click to mark Admin Done)`
+        : `Requested Master Admin: ${conv?.admin_note || ''} (Click to recall)`;
+      escalateAdminBtn.style.background = '#be185d';
+      escalateAdminBtn.style.color = '#ffffff';
+    } else {
+      escalateAdminBtn.textContent = 'Send to Admin';
+      escalateAdminBtn.title = 'Request Master Admin to handle this issue';
+      escalateAdminBtn.style.background = '#fce7f3';
+      escalateAdminBtn.style.color = '#be185d';
+    }
+  }
+
+  async function setEscalatedToAdmin(userId, escalated, note = '') {
+    try {
+      const res = await fetch(`/api/admin/conversations/${userId}/escalate-admin`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ escalated, note }),
+      });
+      if (res.ok) {
+        const conv = conversations.find((c) => c.user_id === userId);
+        if (conv) {
+          conv.escalated_to_admin = escalated ? 1 : 0;
+          conv.admin_note = escalated ? note : '';
+          if (escalated) conv.admin_done_note = '';
+          renderConversations();
+          if (activeUserId === userId) updateAdminEscalateButton(conv);
+        }
+      }
+    } catch {
+      alert('Failed to update Master Admin request');
+    }
+  }
+
+  if (escalateAdminBtn) {
+    escalateAdminBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      const isAdminReq = Number(conv?.escalated_to_admin) === 1;
+      const isMaster = Boolean(currentSupportMember?.isMasterAdmin);
+      if (isAdminReq) {
+        if (isMaster) {
+          if (adminDoneNoteInput) adminDoneNoteInput.value = '';
+          adminDoneModal?.classList.remove('wa-hidden');
+          adminDoneNoteInput?.focus();
+        } else if (confirm('Recall this chat from Master Admin back to Support Team?')) {
+          setEscalatedToAdmin(activeUserId, false, '');
+        }
+        return;
+      }
+      if (escalateAdminNoteInput) escalateAdminNoteInput.value = '';
+      escalateAdminModal?.classList.remove('wa-hidden');
+      escalateAdminNoteInput?.focus();
+    });
+  }
+  if (closeEscalateAdminBtn) closeEscalateAdminBtn.addEventListener('click', () => escalateAdminModal?.classList.add('wa-hidden'));
+  if (cancelEscalateAdminBtn) cancelEscalateAdminBtn.addEventListener('click', () => escalateAdminModal?.classList.add('wa-hidden'));
+  if (escalateAdminForm) {
+    escalateAdminForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUserId) return;
+      const note = escalateAdminNoteInput.value.trim();
+      if (!note) return;
+      await setEscalatedToAdmin(activeUserId, true, note);
+      escalateAdminModal?.classList.add('wa-hidden');
+    });
+  }
+
+  if (closeAdminDoneBtn) closeAdminDoneBtn.addEventListener('click', () => adminDoneModal?.classList.add('wa-hidden'));
+  if (cancelAdminDoneBtn) cancelAdminDoneBtn.addEventListener('click', () => adminDoneModal?.classList.add('wa-hidden'));
+  if (adminDoneForm) {
+    adminDoneForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUserId) return;
+      const note = adminDoneNoteInput.value.trim();
+      if (!note) return;
+      try {
+        const res = await fetch(`/api/admin/conversations/${activeUserId}/admin-done`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ note }),
+        });
+        if (res.ok) {
+          const conv = conversations.find((c) => c.user_id === activeUserId);
+          if (conv) {
+            conv.escalated_to_admin = 0;
+            conv.admin_note = '';
+            conv.admin_done_note = note;
+            conv.chat_status = 'pending';
+            renderConversations();
+            updateAdminEscalateButton(conv);
+          }
+          adminDoneModal?.classList.add('wa-hidden');
+        }
+      } catch {
+        alert('Failed to mark Admin Done');
+      }
     });
   }
 
