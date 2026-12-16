@@ -140,7 +140,7 @@
     histTableBody.innerHTML = '';
     if (filteredRows.length === 0) {
       histTableBody.innerHTML =
-        '<tr><td colspan="12" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
+        '<tr><td colspan="13" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
       return;
     }
 
@@ -164,6 +164,16 @@
       return '<span style="color:#94a3b8;font-size:12px;">No Need Field</span>';
     };
 
+    const formatAdminCell = (r) => {
+      if (r.admin_status === 'requested') {
+        return '<span class="pill" style="background:#fce7f3;color:#be185d;">Admin Requested</span>';
+      }
+      if (r.admin_status === 'solved') {
+        return `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.admin_done_note || '')}">Admin Solved</span>`;
+      }
+      return '<span style="color:#94a3b8;font-size:12px;">No Need Admin</span>';
+    };
+
     filteredRows.forEach((r, idx) => {
       const tr = document.createElement('tr');
       const status = (r.chat_status || 'open').toLowerCase();
@@ -178,6 +188,7 @@
         <td style="font-weight:600;color:#0f3a85;">${escHtml(r.support_member || 'Unassigned')}</td>
         <td>${formatDevCell(r)}</td>
         <td>${formatFieldCell(r)}</td>
+        <td>${formatAdminCell(r)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
         <td>${escHtml(r.problem_solved || '—')}</td>
         <td style="text-align:center;font-weight:600;">${Number(r.message_count || 0)}</td>
@@ -274,6 +285,7 @@
       'Support Member',
       'Developer',
       'Field Service',
+      'Admin',
       'Status',
       'Problem Solved / Notes',
       'Messages',
@@ -292,6 +304,7 @@
           r.support_member || 'Unassigned',
           r.developer_name || (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need Developer'),
           r.hardware_tech || (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need Field'),
+          r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Admin Solved' : 'No Need Admin'),
           (r.chat_status || 'open').toUpperCase(),
           r.problem_solved || '',
           r.message_count || 0,

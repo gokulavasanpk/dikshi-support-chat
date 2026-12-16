@@ -176,6 +176,11 @@
       railUnreadBadge.textContent = String(totalUnread);
       railUnreadBadge.classList.toggle('wa-hidden', totalUnread === 0);
     }
+    const adminReqCount = conversations.filter((c) => Number(c.escalated_to_admin) === 1).length;
+    const adminReqChip = document.getElementById('adminReqFilterChip');
+    if (adminReqChip) {
+      adminReqChip.textContent = adminReqCount > 0 ? `Admin ${adminReqCount}` : 'Admin';
+    }
     window.updateAppBadge?.(totalUnread);
     document.title = IS_SUPPORT_PAGE
       ? 'Dikshi Technologies — Support Team Desk'
@@ -190,6 +195,7 @@
         return false;
       }
       if (quickFilter === 'unread' && !(c.unread_count > 0)) return false;
+      if (quickFilter === 'needs_admin' && Number(c.escalated_to_admin) !== 1) return false;
       if (filterStatus === 'unassigned' && c.assigned_to) return false;
       if (filterStatus === 'open' && (c.chat_status || 'open') !== 'open') return false;
       if (filterStatus === 'pending' && c.chat_status !== 'pending') return false;
@@ -861,7 +867,8 @@
     });
 
     socket.on('admin:admin_request_alert', ({ customerName, shopName, note, escalatedBy }) => {
-      if (currentSupportMember?.isMasterAdmin) {
+      if (currentAdmin?.isMasterAdmin) {
+        window.ChatMedia?.playNotificationChime?.();
         showSupportToast(
           `Admin Requested • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
           `${escalatedBy || 'Support'}: ${note || 'Needs Master Admin attention'}`,
@@ -871,11 +878,14 @@
     });
 
     socket.on('admin:admin_done_alert', ({ customerName, note }) => {
-      showSupportToast(
-        `Master Admin Solved • ${customerName || 'Customer'}`,
-        `${note || 'Handled by Admin'} — please review & mark Resolved.`,
-        '#059669'
-      );
+      if (currentAdmin && currentAdmin.isMasterAdmin === false) {
+        window.ChatMedia?.playNotificationChime?.();
+        showSupportToast(
+          `Master Admin Solved • ${customerName || 'Customer'}`,
+          `${note || 'Handled by Admin'} — please review & mark Resolved.`,
+          '#059669'
+        );
+      }
     });
   }
 
@@ -966,6 +976,10 @@
     }
     if (railTeamBtn) {
       railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
+    }
+    const adminReqChip = document.getElementById('adminReqFilterChip');
+    if (adminReqChip) {
+      adminReqChip.classList.toggle('wa-hidden', adminInfo.isMasterAdmin === false);
     }
     if (adminEditProfileBtn) {
       adminEditProfileBtn.style.display = '';
@@ -2019,13 +2033,13 @@
   function updateAdminEscalateButton(conv) {
     if (!escalateAdminBtn) return;
     const isAdminReq = Number(conv?.escalated_to_admin) === 1;
-    const isMaster = Boolean(currentSupportMember?.isMasterAdmin);
+    const isMaster = Boolean(currentAdmin?.isMasterAdmin);
     if (isAdminReq) {
-      escalateAdminBtn.textContent = isMaster ? 'Admin Done ✓' : 'With Admin ✓';
+      escalateAdminBtn.textContent = isMaster ? 'Admin Solved ✓' : 'With Admin ✓';
       escalateAdminBtn.title = isMaster
-        ? `Requested by ${conv?.admin_escalated_by || 'Support'}: ${conv?.admin_note || ''} (Click to mark Admin Done)`
+        ? `Requested by ${conv?.admin_escalated_by || 'Support'}: ${conv?.admin_note || ''} (Click to mark Solved & notify Support)`
         : `Requested Master Admin: ${conv?.admin_note || ''} (Click to recall)`;
-      escalateAdminBtn.style.background = '#be185d';
+      escalateAdminBtn.style.background = isMaster ? '#059669' : '#be185d';
       escalateAdminBtn.style.color = '#ffffff';
     } else {
       escalateAdminBtn.textContent = 'Send to Admin';
@@ -2065,7 +2079,7 @@
       if (!activeUserId) return;
       const conv = conversations.find((c) => c.user_id === activeUserId);
       const isAdminReq = Number(conv?.escalated_to_admin) === 1;
-      const isMaster = Boolean(currentSupportMember?.isMasterAdmin);
+      const isMaster = Boolean(currentAdmin?.isMasterAdmin);
       if (isAdminReq) {
         if (isMaster) {
           if (adminDoneNoteInput) adminDoneNoteInput.value = '';

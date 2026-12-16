@@ -1030,7 +1030,12 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
     );
     const problemSolved = resolvedLog
       ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
-      : (u.escalation_note || '');
+      : (u.dev_done_note || u.hw_done_note || u.admin_done_note || u.escalation_note || '');
+
+    const wasAdminDone = Boolean(u.admin_done_note) || userLogs.some((l) => l.event_type === 'admin_done');
+    const adminStatus = Number(u.escalated_to_admin) === 1
+      ? 'requested'
+      : (wasAdminDone ? 'solved' : '');
 
     rows.push({
       user_id: u.id,
@@ -1047,6 +1052,8 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       developer_name: developerName,
       connected_to_hw: connectedToHw,
       hardware_tech: hardwareTech,
+      admin_status: adminStatus,
+      admin_done_note: u.admin_done_note || '',
       chat_status: u.chat_status || 'open',
       problem_solved: problemSolved,
     });
