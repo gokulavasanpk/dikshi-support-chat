@@ -460,6 +460,9 @@ async function markMessagesRead(userId, readerRole) {
 
 async function getConversationsForAdmin() {
   await initDb();
+  const aggExpr = isPg
+    ? "STRING_AGG(DISTINCT hm.sender_name, ',')"
+    : 'GROUP_CONCAT(DISTINCT hm.sender_name)';
   const rows = await queryAll(`
     SELECT
       u.id AS user_id,
@@ -480,6 +483,11 @@ async function getConversationsForAdmin() {
       m.sender_role AS last_sender_role,
       m.created_at AS last_message_at,
       (
+        SELECT ${aggExpr}
+        FROM messages hm
+        WHERE hm.user_id = u.id AND hm.sender_role = 'admin' AND hm.sender_name != ''
+      ) AS handled_by,
+      (
         SELECT COUNT(*)
         FROM messages um
         WHERE um.user_id = u.id AND um.sender_role = 'user' AND um.status != 'read'
@@ -490,7 +498,13 @@ async function getConversationsForAdmin() {
     )
     ORDER BY COALESCE(m.id, 0) DESC, u.id DESC
   `);
-  return rows.map((r) => ({ ...r, unread_count: Number(r.unread_count || 0) }));
+  return rows.map((r) => ({
+    ...r,
+    unread_count: Number(r.unread_count || 0),
+    handled_members: r.handled_by
+      ? String(r.handled_by).split(',').map((s) => s.trim()).filter(Boolean)
+      : [],
+  }));
 }
 
 async function ensureAdminProfile(email, password, name) {

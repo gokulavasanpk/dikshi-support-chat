@@ -158,8 +158,11 @@
       if (filterStatus === 'pending' && c.chat_status !== 'pending') return false;
       if (filterStatus === 'resolved' && c.chat_status !== 'resolved') return false;
       if (filterAssignee === 'unassigned' && c.assigned_to) return false;
-      if (filterAssignee !== 'all' && filterAssignee !== 'unassigned' && c.assigned_to !== filterAssignee) {
-        return false;
+      if (filterAssignee !== 'all' && filterAssignee !== 'unassigned') {
+        const handled = Array.isArray(c.handled_members) ? c.handled_members : [];
+        if (c.assigned_to !== filterAssignee && !handled.includes(filterAssignee)) {
+          return false;
+        }
       }
       if (!q) return true;
       return (
@@ -228,9 +231,16 @@
       const rightMeta = document.createElement('div');
       rightMeta.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
 
+      const handledMembers = Array.isArray(c.handled_members) ? c.handled_members : [];
+      const otherMembers = handledMembers.filter((m) => m && m !== c.assigned_to);
       const assignPill = document.createElement('span');
       assignPill.className = `wa-assigned-pill ${c.assigned_to ? '' : 'unassigned'}`;
-      assignPill.textContent = c.assigned_to || 'Unassigned';
+      assignPill.textContent = otherMembers.length > 0
+        ? `${c.assigned_to || 'Unassigned'} (+${otherMembers.length})`
+        : (c.assigned_to || 'Unassigned');
+      if (handledMembers.length > 0) {
+        assignPill.title = `Handled by: ${handledMembers.join(', ')}`;
+      }
       rightMeta.appendChild(assignPill);
 
       if (c.chat_status && c.chat_status !== 'open') {
@@ -305,6 +315,13 @@
     cdLocation.textContent = conv.location || '';
     cdAssigned.textContent = conv.assigned_to || 'Unassigned';
     cdStatus.textContent = conv.chat_status || 'open';
+    const cdHandledRow = document.getElementById('cdHandledRow');
+    const cdHandled = document.getElementById('cdHandled');
+    const handledList = Array.isArray(conv.handled_members) ? conv.handled_members : [];
+    if (cdHandledRow && cdHandled) {
+      cdHandledRow.style.display = handledList.length > 0 ? '' : 'none';
+      cdHandled.textContent = handledList.join(', ');
+    }
 
     customerDetailsModal.classList.remove('wa-hidden');
   }
@@ -526,6 +543,11 @@
         conv.last_message = message.body;
         conv.last_sender_role = 'admin';
         conv.last_message_at = message.created_at;
+        if (message.sender_name) {
+          const set = new Set(Array.isArray(conv.handled_members) ? conv.handled_members : []);
+          set.add(message.sender_name);
+          conv.handled_members = [...set];
+        }
         conversations = [conv, ...conversations.filter((c) => c.user_id !== conv.user_id)];
         renderConversations();
       }
