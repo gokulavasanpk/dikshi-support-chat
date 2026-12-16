@@ -305,7 +305,7 @@
   function renderDevAssignOptions() {
     if (!devAssignSelect) return;
     const current = devAssignSelect.value;
-    devAssignSelect.innerHTML = '<option value="">Unassigned Dev</option>';
+    devAssignSelect.innerHTML = '<option value="__request_reassign__">Busy — Reassign Other Dev</option>';
     const visibleDevs = !currentDevInfo?.isMasterDev && currentDevInfo?.name
       ? [{ name: currentDevInfo.name }]
       : developerMembers;
@@ -318,7 +318,7 @@
     if (activeUserId) {
       const conv = conversations.find((c) => c.user_id === activeUserId);
       devAssignSelect.value = conv?.assigned_dev || '';
-    } else if (current) {
+    } else if (current && current !== '__request_reassign__') {
       devAssignSelect.value = current;
     }
   }
@@ -958,16 +958,53 @@
     });
   }
 
+  const devReassignModal = document.getElementById('devReassignModal');
+  const devReassignForm = document.getElementById('devReassignForm');
+  const devReassignReasonInput = document.getElementById('devReassignReasonInput');
+  const closeDevReassignBtn = document.getElementById('closeDevReassignBtn');
+  const cancelDevReassignBtn = document.getElementById('cancelDevReassignBtn');
+
+  if (closeDevReassignBtn) closeDevReassignBtn.addEventListener('click', () => devReassignModal?.classList.add('wa-hidden'));
+  if (cancelDevReassignBtn) cancelDevReassignBtn.addEventListener('click', () => devReassignModal?.classList.add('wa-hidden'));
+  if (devReassignForm) {
+    devReassignForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUserId) return;
+      const reason = devReassignReasonInput?.value?.trim() || '';
+      try {
+        await api(`/api/developer/conversations/${activeUserId}/request-reassign`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason }),
+        });
+        const conv = conversations.find((c) => c.user_id === activeUserId);
+        if (conv) conv.assigned_dev = '';
+        devReassignModal?.classList.add('wa-hidden');
+        renderDevFilterPopover();
+        renderConversations();
+      } catch (err) {
+        alert('Failed to send reassign request: ' + (err.message || 'Unknown error'));
+      }
+    });
+  }
+
   if (devAssignSelect) {
     devAssignSelect.addEventListener('change', async () => {
       if (!activeUserId) return;
       const assignedDev = devAssignSelect.value;
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      if (assignedDev === '__request_reassign__') {
+        devAssignSelect.value = conv?.assigned_dev || '';
+        if (devReassignReasonInput) devReassignReasonInput.value = '';
+        devReassignModal?.classList.remove('wa-hidden');
+        devReassignReasonInput?.focus();
+        return;
+      }
       await api(`/api/developer/conversations/${activeUserId}/assign`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ assignedDev }),
       });
-      const conv = conversations.find((c) => c.user_id === activeUserId);
       if (conv) conv.assigned_dev = assignedDev;
       renderDevFilterPopover();
       renderConversations();

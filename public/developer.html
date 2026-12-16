@@ -580,9 +580,32 @@
     </div>
   </div>
 
+  <!-- Developer Busy / Request Reassign Modal -->
+  <div id="devReassignModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header" style="background:#b45309;">
+        <span>Confirm Reassign Request</span>
+        <button id="closeDevReassignBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="devReassignForm" style="padding:18px;">
+        <p style="margin:0 0 12px;font-size:13.5px;line-height:1.5;color:var(--wa-text);">
+          Are you busy? This will notify the <strong>Support Team</strong> to reassign this chat to another developer.
+        </p>
+        <div class="form-group">
+          <label for="devReassignReasonInput">Reason (Optional)</label>
+          <input id="devReassignReasonInput" class="wa-input" type="text" maxlength="140" placeholder="e.g. Busy on another urgent issue" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="cancelDevReassignBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#b45309;">Confirm &amp; Notify Support</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=50"></script>
   <script src="/chat-media.js?v=58"></script>
-  <script src="/developer-client.js?v=17"></script>
+  <script src="/developer-client.js?v=18"></script>
 </body>
 </html>

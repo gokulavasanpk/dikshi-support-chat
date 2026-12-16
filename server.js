@@ -893,6 +893,46 @@ app.put('/api/developer/conversations/:userId/assign', authMiddleware('developer
   return res.json(result);
 });
 
+app.put('/api/developer/conversations/:userId/request-reassign', authMiddleware('developer'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const reason = String(req.body?.reason || '').trim();
+  const devName = req.auth?.name || 'Developer';
+  const existingUser = await db.getUserById(userId);
+  if (!existingUser) {
+    return res.status(404).json({ error: 'Conversation not found' });
+  }
+  const result = await db.assignDeveloperConversation(userId, '');
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  await db.logActivity({
+    userId,
+    customerName: existingUser.name,
+    shopName: existingUser.shop_name,
+    eventType: 'escalated',
+    actorName: devName,
+    details: `${devName} is busy — requested Support to reassign another developer${reason ? ` (${reason})` : ''}`,
+  });
+  io.to('developers').emit('dev:chat_assigned', {
+    userId,
+    assignedDev: '',
+  });
+  io.to('admins').emit('admin:conversation_escalated', {
+    userId,
+    escalatedToDev: 1,
+    escalationNote: existingUser.escalation_note || '',
+    assignedDev: '',
+  });
+  io.to('admins').emit('admin:dev_reassign_request', {
+    userId,
+    customerName: existingUser.name,
+    shopName: existingUser.shop_name,
+    developerName: devName,
+    reason,
+  });
+  return res.json({ ok: true, userId, developerName: devName });
+});
+
 app.get('/api/developer/activity', authMiddleware('developer'), async (req, res) => {
   const userId = req.query.userId ? Number(req.query.userId) : null;
   const limit = req.query.limit ? Number(req.query.limit) : 200;

@@ -882,6 +882,15 @@
       }
     });
 
+    socket.on('admin:dev_reassign_request', ({ customerName, shopName, developerName, reason }) => {
+      window.ChatMedia?.playNotificationChime?.();
+      showSupportToast(
+        `Developer Busy • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
+        `${developerName || 'Developer'} is busy${reason ? ` (${reason})` : ''} — please reassign another developer.`,
+        '#b45309'
+      );
+    });
+
     socket.on('admin:admin_done_alert', ({ customerName, note }) => {
       if (currentAdmin && currentAdmin.isMasterAdmin === false) {
         window.ChatMedia?.playNotificationChime?.();
@@ -1899,13 +1908,13 @@
     escalateDevBtn.addEventListener('click', async () => {
       if (!activeUserId) return;
       const conv = conversations.find((c) => c.user_id === activeUserId);
-      if (Number(conv?.escalated_to_dev) === 1) {
+      if (Number(conv?.escalated_to_dev) === 1 && conv?.assigned_dev) {
         if (confirm('Recall this chat from Developer back to Support Team?')) {
           setEscalatedToDev(activeUserId, false, '', '');
         }
         return;
       }
-      if (escalateDevNoteInput) escalateDevNoteInput.value = '';
+      if (escalateDevNoteInput) escalateDevNoteInput.value = conv?.escalation_note || '';
       await loadDevelopersForEscalation();
       if (escalateDevModal) {
         escalateDevModal.classList.remove('wa-hidden');
