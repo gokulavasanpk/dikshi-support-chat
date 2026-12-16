@@ -568,8 +568,12 @@ window.ChatMedia = (() => {
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
       avatar.appendChild(img);
     } else if (clean === 'Admin') {
-      avatar.style.background = color;
-      avatar.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+      avatar.style.background = '#e0ecff';
+      const img = document.createElement('img');
+      img.src = '/images/admin-avatar.jpg';
+      img.alt = clean;
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.18);';
+      avatar.appendChild(img);
     } else if (clean === 'Developer') {
       avatar.style.background = color;
       avatar.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';

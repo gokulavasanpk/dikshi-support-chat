@@ -800,7 +800,7 @@
       adminProfileSub.classList.remove('wa-hidden');
     }
     if (adminRailAvatarImg) {
-      adminRailAvatarImg.src = adminInfo.avatar_url || '/images/support-avatar.jpg';
+      adminRailAvatarImg.src = adminInfo.avatar_url || (IS_SUPPORT_PAGE ? '/images/support-avatar.jpg' : '/images/admin-avatar.jpg');
     }
     if (railTeamBtn) {
       railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
