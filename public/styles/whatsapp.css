@@ -196,6 +196,13 @@ html, body {
   gap: 8px;
 }
 
+.wa-msg-row.out.has-ext-avatar {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .wa-msg-ext-avatar {
   width: 28px;
   height: 28px;

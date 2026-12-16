@@ -377,15 +377,20 @@
     const bubble = document.createElement('div');
     bubble.className = 'wa-bubble';
 
+    let extLabel = null;
     if (msg.sender_role === 'bot') {
-      bubble.appendChild(window.ChatMedia.createSenderTag('Auto Greeting'));
+      extLabel = 'Auto Greeting';
+      bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     } else if (
       msg.sender_role === 'admin' &&
       msg.sender_name &&
       msg.sender_name !== 'Support Team' &&
       !msg.deleted_for_everyone
     ) {
-      bubble.appendChild(window.ChatMedia.createSenderTag(msg.sender_name));
+      extLabel = msg.sender_name;
+      bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
+    } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
+      extLabel = 'Support Team';
     }
 
     window.ChatMedia.renderMessageContent(bubble, msg);
@@ -406,7 +411,19 @@
       });
     }
 
-    row.appendChild(bubble);
+    if (!isOut) {
+      const activeConv = conversations.find((c) => c.user_id === activeUserId);
+      const custName = activeConv?.name || 'Customer';
+      row.classList.add('has-ext-avatar');
+      row.appendChild(window.ChatMedia.createExternalAvatar(custName));
+      row.appendChild(bubble);
+    } else {
+      row.appendChild(bubble);
+      if (extLabel) {
+        row.classList.add('has-ext-avatar');
+        row.appendChild(window.ChatMedia.createExternalAvatar(extLabel));
+      }
+    }
   }
 
   function appendMessage(msg) {

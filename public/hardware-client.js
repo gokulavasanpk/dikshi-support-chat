@@ -231,8 +231,13 @@
     const bubble = document.createElement('div');
     bubble.className = 'wa-bubble';
 
-    if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
-      bubble.appendChild(window.ChatMedia.createSenderTag(msg.sender_name || 'Hardware Team'));
+    let extLabel = null;
+    if (msg.sender_role === 'bot') {
+      extLabel = 'Auto Greeting';
+      bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
+    } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
+      extLabel = msg.sender_name || 'Hardware Team';
+      bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 
     window.ChatMedia.renderMessageContent(bubble, msg);
@@ -242,7 +247,18 @@
     meta.innerHTML = `<span>${formatTime(msg.created_at)}</span>${msg.sender_role === 'admin' && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
     bubble.appendChild(meta);
 
-    row.appendChild(bubble);
+    if (!isOut) {
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      row.classList.add('has-ext-avatar');
+      row.appendChild(window.ChatMedia.createExternalAvatar(conv?.name || 'Customer'));
+      row.appendChild(bubble);
+    } else {
+      row.appendChild(bubble);
+      if (extLabel) {
+        row.classList.add('has-ext-avatar');
+        row.appendChild(window.ChatMedia.createExternalAvatar(extLabel));
+      }
+    }
     hwMessagesList.appendChild(row);
     hwMessagesList.scrollTop = hwMessagesList.scrollHeight;
   }
