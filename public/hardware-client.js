@@ -340,12 +340,21 @@
     });
 
     socket.on('hw:new_user_message', ({ userId, message }) => {
-      if (activeUserId === userId) appendMessage(message);
       const conv = conversations.find((c) => c.user_id === userId);
-      if (conv) window.ChatMedia.notifyIncoming(conv.name, message.body || 'New message');
+      if (conv) {
+        conv.last_message_at = message.created_at;
+        renderConversations();
+        window.ChatMedia.notifyIncoming(conv.name, message.body || 'New message');
+      }
+      if (activeUserId === userId) appendMessage(message);
     });
 
     socket.on('hw:message_sent', ({ userId, message }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.last_message_at = message.created_at;
+        renderConversations();
+      }
       if (activeUserId === userId) appendMessage(message);
     });
   }

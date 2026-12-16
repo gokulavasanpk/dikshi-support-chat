@@ -1089,6 +1089,12 @@ io.on('connection', async (socket) => {
         const customerRoleLabel = socket.auth.role === 'support' ? 'Support Team' : 'Admin';
         io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: customerRoleLabel });
         io.to('admins').emit('admin:message_sent', { userId, message });
+        if (Number(targetUser.escalated_to_dev) === 1) {
+          io.to('developers').emit('dev:message_sent', { userId, message });
+        }
+        if (Number(targetUser.escalated_to_hw) === 1) {
+          io.to('hardware').emit('hw:message_sent', { userId, message });
+        }
         io.to('admins').emit('admin:team_members_updated', { members: await db.getTeamMembers() });
 
         const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
@@ -1174,6 +1180,9 @@ io.on('connection', async (socket) => {
         io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: 'Developer' });
         io.to('admins').emit('admin:message_sent', { userId, message });
         io.to('developers').emit('dev:message_sent', { userId, message });
+        if (Number(targetUser.escalated_to_hw) === 1) {
+          io.to('hardware').emit('hw:message_sent', { userId, message });
+        }
         io.to('developers').emit('dev:members_updated', { members: await db.getDeveloperMembers() });
 
         const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
@@ -1219,6 +1228,9 @@ io.on('connection', async (socket) => {
         io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: 'Field Service' });
         io.to('admins').emit('admin:message_sent', { userId, message });
         io.to('hardware').emit('hw:message_sent', { userId, message });
+        if (Number(targetUser.escalated_to_dev) === 1) {
+          io.to('developers').emit('dev:message_sent', { userId, message });
+        }
 
         const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
         await db.logActivity({
