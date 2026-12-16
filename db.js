@@ -153,6 +153,8 @@ async function initDb() {
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -228,6 +230,8 @@ async function initDb() {
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -249,6 +253,8 @@ async function initDb() {
       ensureSqliteColumn('users', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'location', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'chat_status', "TEXT NOT NULL DEFAULT 'open'");
+      ensureSqliteColumn('users', 'escalated_to_dev', 'INTEGER NOT NULL DEFAULT 0');
+      ensureSqliteColumn('users', 'escalation_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -499,6 +505,8 @@ async function getConversationsForAdmin() {
       u.avatar_url,
       u.location,
       u.chat_status,
+      u.escalated_to_dev,
+      u.escalation_note,
       u.last_seen,
       u.created_at,
       m.body AS last_message,
@@ -766,6 +774,34 @@ async function deletePushSubscriptionByEndpoint(endpoint) {
   await execute('DELETE FROM push_subscriptions WHERE endpoint = ?', [String(endpoint || '')]);
 }
 
+async function getConversationsForDeveloper() {
+  const all = await getConversationsForAdmin();
+  return all.filter((c) => Number(c.escalated_to_dev) === 1);
+}
+
+async function escalateConversationToDev(userId, escalated, note = '') {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) {
+    return { ok: false, reason: 'Conversation not found' };
+  }
+  const flag = escalated ? 1 : 0;
+  const cleanNote = escalated ? String(note || '').trim() : '';
+  await execute('UPDATE users SET escalated_to_dev = ?, escalation_note = ? WHERE id = ?', [flag, cleanNote, id]);
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'escalated',
+    actorName: existing.assigned_to || 'Support Team',
+    details: escalated
+      ? `Escalated to Developer${cleanNote ? `: ${cleanNote}` : ''}`
+      : 'Returned from Developer to Support Team',
+  });
+  return { ok: true, userId: id, escalatedToDev: flag, escalationNote: cleanNote };
+}
+
 async function logActivity({ userId, customerName = '', shopName = '', eventType, actorName = '', details = '' }) {
   await initDb();
   await execute(
@@ -829,4 +865,6 @@ module.exports = {
   deletePushSubscriptionByEndpoint,
   logActivity,
   getActivityLogs,
+  getConversationsForDeveloper,
+  escalateConversationToDev,
 };

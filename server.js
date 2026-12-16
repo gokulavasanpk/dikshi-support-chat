@@ -21,6 +21,9 @@ const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'admin@support.local').trim().toLowerCase();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 const ADMIN_NAME = process.env.ADMIN_NAME || 'Support Team';
+const DEVELOPER_EMAIL = (process.env.DEVELOPER_EMAIL || 'developer@dikshi.local').trim().toLowerCase();
+const DEVELOPER_PASSWORD = process.env.DEVELOPER_PASSWORD || 'DikshiDev@2026';
+const DEVELOPER_NAME = process.env.DEVELOPER_NAME || 'Developer';
 const INSTANT_EMAIL_LOGIN = String(process.env.INSTANT_EMAIL_LOGIN || 'false').toLowerCase() === 'true';
 
 const app = express();
@@ -135,6 +138,10 @@ app.get('/chat', (_req, res) => {
 
 app.get('/admin', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+app.get('/developer', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'developer.html'));
 });
 
 app.get('/health', (_req, res) => {
@@ -317,7 +324,33 @@ app.post('/api/auth/admin-login', async (req, res) => {
   });
 });
 
+app.post('/api/auth/developer-login', (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+
+  if (email !== DEVELOPER_EMAIL || password !== DEVELOPER_PASSWORD) {
+    return res.status(401).json({ error: 'Invalid developer email or password.' });
+  }
+
+  const token = jwt.sign(
+    { role: 'developer', email: DEVELOPER_EMAIL, name: DEVELOPER_NAME },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+  return res.json({
+    ok: true,
+    token,
+    developer: { email: DEVELOPER_EMAIL, name: DEVELOPER_NAME, role: 'developer' },
+  });
+});
+
 app.get('/api/auth/me', authMiddleware(), async (req, res) => {
+  if (req.auth.role === 'developer') {
+    return res.json({
+      role: 'developer',
+      developer: { email: req.auth.email, name: req.auth.name || DEVELOPER_NAME, role: 'developer' },
+    });
+  }
   if (req.auth.role === 'user') {
     const user = await db.getUserById(req.auth.userId);
     if (!user) return res.status(404).json({ error: 'User not found' });
@@ -499,6 +532,61 @@ app.put('/api/admin/conversations/:userId/status', authMiddleware('admin'), asyn
   return res.json(result);
 });
 
+app.put('/api/admin/conversations/:userId/escalate', authMiddleware('admin'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const escalated = Boolean(req.body?.escalated);
+  const note = String(req.body?.note || '').trim();
+  const result = await db.escalateConversationToDev(userId, escalated, note);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  io.to('admins').emit('admin:conversation_escalated', result);
+  if (escalated) {
+    const devConvs = await db.getConversationsForDeveloper();
+    const conv = devConvs.find((c) => c.user_id === userId);
+    io.to('developers').emit('dev:chat_escalated', { conversation: conv });
+  } else {
+    io.to('developers').emit('dev:chat_removed', { userId });
+  }
+  return res.json(result);
+});
+
+// --- Developer Escalation API ---
+app.get('/api/developer/conversations', authMiddleware('developer'), async (_req, res) => {
+  const conversations = (await db.getConversationsForDeveloper()).map((conv) => ({
+    ...conv,
+    online: onlineUsers.has(conv.user_id),
+  }));
+  return res.json({ conversations });
+});
+
+app.get('/api/developer/conversations/:userId/messages', authMiddleware('developer'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const user = await db.getUserById(userId);
+  if (!user || Number(user.escalated_to_dev) !== 1) {
+    return res.status(404).json({ error: 'Escalated conversation not found' });
+  }
+  const messages = await db.getMessagesForUser(userId);
+  return res.json({
+    user: { ...user, online: onlineUsers.has(userId) },
+    messages,
+  });
+});
+
+app.put('/api/developer/conversations/:userId/resolve', authMiddleware('developer'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const note = String(req.body?.note || '').trim() || 'Fixed by Developer';
+  const statusRes = await db.updateConversationStatus(userId, 'resolved', note);
+  if (!statusRes.ok) {
+    return res.status(404).json({ error: statusRes.reason });
+  }
+  await db.escalateConversationToDev(userId, false, '');
+  io.to('admins').emit('admin:conversation_status', { userId, chatStatus: 'resolved' });
+  io.to('admins').emit('admin:conversation_escalated', { userId, escalatedToDev: 0, escalationNote: '' });
+  io.to('developers').emit('dev:chat_removed', { userId });
+  return res.json({ ok: true, userId });
+});
+
 // --- Socket.IO Real-time Messaging ---
 io.use((socket, next) => {
   const token = socket.handshake.auth?.token;
@@ -551,6 +639,9 @@ io.on('connection', async (socket) => {
 
     // Notify admins that user is online
     io.to('admins').emit('user:presence', { userId, online: true });
+    if (Number(user.escalated_to_dev) === 1) {
+      io.to('developers').emit('user:presence', { userId, online: true });
+    }
     socket.emit('admin:presence', { online: onlineAdmins.size > 0 });
 
     socket.on('user:send_message', async (payload, ack) => {
@@ -580,6 +671,10 @@ io.on('connection', async (socket) => {
           },
           message,
         });
+        const latestUser = await db.getUserById(userId);
+        if (Number(latestUser?.escalated_to_dev) === 1) {
+          io.to('developers').emit('dev:new_user_message', { userId, message });
+        }
 
         sendWebPush('admin', null, {
           title: `${user.name}${user.shop_name ? ` (${user.shop_name})` : ''}`,
@@ -716,6 +811,49 @@ io.on('connection', async (socket) => {
       onlineAdmins.delete(socket.id);
       if (onlineAdmins.size === 0) {
         io.emit('admin:presence', { online: false });
+      }
+    });
+  } else if (role === 'developer') {
+    socket.join('developers');
+    socket.on('dev:send_message', async (payload, ack) => {
+      try {
+        const userId = Number(payload?.userId);
+        const body = String(payload?.body || '').trim();
+        const attachment = parseSocketAttachment(payload);
+        if (!userId || (!body && !attachment)) {
+          return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });
+        }
+        const targetUser = await db.getUserById(userId);
+        if (!targetUser) {
+          return ack?.({ ok: false, error: 'Target user not found' });
+        }
+        const userOnline = onlineUsers.has(userId);
+        const status = userOnline ? 'delivered' : 'sent';
+        const message = await db.addMessage(userId, 'admin', body, status, attachment, DEVELOPER_NAME);
+
+        io.to(`user:${userId}`).emit('chat:new_message', message);
+        io.to('admins').emit('admin:message_sent', { userId, message });
+        io.to('developers').emit('dev:message_sent', { userId, message });
+
+        const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
+        await db.logActivity({
+          userId,
+          customerName: targetUser.name,
+          shopName: targetUser.shop_name,
+          eventType: 'replied',
+          actorName: DEVELOPER_NAME,
+          details: `Replied: "${preview.slice(0, 70)}${preview.length > 70 ? '...' : ''}"`,
+        });
+        sendWebPush('user', userId, {
+          title: 'Dikshi Developer Support',
+          body: preview || 'New reply from Developer',
+          url: '/chat',
+          tag: 'dikshi-support-reply',
+        });
+
+        ack?.({ ok: true, message });
+      } catch (err) {
+        ack?.({ ok: false, error: err.message });
       }
     });
   }

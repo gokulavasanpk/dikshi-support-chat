@@ -763,6 +763,26 @@
     </div>
   </div>
 
+  <!-- Escalate to Developer Modal -->
+  <div id="escalateDevModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header" style="background:#5b21b6;">
+        <span>Escalate to Developer</span>
+        <button id="closeEscalateDevBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="escalateDevForm" style="padding:18px;">
+        <div class="form-group">
+          <label for="escalateDevNoteInput">Describe the technical problem for the developer:</label>
+          <input id="escalateDevNoteInput" class="wa-input" type="text" maxlength="160" placeholder="e.g. App crashes when printing GST bill" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="cancelEscalateDevBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Send to Developer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- WhatsApp Web-style Admin App -->
   <div id="adminApp" class="wa-app wa-hidden">
     <!-- Far-Left Slim Icon Rail -->
@@ -893,6 +913,7 @@
             </div>
           </div>
           <div class="wa-chat-topbar-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;">
+            <button id="escalateDevBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#ede9fe;color:#5b21b6;" title="Send unresolved chat to Developer">Send to Dev</button>
             <select id="statusChatSelect" class="wa-input" style="width:auto;height:34px;padding:0 28px 0 12px;border-radius:999px;font-size:12px;font-weight:600;" title="Query Status">
               <option value="open">Open</option>
               <option value="pending">Pending</option>
@@ -1000,6 +1021,26 @@
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
           <button id="cancelAdminProfileBtn" type="button" class="wa-btn" style="background:#e2e8f0;color:#0f172a;">Cancel</button>
           <button id="saveAdminProfileBtn" type="submit" class="wa-btn wa-btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Escalate to Developer Modal -->
+  <div id="escalateDevModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header" style="background:#5b21b6;">
+        <span>Escalate to Developer</span>
+        <button id="closeEscalateDevBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="escalateDevForm" style="padding:18px;">
+        <div class="form-group">
+          <label for="escalateDevNoteInput">Describe the technical problem for the developer:</label>
+          <input id="escalateDevNoteInput" class="wa-input" type="text" maxlength="160" placeholder="e.g. App crashes when printing GST bill" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="cancelEscalateDevBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Send to Developer</button>
         </div>
       </form>
     </div>
@@ -1205,9 +1246,29 @@
     </div>
   </div>
 
+  <!-- Escalate to Developer Modal -->
+  <div id="escalateDevModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header" style="background:#5b21b6;">
+        <span>Escalate to Developer</span>
+        <button id="closeEscalateDevBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="escalateDevForm" style="padding:18px;">
+        <div class="form-group">
+          <label for="escalateDevNoteInput">Describe the technical problem for the developer:</label>
+          <input id="escalateDevNoteInput" class="wa-input" type="text" maxlength="160" placeholder="e.g. App crashes when printing GST bill" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="cancelEscalateDevBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Send to Developer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/admin-client.js?v=55"></script>
+  <script src="/admin-client.js?v=56"></script>
 </body>
 </html>

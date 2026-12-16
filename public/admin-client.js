@@ -260,6 +260,14 @@
         rightMeta.appendChild(stPill);
       }
 
+      if (Number(c.escalated_to_dev) === 1) {
+        const devPill = document.createElement('span');
+        devPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#5b21b6;';
+        devPill.textContent = 'Dev';
+        if (c.escalation_note) devPill.title = `Escalated: ${c.escalation_note}`;
+        rightMeta.appendChild(devPill);
+      }
+
       if (c.unread_count > 0) {
         const badge = document.createElement('span');
         badge.className = 'wa-unread-badge';
@@ -429,8 +437,11 @@
       conv.avatar_url = data.user.avatar_url || '';
       conv.assigned_to = data.user.assigned_to || '';
       conv.chat_status = data.user.chat_status || 'open';
+      conv.escalated_to_dev = Number(data.user.escalated_to_dev || 0);
+      conv.escalation_note = data.user.escalation_note || '';
       assignChatSelect.value = conv.assigned_to;
       if (statusChatSelect) statusChatSelect.value = conv.chat_status;
+      updateEscalateButton(conv);
       updateActiveHeader(conv);
     }
 
@@ -655,6 +666,16 @@
         if (activeUserId === userId && statusChatSelect) {
           statusChatSelect.value = chatStatus;
         }
+      }
+    });
+
+    socket.on('admin:conversation_escalated', ({ userId, escalatedToDev, escalationNote }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.escalated_to_dev = Number(escalatedToDev || 0);
+        conv.escalation_note = escalationNote || '';
+        renderConversations();
+        if (activeUserId === userId) updateEscalateButton(conv);
       }
     });
   }
@@ -1385,6 +1406,75 @@
     adminInChatSearch.closeSearch();
     renderConversations();
   });
+
+  const escalateDevBtn = document.getElementById('escalateDevBtn');
+  const escalateDevModal = document.getElementById('escalateDevModal');
+  const escalateDevForm = document.getElementById('escalateDevForm');
+  const escalateDevNoteInput = document.getElementById('escalateDevNoteInput');
+  const closeEscalateDevBtn = document.getElementById('closeEscalateDevBtn');
+  const cancelEscalateDevBtn = document.getElementById('cancelEscalateDevBtn');
+
+  function updateEscalateButton(conv) {
+    if (!escalateDevBtn) return;
+    const isDev = Number(conv?.escalated_to_dev) === 1;
+    escalateDevBtn.textContent = isDev ? 'With Dev ✓' : 'Send to Dev';
+    escalateDevBtn.style.background = isDev ? '#5b21b6' : '#ede9fe';
+    escalateDevBtn.style.color = isDev ? '#ffffff' : '#5b21b6';
+  }
+
+  async function setEscalatedToDev(userId, escalated, note = '') {
+    try {
+      const res = await fetch(`/api/admin/conversations/${userId}/escalate`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ escalated, note }),
+      });
+      if (res.ok) {
+        const conv = conversations.find((c) => c.user_id === userId);
+        if (conv) {
+          conv.escalated_to_dev = escalated ? 1 : 0;
+          conv.escalation_note = escalated ? note : '';
+          renderConversations();
+          if (activeUserId === userId) updateEscalateButton(conv);
+        }
+      }
+    } catch {
+      alert('Failed to update developer escalation');
+    }
+  }
+
+  if (escalateDevBtn) {
+    escalateDevBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      if (Number(conv?.escalated_to_dev) === 1) {
+        if (confirm('Recall this chat from Developer back to Support Team?')) {
+          setEscalatedToDev(activeUserId, false, '');
+        }
+        return;
+      }
+      if (escalateDevNoteInput) escalateDevNoteInput.value = '';
+      if (escalateDevModal) {
+        escalateDevModal.classList.remove('wa-hidden');
+        escalateDevNoteInput?.focus();
+      }
+    });
+  }
+  if (closeEscalateDevBtn) closeEscalateDevBtn.addEventListener('click', () => escalateDevModal?.classList.add('wa-hidden'));
+  if (cancelEscalateDevBtn) cancelEscalateDevBtn.addEventListener('click', () => escalateDevModal?.classList.add('wa-hidden'));
+  if (escalateDevForm) {
+    escalateDevForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUserId) return;
+      const note = escalateDevNoteInput.value.trim();
+      if (!note) return;
+      await setEscalatedToDev(activeUserId, true, note);
+      escalateDevModal?.classList.add('wa-hidden');
+    });
+  }
 
   const resolveNoteModal = document.getElementById('resolveNoteModal');
   const resolveNoteForm = document.getElementById('resolveNoteForm');
