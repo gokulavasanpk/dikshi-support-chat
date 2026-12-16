@@ -1763,6 +1763,25 @@ async function getDashboardStats() {
     ? Number((feedbacks.reduce((s, f) => s + Number(f.rating || 0), 0) / totalRatings).toFixed(1))
     : 0;
 
+  const supRatingMap = new Map();
+  for (const f of feedbacks) {
+    const sup = String(f.support_member || '').trim() || 'Unassigned';
+    const cur = supRatingMap.get(sup) || { name: sup, sum: 0, count: 0, fiveStars: 0 };
+    const r = Number(f.rating || 0);
+    cur.sum += r;
+    cur.count += 1;
+    if (r === 5) cur.fiveStars += 1;
+    supRatingMap.set(sup, cur);
+  }
+  const supportRatings = Array.from(supRatingMap.values())
+    .map((x) => ({
+      name: x.name,
+      avgRating: Number((x.sum / x.count).toFixed(1)),
+      count: x.count,
+      fiveStars: x.fiveStars,
+    }))
+    .sort((a, b) => b.avgRating - a.avgRating || b.count - a.count);
+
   return {
     solvedCounts: {
       support: toSorted(supportMap),
@@ -1773,6 +1792,7 @@ async function getDashboardStats() {
     feedbackSummary: {
       avgRating,
       totalCount: totalRatings,
+      supportRatings,
       recent: feedbacks.slice(0, 15),
     },
   };

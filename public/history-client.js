@@ -554,6 +554,20 @@
       if (admEl) admEl.textContent = String(sc.admin || 0);
 
       const fb = data.feedbackSummary || {};
+      const srEl = document.getElementById('lbSupportRatingsList');
+      if (srEl) {
+        const srList = fb.supportRatings || [];
+        if (srList.length === 0) {
+          srEl.innerHTML = '<span style="color:#94a3b8;font-size:12px;">No ratings yet</span>';
+        } else {
+          srEl.innerHTML = srList
+            .map(
+              (s) =>
+                `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span>${escHtml(s.name)}</span><strong style="color:#b45309;">★ ${s.avgRating} (${s.count})</strong></div>`
+            )
+            .join('');
+        }
+      }
       const avgBadge = document.getElementById('histAvgRatingBadge');
       if (avgBadge) {
         avgBadge.textContent = fb.totalCount
