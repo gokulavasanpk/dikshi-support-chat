@@ -1689,7 +1689,7 @@
       if (!res.ok) return;
       const data = await res.json();
       const devs = data.members || [];
-      escalateDevMemberSelect.innerHTML = '<option value="">Choose a developer...</option>';
+      escalateDevMemberSelect.innerHTML = '<option value="">Open (Any Free Developer)</option>';
       devs.forEach((d) => {
         const opt = document.createElement('option');
         opt.value = d.name;
@@ -1758,7 +1758,7 @@
       if (!activeUserId) return;
       const assignedDev = escalateDevMemberSelect?.value?.trim() || '';
       const note = escalateDevNoteInput.value.trim();
-      if (!assignedDev || !note) return;
+      if (!note) return;
       await setEscalatedToDev(activeUserId, true, note, assignedDev);
       escalateDevModal?.classList.add('wa-hidden');
     });
@@ -1767,9 +1767,29 @@
   const escalateHwBtn = document.getElementById('escalateHwBtn');
   const escalateHwModal = document.getElementById('escalateHwModal');
   const escalateHwForm = document.getElementById('escalateHwForm');
+  const escalateHwMemberSelect = document.getElementById('escalateHwMemberSelect');
   const escalateHwNoteInput = document.getElementById('escalateHwNoteInput');
   const closeEscalateHwBtn = document.getElementById('closeEscalateHwBtn');
   const cancelEscalateHwBtn = document.getElementById('cancelEscalateHwBtn');
+
+  async function loadHardwareForEscalation() {
+    if (!escalateHwMemberSelect || !token) return;
+    try {
+      const res = await fetch('/api/admin/hardware-members', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const techs = data.members || [];
+      escalateHwMemberSelect.innerHTML = '<option value="">Open (Any Free Field Technician)</option>';
+      techs.forEach((t) => {
+        const opt = document.createElement('option');
+        opt.value = t.name;
+        opt.textContent = t.name;
+        escalateHwMemberSelect.appendChild(opt);
+      });
+    } catch {}
+  }
 
   function updateHardwareButton(conv) {
     if (!escalateHwBtn) return;
@@ -1779,7 +1799,7 @@
     escalateHwBtn.style.color = isHw ? '#ffffff' : '#c2410c';
   }
 
-  async function setEscalatedToHardware(userId, escalated, note = '') {
+  async function setEscalatedToHardware(userId, escalated, note = '', assignedHw = '') {
     try {
       const res = await fetch(`/api/admin/conversations/${userId}/hardware`, {
         method: 'PUT',
@@ -1787,7 +1807,7 @@
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ escalated, note }),
+        body: JSON.stringify({ escalated, note, assignedHw }),
       });
       if (res.ok) {
         const conv = conversations.find((c) => c.user_id === userId);
@@ -1804,19 +1824,20 @@
   }
 
   if (escalateHwBtn) {
-    escalateHwBtn.addEventListener('click', () => {
+    escalateHwBtn.addEventListener('click', async () => {
       if (!activeUserId) return;
       const conv = conversations.find((c) => c.user_id === activeUserId);
       if (Number(conv?.escalated_to_hw) === 1) {
         if (confirm('Recall this chat from Hardware & Field Service back to Support Team?')) {
-          setEscalatedToHardware(activeUserId, false, '');
+          setEscalatedToHardware(activeUserId, false, '', '');
         }
         return;
       }
       if (escalateHwNoteInput) escalateHwNoteInput.value = '';
+      await loadHardwareForEscalation();
       if (escalateHwModal) {
         escalateHwModal.classList.remove('wa-hidden');
-        escalateHwNoteInput?.focus();
+        escalateHwMemberSelect?.focus();
       }
     });
   }
@@ -1826,9 +1847,10 @@
     escalateHwForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!activeUserId) return;
+      const assignedHw = escalateHwMemberSelect?.value?.trim() || '';
       const note = escalateHwNoteInput.value.trim();
       if (!note) return;
-      await setEscalatedToHardware(activeUserId, true, note);
+      await setEscalatedToHardware(activeUserId, true, note, assignedHw);
       escalateHwModal?.classList.add('wa-hidden');
     });
   }

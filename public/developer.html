@@ -439,6 +439,25 @@
     </div>
   </div>
 
+  <!-- Developer Self-Assign Gate Modal -->
+  <div id="devSelfAssignModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:400px;">
+      <div class="wa-camera-header" style="background:#5b21b6;">
+        <span>Claim Open Developer Issue</span>
+        <button id="closeDevSelfAssignBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:18px;">
+        <p id="devSelfAssignText" style="margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--wa-text);">
+          This issue is <strong>Open</strong>. Assign it to yourself to open and handle?
+        </p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="cancelDevSelfAssignBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button id="confirmDevSelfAssignBtn" type="button" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Assign to Me &amp; Open</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Mark Fixed Modal -->
   <div id="devResolveModal" class="wa-camera-modal wa-hidden">
     <div class="wa-camera-card" style="max-width:420px;">
@@ -522,6 +541,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=50"></script>
   <script src="/chat-media.js?v=56"></script>
-  <script src="/developer-client.js?v=7"></script>
+  <script src="/developer-client.js?v=8"></script>
 </body>
 </html>

@@ -1230,9 +1230,9 @@
       </div>
       <form id="escalateDevForm" style="padding:18px;">
         <div class="form-group">
-          <label for="escalateDevMemberSelect">Select Developer:</label>
-          <select id="escalateDevMemberSelect" class="wa-select" required style="width:100%;height:38px;border-radius:8px;padding:0 10px;">
-            <option value="">Choose a developer...</option>
+          <label for="escalateDevMemberSelect">Assign Developer (or leave Open for any free developer):</label>
+          <select id="escalateDevMemberSelect" class="wa-select" style="width:100%;height:38px;border-radius:8px;padding:0 10px;">
+            <option value="">Open (Any Free Developer)</option>
           </select>
         </div>
         <div class="form-group">
@@ -1275,6 +1275,12 @@
       </div>
       <form id="escalateHwForm" style="padding:18px;">
         <div class="form-group">
+          <label for="escalateHwMemberSelect">Assign Field Technician (or leave Open for any free technician):</label>
+          <select id="escalateHwMemberSelect" class="wa-select" style="width:100%;height:38px;border-radius:8px;padding:0 10px;">
+            <option value="">Open (Any Free Field Technician)</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label for="escalateHwNoteInput">Describe the hardware / field issue (printer, billing machine, rolls, visit):</label>
           <input id="escalateHwNoteInput" class="wa-input" type="text" maxlength="160" placeholder="e.g. Thermal printer paper jam — needs field visit or chat help" required />
         </div>
@@ -1315,6 +1321,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=50"></script>
   <script src="/chat-media.js?v=56"></script>
-  <script src="/admin-client.js?v=71"></script>
+  <script src="/admin-client.js?v=72"></script>
 </body>
 </html>

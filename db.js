@@ -1228,7 +1228,7 @@ async function assignHardwareConversation(userId, assignedHw) {
   return { ok: true, userId: id, assignedHw: cleanHw };
 }
 
-async function escalateConversationToHardware(userId, escalated, note = '', escalatedBy = '') {
+async function escalateConversationToHardware(userId, escalated, note = '', escalatedBy = '', assignedHw = '') {
   await initDb();
   const id = Number(userId);
   const existing = await getUserById(id);
@@ -1237,11 +1237,12 @@ async function escalateConversationToHardware(userId, escalated, note = '', esca
   const flag = escalated ? 1 : 0;
   const cleanNote = escalated ? String(note || '').trim() : '';
   const cleanBy = escalated ? String(escalatedBy || existing.assigned_to || 'Support Team').trim() : '';
+  const cleanHw = escalated ? String(assignedHw || '').trim() : '';
 
   if (escalated) {
     await execute(
-      "UPDATE users SET escalated_to_hw = 1, hw_note = ?, assigned_hw = '', hw_escalated_by = ? WHERE id = ?",
-      [cleanNote, cleanBy, id]
+      "UPDATE users SET escalated_to_hw = 1, hw_note = ?, assigned_hw = ?, hw_escalated_by = ? WHERE id = ?",
+      [cleanNote, cleanHw, cleanBy, id]
     );
   } else {
     await execute(
@@ -1257,7 +1258,7 @@ async function escalateConversationToHardware(userId, escalated, note = '', esca
     eventType: 'hardware',
     actorName: cleanBy || existing.assigned_to || 'Support Team',
     details: escalated
-      ? `Sent to Hardware & Field Service${cleanNote ? `: ${cleanNote}` : ''}`
+      ? `Sent to ${cleanHw || 'Hardware & Field (Open)'}${cleanNote ? `: ${cleanNote}` : ''}`
       : 'Returned from Hardware & Field Service',
   });
   return {
@@ -1265,6 +1266,7 @@ async function escalateConversationToHardware(userId, escalated, note = '', esca
     userId: id,
     escalatedToHw: flag,
     hwNote: cleanNote,
+    assignedHw: cleanHw,
     hwEscalatedBy: cleanBy,
   };
 }

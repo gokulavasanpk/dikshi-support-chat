@@ -138,7 +138,7 @@
         item.style.background = '#f5f3ff';
         item.style.borderColor = '#ddd6fe';
       }
-      item.addEventListener('click', () => openConversation(c.user_id));
+      item.addEventListener('click', () => handleDevConvClick(c));
 
       const av = document.createElement('div');
       av.className = 'wa-avatar';
@@ -175,8 +175,8 @@
       const devPill = document.createElement('span');
       devPill.style.cssText = c.assigned_dev
         ? 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#4c1d95;'
-        : 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#f1f5f9;color:#64748b;';
-      devPill.textContent = c.assigned_dev || 'Unassigned Dev';
+        : 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;';
+      devPill.textContent = c.assigned_dev || 'Open (Click to Claim)';
       badges.appendChild(devPill);
 
       const supportBy = c.escalated_by || c.assigned_to;
@@ -503,6 +503,18 @@
     });
 
     socket.on('dev:chat_assigned', ({ userId, assignedDev }) => {
+      if (currentDevInfo?.name && assignedDev && assignedDev !== currentDevInfo.name) {
+        conversations = conversations.filter((c) => c.user_id !== userId);
+        if (activeUserId === userId) {
+          activeUserId = null;
+          devApp.classList.remove('chat-open');
+          devActiveChat.classList.add('wa-hidden');
+          devEmptyState.classList.remove('wa-hidden');
+        }
+        renderDevFilterPopover();
+        renderConversations();
+        return;
+      }
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) conv.assigned_dev = assignedDev;
       if (activeUserId === userId && devAssignSelect) devAssignSelect.value = assignedDev || '';
@@ -524,8 +536,52 @@
     });
   }
 
+  let currentDevInfo = null;
+  let pendingDevSelfAssignUserId = null;
+  const devSelfAssignModal = document.getElementById('devSelfAssignModal');
+  const devSelfAssignText = document.getElementById('devSelfAssignText');
+  const closeDevSelfAssignBtn = document.getElementById('closeDevSelfAssignBtn');
+  const cancelDevSelfAssignBtn = document.getElementById('cancelDevSelfAssignBtn');
+  const confirmDevSelfAssignBtn = document.getElementById('confirmDevSelfAssignBtn');
+
+  function handleDevConvClick(conv) {
+    if (!conv.assigned_dev && currentDevInfo?.name && devSelfAssignModal) {
+      pendingDevSelfAssignUserId = conv.user_id;
+      if (devSelfAssignText) {
+        devSelfAssignText.innerHTML = `This escalated issue from <strong>${conv.name}</strong> is <strong>Open</strong>. Assign it to yourself (<strong>${currentDevInfo.name}</strong>) first to open?`;
+      }
+      devSelfAssignModal.classList.remove('wa-hidden');
+      return;
+    }
+    openConversation(conv.user_id);
+  }
+
+  if (closeDevSelfAssignBtn) closeDevSelfAssignBtn.addEventListener('click', () => devSelfAssignModal?.classList.add('wa-hidden'));
+  if (cancelDevSelfAssignBtn) cancelDevSelfAssignBtn.addEventListener('click', () => devSelfAssignModal?.classList.add('wa-hidden'));
+  if (confirmDevSelfAssignBtn) {
+    confirmDevSelfAssignBtn.addEventListener('click', async () => {
+      if (!pendingDevSelfAssignUserId || !currentDevInfo?.name) return;
+      const uid = pendingDevSelfAssignUserId;
+      confirmDevSelfAssignBtn.disabled = true;
+      try {
+        await api(`/api/developer/conversations/${uid}/assign`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ assignedDev: currentDevInfo.name }),
+        });
+        const conv = conversations.find((c) => c.user_id === uid);
+        if (conv) conv.assigned_dev = currentDevInfo.name;
+        devSelfAssignModal?.classList.add('wa-hidden');
+        await openConversation(uid);
+      } finally {
+        confirmDevSelfAssignBtn.disabled = false;
+      }
+    });
+  }
+
   async function enterDashboard(devToken, developerInfo = null) {
     token = devToken;
+    currentDevInfo = developerInfo || null;
     const devIdentityLabel = document.getElementById('devIdentityLabel');
     if (devIdentityLabel && developerInfo?.name) {
       devIdentityLabel.textContent = `Logged in as: ${developerInfo.name}`;

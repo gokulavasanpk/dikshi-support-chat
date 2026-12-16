@@ -655,7 +655,7 @@ app.delete('/api/admin/developers/:memberId', authMiddleware('admin'), requireMa
   return res.json(result);
 });
 
-app.get('/api/admin/hardware-members', authMiddleware('admin'), requireMasterAdmin, async (_req, res) => {
+app.get('/api/admin/hardware-members', authMiddleware(['admin', 'support']), async (_req, res) => {
   return res.json({ members: await db.getHardwareMembers() });
 });
 
@@ -738,8 +738,9 @@ app.put('/api/admin/conversations/:userId/hardware', authMiddleware(['admin', 's
   const userId = Number(req.params.userId);
   const escalated = Boolean(req.body?.escalated);
   const note = String(req.body?.note || '').trim();
-  const escalatedBy = req.auth?.isMasterAdmin === false ? req.auth.name : '';
-  const result = await db.escalateConversationToHardware(userId, escalated, note, escalatedBy);
+  const assignedHw = String(req.body?.assignedHw || '').trim();
+  const escalatedBy = req.auth?.role === 'support' ? req.auth.name : (req.auth?.isMasterAdmin ? 'Admin' : '');
+  const result = await db.escalateConversationToHardware(userId, escalated, note, escalatedBy, assignedHw);
   if (!result.ok) {
     return res.status(404).json({ error: result.reason });
   }
@@ -758,7 +759,8 @@ app.put('/api/admin/conversations/:userId/hardware', authMiddleware(['admin', 's
 app.get('/api/developer/conversations', authMiddleware('developer'), async (req, res) => {
   let list = await db.getConversationsForDeveloper();
   if (!req.auth.isMasterDev && req.auth.name) {
-    list = list.filter((c) => String(c.assigned_dev || '').toLowerCase() === String(req.auth.name).toLowerCase());
+    const myName = String(req.auth.name).toLowerCase();
+    list = list.filter((c) => !c.assigned_dev || String(c.assigned_dev).toLowerCase() === myName);
   }
   const conversations = list.map((conv) => ({
     ...conv,
@@ -836,8 +838,13 @@ app.get('/api/history', authMiddleware(['admin', 'support', 'developer', 'hardwa
 });
 
 // --- Hardware & Field Service API ---
-app.get('/api/hardware/conversations', authMiddleware('hardware'), async (_req, res) => {
-  const conversations = (await db.getConversationsForHardware()).map((conv) => ({
+app.get('/api/hardware/conversations', authMiddleware('hardware'), async (req, res) => {
+  let list = await db.getConversationsForHardware();
+  if (req.auth?.name) {
+    const myName = String(req.auth.name).toLowerCase();
+    list = list.filter((c) => !c.assigned_hw || String(c.assigned_hw).toLowerCase() === myName);
+  }
+  const conversations = list.map((conv) => ({
     ...conv,
     online: onlineUsers.has(conv.user_id),
   }));

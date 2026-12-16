@@ -304,6 +304,18 @@
     });
 
     socket.on('hw:chat_assigned', ({ userId, assignedHw }) => {
+      if (currentTech?.name && assignedHw && assignedHw !== currentTech.name) {
+        conversations = conversations.filter((c) => c.user_id !== userId);
+        if (activeUserId === userId) {
+          activeUserId = null;
+          hwApp.classList.remove('chat-open');
+          hwActiveChat.classList.add('wa-hidden');
+          hwEmptyState.classList.remove('wa-hidden');
+        }
+        renderFilterPopover();
+        renderConversations();
+        return;
+      }
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) conv.assigned_hw = assignedHw;
       if (activeUserId === userId) hwAssignedBadge.textContent = assignedHw ? `Tech: ${assignedHw}` : 'Unassigned';
