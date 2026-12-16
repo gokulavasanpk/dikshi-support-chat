@@ -974,11 +974,21 @@
     });
   }
 
+  const devReassignBtn = document.getElementById('devReassignBtn');
   const devReassignModal = document.getElementById('devReassignModal');
   const devReassignForm = document.getElementById('devReassignForm');
   const devReassignReasonInput = document.getElementById('devReassignReasonInput');
   const closeDevReassignBtn = document.getElementById('closeDevReassignBtn');
   const cancelDevReassignBtn = document.getElementById('cancelDevReassignBtn');
+
+  if (devReassignBtn && devReassignModal) {
+    devReassignBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      if (devReassignReasonInput) devReassignReasonInput.value = '';
+      devReassignModal.classList.remove('wa-hidden');
+      devReassignReasonInput?.focus();
+    });
+  }
 
   if (closeDevReassignBtn) closeDevReassignBtn.addEventListener('click', () => devReassignModal?.classList.add('wa-hidden'));
   if (cancelDevReassignBtn) cancelDevReassignBtn.addEventListener('click', () => devReassignModal?.classList.add('wa-hidden'));
