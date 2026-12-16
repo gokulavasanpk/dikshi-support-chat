@@ -1057,9 +1057,9 @@ io.on('connection', async (socket) => {
 
         const userOnline = onlineUsers.has(userId);
         const status = userOnline ? 'delivered' : 'sent';
-        const senderName = (socket.auth.role === 'support' || socket.auth.isMasterAdmin === false)
-          ? socket.auth.name
-          : (targetUser.assigned_to || 'Support Team');
+        const senderName = socket.auth.role === 'support'
+          ? (socket.auth.name || 'Support Team')
+          : 'Admin';
         const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
 
         // Strictly 1-on-1: send only to that specific user's room & admin room
