@@ -527,7 +527,7 @@
     const file = hwFileInput.files?.[0];
     hwFileInput.value = '';
     if (!file || !activeUserId || !socket) return;
-    const uploaded = await window.ChatMedia.uploadFile(file, token);
+    const uploaded = await window.ChatMedia.uploadChatFile(file, token);
     socket.emit('hw:send_message', { userId: activeUserId, ...uploaded }, (ack) => {
       if (ack?.ok && ack.message) appendMessage(ack.message);
     });

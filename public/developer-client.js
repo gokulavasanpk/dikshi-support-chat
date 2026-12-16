@@ -830,12 +830,12 @@
   }
 
   const devInChatSearch = window.ChatMedia.setupInChatSearch({
-    messagesList: devMessagesList,
+    searchBtn: devSearchBtn,
     searchBar: document.getElementById('devSearchBar'),
     searchInput: document.getElementById('devChatSearchInput'),
-    searchCount: document.getElementById('devChatSearchCount'),
+    countEl: document.getElementById('devChatSearchCount'),
     closeBtn: document.getElementById('devChatSearchClose'),
-    openBtn: devSearchBtn,
+    messagesContainer: devMessagesList,
   });
 
   function sendDevPayload(payload) {

@@ -409,6 +409,9 @@ window.ChatMedia = (() => {
     closeBtn,
     messagesContainer,
   }) {
+    if (!searchBtn || !searchBar || !searchInput || !closeBtn || !messagesContainer) {
+      return { openSearch() {}, closeSearch() {} };
+    }
     function runFilter() {
       const q = searchInput.value.trim().toLowerCase();
       const rows = messagesContainer.querySelectorAll('.wa-msg-row');
