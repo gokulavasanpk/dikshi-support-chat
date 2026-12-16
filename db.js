@@ -184,6 +184,7 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_escalated_by TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_done_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS history_note TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -290,6 +291,7 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_escalated_by TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_done_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS history_note TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -330,6 +332,7 @@ async function initDb() {
       ensureSqliteColumn('users', 'admin_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'admin_escalated_by', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'admin_done_note', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'history_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -1050,9 +1053,11 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
     const resolvedLog = [...userLogs].reverse().find(
       (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')
     );
-    const problemSolved = resolvedLog
-      ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
-      : (u.dev_done_note || u.hw_done_note || u.admin_done_note || u.escalation_note || '');
+    const problemSolved =
+      u.history_note ||
+      (resolvedLog
+        ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
+        : (u.dev_done_note || u.hw_done_note || u.admin_done_note || u.escalation_note || ''));
 
     const wasAdminDone = Boolean(u.admin_done_note) || userLogs.some((l) => l.event_type === 'admin_done');
     const adminStatus = Number(u.escalated_to_admin) === 1
@@ -1096,6 +1101,47 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
 
   rows.sort((a, b) => parseDbTimestampMs(b.last_message_at) - parseDbTimestampMs(a.last_message_at));
   return rows;
+}
+
+async function updateHistoryRow(userId, {
+  customerQuery = '',
+  assignedTo = '',
+  assignedDev = '',
+  assignedHw = '',
+  chatStatus = 'open',
+  historyNote = '',
+  actorName = 'Admin',
+} = {}) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Conversation not found' };
+
+  const allowed = new Set(['open', 'pending', 'resolved']);
+  const cleanStatus = allowed.has(String(chatStatus || '').toLowerCase())
+    ? String(chatStatus).toLowerCase()
+    : 'open';
+  const cleanQuery = String(customerQuery || '').trim();
+  const cleanSupport = String(assignedTo || '').trim();
+  const cleanDev = String(assignedDev || '').trim();
+  const cleanHw = String(assignedHw || '').trim();
+  const cleanNote = String(historyNote || '').trim();
+
+  await execute(
+    "UPDATE users SET customer_query = ?, assigned_to = ?, assigned_dev = ?, assigned_hw = ?, chat_status = ?, history_note = ? WHERE id = ?",
+    [cleanQuery, cleanSupport, cleanDev, cleanHw, cleanStatus, cleanNote, id]
+  );
+
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'status',
+    actorName: String(actorName || 'Admin').trim(),
+    details: `History edited (${cleanStatus.toUpperCase()})${cleanNote ? `: ${cleanNote}` : ''}`,
+  });
+
+  return { ok: true, userId: id };
 }
 
 async function deleteConversationForAdmin(userId) {
@@ -1568,4 +1614,5 @@ module.exports = {
   completeHardwareEscalation,
   escalateConversationToAdmin,
   completeAdminEscalation,
+  updateHistoryRow,
 };

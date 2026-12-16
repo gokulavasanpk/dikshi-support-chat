@@ -30,6 +30,8 @@
     localStorage.getItem(DEV_TOKEN_KEY);
   let allRows = [];
   let filteredRows = [];
+  let memberPools = { supportMembers: [], developerMembers: [], hardwareMembers: [] };
+  let editingUserId = null;
   let supportChart = null;
   let statusChart = null;
   let devChart = null;
@@ -160,7 +162,7 @@
     histTableBody.innerHTML = '';
     if (filteredRows.length === 0) {
       histTableBody.innerHTML =
-        '<tr><td colspan="12" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
+        '<tr><td colspan="13" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
       return;
     }
 
@@ -217,8 +219,17 @@
         <td>${formatAdminCell(r)}</td>
         <td>${escHtml(r.problem_solved || '—')}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
+        <td style="text-align:center;"><button type="button" class="wa-btn hist-edit-row-btn" data-user-id="${r.user_id}" style="background:#e0ecff;color:#0f3a85;padding:4px 10px;font-size:11.5px;border-radius:6px;">Edit</button></td>
       `;
       histTableBody.appendChild(tr);
+    });
+
+    histTableBody.querySelectorAll('.hist-edit-row-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const uid = Number(btn.dataset.userId);
+        const row = filteredRows.find((r) => r.user_id === uid);
+        if (row) openEditModal(row);
+      });
     });
   }
 
@@ -409,6 +420,89 @@
         histSyncSheetBtn.textContent = 'Update Google Sheet';
       }
     }
+  }
+
+  const histEditModal = document.getElementById('histEditModal');
+  const histEditForm = document.getElementById('histEditForm');
+  const histEditCustomerTitle = document.getElementById('histEditCustomerTitle');
+  const histEditQuery = document.getElementById('histEditQuery');
+  const histEditSupport = document.getElementById('histEditSupport');
+  const histEditDev = document.getElementById('histEditDev');
+  const histEditHw = document.getElementById('histEditHw');
+  const histEditStatus = document.getElementById('histEditStatus');
+  const histEditNote = document.getElementById('histEditNote');
+  const closeHistEditModal = document.getElementById('closeHistEditModal');
+  const cancelHistEditModal = document.getElementById('cancelHistEditModal');
+
+  async function loadMemberPools() {
+    try {
+      const res = await fetch('/api/history/members', { headers: { Authorization: `Bearer ${token}` } });
+      if (res.ok) memberPools = await res.json();
+    } catch {}
+  }
+
+  function fillSelect(sel, emptyLabel, list, currentVal) {
+    if (!sel) return;
+    sel.innerHTML = `<option value="">${emptyLabel}</option>`;
+    const names = new Set((list || []).map((m) => m.name).filter(Boolean));
+    if (currentVal && currentVal !== 'Unassigned') names.add(currentVal);
+    names.forEach((n) => {
+      const opt = document.createElement('option');
+      opt.value = n;
+      opt.textContent = n;
+      sel.appendChild(opt);
+    });
+    sel.value = currentVal && currentVal !== 'Unassigned' ? currentVal : '';
+  }
+
+  async function openEditModal(row) {
+    editingUserId = row.user_id;
+    if (!memberPools.supportMembers.length) await loadMemberPools();
+    if (histEditCustomerTitle) {
+      histEditCustomerTitle.textContent = `${row.name}${row.shop_name ? ` — ${row.shop_name}` : ''}`;
+    }
+    if (histEditQuery) histEditQuery.value = row.query || '';
+    fillSelect(histEditSupport, 'Unassigned', memberPools.supportMembers, row.support_member);
+    fillSelect(histEditDev, 'No Need Developer', memberPools.developerMembers, row.developer_name);
+    fillSelect(histEditHw, 'No Need Field', memberPools.hardwareMembers, row.hardware_tech);
+    if (histEditStatus) histEditStatus.value = (row.chat_status || 'open').toLowerCase();
+    if (histEditNote) histEditNote.value = row.problem_solved || '';
+    histEditModal?.classList.remove('wa-hidden');
+  }
+
+  if (closeHistEditModal) closeHistEditModal.addEventListener('click', () => histEditModal?.classList.add('wa-hidden'));
+  if (cancelHistEditModal) cancelHistEditModal.addEventListener('click', () => histEditModal?.classList.add('wa-hidden'));
+  if (histEditForm) {
+    histEditForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!editingUserId) return;
+      try {
+        const res = await fetch(`/api/history/${editingUserId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            customerQuery: histEditQuery?.value?.trim() || '',
+            assignedTo: histEditSupport?.value || '',
+            assignedDev: histEditDev?.value || '',
+            assignedHw: histEditHw?.value || '',
+            chatStatus: histEditStatus?.value || 'open',
+            historyNote: histEditNote?.value?.trim() || '',
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || 'Only Admin or Support Team can edit history.');
+          return;
+        }
+        histEditModal?.classList.add('wa-hidden');
+        await loadHistory();
+      } catch {
+        alert('Failed to save history changes.');
+      }
+    });
   }
 
   if (histSyncSheetBtn) histSyncSheetBtn.addEventListener('click', () => syncToGoogleSheet());

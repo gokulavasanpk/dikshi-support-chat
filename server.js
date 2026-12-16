@@ -954,6 +954,37 @@ app.get('/api/history', authMiddleware(['admin', 'support', 'developer', 'hardwa
   return res.json({ rows });
 });
 
+app.get('/api/history/members', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (_req, res) => {
+  const [supportMembers, developerMembers, hardwareMembers] = await Promise.all([
+    db.getTeamMembers(),
+    db.getDeveloperMembers(),
+    db.getHardwareMembers(),
+  ]);
+  return res.json({ supportMembers, developerMembers, hardwareMembers });
+});
+
+app.put('/api/history/:userId', authMiddleware(['admin', 'support']), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const actorName = req.auth?.role === 'support' ? req.auth.name : 'Admin';
+  const result = await db.updateHistoryRow(userId, {
+    customerQuery: req.body?.customerQuery ?? '',
+    assignedTo: req.body?.assignedTo ?? '',
+    assignedDev: req.body?.assignedDev ?? '',
+    assignedHw: req.body?.assignedHw ?? '',
+    chatStatus: req.body?.chatStatus ?? 'open',
+    historyNote: req.body?.historyNote ?? '',
+    actorName,
+  });
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  io.to('admins').emit('admin:conversation_status', {
+    userId,
+    chatStatus: String(req.body?.chatStatus || 'open').toLowerCase(),
+  });
+  return res.json(result);
+});
+
 const DEFAULT_SHEET_WEBHOOK = 'https://script.google.com/macros/s/AKfycbyR3FAbw4eTeayYwGd3Ad9_aKwbfzF8ILJhCbpcLjzVna_Iivymcxc7GQMXH-gruomf/exec';
 
 app.post('/api/history/sync-sheet', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
