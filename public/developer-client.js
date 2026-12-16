@@ -747,6 +747,22 @@
     });
   }
 
+  const devProfileBtn = document.getElementById('devProfileBtn');
+  const devProfileModal = document.getElementById('devProfileModal');
+  const closeDevProfileBtn = document.getElementById('closeDevProfileBtn');
+  const doneDevProfileBtn = document.getElementById('doneDevProfileBtn');
+  if (devProfileBtn && devProfileModal) {
+    devProfileBtn.addEventListener('click', () => {
+      const dpName = document.getElementById('dpName');
+      const dpEmail = document.getElementById('dpEmail');
+      if (dpName) dpName.textContent = currentDevInfo?.name || 'Developer';
+      if (dpEmail) dpEmail.textContent = currentDevInfo?.email || '—';
+      devProfileModal.classList.remove('wa-hidden');
+    });
+  }
+  if (closeDevProfileBtn) closeDevProfileBtn.addEventListener('click', () => devProfileModal?.classList.add('wa-hidden'));
+  if (doneDevProfileBtn) doneDevProfileBtn.addEventListener('click', () => devProfileModal?.classList.add('wa-hidden'));
+
   devLogoutBtn.addEventListener('click', () => {
     localStorage.removeItem(DEV_TOKEN_KEY);
     if (socket) socket.disconnect();

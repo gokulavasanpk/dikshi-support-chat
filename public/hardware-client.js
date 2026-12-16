@@ -402,6 +402,22 @@
     }
   });
 
+  const hwProfileBtn = document.getElementById('hwProfileBtn');
+  const hwProfileModal = document.getElementById('hwProfileModal');
+  const closeHwProfileBtn = document.getElementById('closeHwProfileBtn');
+  const doneHwProfileBtn = document.getElementById('doneHwProfileBtn');
+  if (hwProfileBtn && hwProfileModal) {
+    hwProfileBtn.addEventListener('click', () => {
+      const hpName = document.getElementById('hpName');
+      const hpEmail = document.getElementById('hpEmail');
+      if (hpName) hpName.textContent = currentTech?.name || 'Field Technician';
+      if (hpEmail) hpEmail.textContent = currentTech?.email || '—';
+      hwProfileModal.classList.remove('wa-hidden');
+    });
+  }
+  if (closeHwProfileBtn) closeHwProfileBtn.addEventListener('click', () => hwProfileModal?.classList.add('wa-hidden'));
+  if (doneHwProfileBtn) doneHwProfileBtn.addEventListener('click', () => hwProfileModal?.classList.add('wa-hidden'));
+
   hwLogoutBtn.addEventListener('click', () => {
     localStorage.removeItem(HW_TOKEN_KEY);
     token = null;
