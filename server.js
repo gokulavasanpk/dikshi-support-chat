@@ -523,7 +523,21 @@ app.put('/api/admin/profile', authMiddleware('admin'), async (req, res) => {
 // --- User Chat API ---
 app.get('/api/messages', authMiddleware('user'), async (req, res) => {
   const user = await db.getUserById(req.auth.userId);
-  const messages = await db.getMessagesForUser(req.auth.userId);
+  const [rawMessages, devs, hws] = await Promise.all([
+    db.getMessagesForUser(req.auth.userId),
+    db.getDeveloperMembers(),
+    db.getHardwareMembers(),
+  ]);
+  const devSet = new Set(['Developer', ...devs.map((d) => d.name)]);
+  const hwSet = new Set(['Hardware Team', 'Field Service', ...hws.map((h) => h.name)]);
+  const messages = rawMessages.map((m) => {
+    if (m.sender_role !== 'admin') return m;
+    let roleLabel = 'Support Team';
+    if (m.sender_name === 'Admin') roleLabel = 'Admin';
+    else if (devSet.has(m.sender_name)) roleLabel = 'Developer';
+    else if (hwSet.has(m.sender_name)) roleLabel = 'Field Service';
+    return { ...m, sender_name: roleLabel };
+  });
   if (req.query.peek !== '1') {
     const changed = await db.markMessagesRead(req.auth.userId, 'user');
     if (changed > 0) {
@@ -1063,7 +1077,8 @@ io.on('connection', async (socket) => {
         const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
 
         // Strictly 1-on-1: send only to that specific user's room & admin room
-        io.to(`user:${userId}`).emit('chat:new_message', message);
+        const customerRoleLabel = socket.auth.role === 'support' ? 'Support Team' : 'Admin';
+        io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: customerRoleLabel });
         io.to('admins').emit('admin:message_sent', { userId, message });
         io.to('admins').emit('admin:team_members_updated', { members: await db.getTeamMembers() });
 
@@ -1147,7 +1162,7 @@ io.on('connection', async (socket) => {
           : (targetUser.assigned_dev || DEVELOPER_NAME);
         const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
 
-        io.to(`user:${userId}`).emit('chat:new_message', message);
+        io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: 'Developer' });
         io.to('admins').emit('admin:message_sent', { userId, message });
         io.to('developers').emit('dev:message_sent', { userId, message });
         io.to('developers').emit('dev:members_updated', { members: await db.getDeveloperMembers() });
@@ -1192,7 +1207,7 @@ io.on('connection', async (socket) => {
         const senderName = socket.auth.name || targetUser.assigned_hw || 'Hardware Team';
         const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
 
-        io.to(`user:${userId}`).emit('chat:new_message', message);
+        io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: 'Field Service' });
         io.to('admins').emit('admin:message_sent', { userId, message });
         io.to('hardware').emit('hw:message_sent', { userId, message });
 
