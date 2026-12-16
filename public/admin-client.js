@@ -987,7 +987,7 @@
       if (typeVal === 'resolved' && !String(l.details || '').startsWith('Resolved:')) return false;
       if (typeVal === 'assigned' && l.event_type !== 'assigned') return false;
       if (typeVal === 'escalated' && l.event_type !== 'escalated') return false;
-      if (memVal && l.actor_name !== memVal) return false;
+      if (memVal && String(l.actor_name || '').trim().toLowerCase() !== memVal.trim().toLowerCase()) return false;
       return true;
     });
 
@@ -1108,8 +1108,29 @@
       activityTimelineList.innerHTML = '<div style="padding:20px;text-align:center;color:var(--wa-muted);font-size:13px;">Loading timeline...</div>';
     }
     try {
-      const data = await api('/api/admin/activity');
+      const res = await fetch('/api/admin/activity', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to load activity');
+      const data = await res.json();
       activityLogs = data.logs || [];
+      if (actMemberFilter) {
+        const prevMem = actMemberFilter.value;
+        const actorNames = Array.from(
+          new Set([
+            ...teamMembers.map((m) => m.name),
+            ...activityLogs.map((l) => l.actor_name).filter((n) => n && n !== 'Unassigned'),
+          ])
+        );
+        actMemberFilter.innerHTML = '<option value="">All Members &amp; Actors</option>';
+        actorNames.forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          actMemberFilter.appendChild(opt);
+        });
+        actMemberFilter.value = prevMem;
+      }
       renderActivityTimeline();
     } catch {
       if (activityTimelineList) {
