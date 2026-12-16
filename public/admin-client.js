@@ -270,38 +270,53 @@
 
       const bottom = document.createElement('div');
       bottom.className = 'wa-conv-bottom';
-      bottom.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin-top:5px;';
+      bottom.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-top:5px;';
 
-      const rightMeta = document.createElement('div');
-      rightMeta.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;flex:1;min-width:0;';
+      const rowPrimary = document.createElement('div');
+      rowPrimary.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:5px;';
+      const rowPrimaryLeft = document.createElement('div');
+      rowPrimaryLeft.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;';
 
       const handledMembers = Array.isArray(c.handled_members) ? c.handled_members : [];
       const assignPill = document.createElement('span');
       assignPill.className = `wa-assigned-pill ${c.assigned_to ? '' : 'unassigned'}`;
-      assignPill.textContent = c.assigned_to || 'Unassigned';
+      assignPill.textContent = c.assigned_to ? `Support: ${c.assigned_to}` : 'Unassigned';
       if (handledMembers.length > 0) {
         assignPill.title = `Handled by: ${handledMembers.join(', ')}`;
       }
-      rightMeta.appendChild(assignPill);
+      rowPrimaryLeft.appendChild(assignPill);
+
       if (c.chat_status && c.chat_status !== 'open') {
         const stPill = document.createElement('span');
         stPill.className = `wa-status-pill wa-status-${c.chat_status}`;
-        stPill.textContent = c.chat_status;
-        rightMeta.appendChild(stPill);
+        stPill.textContent = c.chat_status.charAt(0).toUpperCase() + c.chat_status.slice(1);
+        rowPrimaryLeft.appendChild(stPill);
       }
+
+      rowPrimary.appendChild(rowPrimaryLeft);
+      if (c.unread_count > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'wa-unread-badge';
+        badge.textContent = String(c.unread_count);
+        rowPrimary.appendChild(badge);
+      }
+      bottom.appendChild(rowPrimary);
+
+      const rowTeams = document.createElement('div');
+      rowTeams.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;';
 
       if (Number(c.escalated_to_dev) === 1) {
         const devPill = document.createElement('span');
         devPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#5b21b6;';
         devPill.textContent = c.assigned_dev ? `Dev: ${c.assigned_dev}` : 'Dev: Open';
         if (c.escalation_note) devPill.title = `Escalated: ${c.escalation_note}`;
-        rightMeta.appendChild(devPill);
+        rowTeams.appendChild(devPill);
       } else if (c.dev_done_note && c.chat_status !== 'resolved') {
         const devDone = document.createElement('span');
-        devDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
+        devDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#5b21b6;border:1px solid #86efac;';
         devDone.textContent = c.assigned_dev ? `Dev: ${c.assigned_dev} ✓` : 'Dev Done ✓';
         devDone.title = c.dev_done_note;
-        rightMeta.appendChild(devDone);
+        rowTeams.appendChild(devDone);
       }
 
       if (Number(c.escalated_to_hw) === 1) {
@@ -309,13 +324,13 @@
         hwPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ffedd5;color:#c2410c;';
         hwPill.textContent = c.assigned_hw ? `Field: ${c.assigned_hw}` : 'Field: Open';
         if (c.hw_note) hwPill.title = `Field Request: ${c.hw_note}`;
-        rightMeta.appendChild(hwPill);
+        rowTeams.appendChild(hwPill);
       } else if (c.hw_done_note && c.chat_status !== 'resolved') {
         const hwDone = document.createElement('span');
-        hwDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
+        hwDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ffedd5;color:#c2410c;border:1px solid #86efac;';
         hwDone.textContent = c.assigned_hw ? `Field: ${c.assigned_hw} ✓` : 'Field Done ✓';
         hwDone.title = c.hw_done_note;
-        rightMeta.appendChild(hwDone);
+        rowTeams.appendChild(hwDone);
       }
 
       if (Number(c.escalated_to_admin) === 1) {
@@ -323,23 +338,18 @@
         admPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fce7f3;color:#be185d;';
         admPill.textContent = 'With Admin';
         if (c.admin_note) admPill.title = `Needs Admin: ${c.admin_note}`;
-        rightMeta.appendChild(admPill);
+        rowTeams.appendChild(admPill);
       } else if (c.admin_done_note && c.chat_status !== 'resolved') {
         const admDone = document.createElement('span');
-        admDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
+        admDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fce7f3;color:#be185d;border:1px solid #86efac;';
         admDone.textContent = 'Admin Solved ✓';
         admDone.title = c.admin_done_note;
-        rightMeta.appendChild(admDone);
+        rowTeams.appendChild(admDone);
       }
 
-      if (c.unread_count > 0) {
-        const badge = document.createElement('span');
-        badge.className = 'wa-unread-badge';
-        badge.textContent = String(c.unread_count);
-        rightMeta.appendChild(badge);
+      if (rowTeams.children.length > 0) {
+        bottom.appendChild(rowTeams);
       }
-
-      bottom.append(rightMeta);
 
       info.append(top, shopOrTyping, bottom);
       item.append(avatar, info);
