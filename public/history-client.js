@@ -169,12 +169,12 @@
         const badge = r.dev_done
           ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.dev_done_note || '')}">Solved ✓</span>`
           : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-        return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-weight:600;color:#4c1d95;">${escHtml(r.developer_name)}</span>${badge}</div>`;
+        return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;"><span style="font-weight:600;color:#4c1d95;white-space:nowrap;">${escHtml(r.developer_name)}</span>${badge}</div>`;
       }
       if (r.connected_to_dev) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
       }
-      return '<span style="color:#94a3b8;font-size:12px;">No Need Developer</span>';
+      return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need Developer</span>';
     };
 
     const formatFieldCell = (r) => {
@@ -182,12 +182,12 @@
         const badge = r.hw_done
           ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.hw_done_note || '')}">Solved ✓</span>`
           : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-        return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-weight:600;color:#c2410c;">${escHtml(r.hardware_tech)}</span>${badge}</div>`;
+        return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;"><span style="font-weight:600;color:#c2410c;white-space:nowrap;">${escHtml(r.hardware_tech)}</span>${badge}</div>`;
       }
       if (r.connected_to_hw) {
         return '<span class="pill" style="background:#ffedd5;color:#c2410c;">Open (Not Assigned)</span>';
       }
-      return '<span style="color:#94a3b8;font-size:12px;">No Need Field</span>';
+      return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need Field</span>';
     };
 
     const formatAdminCell = (r) => {
@@ -215,8 +215,8 @@
         <td>${formatDevCell(r)}</td>
         <td>${formatFieldCell(r)}</td>
         <td>${formatAdminCell(r)}</td>
-        <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
         <td>${escHtml(r.problem_solved || '—')}</td>
+        <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
       `;
       histTableBody.appendChild(tr);
     });
@@ -311,8 +311,8 @@
       'Developer',
       'Field Service',
       'Admin',
-      'Status',
       'Problem Solved / Notes',
+      'Status',
     ];
     const dataRows = filteredRows.map((r, i) => [
       i + 1,
@@ -325,8 +325,8 @@
       r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need Developer'),
       r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need Field'),
       r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Admin Solved' : 'No Need Admin'),
-      (r.chat_status || 'open').toUpperCase(),
       r.problem_solved || '',
+      (r.chat_status || 'open').toUpperCase(),
     ]);
     return { headers, dataRows };
   }
