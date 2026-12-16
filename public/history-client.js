@@ -160,7 +160,7 @@
     histTableBody.innerHTML = '';
     if (filteredRows.length === 0) {
       histTableBody.innerHTML =
-        '<tr><td colspan="13" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
+        '<tr><td colspan="12" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
       return;
     }
 
@@ -217,7 +217,6 @@
         <td>${formatAdminCell(r)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
         <td>${escHtml(r.problem_solved || '—')}</td>
-        <td style="text-align:center;font-weight:600;">${Number(r.message_count || 0)}</td>
       `;
       histTableBody.appendChild(tr);
     });
@@ -314,7 +313,6 @@
       'Admin',
       'Status',
       'Problem Solved / Notes',
-      'Messages',
     ];
     const dataRows = filteredRows.map((r, i) => [
       i + 1,
@@ -329,7 +327,6 @@
       r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Admin Solved' : 'No Need Admin'),
       (r.chat_status || 'open').toUpperCase(),
       r.problem_solved || '',
-      Number(r.message_count || 0),
     ]);
     return { headers, dataRows };
   }
@@ -352,7 +349,6 @@
         { wch: 16 },
         { wch: 12 },
         { wch: 28 },
-        { wch: 10 },
       ];
       const wb = window.XLSX.utils.book_new();
       window.XLSX.utils.book_append_sheet(wb, ws, 'Support History');
