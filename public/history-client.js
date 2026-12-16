@@ -140,9 +140,29 @@
     histTableBody.innerHTML = '';
     if (filteredRows.length === 0) {
       histTableBody.innerHTML =
-        '<tr><td colspan="14" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
+        '<tr><td colspan="12" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
       return;
     }
+
+    const formatDevCell = (r) => {
+      if (r.developer_name) {
+        return `<span style="font-weight:600;color:#4c1d95;">${escHtml(r.developer_name)}</span>`;
+      }
+      if (r.connected_to_dev) {
+        return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
+      }
+      return '<span style="color:#94a3b8;font-size:12px;">No Need Developer</span>';
+    };
+
+    const formatFieldCell = (r) => {
+      if (r.hardware_tech) {
+        return `<span style="font-weight:600;color:#c2410c;">${escHtml(r.hardware_tech)}</span>`;
+      }
+      if (r.connected_to_hw) {
+        return '<span class="pill" style="background:#ffedd5;color:#c2410c;">Open (Not Assigned)</span>';
+      }
+      return '<span style="color:#94a3b8;font-size:12px;">No Need Field</span>';
+    };
 
     filteredRows.forEach((r, idx) => {
       const tr = document.createElement('tr');
@@ -156,10 +176,8 @@
         <td style="white-space:nowrap;">${escHtml(r.phone || '—')}</td>
         <td>${escHtml(r.query || '—')}</td>
         <td style="font-weight:600;color:#0f3a85;">${escHtml(r.support_member || 'Unassigned')}</td>
-        <td><span class="pill ${r.connected_to_dev ? 'pill-yes' : 'pill-no'}">${r.connected_to_dev ? 'Yes' : 'No'}</span></td>
-        <td style="font-weight:600;color:#4c1d95;">${escHtml(r.developer_name || '—')}</td>
-        <td><span class="pill ${r.connected_to_hw ? 'pill-hw' : 'pill-no'}">${r.connected_to_hw ? 'Yes' : 'No'}</span></td>
-        <td style="font-weight:600;color:#c2410c;">${escHtml(r.hardware_tech || '—')}</td>
+        <td>${formatDevCell(r)}</td>
+        <td>${formatFieldCell(r)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
         <td>${escHtml(r.problem_solved || '—')}</td>
         <td style="text-align:center;font-weight:600;">${Number(r.message_count || 0)}</td>
@@ -254,10 +272,8 @@
       'Phone',
       'Customer Query',
       'Support Member',
-      'Connected to Developer',
       'Developer',
-      'Connected to Hardware',
-      'Hardware Tech',
+      'Field Service',
       'Status',
       'Problem Solved / Notes',
       'Messages',
@@ -274,10 +290,8 @@
           r.phone || '',
           r.query || '',
           r.support_member || 'Unassigned',
-          r.connected_to_dev ? 'Yes' : 'No',
-          r.developer_name || '',
-          r.connected_to_hw ? 'Yes' : 'No',
-          r.hardware_tech || '',
+          r.developer_name || (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need Developer'),
+          r.hardware_tech || (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need Field'),
           (r.chat_status || 'open').toUpperCase(),
           r.problem_solved || '',
           r.message_count || 0,
