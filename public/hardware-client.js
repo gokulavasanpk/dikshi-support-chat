@@ -255,8 +255,11 @@
     } else {
       row.appendChild(bubble);
       if (extLabel) {
+        const avatarRole = extLabel === 'Auto Greeting' || extLabel === 'Admin'
+          ? extLabel
+          : (extLabel === currentTech?.name ? 'Field Service' : 'Support Team');
         row.classList.add('has-ext-avatar');
-        row.appendChild(window.ChatMedia.createExternalAvatar(extLabel));
+        row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole));
       }
     }
     hwMessagesList.appendChild(row);

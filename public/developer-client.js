@@ -207,11 +207,15 @@
     bubble.className = 'wa-bubble';
 
     let extLabel = null;
+    let avatarRole = null;
     if (msg.sender_role === 'bot') {
       extLabel = 'Auto Greeting';
+      avatarRole = 'Auto Greeting';
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
       extLabel = msg.sender_name || 'Support Team';
+      const isDev = extLabel === 'Developer' || developerMembers.some((d) => d.name === extLabel);
+      avatarRole = extLabel === 'Admin' ? 'Admin' : (isDev ? 'Developer' : 'Support Team');
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 
@@ -231,7 +235,7 @@
       row.appendChild(bubble);
       if (extLabel) {
         row.classList.add('has-ext-avatar');
-        row.appendChild(window.ChatMedia.createExternalAvatar(extLabel));
+        row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole || extLabel));
       }
     }
     devMessagesList.appendChild(row);
@@ -315,10 +319,13 @@
   function renderDevFilterPopover() {
     if (!devFilterPopoverList) return;
     devFilterPopoverList.innerHTML = '';
+    const visibleDevs = !currentDevInfo?.isMasterDev && currentDevInfo?.name
+      ? [{ name: currentDevInfo.name }]
+      : developerMembers;
     const options = [
-      { key: 'all', label: `All Escalated (${conversations.length})` },
-      { key: 'unassigned', label: `Unassigned (${conversations.filter((c) => !c.assigned_dev).length})` },
-      ...developerMembers.map((m) => ({
+      { key: 'all', label: `All (${conversations.length})` },
+      { key: 'unassigned', label: `Open (${conversations.filter((c) => !c.assigned_dev).length})` },
+      ...visibleDevs.map((m) => ({
         key: m.name,
         label: `${m.name} (${conversations.filter((c) => c.assigned_dev === m.name).length})`,
       })),
