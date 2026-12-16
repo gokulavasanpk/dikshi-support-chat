@@ -173,11 +173,8 @@
       if (filterStatus === 'pending' && c.chat_status !== 'pending') return false;
       if (filterStatus === 'resolved' && c.chat_status !== 'resolved') return false;
       if (filterAssignee === 'unassigned' && c.assigned_to) return false;
-      if (filterAssignee !== 'all' && filterAssignee !== 'unassigned') {
-        const handled = Array.isArray(c.handled_members) ? c.handled_members : [];
-        if (c.assigned_to !== filterAssignee && !handled.includes(filterAssignee)) {
-          return false;
-        }
+      if (filterAssignee !== 'all' && filterAssignee !== 'unassigned' && c.assigned_to !== filterAssignee) {
+        return false;
       }
       if (!q) return true;
       return (
