@@ -798,7 +798,12 @@
     if (!adminInfo) return;
     currentAdmin = adminInfo;
     if (adminTitleText) {
-      adminTitleText.textContent = IS_SUPPORT_PAGE ? (adminInfo.name || 'Support Team') : 'Master Admin';
+      adminTitleText.textContent = IS_SUPPORT_PAGE ? 'Support Team' : 'Master Admin';
+    }
+    const adminProfileSub = document.getElementById('adminProfileSub');
+    if (adminProfileSub) {
+      adminProfileSub.textContent = `Profile: ${adminInfo.name || adminInfo.email}`;
+      adminProfileSub.classList.remove('wa-hidden');
     }
     if (adminRailAvatarImg) {
       adminRailAvatarImg.src = adminInfo.avatar_url || '/images/support-avatar.jpg';
@@ -807,7 +812,10 @@
       railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
     }
     if (adminEditProfileBtn) {
-      adminEditProfileBtn.style.display = IS_SUPPORT_PAGE ? 'none' : '';
+      adminEditProfileBtn.style.display = '';
+      adminEditProfileBtn.title = IS_SUPPORT_PAGE
+        ? `${adminInfo.name || 'Support'} (Support Team Profile)`
+        : 'Edit Master Admin Profile';
     }
     if (IS_SUPPORT_PAGE) {
       const emptyTitle = document.getElementById('emptyDeskTitle');
@@ -1490,7 +1498,24 @@
     adminProfileModal.classList.add('wa-hidden');
   }
 
-  adminEditProfileBtn.addEventListener('click', openAdminProfileModal);
+  adminEditProfileBtn.addEventListener('click', () => {
+    if (IS_SUPPORT_PAGE) {
+      const spModal = document.getElementById('supportMyProfileModal');
+      const spAvatar = document.getElementById('spAvatar');
+      const spName = document.getElementById('spName');
+      const spEmail = document.getElementById('spEmail');
+      if (spAvatar) spAvatar.textContent = initials(currentAdmin?.name || 'S');
+      if (spName) spName.textContent = currentAdmin?.name || 'Support Member';
+      if (spEmail) spEmail.textContent = currentAdmin?.email || '—';
+      spModal?.classList.remove('wa-hidden');
+      return;
+    }
+    openAdminProfileModal();
+  });
+  const closeSupportProfileBtn = document.getElementById('closeSupportProfileBtn');
+  const doneSupportProfileBtn = document.getElementById('doneSupportProfileBtn');
+  if (closeSupportProfileBtn) closeSupportProfileBtn.addEventListener('click', () => document.getElementById('supportMyProfileModal')?.classList.add('wa-hidden'));
+  if (doneSupportProfileBtn) doneSupportProfileBtn.addEventListener('click', () => document.getElementById('supportMyProfileModal')?.classList.add('wa-hidden'));
   closeAdminProfileBtn.addEventListener('click', closeAdminProfileModal);
   cancelAdminProfileBtn.addEventListener('click', closeAdminProfileModal);
 
