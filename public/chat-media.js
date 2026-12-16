@@ -18,6 +18,9 @@ window.ChatMedia = (() => {
           call: '📞 Call Request',
           demo: '🖥️ Product Demo Request',
           ultraviewer: '🔗 UltraViewer Remote Connect',
+          printer: '🖨️ Printer Request',
+          printer_roll: '🧾 Printer Roll Request',
+          billing_machine: '💳 Billing Machine Request',
         };
         const titleEl = document.createElement('div');
         titleEl.className = 'wa-request-title';

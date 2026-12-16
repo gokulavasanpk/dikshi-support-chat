@@ -705,6 +705,17 @@
       call: '📞 Request a Support Call',
       demo: '🖥️ Request a Product Demo',
       ultraviewer: '🔗 Request UltraViewer Connect',
+      printer: '🖨️ Request Printer Support / Order',
+      printer_roll: '🧾 Request Printer Rolls',
+      billing_machine: '💳 Request Billing Machine',
+    };
+    const placeholders = {
+      call: 'e.g. Please call me about billing setup',
+      demo: 'e.g. Looking for a demo for my shop',
+      ultraviewer: 'e.g. Need remote check on my PC',
+      printer: 'e.g. Thermal printer issue or need new printer',
+      printer_roll: 'e.g. Need 20 thermal paper rolls (2-inch / 3-inch)',
+      billing_machine: 'e.g. Need billing machine service or new machine',
     };
     quickReqTitle.textContent = titles[kind] || 'Support Request';
     uvFields.classList.toggle('wa-hidden', kind !== 'ultraviewer');
@@ -712,6 +723,7 @@
     uvIdInput.value = '';
     uvPassInput.value = '';
     quickReqNote.value = '';
+    quickReqNote.placeholder = placeholders[kind] || 'Add a short note (optional)';
     quickRequestModal.classList.remove('wa-hidden');
     if (kind === 'ultraviewer') uvIdInput.focus();
     else quickReqNote.focus();
@@ -724,6 +736,9 @@
   reqCallBtn.addEventListener('click', () => openQuickRequestModal('call'));
   reqDemoBtn.addEventListener('click', () => openQuickRequestModal('demo'));
   reqUltraBtn.addEventListener('click', () => openQuickRequestModal('ultraviewer'));
+  document.getElementById('reqPrinterBtn')?.addEventListener('click', () => openQuickRequestModal('printer'));
+  document.getElementById('reqRollBtn')?.addEventListener('click', () => openQuickRequestModal('printer_roll'));
+  document.getElementById('reqBillingBtn')?.addEventListener('click', () => openQuickRequestModal('billing_machine'));
   closeQuickReqBtn.addEventListener('click', closeQuickRequestModal);
   cancelQuickReqBtn.addEventListener('click', closeQuickRequestModal);
 
