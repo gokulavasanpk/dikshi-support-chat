@@ -376,19 +376,6 @@ app.post('/api/auth/developer-login', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
 
-  if (email === DEVELOPER_EMAIL && password === DEVELOPER_PASSWORD) {
-    const token = jwt.sign(
-      { role: 'developer', isMasterDev: true, email: DEVELOPER_EMAIL, name: DEVELOPER_NAME },
-      JWT_SECRET,
-      { expiresIn: '30d' }
-    );
-    return res.json({
-      ok: true,
-      token,
-      developer: { email: DEVELOPER_EMAIL, name: DEVELOPER_NAME, role: 'developer', isMasterDev: true },
-    });
-  }
-
   const dev = await db.authenticateDeveloperMember(email, password);
   if (dev) {
     const token = jwt.sign(
