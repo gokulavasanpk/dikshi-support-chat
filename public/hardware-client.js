@@ -274,6 +274,11 @@
   }
 
   async function openConversation(userId) {
+    const targetConv = conversations.find((c) => c.user_id === userId);
+    if (!targetConv || !targetConv.assigned_hw || (currentTech?.name && targetConv.assigned_hw !== currentTech.name)) {
+      if (targetConv && !targetConv.assigned_hw) handleHwConvClick(targetConv);
+      return;
+    }
     activeUserId = userId;
     hwApp.classList.add('chat-open');
     hwEmptyState.classList.add('wa-hidden');
@@ -331,8 +336,12 @@
     });
 
     socket.on('hw:chat_assigned', ({ userId, assignedHw }) => {
-      if (currentTech?.name && assignedHw && assignedHw !== currentTech.name) {
-        conversations = conversations.filter((c) => c.user_id !== userId);
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) conv.assigned_hw = assignedHw || '';
+      if (!assignedHw || (currentTech?.name && assignedHw !== currentTech.name)) {
+        if (assignedHw && currentTech?.name && assignedHw !== currentTech.name) {
+          conversations = conversations.filter((c) => c.user_id !== userId);
+        }
         if (activeUserId === userId) {
           activeUserId = null;
           hwApp.classList.remove('chat-open');
@@ -343,8 +352,6 @@
         renderConversations();
         return;
       }
-      const conv = conversations.find((c) => c.user_id === userId);
-      if (conv) conv.assigned_hw = assignedHw;
       if (activeUserId === userId) hwAssignedBadge.textContent = assignedHw ? `Tech: ${assignedHw}` : 'Unassigned';
       renderFilterPopover();
       renderConversations();

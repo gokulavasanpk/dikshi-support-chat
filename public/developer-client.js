@@ -271,6 +271,11 @@
   }
 
   async function openConversation(userId) {
+    const targetConv = conversations.find((c) => c.user_id === userId);
+    if (!targetConv || !targetConv.assigned_dev || (currentDevInfo?.name && targetConv.assigned_dev !== currentDevInfo.name)) {
+      if (targetConv && !targetConv.assigned_dev) handleDevConvClick(targetConv);
+      return;
+    }
     activeUserId = userId;
     devApp.classList.add('chat-open');
     devEmptyState.classList.add('wa-hidden');
@@ -546,8 +551,12 @@
     });
 
     socket.on('dev:chat_assigned', ({ userId, assignedDev }) => {
-      if (currentDevInfo?.name && assignedDev && assignedDev !== currentDevInfo.name) {
-        conversations = conversations.filter((c) => c.user_id !== userId);
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) conv.assigned_dev = assignedDev || '';
+      if (!assignedDev || (currentDevInfo?.name && assignedDev !== currentDevInfo.name)) {
+        if (assignedDev && currentDevInfo?.name && assignedDev !== currentDevInfo.name) {
+          conversations = conversations.filter((c) => c.user_id !== userId);
+        }
         if (activeUserId === userId) {
           activeUserId = null;
           devApp.classList.remove('chat-open');
@@ -558,8 +567,6 @@
         renderConversations();
         return;
       }
-      const conv = conversations.find((c) => c.user_id === userId);
-      if (conv) conv.assigned_dev = assignedDev;
       if (activeUserId === userId && devAssignSelect) devAssignSelect.value = assignedDev || '';
       renderDevFilterPopover();
       renderConversations();
