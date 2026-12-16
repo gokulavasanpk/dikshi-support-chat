@@ -2034,6 +2034,11 @@
     if (!escalateAdminBtn) return;
     const isAdminReq = Number(conv?.escalated_to_admin) === 1;
     const isMaster = Boolean(currentAdmin?.isMasterAdmin);
+    if (isMaster && !isAdminReq) {
+      escalateAdminBtn.classList.add('wa-hidden');
+      return;
+    }
+    escalateAdminBtn.classList.remove('wa-hidden');
     if (isAdminReq) {
       escalateAdminBtn.textContent = isMaster ? 'Admin Solved ✓' : 'With Admin ✓';
       escalateAdminBtn.title = isMaster
