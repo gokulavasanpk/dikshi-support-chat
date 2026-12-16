@@ -1003,6 +1003,46 @@ app.put('/api/hardware/conversations/:userId/assign', authMiddleware('hardware')
   return res.json(result);
 });
 
+app.put('/api/hardware/conversations/:userId/request-reassign', authMiddleware('hardware'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const reason = String(req.body?.reason || '').trim();
+  const hwName = req.auth?.name || 'Field Service';
+  const existingUser = await db.getUserById(userId);
+  if (!existingUser) {
+    return res.status(404).json({ error: 'Conversation not found' });
+  }
+  const result = await db.assignHardwareConversation(userId, '');
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  await db.logActivity({
+    userId,
+    customerName: existingUser.name,
+    shopName: existingUser.shop_name,
+    eventType: 'hardware',
+    actorName: hwName,
+    details: `${hwName} is busy — requested Support to reassign another field technician${reason ? ` (${reason})` : ''}`,
+  });
+  io.to('hardware').emit('hw:chat_assigned', {
+    userId,
+    assignedHw: '',
+  });
+  io.to('admins').emit('admin:conversation_hardware', {
+    userId,
+    escalatedToHw: 1,
+    hwNote: existingUser.hw_note || '',
+    assignedHw: '',
+  });
+  io.to('admins').emit('admin:hw_reassign_request', {
+    userId,
+    customerName: existingUser.name,
+    shopName: existingUser.shop_name,
+    techName: hwName,
+    reason,
+  });
+  return res.json({ ok: true, userId, techName: hwName });
+});
+
 app.put('/api/hardware/conversations/:userId/resolve', authMiddleware('hardware'), async (req, res) => {
   const userId = Number(req.params.userId);
   const note = String(req.body?.note || '').trim() || 'Completed by Field Service';

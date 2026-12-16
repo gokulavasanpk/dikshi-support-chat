@@ -258,6 +258,9 @@
           </div>
           <div class="hw-chat-topbar-actions">
             <span id="hwAssignedBadge" style="font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#ffedd5;color:#9a3412;">Assigned</span>
+            <button id="hwReassignBtn" type="button" class="wa-btn" style="background:#fef3c7;color:#b45309;height:34px;padding:0 12px;font-size:12px;font-weight:600;border-radius:999px;" title="Busy? Ask Support to reassign another technician">
+              Busy / Reassign
+            </button>
             <button id="hwMarkFixedBtn" type="button" class="wa-btn" style="background:#059669;color:#fff;height:34px;padding:0 13px;font-size:12px;font-weight:600;border-radius:999px;">
               Mark Done &amp; Notify Support ✓
             </button>
@@ -383,9 +386,32 @@
     </div>
   </div>
 
+  <!-- Field Busy / Request Reassign Modal -->
+  <div id="hwReassignModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header" style="background:#b45309;">
+        <span>Confirm Reassign Request</span>
+        <button id="closeHwReassignBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="hwReassignForm" style="padding:18px;">
+        <p style="margin:0 0 12px;font-size:13.5px;line-height:1.5;color:var(--wa-text);">
+          Are you busy? This will notify the <strong>Support Team</strong> to reassign this chat to another field technician.
+        </p>
+        <div class="form-group">
+          <label for="hwReassignReasonInput">Reason (Optional)</label>
+          <input id="hwReassignReasonInput" class="wa-input" type="text" maxlength="140" placeholder="e.g. Busy on another site visit" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="cancelHwReassignBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#b45309;">Confirm &amp; Notify Support</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=50"></script>
   <script src="/chat-media.js?v=60"></script>
-  <script src="/hardware-client.js?v=14"></script>
+  <script src="/hardware-client.js?v=15"></script>
 </body>
 </html>

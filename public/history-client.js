@@ -140,6 +140,7 @@
         String(r.support_member || '').toLowerCase().includes(q) ||
         String(r.developer_name || '').toLowerCase().includes(q) ||
         String(r.hardware_tech || '').toLowerCase().includes(q) ||
+        String(r.admin_status || '').toLowerCase().includes(q) ||
         String(r.problem_solved || '').toLowerCase().includes(q)
       );
     });

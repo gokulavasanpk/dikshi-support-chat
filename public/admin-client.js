@@ -905,6 +905,15 @@
       );
     });
 
+    socket.on('admin:hw_reassign_request', ({ customerName, shopName, techName, reason }) => {
+      window.ChatMedia?.playNotificationChime?.();
+      showSupportToast(
+        `Field Tech Busy • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
+        `${techName || 'Field Technician'} is busy${reason ? ` (${reason})` : ''} — please reassign another technician.`,
+        '#c2410c'
+      );
+    });
+
     socket.on('admin:admin_done_alert', ({ customerName, note }) => {
       if (currentAdmin && currentAdmin.isMasterAdmin === false) {
         window.ChatMedia?.playNotificationChime?.();
@@ -2020,13 +2029,13 @@
     escalateHwBtn.addEventListener('click', async () => {
       if (!activeUserId) return;
       const conv = conversations.find((c) => c.user_id === activeUserId);
-      if (Number(conv?.escalated_to_hw) === 1) {
+      if (Number(conv?.escalated_to_hw) === 1 && conv?.assigned_hw) {
         if (confirm('Recall this chat from Hardware & Field Service back to Support Team?')) {
           setEscalatedToHardware(activeUserId, false, '', '');
         }
         return;
       }
-      if (escalateHwNoteInput) escalateHwNoteInput.value = '';
+      if (escalateHwNoteInput) escalateHwNoteInput.value = conv?.hw_note || '';
       await loadHardwareForEscalation();
       if (escalateHwModal) {
         escalateHwModal.classList.remove('wa-hidden');

@@ -955,7 +955,7 @@ async function reopenResolvedConversationIfNeeded(userId) {
     return { reopened: false, user: existing };
   }
   await execute(
-    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '', dev_done_note = '', hw_done_note = '', admin_done_note = '' WHERE id = ?",
+    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '', escalated_to_dev = 0, escalation_note = '', escalated_to_hw = 0, hw_note = '', escalated_to_admin = 0, admin_note = '', dev_done_note = '', hw_done_note = '', admin_done_note = '' WHERE id = ?",
     [id]
   );
   await logActivity({

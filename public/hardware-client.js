@@ -601,6 +601,49 @@
     hwFilterPopover.classList.add('wa-hidden');
   });
 
+  const hwReassignBtn = document.getElementById('hwReassignBtn');
+  const hwReassignModal = document.getElementById('hwReassignModal');
+  const hwReassignForm = document.getElementById('hwReassignForm');
+  const hwReassignReasonInput = document.getElementById('hwReassignReasonInput');
+  const closeHwReassignBtn = document.getElementById('closeHwReassignBtn');
+  const cancelHwReassignBtn = document.getElementById('cancelHwReassignBtn');
+
+  if (hwReassignBtn && hwReassignModal) {
+    hwReassignBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      if (hwReassignReasonInput) hwReassignReasonInput.value = '';
+      hwReassignModal.classList.remove('wa-hidden');
+      hwReassignReasonInput?.focus();
+    });
+  }
+  if (closeHwReassignBtn) closeHwReassignBtn.addEventListener('click', () => hwReassignModal?.classList.add('wa-hidden'));
+  if (cancelHwReassignBtn) cancelHwReassignBtn.addEventListener('click', () => hwReassignModal?.classList.add('wa-hidden'));
+  if (hwReassignForm) {
+    hwReassignForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUserId) return;
+      const reason = hwReassignReasonInput?.value?.trim() || '';
+      try {
+        await api(`/api/hardware/conversations/${activeUserId}/request-reassign`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason }),
+        });
+        const conv = conversations.find((c) => c.user_id === activeUserId);
+        if (conv) conv.assigned_hw = '';
+        hwReassignModal?.classList.add('wa-hidden');
+        activeUserId = null;
+        hwApp.classList.remove('chat-open');
+        hwActiveChat.classList.add('wa-hidden');
+        hwEmptyState.classList.remove('wa-hidden');
+        renderFilterPopover();
+        renderConversations();
+      } catch (err) {
+        alert('Failed to send reassign request: ' + (err.message || 'Unknown error'));
+      }
+    });
+  }
+
   hwMarkFixedBtn.addEventListener('click', () => {
     if (!activeUserId) return;
     hwResolveNoteInput.value = '';
