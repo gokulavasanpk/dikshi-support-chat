@@ -329,28 +329,23 @@
         rowTeams.appendChild(admDone);
       }
 
-      bottom.appendChild(rowTeams);
-
       const stVal = c.chat_status || 'open';
-      if (stVal !== 'open' || c.unread_count > 0) {
-        const rowStatus = document.createElement('div');
-        rowStatus.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;';
-        if (stVal !== 'open') {
-          const stPill = document.createElement('span');
-          stPill.className = `wa-status-pill wa-status-${stVal}`;
-          stPill.textContent = stVal.charAt(0).toUpperCase() + stVal.slice(1);
-          rowStatus.appendChild(stPill);
-        } else {
-          rowStatus.appendChild(document.createElement('span'));
-        }
-        if (c.unread_count > 0) {
-          const badge = document.createElement('span');
-          badge.className = 'wa-unread-badge';
-          badge.textContent = String(c.unread_count);
-          rowStatus.appendChild(badge);
-        }
-        bottom.appendChild(rowStatus);
+      if (stVal !== 'open') {
+        const stPill = document.createElement('span');
+        stPill.className = `wa-status-pill wa-status-${stVal}`;
+        stPill.textContent = stVal.charAt(0).toUpperCase() + stVal.slice(1);
+        rowTeams.appendChild(stPill);
       }
+
+      if (c.unread_count > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'wa-unread-badge';
+        badge.style.marginLeft = 'auto';
+        badge.textContent = String(c.unread_count);
+        rowTeams.appendChild(badge);
+      }
+
+      bottom.appendChild(rowTeams);
 
       info.append(top, shopOrTyping);
       const headerRow = document.createElement('div');
