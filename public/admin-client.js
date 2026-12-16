@@ -273,6 +273,20 @@
         assignPill.title = `Handled by: ${handledMembers.join(', ')}`;
       }
       rightMeta.appendChild(assignPill);
+      if (c.dev_done_note && c.chat_status !== 'resolved') {
+        const devDone = document.createElement('span');
+        devDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
+        devDone.textContent = 'Dev Done ✓';
+        devDone.title = c.dev_done_note;
+        rightMeta.appendChild(devDone);
+      }
+      if (c.hw_done_note && c.chat_status !== 'resolved') {
+        const hwDone = document.createElement('span');
+        hwDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#ffedd5;color:#c2410c;';
+        hwDone.textContent = 'Field Done ✓';
+        hwDone.title = c.hw_done_note;
+        rightMeta.appendChild(hwDone);
+      }
 
       if (c.chat_status && c.chat_status !== 'open') {
         const stPill = document.createElement('span');
@@ -737,13 +751,40 @@
       }
     });
 
-    socket.on('admin:conversation_escalated', ({ userId, escalatedToDev, escalationNote }) => {
+    socket.on('admin:conversation_escalated', ({ userId, escalatedToDev, escalationNote, devDoneNote }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
         conv.escalated_to_dev = Number(escalatedToDev || 0);
         conv.escalation_note = escalationNote || '';
+        if (devDoneNote !== undefined) conv.dev_done_note = devDoneNote;
         renderConversations();
         if (activeUserId === userId) updateEscalateButton(conv);
+      }
+    });
+
+    socket.on('admin:dev_completed', ({ userId, note, actorName }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.dev_done_note = note || 'Fixed';
+        conv.chat_status = 'pending';
+        renderConversations();
+        window.ChatMedia.notifyIncoming(
+          `Dev Done (${actorName || 'Developer'}) — ${conv.name}`,
+          `${note} • Ready to mark Resolved`
+        );
+      }
+    });
+
+    socket.on('admin:hw_completed', ({ userId, note, actorName }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.hw_done_note = note || 'Completed';
+        conv.chat_status = 'pending';
+        renderConversations();
+        window.ChatMedia.notifyIncoming(
+          `Field Service Done (${actorName || 'Technician'}) — ${conv.name}`,
+          `${note} • Ready to mark Resolved`
+        );
       }
     });
 

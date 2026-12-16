@@ -178,6 +178,8 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_hw TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_escalated_by TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_query TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS dev_done_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_done_note TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -278,6 +280,8 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_hw TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_escalated_by TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_query TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS dev_done_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_done_note TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -312,6 +316,8 @@ async function initDb() {
       ensureSqliteColumn('users', 'assigned_hw', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'hw_escalated_by', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'customer_query', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'dev_done_note', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'hw_done_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -610,6 +616,8 @@ async function getConversationsForAdmin() {
       u.assigned_hw,
       u.hw_escalated_by,
       u.customer_query,
+      u.dev_done_note,
+      u.hw_done_note,
       u.last_seen,
       u.created_at,
       m.body AS last_message,
@@ -909,7 +917,7 @@ async function reopenResolvedConversationIfNeeded(userId) {
     return { reopened: false, user: existing };
   }
   await execute(
-    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '' WHERE id = ?",
+    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '', dev_done_note = '', hw_done_note = '' WHERE id = ?",
     [id]
   );
   await logActivity({
@@ -1310,6 +1318,50 @@ async function getActivityLogs({ userId = null, limit = 150 } = {}) {
   );
 }
 
+async function completeDeveloperEscalation(userId, note = '', actorName = '') {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Conversation not found' };
+  const cleanNote = String(note || '').trim() || 'Fixed by Developer';
+  const cleanActor = String(actorName || existing.assigned_dev || 'Developer').trim();
+  await execute(
+    "UPDATE users SET escalated_to_dev = 0, escalation_note = '', dev_done_note = ?, chat_status = 'pending' WHERE id = ?",
+    [cleanNote, id]
+  );
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'escalated',
+    actorName: cleanActor,
+    details: `Developer completed (${cleanNote}) — awaiting Support final Resolve`,
+  });
+  return { ok: true, userId: id, note: cleanNote, actorName: cleanActor };
+}
+
+async function completeHardwareEscalation(userId, note = '', actorName = '') {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Conversation not found' };
+  const cleanNote = String(note || '').trim() || 'Completed by Field Service';
+  const cleanActor = String(actorName || existing.assigned_hw || 'Field Service').trim();
+  await execute(
+    "UPDATE users SET escalated_to_hw = 0, hw_note = '', hw_done_note = ?, chat_status = 'pending' WHERE id = ?",
+    [cleanNote, id]
+  );
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'hardware',
+    actorName: cleanActor,
+    details: `Field Service completed (${cleanNote}) — awaiting Support final Resolve`,
+  });
+  return { ok: true, userId: id, note: cleanNote, actorName: cleanActor };
+}
+
 async function updateCustomerQuery(userId, queryText, actorName = '') {
   await initDb();
   const id = Number(userId);
@@ -1380,4 +1432,6 @@ module.exports = {
   saveStaffOtp,
   verifyStaffOtp,
   updateCustomerQuery,
+  completeDeveloperEscalation,
+  completeHardwareEscalation,
 };

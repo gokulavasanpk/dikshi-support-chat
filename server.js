@@ -800,15 +800,25 @@ app.get('/api/developer/conversations/:userId/messages', authMiddleware('develop
 app.put('/api/developer/conversations/:userId/resolve', authMiddleware('developer'), async (req, res) => {
   const userId = Number(req.params.userId);
   const note = String(req.body?.note || '').trim() || 'Fixed by Developer';
-  const statusRes = await db.updateConversationStatus(userId, 'resolved', note);
-  if (!statusRes.ok) {
-    return res.status(404).json({ error: statusRes.reason });
+  const actorName = !req.auth.isMasterDev && req.auth.name ? req.auth.name : '';
+  const doneRes = await db.completeDeveloperEscalation(userId, note, actorName);
+  if (!doneRes.ok) {
+    return res.status(404).json({ error: doneRes.reason });
   }
-  await db.escalateConversationToDev(userId, false, '');
-  io.to('admins').emit('admin:conversation_status', { userId, chatStatus: 'resolved' });
-  io.to('admins').emit('admin:conversation_escalated', { userId, escalatedToDev: 0, escalationNote: '' });
+  io.to('admins').emit('admin:conversation_status', { userId, chatStatus: 'pending' });
+  io.to('admins').emit('admin:conversation_escalated', {
+    userId,
+    escalatedToDev: 0,
+    escalationNote: '',
+    devDoneNote: doneRes.note,
+  });
+  io.to('admins').emit('admin:dev_completed', {
+    userId,
+    note: doneRes.note,
+    actorName: doneRes.actorName,
+  });
   io.to('developers').emit('dev:chat_removed', { userId });
-  return res.json({ ok: true, userId });
+  return res.json({ ok: true, userId, note: doneRes.note });
 });
 
 app.get('/api/developer/members', authMiddleware('developer'), async (_req, res) => {
@@ -896,16 +906,26 @@ app.put('/api/hardware/conversations/:userId/assign', authMiddleware('hardware')
 
 app.put('/api/hardware/conversations/:userId/resolve', authMiddleware('hardware'), async (req, res) => {
   const userId = Number(req.params.userId);
-  const note = String(req.body?.note || '').trim() || 'Resolved by Hardware & Field Service';
-  const statusRes = await db.updateConversationStatus(userId, 'resolved', note);
-  if (!statusRes.ok) {
-    return res.status(404).json({ error: statusRes.reason });
+  const note = String(req.body?.note || '').trim() || 'Completed by Field Service';
+  const actorName = req.auth?.name || '';
+  const doneRes = await db.completeHardwareEscalation(userId, note, actorName);
+  if (!doneRes.ok) {
+    return res.status(404).json({ error: doneRes.reason });
   }
-  await db.escalateConversationToHardware(userId, false, '');
-  io.to('admins').emit('admin:conversation_status', { userId, chatStatus: 'resolved' });
-  io.to('admins').emit('admin:conversation_hardware', { userId, escalatedToHw: 0, hwNote: '' });
+  io.to('admins').emit('admin:conversation_status', { userId, chatStatus: 'pending' });
+  io.to('admins').emit('admin:conversation_hardware', {
+    userId,
+    escalatedToHw: 0,
+    hwNote: '',
+    hwDoneNote: doneRes.note,
+  });
+  io.to('admins').emit('admin:hw_completed', {
+    userId,
+    note: doneRes.note,
+    actorName: doneRes.actorName,
+  });
   io.to('hardware').emit('hw:chat_removed', { userId });
-  return res.json({ ok: true, userId });
+  return res.json({ ok: true, userId, note: doneRes.note });
 });
 
 app.get('/api/hardware/members', authMiddleware('hardware'), async (_req, res) => {
