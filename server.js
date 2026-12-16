@@ -117,6 +117,14 @@ async function ensureWelcomeMessage(user) {
       `Hi ${user.name}! 👋 Welcome to Support Chat. Ask your doubt here — our Service Team will reply directly to your personal chat.`,
       'delivered'
     );
+    await db.logActivity({
+      userId: user.id,
+      customerName: user.name,
+      shopName: user.shop_name,
+      eventType: 'new_chat',
+      actorName: user.name,
+      details: 'Started a new support chat',
+    });
   }
 }
 
@@ -433,6 +441,12 @@ app.delete('/api/admin/conversations/:userId', authMiddleware('admin'), async (r
   return res.json({ ok: true, userId });
 });
 
+app.get('/api/admin/activity', authMiddleware('admin'), async (req, res) => {
+  const userId = req.query.userId ? Number(req.query.userId) : null;
+  const logs = await db.getActivityLogs({ userId, limit: 200 });
+  return res.json({ logs });
+});
+
 app.get('/api/admin/team-members', authMiddleware('admin'), async (_req, res) => {
   return res.json({ members: await db.getTeamMembers() });
 });
@@ -645,6 +659,14 @@ io.on('connection', async (socket) => {
         io.to('admins').emit('admin:team_members_updated', { members: await db.getTeamMembers() });
 
         const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
+        await db.logActivity({
+          userId,
+          customerName: targetUser.name,
+          shopName: targetUser.shop_name,
+          eventType: 'replied',
+          actorName: senderName,
+          details: `Replied: "${preview.slice(0, 70)}${preview.length > 70 ? '...' : ''}"`,
+        });
         sendWebPush('user', userId, {
           title: 'Dikshi Support Team',
           body: preview || 'New reply from Support Team',

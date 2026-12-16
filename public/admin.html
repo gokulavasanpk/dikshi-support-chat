@@ -622,6 +622,9 @@
         max-width: 100vw;
         overflow-x: hidden;
       }
+      #actSummaryGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
       .wa-rail {
         position: fixed;
         bottom: 0;
@@ -774,6 +777,12 @@
         <button id="railTeamBtn" type="button" class="wa-rail-btn" title="Manage Team Members">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
             <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+          </svg>
+        </button>
+        <button id="railHistoryBtn" type="button" class="wa-rail-btn" title="Activity Timeline & Dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
           </svg>
         </button>
       </div>
@@ -1116,8 +1125,61 @@
             <div id="cdHandled" style="font-weight:600;margin-top:2px;color:var(--wa-teal);">—</div>
           </div>
         </div>
-        <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:18px;">
+          <button id="viewTimelineFromDetailsBtn" type="button" class="wa-btn" style="background:#e0ecff;color:#0f3a85;">View Timeline</button>
           <button id="doneCustomerDetailsBtn" type="button" class="wa-btn wa-btn-primary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Support Activity & Timeline Dashboard Modal -->
+  <div id="activityDashboardModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:680px;width:95%;">
+      <div class="wa-camera-header">
+        <span>Support Activity &amp; Timeline Dashboard</span>
+        <button id="closeActivityModalBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:18px;display:flex;flex-direction:column;gap:14px;max-height:82vh;overflow:hidden;">
+        <div id="actSummaryGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:700;color:#1e40af;text-transform:uppercase;">Total Chats</div>
+            <div id="actStatTotal" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">0</div>
+          </div>
+          <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:700;color:#92400e;text-transform:uppercase;">Open / Pending</div>
+            <div id="actStatActive" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">0</div>
+          </div>
+          <div style="background:#dcfce7;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;">Resolved</div>
+            <div id="actStatResolved" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">0</div>
+          </div>
+          <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;">Unassigned</div>
+            <div id="actStatUnassigned" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">0</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="actCustomerFilter" class="wa-input" style="flex:1;min-width:140px;height:36px;padding:0 10px;font-size:12.5px;">
+            <option value="">All Customers</option>
+          </select>
+          <select id="actTypeFilter" class="wa-input" style="flex:1;min-width:130px;height:36px;padding:0 10px;font-size:12.5px;">
+            <option value="">All Events</option>
+            <option value="assigned">Assigned</option>
+            <option value="status">Status Changes</option>
+            <option value="replied">Member Replies</option>
+            <option value="new_chat">New Chats</option>
+          </select>
+          <select id="actMemberFilter" class="wa-input" style="flex:1;min-width:130px;height:36px;padding:0 10px;font-size:12.5px;">
+            <option value="">All Members</option>
+          </select>
+        </div>
+
+        <div id="activityTimelineList" style="flex:1;overflow-y:auto;padding:4px 6px 4px 12px;border-top:1px solid var(--wa-border);min-height:180px;max-height:46vh;"></div>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button id="doneActivityModalBtn" type="button" class="wa-btn wa-btn-primary">Close</button>
         </div>
       </div>
     </div>
@@ -1126,6 +1188,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/admin-client.js?v=51"></script>
+  <script src="/admin-client.js?v=52"></script>
 </body>
 </html>

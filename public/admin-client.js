@@ -38,6 +38,19 @@
   const railUnreadBadge = document.getElementById('railUnreadBadge');
   const railChatsBtn = document.getElementById('railChatsBtn');
   const railTeamBtn = document.getElementById('railTeamBtn');
+  const railHistoryBtn = document.getElementById('railHistoryBtn');
+  const activityDashboardModal = document.getElementById('activityDashboardModal');
+  const closeActivityModalBtn = document.getElementById('closeActivityModalBtn');
+  const doneActivityModalBtn = document.getElementById('doneActivityModalBtn');
+  const actStatTotal = document.getElementById('actStatTotal');
+  const actStatActive = document.getElementById('actStatActive');
+  const actStatResolved = document.getElementById('actStatResolved');
+  const actStatUnassigned = document.getElementById('actStatUnassigned');
+  const actCustomerFilter = document.getElementById('actCustomerFilter');
+  const actTypeFilter = document.getElementById('actTypeFilter');
+  const actMemberFilter = document.getElementById('actMemberFilter');
+  const activityTimelineList = document.getElementById('activityTimelineList');
+  const viewTimelineFromDetailsBtn = document.getElementById('viewTimelineFromDetailsBtn');
   const adminSidebar = document.getElementById('adminSidebar');
   const sidebarResizer = document.getElementById('sidebarResizer');
   const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
@@ -784,6 +797,155 @@
     });
   }
   if (railTeamBtn) railTeamBtn.addEventListener('click', openTeamModal);
+
+  let activityLogs = [];
+
+  function formatDateTime(isoOrSqlite) {
+    if (!isoOrSqlite) return '';
+    const normalized = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
+    const d = new Date(normalized);
+    if (Number.isNaN(d.getTime())) return '';
+    const datePart = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    return `${datePart}, ${formatTime(isoOrSqlite)}`;
+  }
+
+  function renderActivityTimeline() {
+    if (!activityTimelineList) return;
+    if (actStatTotal) actStatTotal.textContent = String(conversations.length);
+    if (actStatActive) {
+      actStatActive.textContent = String(conversations.filter((c) => (c.chat_status || 'open') !== 'resolved').length);
+    }
+    if (actStatResolved) {
+      actStatResolved.textContent = String(conversations.filter((c) => c.chat_status === 'resolved').length);
+    }
+    if (actStatUnassigned) {
+      actStatUnassigned.textContent = String(conversations.filter((c) => !c.assigned_to).length);
+    }
+
+    const custVal = actCustomerFilter?.value || '';
+    const typeVal = actTypeFilter?.value || '';
+    const memVal = actMemberFilter?.value || '';
+
+    const filtered = activityLogs.filter((l) => {
+      if (custVal && String(l.user_id) !== custVal) return false;
+      if (typeVal && l.event_type !== typeVal) return false;
+      if (memVal && l.actor_name !== memVal) return false;
+      return true;
+    });
+
+    activityTimelineList.innerHTML = '';
+    if (filtered.length === 0) {
+      activityTimelineList.innerHTML = '<div style="padding:22px;text-align:center;color:var(--wa-muted);font-size:13px;">No timeline events recorded yet. Events appear automatically as chats are assigned, updated, or replied to.</div>';
+      return;
+    }
+
+    const colorMap = {
+      assigned: '#2563eb',
+      status: '#d97706',
+      replied: '#059669',
+      new_chat: '#7c3aed',
+    };
+    const labelMap = {
+      assigned: 'Assigned',
+      status: 'Status',
+      replied: 'Reply',
+      new_chat: 'New Chat',
+    };
+
+    filtered.forEach((log) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'position:relative;padding:0 0 14px 20px;border-left:2px solid #cbd5e1;margin-left:6px;';
+      const dotColor = colorMap[log.event_type] || '#64748b';
+      const badgeLabel = labelMap[log.event_type] || log.event_type;
+
+      const dot = document.createElement('span');
+      dot.style.cssText = `position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:${dotColor};border:2px solid #fff;box-shadow:0 0 0 1px ${dotColor};`;
+
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;';
+
+      const left = document.createElement('div');
+      left.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+      const typeTag = document.createElement('span');
+      typeTag.style.cssText = `font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:${dotColor}18;color:${dotColor};`;
+      typeTag.textContent = badgeLabel;
+      const custName = document.createElement('strong');
+      custName.style.fontSize = '13px';
+      custName.textContent = log.customer_name || `User #${log.user_id}`;
+      left.append(typeTag, custName);
+      if (log.shop_name) {
+        const shopEl = document.createElement('span');
+        shopEl.style.cssText = 'font-size:11.5px;color:var(--wa-muted);';
+        shopEl.textContent = `(${log.shop_name})`;
+        left.appendChild(shopEl);
+      }
+
+      const timeEl = document.createElement('span');
+      timeEl.style.cssText = 'font-size:11.5px;color:var(--wa-muted);white-space:nowrap;';
+      timeEl.textContent = formatDateTime(log.created_at);
+      header.append(left, timeEl);
+
+      const body = document.createElement('div');
+      body.style.cssText = 'font-size:12.5px;color:var(--wa-text);margin-top:4px;';
+      body.textContent = log.details || '';
+
+      const meta = document.createElement('div');
+      meta.style.cssText = 'font-size:11px;color:var(--wa-muted);margin-top:2px;';
+      meta.textContent = `By: ${log.actor_name || 'Support Team'} • Current Status: ${(log.current_status || 'open').toUpperCase()}`;
+
+      row.append(dot, header, body, meta);
+      activityTimelineList.appendChild(row);
+    });
+  }
+
+  async function openActivityDashboard(preselectUserId = '') {
+    if (!activityDashboardModal) return;
+    if (actCustomerFilter) {
+      actCustomerFilter.innerHTML = '<option value="">All Customers</option>';
+      conversations.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = String(c.user_id);
+        opt.textContent = c.shop_name ? `${c.name} (${c.shop_name})` : c.name;
+        actCustomerFilter.appendChild(opt);
+      });
+      actCustomerFilter.value = preselectUserId ? String(preselectUserId) : '';
+    }
+    if (actMemberFilter) {
+      actMemberFilter.innerHTML = '<option value="">All Members</option>';
+      teamMembers.forEach((m) => {
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        opt.textContent = m.name;
+        actMemberFilter.appendChild(opt);
+      });
+    }
+    activityDashboardModal.classList.remove('wa-hidden');
+    if (activityTimelineList) {
+      activityTimelineList.innerHTML = '<div style="padding:20px;text-align:center;color:var(--wa-muted);font-size:13px;">Loading timeline...</div>';
+    }
+    try {
+      const data = await api('/api/admin/activity');
+      activityLogs = data.logs || [];
+      renderActivityTimeline();
+    } catch {
+      if (activityTimelineList) {
+        activityTimelineList.innerHTML = '<div style="padding:20px;text-align:center;color:#dc2626;font-size:13px;">Could not load timeline history.</div>';
+      }
+    }
+  }
+
+  if (railHistoryBtn) railHistoryBtn.addEventListener('click', () => openActivityDashboard(''));
+  if (viewTimelineFromDetailsBtn) {
+    viewTimelineFromDetailsBtn.addEventListener('click', () => {
+      closeCustomerDetailsModal();
+      if (activeUserId) openActivityDashboard(activeUserId);
+    });
+  }
+  if (closeActivityModalBtn) closeActivityModalBtn.addEventListener('click', () => activityDashboardModal.classList.add('wa-hidden'));
+  if (doneActivityModalBtn) doneActivityModalBtn.addEventListener('click', () => activityDashboardModal.classList.add('wa-hidden'));
+  if (actCustomerFilter) actCustomerFilter.addEventListener('change', renderActivityTimeline);
+  if (actTypeFilter) actTypeFilter.addEventListener('change', renderActivityTimeline);
+  if (actMemberFilter) actMemberFilter.addEventListener('change', renderActivityTimeline);
   if (shortcutTeamBtn) shortcutTeamBtn.addEventListener('click', openTeamModal);
   if (shortcutProfileBtn) shortcutProfileBtn.addEventListener('click', () => adminEditProfileBtn.click());
 

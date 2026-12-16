@@ -140,7 +140,19 @@ async function initDb() {
           created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
         );
 
+        CREATE TABLE IF NOT EXISTS activity_logs (
+          id SERIAL PRIMARY KEY,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          customer_name TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          event_type TEXT NOT NULL,
+          actor_name TEXT NOT NULL DEFAULT '',
+          details TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
+
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
+        CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
       `);
     } else {
       sqliteDb.exec(`
@@ -202,7 +214,20 @@ async function initDb() {
           created_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
+        CREATE TABLE IF NOT EXISTS activity_logs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          customer_name TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          event_type TEXT NOT NULL,
+          actor_name TEXT NOT NULL DEFAULT '',
+          details TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
+        CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -633,6 +658,14 @@ async function assignConversation(userId, assignedTo) {
   }
   const cleanMember = String(assignedTo || '').trim();
   await execute('UPDATE users SET assigned_to = ? WHERE id = ?', [cleanMember, id]);
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'assigned',
+    actorName: cleanMember || 'Unassigned',
+    details: cleanMember ? `Assigned chat to ${cleanMember}` : 'Cleared assignment (Unassigned)',
+  });
   return { ok: true, userId: id, assignedTo: cleanMember };
 }
 
@@ -646,6 +679,15 @@ async function updateConversationStatus(userId, status) {
   const allowed = new Set(['open', 'pending', 'resolved']);
   const cleanStatus = allowed.has(status) ? status : 'open';
   await execute('UPDATE users SET chat_status = ? WHERE id = ?', [cleanStatus, id]);
+  const label = cleanStatus.charAt(0).toUpperCase() + cleanStatus.slice(1);
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'status',
+    actorName: existing.assigned_to || 'Support Team',
+    details: `Status changed to ${label}`,
+  });
   return { ok: true, userId: id, chatStatus: cleanStatus };
 }
 
@@ -720,6 +762,39 @@ async function deletePushSubscriptionByEndpoint(endpoint) {
   await execute('DELETE FROM push_subscriptions WHERE endpoint = ?', [String(endpoint || '')]);
 }
 
+async function logActivity({ userId, customerName = '', shopName = '', eventType, actorName = '', details = '' }) {
+  await initDb();
+  await execute(
+    `INSERT INTO activity_logs (user_id, customer_name, shop_name, event_type, actor_name, details)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [Number(userId), String(customerName || ''), String(shopName || ''), String(eventType || 'info'), String(actorName || ''), String(details || '')]
+  );
+}
+
+async function getActivityLogs({ userId = null, limit = 150 } = {}) {
+  await initDb();
+  const lim = Math.max(1, Math.min(300, Number(limit) || 150));
+  if (userId) {
+    return queryAll(
+      `SELECT a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status
+       FROM activity_logs a
+       LEFT JOIN users u ON u.id = a.user_id
+       WHERE a.user_id = ?
+       ORDER BY a.id DESC
+       LIMIT ?`,
+      [Number(userId), lim]
+    );
+  }
+  return queryAll(
+    `SELECT a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status
+     FROM activity_logs a
+     LEFT JOIN users u ON u.id = a.user_id
+     ORDER BY a.id DESC
+     LIMIT ?`,
+    [lim]
+  );
+}
+
 module.exports = {
   isPg,
   initDb,
@@ -748,4 +823,6 @@ module.exports = {
   savePushSubscription,
   getPushSubscriptions,
   deletePushSubscriptionByEndpoint,
+  logActivity,
+  getActivityLogs,
 };

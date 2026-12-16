@@ -329,6 +329,17 @@ const swaggerSpec = {
         },
       },
     },
+    '/api/admin/activity': {
+      get: {
+        tags: ['Admin Inbox'],
+        summary: 'Get chronological timeline activity logs (assignments, status changes, replies)',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: 'userId', in: 'query', required: false, schema: { type: 'integer' } },
+        ],
+        responses: { 200: { description: 'Activity logs array' } },
+      },
+    },
     '/api/admin/team-members': {
       get: {
         tags: ['Admin Inbox'],
