@@ -93,7 +93,10 @@ function authMiddleware(requiredRole) {
     }
     try {
       const payload = jwt.verify(token, JWT_SECRET);
-      if (requiredRole && payload.role !== requiredRole) {
+      const allowed = Array.isArray(requiredRole)
+        ? requiredRole.includes(payload.role)
+        : (!requiredRole || payload.role === requiredRole);
+      if (!allowed) {
         return res.status(403).json({ error: 'Forbidden' });
       }
       req.auth = payload;
@@ -142,6 +145,10 @@ app.get('/admin', (_req, res) => {
 
 app.get('/developer', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'developer.html'));
+});
+
+app.get('/history', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'history.html'));
 });
 
 app.get('/health', (_req, res) => {
@@ -629,6 +636,13 @@ app.get('/api/developer/activity', authMiddleware('developer'), async (req, res)
   const limit = req.query.limit ? Number(req.query.limit) : 200;
   const logs = await db.getActivityLogs({ userId, limit });
   return res.json({ logs });
+});
+
+app.get('/api/history', authMiddleware(['admin', 'developer']), async (req, res) => {
+  const fromIso = String(req.query.fromIso || '').trim();
+  const toIso = String(req.query.toIso || '').trim();
+  const rows = await db.getOverallHistory({ fromIso, toIso });
+  return res.json({ rows });
 });
 
 // --- Socket.IO Real-time Messaging ---

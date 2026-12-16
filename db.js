@@ -813,6 +813,103 @@ async function reopenResolvedConversationIfNeeded(userId) {
   return { reopened: true, user: await getUserById(id) };
 }
 
+function parseDbTimestampMs(val) {
+  if (!val) return NaN;
+  if (val instanceof Date) return val.getTime();
+  const s = String(val);
+  const norm = s.includes('T') ? s : s.replace(' ', 'T') + 'Z';
+  return new Date(norm).getTime();
+}
+
+async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
+  await initDb();
+  const fromMs = fromIso ? new Date(fromIso).getTime() : null;
+  const toMs = toIso ? new Date(toIso).getTime() : null;
+
+  const [users, devRows, messages, logs] = await Promise.all([
+    queryAll('SELECT * FROM users ORDER BY id DESC'),
+    queryAll('SELECT name FROM developer_members'),
+    queryAll('SELECT id, user_id, sender_role, sender_name, body, msg_type, file_name, deleted_for_everyone, created_at FROM messages ORDER BY id ASC'),
+    queryAll('SELECT id, user_id, event_type, actor_name, details, created_at FROM activity_logs ORDER BY id ASC'),
+  ]);
+
+  const devNames = new Set(['Developer', ...devRows.map((d) => String(d.name || '').trim()).filter(Boolean)]);
+
+  const msgsByUser = new Map();
+  const allAdminSendersByUser = new Map();
+  for (const m of messages) {
+    if (!allAdminSendersByUser.has(m.user_id)) allAdminSendersByUser.set(m.user_id, []);
+    if (m.sender_role === 'admin' && m.sender_name) {
+      allAdminSendersByUser.get(m.user_id).push(String(m.sender_name).trim());
+    }
+    const ms = parseDbTimestampMs(m.created_at);
+    if (fromMs !== null && (!Number.isFinite(ms) || ms < fromMs)) continue;
+    if (toMs !== null && (!Number.isFinite(ms) || ms > toMs)) continue;
+    if (!msgsByUser.has(m.user_id)) msgsByUser.set(m.user_id, []);
+    msgsByUser.get(m.user_id).push(m);
+  }
+
+  const logsByUser = new Map();
+  for (const l of logs) {
+    if (!logsByUser.has(l.user_id)) logsByUser.set(l.user_id, []);
+    logsByUser.get(l.user_id).push(l);
+  }
+
+  const rows = [];
+  for (const u of users) {
+    const rangeMsgs = msgsByUser.get(u.id) || [];
+    if (rangeMsgs.length === 0) continue;
+
+    const userLogs = logsByUser.get(u.id) || [];
+    const allSenders = allAdminSendersByUser.get(u.id) || [];
+
+    const firstUserMsg = rangeMsgs.find((m) => m.sender_role === 'user' && !m.deleted_for_everyone);
+    const anyMsg = rangeMsgs[rangeMsgs.length - 1];
+    const queryText = firstUserMsg
+      ? (firstUserMsg.body || `[${firstUserMsg.msg_type}] ${firstUserMsg.file_name || ''}`.trim())
+      : (anyMsg?.body || `[${anyMsg?.msg_type || 'file'}]`);
+
+    const supportSenders = allSenders.filter((s) => !devNames.has(s));
+    const devSenders = allSenders.filter((s) => devNames.has(s));
+
+    const supportMember = u.assigned_to || supportSenders[supportSenders.length - 1] || 'Unassigned';
+    const wasEscalatedLog = userLogs.some((l) => l.event_type === 'escalated');
+    const connectedToDev =
+      Number(u.escalated_to_dev) === 1 ||
+      Boolean(u.assigned_dev) ||
+      wasEscalatedLog ||
+      devSenders.length > 0;
+    const developerName = u.assigned_dev || devSenders[devSenders.length - 1] || '';
+
+    const resolvedLog = [...userLogs].reverse().find(
+      (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')
+    );
+    const problemSolved = resolvedLog
+      ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
+      : (u.escalation_note || '');
+
+    rows.push({
+      user_id: u.id,
+      name: u.name,
+      shop_name: u.shop_name || '',
+      phone: u.phone || '',
+      email: u.email || '',
+      first_message_at: rangeMsgs[0].created_at,
+      last_message_at: rangeMsgs[rangeMsgs.length - 1].created_at,
+      message_count: rangeMsgs.length,
+      query: queryText,
+      support_member: supportMember,
+      connected_to_dev: connectedToDev,
+      developer_name: developerName,
+      chat_status: u.chat_status || 'open',
+      problem_solved: problemSolved,
+    });
+  }
+
+  rows.sort((a, b) => parseDbTimestampMs(b.last_message_at) - parseDbTimestampMs(a.last_message_at));
+  return rows;
+}
+
 async function deleteConversationForAdmin(userId) {
   await initDb();
   const id = Number(userId);
@@ -982,4 +1079,5 @@ module.exports = {
   removeDeveloperMember,
   assignDeveloperConversation,
   reopenResolvedConversationIfNeeded,
+  getOverallHistory,
 };
