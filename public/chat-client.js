@@ -717,7 +717,7 @@
     ],
     printer_roll: [
       { label: 'Roll Size (Click one)', key: 'Size', items: ['2-inch (58mm)', '3-inch (80mm)', 'Label / Barcode Roll'] },
-      { label: 'Quantity (Click one or type below)', key: 'Qty', items: ['1 Roll', '5 Rolls', '10 Rolls', '20 Rolls', '50 Rolls', '100 Rolls'] },
+      { label: 'Quantity (Click one or type below)', key: 'Qty', items: ['1 Roll', '2 Rolls', '5 Rolls', '10 Rolls', '20 Rolls', '50 Rolls', '100 Rolls'] },
     ],
     billing_machine: [
       { label: 'What do you need? (Click one)', key: 'Need', items: ['New Machine', 'Service / Repair', 'Battery / Charger', 'Setup / Training'] },
@@ -752,6 +752,9 @@
             delete selectedQuickOptions[group.key];
           } else {
             selectedQuickOptions[group.key] = item;
+            if (group.key === 'Qty' && quickReqQtyInput) {
+              quickReqQtyInput.value = '';
+            }
           }
           Array.from(row.children).forEach((b) => {
             const active = selectedQuickOptions[group.key] === b.textContent;
@@ -804,6 +807,21 @@
 
   function closeQuickRequestModal() {
     quickRequestModal.classList.add('wa-hidden');
+  }
+
+  if (quickReqQtyInput) {
+    quickReqQtyInput.addEventListener('input', () => {
+      if (quickReqQtyInput.value.trim()) {
+        delete selectedQuickOptions.Qty;
+        quickReqChoices?.querySelectorAll('button').forEach((b) => {
+          if (/roll/i.test(b.textContent || '')) {
+            b.style.background = '#f8fafc';
+            b.style.color = '#1e293b';
+            b.style.borderColor = '#cbd5e1';
+          }
+        });
+      }
+    });
   }
 
   reqCallBtn.addEventListener('click', () => openQuickRequestModal('call'));
