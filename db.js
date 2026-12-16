@@ -1037,6 +1037,15 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       ? 'requested'
       : (wasAdminDone ? 'solved' : '');
 
+    const devDone =
+      Boolean(u.dev_done_note) ||
+      (Number(u.escalated_to_dev) === 0 &&
+        userLogs.some((l) => l.event_type === 'escalated' && String(l.details || '').includes('Developer completed')));
+    const hwDone =
+      Boolean(u.hw_done_note) ||
+      (Number(u.escalated_to_hw) === 0 &&
+        userLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed')));
+
     rows.push({
       user_id: u.id,
       name: u.name,
@@ -1050,8 +1059,12 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
+      dev_done: devDone,
+      dev_done_note: u.dev_done_note || '',
       connected_to_hw: connectedToHw,
       hardware_tech: hardwareTech,
+      hw_done: hwDone,
+      hw_done_note: u.hw_done_note || '',
       admin_status: adminStatus,
       admin_done_note: u.admin_done_note || '',
       chat_status: u.chat_status || 'open',

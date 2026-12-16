@@ -146,7 +146,10 @@
 
     const formatDevCell = (r) => {
       if (r.developer_name) {
-        return `<span style="font-weight:600;color:#4c1d95;">${escHtml(r.developer_name)}</span>`;
+        const badge = r.dev_done
+          ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.dev_done_note || '')}">Solved ✓</span>`
+          : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
+        return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-weight:600;color:#4c1d95;">${escHtml(r.developer_name)}</span>${badge}</div>`;
       }
       if (r.connected_to_dev) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
@@ -156,7 +159,10 @@
 
     const formatFieldCell = (r) => {
       if (r.hardware_tech) {
-        return `<span style="font-weight:600;color:#c2410c;">${escHtml(r.hardware_tech)}</span>`;
+        const badge = r.hw_done
+          ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.hw_done_note || '')}">Solved ✓</span>`
+          : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
+        return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-weight:600;color:#c2410c;">${escHtml(r.hardware_tech)}</span>${badge}</div>`;
       }
       if (r.connected_to_hw) {
         return '<span class="pill" style="background:#ffedd5;color:#c2410c;">Open (Not Assigned)</span>';
@@ -302,8 +308,8 @@
           r.phone || '',
           r.query || '',
           r.support_member || 'Unassigned',
-          r.developer_name || (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need Developer'),
-          r.hardware_tech || (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need Field'),
+          r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need Developer'),
+          r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need Field'),
           r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Admin Solved' : 'No Need Admin'),
           (r.chat_status || 'open').toUpperCase(),
           r.problem_solved || '',
