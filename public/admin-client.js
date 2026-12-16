@@ -167,7 +167,7 @@
   function renderConversations() {
     const totalUnread = conversations.reduce((sum, c) => sum + (Number(c.unread_count) || 0), 0);
     if (allFilterChip) {
-      allFilterChip.textContent = `All ${conversations.length}`;
+      allFilterChip.textContent = 'All';
     }
     if (unreadFilterChip) {
       unreadFilterChip.textContent = totalUnread > 0 ? `Unread ${totalUnread}` : 'Unread';
