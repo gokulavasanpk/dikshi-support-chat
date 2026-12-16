@@ -28,7 +28,9 @@
   const cancelAdminProfileBtn = document.getElementById('cancelAdminProfileBtn');
   const saveAdminProfileBtn = document.getElementById('saveAdminProfileBtn');
   const searchInput = document.getElementById('searchInput');
-  const assignFilterSelect = document.getElementById('assignFilterSelect');
+  const railMemberFilterBtn = document.getElementById('railMemberFilterBtn');
+  const railMemberFilterMenu = document.getElementById('railMemberFilterMenu');
+  let selectedMemberFilter = 'all';
   const statusFilterSelect = document.getElementById('statusFilterSelect');
   const allFilterChip = document.getElementById('allFilterChip');
   const unreadFilterChip = document.getElementById('unreadFilterChip');
@@ -161,7 +163,7 @@
     document.title = 'Dikshi Technologies — Service Team Inbox';
 
     const q = searchInput.value.trim().toLowerCase();
-    const filterAssignee = assignFilterSelect ? assignFilterSelect.value : 'all';
+    const filterAssignee = selectedMemberFilter;
     const filterStatus = statusFilterSelect ? statusFilterSelect.value : 'all';
 
     const filtered = conversations.filter((c) => {
@@ -681,16 +683,35 @@
   }
 
   function renderTeamSelects() {
-    const prevFilter = assignFilterSelect.value;
-    assignFilterSelect.innerHTML = '<option value="all">All Chats</option><option value="unassigned">Unassigned</option>';
-    teamMembers.forEach((m) => {
-      const opt = document.createElement('option');
-      opt.value = m.name;
-      opt.textContent = m.name;
-      assignFilterSelect.appendChild(opt);
-    });
-    if ([...assignFilterSelect.options].some((o) => o.value === prevFilter)) {
-      assignFilterSelect.value = prevFilter;
+    if (railMemberFilterMenu) {
+      if (!['all', 'unassigned', ...teamMembers.map((m) => m.name)].includes(selectedMemberFilter)) {
+        selectedMemberFilter = 'all';
+      }
+      railMemberFilterMenu.innerHTML = '';
+      const opts = [
+        { value: 'all', label: 'All Chats' },
+        { value: 'unassigned', label: 'Unassigned' },
+        ...teamMembers.map((m) => ({ value: m.name, label: m.name })),
+      ];
+      opts.forEach((o) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wa-header-dropdown-item';
+        btn.style.fontWeight = selectedMemberFilter === o.value ? '700' : '500';
+        btn.style.color = selectedMemberFilter === o.value ? '#1d6ce0' : '';
+        btn.textContent = selectedMemberFilter === o.value ? `✓ ${o.label}` : o.label;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedMemberFilter = o.value;
+          railMemberFilterMenu.classList.add('wa-hidden');
+          if (railMemberFilterBtn) {
+            railMemberFilterBtn.classList.toggle('active', selectedMemberFilter !== 'all');
+          }
+          renderTeamSelects();
+          renderConversations();
+        });
+        railMemberFilterMenu.appendChild(btn);
+      });
     }
 
     assignChatSelect.innerHTML = '<option value="">Unassigned</option>';
@@ -795,7 +816,15 @@
 
   adminLogoutBtn.addEventListener('click', logout);
   searchInput.addEventListener('input', renderConversations);
-  assignFilterSelect.addEventListener('change', renderConversations);
+  if (railMemberFilterBtn && railMemberFilterMenu) {
+    railMemberFilterBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      railMemberFilterMenu.classList.toggle('wa-hidden');
+    });
+    document.addEventListener('click', () => {
+      railMemberFilterMenu.classList.add('wa-hidden');
+    });
+  }
   if (statusFilterSelect) statusFilterSelect.addEventListener('change', renderConversations);
 
   document.querySelectorAll('[data-quick-filter]').forEach((chip) => {
