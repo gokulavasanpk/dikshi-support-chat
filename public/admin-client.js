@@ -834,6 +834,11 @@
   const regMemberEmail = document.getElementById('regMemberEmail');
   const regMemberPassword = document.getElementById('regMemberPassword');
 
+  const regMemberOtpWrap = document.getElementById('regMemberOtpWrap');
+  const regMemberOtp = document.getElementById('regMemberOtp');
+  const regMemberSubmitBtn = document.getElementById('regMemberSubmitBtn');
+  let regMemberOtpSent = false;
+
   if (adminTabLoginBtn && adminTabRegisterBtn && adminRegisterForm) {
     adminTabLoginBtn.addEventListener('click', () => {
       adminLoginError.classList.add('wa-hidden');
@@ -859,6 +864,34 @@
       e.preventDefault();
       adminLoginError.classList.add('wa-hidden');
       try {
+        if (!regMemberOtpSent) {
+          regMemberSubmitBtn.disabled = true;
+          const res = await fetch('/api/auth/staff-send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: regMemberName.value.trim(),
+              email: regMemberEmail.value.trim(),
+            }),
+          });
+          const data = await res.json();
+          regMemberSubmitBtn.disabled = false;
+          if (!res.ok) {
+            adminLoginError.textContent = data.error || 'Failed to send verification code';
+            adminLoginError.classList.remove('wa-hidden');
+            return;
+          }
+          regMemberOtpSent = true;
+          regMemberOtpWrap.classList.remove('wa-hidden');
+          regMemberOtp.required = true;
+          regMemberSubmitBtn.textContent = 'Verify & Create Profile';
+          if (data.demoCode) {
+            regMemberOtp.value = data.demoCode;
+          }
+          regMemberOtp.focus();
+          return;
+        }
+
         const res = await fetch('/api/auth/team-register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -866,6 +899,7 @@
             name: regMemberName.value.trim(),
             email: regMemberEmail.value.trim(),
             password: regMemberPassword.value,
+            otpCode: regMemberOtp.value.trim(),
           }),
         });
         const data = await res.json();
@@ -877,6 +911,7 @@
         localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
         await enterDashboard(data.token, data.admin);
       } catch {
+        regMemberSubmitBtn.disabled = false;
         adminLoginError.textContent = 'Network error. Please try again.';
         adminLoginError.classList.remove('wa-hidden');
       }

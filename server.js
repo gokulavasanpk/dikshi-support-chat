@@ -356,12 +356,37 @@ app.post('/api/auth/admin-login', async (req, res) => {
   return res.status(401).json({ error: 'Invalid support team email or password.' });
 });
 
+app.post('/api/auth/staff-send-otp', async (req, res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (!name || !isValidEmail(email)) {
+      return res.status(400).json({ error: 'Name and valid work email are required.' });
+    }
+    const code = String(crypto.randomInt(100000, 999999));
+    await db.saveStaffOtp(email, code, 10 * 60 * 1000);
+    const mailResult = await mailer.sendOtpEmail(email, code, name);
+    return res.json({
+      ok: true,
+      sentViaSmtp: mailResult.sentViaSmtp,
+      demoCode: mailResult.demoCode,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to send verification code.' });
+  }
+});
+
 app.post('/api/auth/team-register', async (req, res) => {
   const name = String(req.body?.name || '').trim();
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
-  if (!name || !isValidEmail(email) || password.length < 4) {
-    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
+  const otpCode = String(req.body?.otpCode || '').trim();
+  if (!name || !isValidEmail(email) || password.length < 4 || !otpCode) {
+    return res.status(400).json({ error: 'Name, valid email, password (4+ chars), and 6-digit code are required.' });
+  }
+  const otpRes = await db.verifyStaffOtp(email, otpCode);
+  if (!otpRes.ok) {
+    return res.status(400).json({ error: otpRes.reason });
   }
   const result = await db.addTeamMember(name, email, password);
   if (!result.ok) {
@@ -419,8 +444,13 @@ app.post('/api/auth/developer-register', async (req, res) => {
   const name = String(req.body?.name || '').trim();
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
-  if (!name || !isValidEmail(email) || password.length < 4) {
-    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
+  const otpCode = String(req.body?.otpCode || '').trim();
+  if (!name || !isValidEmail(email) || password.length < 4 || !otpCode) {
+    return res.status(400).json({ error: 'Name, valid email, password (4+ chars), and 6-digit code are required.' });
+  }
+  const otpRes = await db.verifyStaffOtp(email, otpCode);
+  if (!otpRes.ok) {
+    return res.status(400).json({ error: otpRes.reason });
   }
   const result = await db.addDeveloperMember(name, email, password);
   if (!result.ok) {
@@ -463,8 +493,13 @@ app.post('/api/auth/hardware-register', async (req, res) => {
   const name = String(req.body?.name || '').trim();
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
-  if (!name || !isValidEmail(email) || password.length < 4) {
-    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
+  const otpCode = String(req.body?.otpCode || '').trim();
+  if (!name || !isValidEmail(email) || password.length < 4 || !otpCode) {
+    return res.status(400).json({ error: 'Name, valid email, password (4+ chars), and 6-digit code are required.' });
+  }
+  const otpRes = await db.verifyStaffOtp(email, otpCode);
+  if (!otpRes.ok) {
+    return res.status(400).json({ error: otpRes.reason });
   }
   const result = await db.addHardwareMember(name, email, password);
   if (!result.ok) {

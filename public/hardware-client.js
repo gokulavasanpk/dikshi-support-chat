@@ -380,10 +380,41 @@
     }
   });
 
+  const regHwOtpWrap = document.getElementById('regHwOtpWrap');
+  const regHwOtp = document.getElementById('regHwOtp');
+  const regHwSubmitBtn = document.getElementById('regHwSubmitBtn');
+  let regHwOtpSent = false;
+
   hwRegisterForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     hwLoginAlert.classList.add('wa-hidden');
     try {
+      if (!regHwOtpSent) {
+        regHwSubmitBtn.disabled = true;
+        const res = await fetch('/api/auth/staff-send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: regHwName.value.trim(),
+            email: regHwEmail.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        regHwSubmitBtn.disabled = false;
+        if (!res.ok) {
+          hwLoginAlert.textContent = data.error || 'Failed to send verification code';
+          hwLoginAlert.classList.remove('wa-hidden');
+          return;
+        }
+        regHwOtpSent = true;
+        regHwOtpWrap.classList.remove('wa-hidden');
+        regHwOtp.required = true;
+        regHwSubmitBtn.textContent = 'Verify & Create Profile';
+        if (data.demoCode) regHwOtp.value = data.demoCode;
+        regHwOtp.focus();
+        return;
+      }
+
       const res = await fetch('/api/auth/hardware-register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -391,6 +422,7 @@
           name: regHwName.value.trim(),
           email: regHwEmail.value.trim(),
           password: regHwPassword.value,
+          otpCode: regHwOtp.value.trim(),
         }),
       });
       const data = await res.json();
@@ -402,6 +434,7 @@
       localStorage.setItem(HW_TOKEN_KEY, data.token);
       await enterDashboard(data.token, data.hardware);
     } catch {
+      regHwSubmitBtn.disabled = false;
       hwLoginAlert.textContent = 'Network error. Please try again.';
       hwLoginAlert.classList.remove('wa-hidden');
     }

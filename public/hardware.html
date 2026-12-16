@@ -180,8 +180,12 @@
           <label for="regHwPassword">Create Password (min 4 chars)</label>
           <input id="regHwPassword" class="wa-input" type="password" minlength="4" placeholder="Create password" required />
         </div>
-        <button class="wa-btn wa-btn-primary" style="width:100%;background:#c2410c;" type="submit">
-          Create Profile &amp; Sign In
+        <div id="regHwOtpWrap" class="form-group wa-hidden">
+          <label for="regHwOtp">6-Digit Email Verification Code</label>
+          <input id="regHwOtp" class="wa-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code sent to your email" />
+        </div>
+        <button id="regHwSubmitBtn" class="wa-btn wa-btn-primary" style="width:100%;background:#c2410c;" type="submit">
+          Send Verification Code
         </button>
       </form>
     </div>
@@ -365,6 +369,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/hardware-client.js?v=1"></script>
+  <script src="/hardware-client.js?v=2"></script>
 </body>
 </html>

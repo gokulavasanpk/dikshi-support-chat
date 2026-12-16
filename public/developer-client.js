@@ -573,6 +573,11 @@
   const regDevEmail = document.getElementById('regDevEmail');
   const regDevPassword = document.getElementById('regDevPassword');
 
+  const regDevOtpWrap = document.getElementById('regDevOtpWrap');
+  const regDevOtp = document.getElementById('regDevOtp');
+  const regDevSubmitBtn = document.getElementById('regDevSubmitBtn');
+  let regDevOtpSent = false;
+
   if (devTabLoginBtn && devTabRegisterBtn && devRegisterForm) {
     devTabLoginBtn.addEventListener('click', () => {
       devLoginAlert.classList.add('wa-hidden');
@@ -600,6 +605,32 @@
       e.preventDefault();
       devLoginAlert.classList.add('wa-hidden');
       try {
+        if (!regDevOtpSent) {
+          regDevSubmitBtn.disabled = true;
+          const res = await fetch('/api/auth/staff-send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: regDevName.value.trim(),
+              email: regDevEmail.value.trim(),
+            }),
+          });
+          const data = await res.json();
+          regDevSubmitBtn.disabled = false;
+          if (!res.ok) {
+            devLoginAlert.textContent = data.error || 'Failed to send verification code';
+            devLoginAlert.classList.remove('wa-hidden');
+            return;
+          }
+          regDevOtpSent = true;
+          regDevOtpWrap.classList.remove('wa-hidden');
+          regDevOtp.required = true;
+          regDevSubmitBtn.textContent = 'Verify & Create Profile';
+          if (data.demoCode) regDevOtp.value = data.demoCode;
+          regDevOtp.focus();
+          return;
+        }
+
         const res = await fetch('/api/auth/developer-register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -607,6 +638,7 @@
             name: regDevName.value.trim(),
             email: regDevEmail.value.trim(),
             password: regDevPassword.value,
+            otpCode: regDevOtp.value.trim(),
           }),
         });
         const data = await res.json();
@@ -618,6 +650,7 @@
         localStorage.setItem(DEV_TOKEN_KEY, data.token);
         await enterDashboard(data.token, data.developer);
       } catch {
+        regDevSubmitBtn.disabled = false;
         devLoginAlert.textContent = 'Network error. Please try again.';
         devLoginAlert.classList.remove('wa-hidden');
       }
