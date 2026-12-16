@@ -33,6 +33,23 @@
       height: 100dvh;
       background: #fff;
     }
+    .dev-rail {
+      width: 58px;
+      background: #f0f2f5;
+      border-right: 1px solid #e9edef;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      flex-shrink: 0;
+    }
+    .dev-rail-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
     .dev-sidebar {
       width: 340px;
       min-width: 260px;
@@ -42,11 +59,31 @@
       background: #fff;
     }
     .dev-sidebar-header {
-      padding: 14px 16px;
+      padding: 14px 16px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+    }
+    .dev-search-box {
+      padding: 8px 14px 12px;
       border-bottom: 1px solid var(--wa-border);
+    }
+    .dev-search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f0f2f5;
+      border-radius: 999px;
+      padding: 0 14px;
+    }
+    .dev-search-pill input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 8px 2px;
+      font-size: 13.5px;
+      color: var(--wa-text);
+      outline: none;
     }
     .dev-main {
       flex: 1;
@@ -55,29 +92,107 @@
       min-width: 0;
       background: #f8fafc;
     }
+    .dev-chat-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--wa-surface);
+      border-bottom: 1px solid var(--wa-border);
+      flex-shrink: 0;
+    }
+    .dev-chat-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dev-chat-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .dev-escalation-banner {
       background: #f5f3ff;
       border-bottom: 1px solid #ddd6fe;
       color: #4c1d95;
-      padding: 8px 16px;
+      padding: 7px 16px;
       font-size: 12.5px;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #3b4a54; }
-    .wa-back-btn { display: none; border: none; background: transparent; font-size: 20px; cursor: pointer; padding: 4px 8px; }
+    .wa-back-btn { display: none; border: none; background: transparent; font-size: 20px; cursor: pointer; padding: 4px 8px; color: var(--wa-text); }
+
+    [data-theme="dark"] .dev-rail,
+    [data-theme="dark"] .dev-sidebar {
+      background: #111b21;
+      border-color: #2a3942;
+    }
+    [data-theme="dark"] .dev-search-pill {
+      background: #202c33;
+    }
+    [data-theme="dark"] .dev-main {
+      background: #0b141a;
+    }
+    [data-theme="dark"] .dev-escalation-banner {
+      background: #2e1065;
+      border-color: #4c1d95;
+      color: #ede9fe;
+    }
+
+    @media (max-width: 768px) and (min-width: 601px) {
+      .dev-sidebar { width: 265px; min-width: 220px; }
+    }
+
     @media (max-width: 600px) {
-      .dev-sidebar { width: 100%; }
+      .dev-app { max-width: 100vw; overflow-x: hidden; }
+      .dev-rail {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100% !important;
+        height: 52px;
+        flex-direction: row !important;
+        justify-content: space-evenly;
+        padding: 0 8px !important;
+        border-right: none !important;
+        border-top: 1px solid #e2e8f0;
+        z-index: 40;
+      }
+      .dev-rail-group { display: contents; }
+      .dev-app.chat-open .dev-rail { display: none; }
+      .dev-sidebar { width: 100%; padding-bottom: 56px; }
       .dev-app.chat-open .dev-sidebar { display: none; }
       .dev-app:not(.chat-open) .dev-main { display: none; }
-      .wa-back-btn { display: inline-flex; }
-      .wa-composer { width: calc(100% - 16px) !important; margin: 6px 8px 10px !important; }
+      .wa-back-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .dev-chat-topbar { flex-wrap: wrap; padding: 8px 10px; gap: 6px; }
+      .dev-chat-topbar-left { flex: 1 1 100%; }
+      .dev-chat-topbar-actions { width: 100%; justify-content: space-between; }
+      .wa-composer {
+        width: calc(100% - 16px) !important;
+        margin: 6px 8px 10px !important;
+        padding: 5px 6px !important;
+        gap: 4px !important;
+        box-sizing: border-box;
+      }
+      .wa-composer .wa-icon-btn { width: 30px !important; height: 30px !important; flex-shrink: 0; }
+      .wa-composer input[type="text"] { min-width: 0 !important; flex: 1 1 auto; padding: 8px 10px !important; font-size: 14px !important; }
+      .wa-composer .wa-send-btn { width: 34px !important; height: 34px !important; flex-shrink: 0; }
     }
   </style>
 </head>
 <body>
   <div id="devLoginView" class="dev-login-wrap">
-    <div class="dev-login-card">
+    <div class="dev-login-card rb-spotlight">
       <div style="margin-bottom:10px;">
         <span class="rb-live-pill" style="color:#5b21b6;background:rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.3);">Developer Escalation Desk</span>
       </div>
@@ -104,62 +219,204 @@
   </div>
 
   <div id="devApp" class="dev-app wa-hidden">
+    <nav class="dev-rail" aria-label="Developer Navigation">
+      <div class="dev-rail-group">
+        <button type="button" class="wa-rail-btn active" title="Escalated Queue" style="color:#5b21b6;background:#ede9fe;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span id="devRailCountBadge" class="wa-rail-badge wa-hidden" style="background:#5b21b6;">0</span>
+        </button>
+      </div>
+      <div class="dev-rail-group">
+        <button type="button" class="wa-rail-btn" data-open-settings="devSettingsModal" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="devLogoutBtn" type="button" class="wa-rail-btn" title="Sign out">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
     <aside class="dev-sidebar">
       <div class="dev-sidebar-header">
         <div>
-          <div style="font-weight:700;font-size:18px;color:#4c1d95;">Developer Desk</div>
+          <div style="font-weight:700;font-size:20px;color:#4c1d95;letter-spacing:-0.3px;">Developer Desk</div>
           <div style="font-size:11px;color:var(--wa-muted);">Escalated Customer Issues</div>
         </div>
-        <button id="devLogoutBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;padding:6px 10px;font-size:12px;">Sign out</button>
       </div>
-      <div style="padding:10px 12px;border-bottom:1px solid var(--wa-border);">
-        <input id="devSearchInput" class="wa-input" type="search" placeholder="Search escalated chats..." style="height:36px;font-size:13px;" />
+      <div class="dev-search-box">
+        <div class="dev-search-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#667781">
+            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+          <input id="devSearchInput" type="search" placeholder="Search name, shop, phone, or issue" />
+        </div>
       </div>
       <div id="devConvList" style="flex:1;overflow-y:auto;padding:8px;"></div>
     </aside>
 
     <main class="dev-main">
-      <div id="devEmptyState" style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;">
-        <div style="max-width:360px;background:#fff;padding:28px;border-radius:16px;border:1px solid var(--wa-border);">
-          <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:64px;height:64px;object-fit:contain;margin-bottom:10px;" />
-          <h3 style="margin:0 0 8px;color:#1e1b4b;">Developer Escalation Queue</h3>
-          <p style="margin:0;font-size:13px;color:var(--wa-muted);">Select an escalated customer chat on the left to inspect the issue and reply directly to the customer.</p>
+      <div id="devEmptyState" class="wa-empty-state">
+        <div class="wa-empty-card rb-spotlight">
+          <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:68px;height:68px;object-fit:contain;" />
+          <h3 style="color:#4c1d95;">Developer Escalation Queue</h3>
+          <p>Select an escalated customer chat on the left to inspect the technical issue, reply directly 1-on-1, or mark it fixed.</p>
         </div>
       </div>
 
       <div id="devActiveChat" class="wa-wallpaper wa-hidden" style="display:flex;flex-direction:column;height:100%;">
-        <div class="wa-chat-topbar">
-          <div class="wa-chat-topbar-left">
+        <div class="dev-chat-topbar">
+          <div class="dev-chat-topbar-left">
             <button id="devMobileBackBtn" class="wa-back-btn" type="button">←</button>
-            <div>
-              <div id="devActiveName" style="font-weight:700;font-size:15px;">Customer</div>
-              <div id="devActiveSub" style="font-size:12px;color:var(--wa-muted);">Shop • Phone</div>
+            <div id="devContactTrigger" style="display:flex;align-items:center;gap:11px;cursor:pointer;min-width:0;" title="Click to view customer contact info">
+              <div class="wa-avatar" style="background:#ede9fe;color:#4c1d95;">
+                <span id="devAvatarText">U</span>
+                <span id="devOnlineDot" class="wa-dot"></span>
+              </div>
+              <div style="min-width:0;">
+                <div id="devActiveName" style="font-weight:600;font-size:15px;">Customer</div>
+                <div id="devActiveSub" style="font-size:12px;color:var(--wa-muted);">Offline</div>
+              </div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <button id="devMarkFixedBtn" type="button" class="wa-btn" style="background:#059669;color:#fff;padding:7px 14px;font-size:12.5px;border-radius:999px;">
-              Mark Fixed &amp; Resolve
+          <div class="dev-chat-topbar-actions">
+            <button id="devMarkFixedBtn" type="button" class="wa-btn" style="background:#059669;color:#fff;height:34px;padding:0 13px;font-size:12px;font-weight:600;border-radius:999px;">
+              Mark Fixed ✓
+            </button>
+            <button id="devInfoBtn" type="button" class="wa-icon-btn" title="Customer Contact Info">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </button>
+            <button id="devSearchBtn" type="button" class="wa-icon-btn" title="Search messages">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button id="devExportBtn" type="button" class="wa-icon-btn" title="Export chat (.txt)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </button>
           </div>
         </div>
+
+        <div id="devSearchBar" class="wa-chat-search-bar wa-hidden">
+          <input id="devChatSearchInput" type="search" placeholder="Search messages in this chat..." />
+          <span id="devChatSearchCount" class="wa-search-count"></span>
+          <button id="devChatSearchClose" type="button" class="wa-icon-btn" style="width:28px;height:28px;" title="Close search">✕</button>
+        </div>
+
         <div id="devEscalationBanner" class="dev-escalation-banner"></div>
         <div id="devMessagesList" class="wa-messages wa-wallpaper"></div>
-        <form id="devComposerForm" class="wa-composer">
-          <input id="devFileInput" type="file" accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" class="wa-hidden" />
-          <button id="devAttachBtn" class="wa-icon-btn" type="button" title="Attach file or photo">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-          </button>
-          <input id="devMessageInput" type="text" placeholder="Reply as Developer..." autocomplete="off" />
-          <button class="wa-send-btn" type="submit" aria-label="Send reply" style="background:#5b21b6;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-            </svg>
-          </button>
-        </form>
+
+        <div id="devRecordingBar" class="wa-recording-bar wa-hidden">
+          <span><span class="wa-rec-dot"></span>Recording audio... <span id="devRecTimer">0:00</span></span>
+          <div class="wa-rec-actions">
+            <button id="devRecCancel" class="wa-rec-btn wa-rec-cancel" type="button">Cancel</button>
+            <button id="devRecSend" class="wa-rec-btn wa-rec-send" type="button">Send Audio</button>
+          </div>
+        </div>
+
+        <div style="position:relative;">
+          <div id="devQuickRepliesMenu" class="wa-quick-replies-menu wa-hidden"></div>
+          <form id="devComposerForm" class="wa-composer">
+            <input id="devFileInput" type="file" accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" class="wa-hidden" />
+            <button id="devQuickRepliesBtn" class="wa-icon-btn" type="button" title="Developer Quick Replies">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </button>
+            <button id="devAttachBtn" class="wa-icon-btn" type="button" title="Attach file or photo">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <button id="devCameraBtn" class="wa-icon-btn" type="button" title="Take photo with camera">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <button id="devRecordBtn" class="wa-icon-btn" type="button" title="Record voice audio">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+            <input id="devMessageInput" type="text" placeholder="Reply as Developer..." autocomplete="off" />
+            <button class="wa-send-btn" type="submit" aria-label="Send reply" style="background:#5b21b6;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+            </button>
+          </form>
+        </div>
       </div>
     </main>
   </div>
 
+  <!-- Camera Modal -->
+  <div id="devCameraModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card">
+      <div class="wa-camera-header">
+        <span>Take a Photo</span>
+        <button id="devCameraClose" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <video id="devCameraVideo" autoplay playsinline></video>
+      <div class="wa-camera-actions">
+        <button id="devCameraCancel" type="button" class="wa-btn" style="background:#e5e7eb;color:#111827;">Cancel</button>
+        <button id="devCameraSnap" type="button" class="wa-btn wa-btn-primary">Capture &amp; Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Contact Info Modal -->
+  <div id="devInfoModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:400px;">
+      <div class="wa-camera-header" style="background:#4c1d95;">
+        <span>Customer Contact Info</span>
+        <button id="closeDevInfoBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:20px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;">
+        <div><strong id="diName" style="font-size:17px;">Customer</strong></div>
+        <div id="diShopRow"><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Shop Name</span><div id="diShop" style="font-weight:600;margin-top:2px;"></div></div>
+        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Phone</span><div id="diPhone" style="font-weight:600;margin-top:2px;"></div></div>
+        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Email</span><div id="diEmail" style="font-weight:600;margin-top:2px;word-break:break-all;"></div></div>
+        <div id="diLocRow"><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Location</span><div id="diLoc" style="font-weight:600;margin-top:2px;"></div></div>
+        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Escalated By / Issue</span><div id="diIssue" style="font-weight:600;margin-top:2px;color:#5b21b6;"></div></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+          <button id="doneDevInfoBtn" type="button" class="wa-btn wa-btn-primary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="devSettingsModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:380px;">
+      <div class="wa-camera-header">
+        <span>Settings</span>
+        <button type="button" class="wa-btn wa-btn-ghost" data-close-settings="devSettingsModal" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:18px;display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div><div style="font-weight:600;font-size:14px;">Theme</div><div style="font-size:12px;color:var(--wa-muted);">Current: <span data-theme-label>Light</span></div></div>
+          <button type="button" class="wa-btn" data-theme-toggle data-theme-btn-text="1" style="background:#e0ecff;color:#0f3a85;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:12px;"></button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div><div style="font-weight:600;font-size:14px;">Chat Font Size</div><div style="font-size:12px;color:var(--wa-muted);">Current: <span data-font-label>14px</span></div></div>
+          <div class="wa-font-controls">
+            <button type="button" class="wa-font-btn" data-font-dec>A-</button>
+            <span data-font-label style="font-size:11px;font-weight:600;padding:0 4px;color:var(--wa-muted);">14px</span>
+            <button type="button" class="wa-font-btn" data-font-inc>A+</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div><div style="font-weight:600;font-size:14px;">Notification Sound</div><div style="font-size:12px;color:var(--wa-muted);">Current: <span data-sound-label>On</span></div></div>
+          <button type="button" class="wa-btn" data-sound-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Sound: On</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div><div style="font-weight:600;font-size:14px;">Notification Volume</div><div style="font-size:12px;color:var(--wa-muted);">Level: <span data-volume-label>85%</span></div></div>
+          <input type="range" min="0" max="100" value="85" data-volume-slider style="width:130px;accent-color:#1d6ce0;cursor:pointer;" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div><div style="font-weight:600;font-size:14px;">Time Format</div><div style="font-size:12px;color:var(--wa-muted);">Current: <span data-time-format-label>Normal (12-hour AM/PM)</span></div></div>
+          <button type="button" class="wa-btn" data-time-format-toggle style="background:#e0ecff;color:#0f3a85;padding:7px 12px;font-size:12px;">Normal (12h)</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="wa-btn wa-btn-primary" data-close-settings="devSettingsModal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mark Fixed Modal -->
   <div id="devResolveModal" class="wa-camera-modal wa-hidden">
     <div class="wa-camera-card" style="max-width:420px;">
       <div class="wa-camera-header" style="background:#059669;">
@@ -182,6 +439,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/developer-client.js?v=1"></script>
+  <script src="/developer-client.js?v=2"></script>
 </body>
 </html>
