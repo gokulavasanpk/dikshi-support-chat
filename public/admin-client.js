@@ -378,20 +378,14 @@
     bubble.className = 'wa-bubble';
 
     if (msg.sender_role === 'bot') {
-      const tag = document.createElement('div');
-      tag.className = 'wa-sender-tag';
-      tag.textContent = 'Auto Greeting';
-      bubble.appendChild(tag);
+      bubble.appendChild(window.ChatMedia.createSenderTag('Auto Greeting'));
     } else if (
       msg.sender_role === 'admin' &&
       msg.sender_name &&
       msg.sender_name !== 'Support Team' &&
       !msg.deleted_for_everyone
     ) {
-      const tag = document.createElement('div');
-      tag.className = 'wa-sender-tag';
-      tag.textContent = msg.sender_name;
-      bubble.appendChild(tag);
+      bubble.appendChild(window.ChatMedia.createSenderTag(msg.sender_name));
     }
 
     window.ChatMedia.renderMessageContent(bubble, msg);

@@ -539,7 +539,41 @@ window.ChatMedia = (() => {
     }
   }
 
+  function createSenderTag(label) {
+    const clean = String(label || 'Support Team').trim();
+    const tag = document.createElement('div');
+    tag.className = 'wa-sender-tag';
+
+    const avatar = document.createElement('span');
+    avatar.className = 'wa-sender-mini-avatar';
+
+    let color = '#1d6ce0';
+    if (clean === 'Admin') color = '#0f3a85';
+    else if (clean === 'Developer') color = '#5b21b6';
+    else if (clean === 'Field Service') color = '#c2410c';
+    else if (clean === 'Auto Greeting') color = '#0ea5e9';
+
+    tag.style.color = color;
+    if (clean === 'Auto Greeting') {
+      avatar.style.background = '#e0f2fe';
+      const img = document.createElement('img');
+      img.src = '/images/app-icon.png?v=4';
+      img.alt = clean;
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
+      avatar.appendChild(img);
+    } else {
+      avatar.style.background = color;
+      avatar.textContent = clean.charAt(0).toUpperCase();
+    }
+
+    const text = document.createElement('span');
+    text.textContent = clean;
+    tag.append(avatar, text);
+    return tag;
+  }
+
   return {
+    createSenderTag,
     renderMessageContent,
     uploadChatFile,
     setupVoiceRecorder,
