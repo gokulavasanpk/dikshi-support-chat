@@ -226,6 +226,9 @@
       const item = document.createElement('div');
       item.className = `wa-conv-item rb-spotlight ${c.user_id === activeUserId ? 'active' : ''} ${c.unread_count > 0 ? 'has-unread' : ''}`;
       item.style.animationDelay = `${Math.min(idx, 10) * 30}ms`;
+      item.style.flexDirection = 'column';
+      item.style.alignItems = 'stretch';
+      item.style.gap = '6px';
       item.addEventListener('click', () => handleConversationClick(c));
 
       const avatar = document.createElement('div');
@@ -349,8 +352,13 @@
         bottom.appendChild(rowStatus);
       }
 
-      info.append(top, shopOrTyping, bottom);
-      item.append(avatar, info);
+      info.append(top, shopOrTyping);
+      const headerRow = document.createElement('div');
+      headerRow.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;min-width:0;';
+      headerRow.append(avatar, info);
+
+      item.innerHTML = '';
+      item.append(headerRow, bottom);
       convList.appendChild(item);
     });
   }
