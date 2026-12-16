@@ -602,6 +602,27 @@
     hwFilterPopover.classList.add('wa-hidden');
   });
 
+  const hwAskLocationBtn = document.getElementById('hwAskLocationBtn');
+  if (hwAskLocationBtn) {
+    hwAskLocationBtn.addEventListener('click', () => {
+      if (!activeUserId || !socket) return;
+      if (!socket.connected) socket.connect();
+      socket.emit(
+        'hw:send_message',
+        {
+          userId: activeUserId,
+          body: 'Please share your shop current GPS or Google Maps location.',
+          msg_type: 'location_request',
+          file_name: 'location_request',
+        },
+        (ack) => {
+          if (ack?.ok && ack.message) appendMessage(ack.message);
+          else if (ack && !ack.ok) alert(ack.error || 'Failed to send location request');
+        }
+      );
+    });
+  }
+
   const hwSetReminderBtn = document.getElementById('hwSetReminderBtn');
   if (hwSetReminderBtn) {
     hwSetReminderBtn.addEventListener('click', () => {

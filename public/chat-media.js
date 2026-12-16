@@ -204,6 +204,106 @@ window.ChatMedia = (() => {
       return;
     }
 
+    if (msg.msg_type === 'location_request') {
+      const card = document.createElement('div');
+      card.className = 'wa-request-card';
+      card.style.minWidth = '240px';
+      const titleEl = document.createElement('div');
+      titleEl.className = 'wa-request-title';
+      titleEl.textContent = window.__IS_CUSTOMER_CHAT__ ? '📍 Share Your Shop Location' : '📍 Location Request Sent';
+      card.appendChild(titleEl);
+
+      if (!window.__IS_CUSTOMER_CHAT__) {
+        const sub = document.createElement('div');
+        sub.className = 'wa-request-row';
+        sub.textContent = 'Asked customer for current GPS or Google Maps location.';
+        card.appendChild(sub);
+        bubble.appendChild(card);
+        return;
+      }
+
+      const sub = document.createElement('div');
+      sub.className = 'wa-request-row';
+      sub.textContent = 'Our Field Technician needs your location to visit your shop:';
+      card.appendChild(sub);
+
+      const gpsBtn = document.createElement('button');
+      gpsBtn.type = 'button';
+      gpsBtn.textContent = '📍 Share Current GPS Location';
+      gpsBtn.style.cssText = 'width:100%;border:none;border-radius:8px;background:#c2410c;color:#fff;font-size:12px;font-weight:600;padding:8px 10px;cursor:pointer;margin:6px 0 8px;';
+      gpsBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          alert('GPS is not supported on this browser. Please paste your Google Maps link or address below.');
+          return;
+        }
+        gpsBtn.disabled = true;
+        gpsBtn.textContent = 'Getting GPS location...';
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+            window.__SEND_USER_LOCATION__?.(`Current GPS Location (${lat}, ${lng})`, mapUrl);
+            card.innerHTML = '<div class="wa-request-title" style="color:#15803d;">✓ Current GPS Location Shared!</div>';
+          },
+          () => {
+            gpsBtn.disabled = false;
+            gpsBtn.textContent = '📍 Share Current GPS Location';
+            alert('Location permission denied. Please paste your Google Maps link or shop address below.');
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      const manualInput = document.createElement('input');
+      manualInput.type = 'text';
+      manualInput.placeholder = 'Or paste Google Maps link / address...';
+      manualInput.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;font-size:12px;margin-bottom:6px;outline:none;';
+
+      const sendManualBtn = document.createElement('button');
+      sendManualBtn.type = 'button';
+      sendManualBtn.textContent = 'Send Google Location / Address';
+      sendManualBtn.style.cssText = 'width:100%;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#0f172a;font-size:12px;font-weight:600;padding:6px 10px;cursor:pointer;';
+      sendManualBtn.addEventListener('click', () => {
+        const val = manualInput.value.trim();
+        if (!val) return;
+        const isUrl = /^https?:\/\//i.test(val);
+        const mapUrl = isUrl ? val : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(val)}`;
+        window.__SEND_USER_LOCATION__?.(val, mapUrl);
+        card.innerHTML = '<div class="wa-request-title" style="color:#15803d;">✓ Location Shared!</div>';
+      });
+
+      card.append(gpsBtn, manualInput, sendManualBtn);
+      bubble.appendChild(card);
+      return;
+    }
+
+    if (msg.msg_type === 'location') {
+      const card = document.createElement('div');
+      card.className = 'wa-request-card';
+      const titleEl = document.createElement('div');
+      titleEl.className = 'wa-request-title';
+      titleEl.textContent = '📍 Shop Location Shared';
+      card.appendChild(titleEl);
+      if (msg.body) {
+        const info = document.createElement('div');
+        info.className = 'wa-request-row';
+        info.textContent = msg.body;
+        card.appendChild(info);
+      }
+      if (msg.file_url) {
+        const link = document.createElement('a');
+        link.href = msg.file_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '🗺️ Open in Google Maps ↗';
+        link.style.cssText = 'display:inline-block;margin-top:6px;padding:5px 10px;border-radius:8px;background:#ffedd5;color:#c2410c;font-weight:700;font-size:12px;text-decoration:none;';
+        card.appendChild(link);
+      }
+      bubble.appendChild(card);
+      return;
+    }
+
     if (msg.msg_type === 'image' && msg.file_url) {
       const link = document.createElement('a');
       link.href = msg.file_url;

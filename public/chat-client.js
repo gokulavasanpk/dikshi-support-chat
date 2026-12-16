@@ -2,6 +2,22 @@
   const TOKEN_KEY = 'wa_support_user_token';
   window.__IS_CUSTOMER_CHAT__ = true;
   window.__GET_USER_TOKEN__ = () => localStorage.getItem(TOKEN_KEY);
+  window.__SEND_USER_LOCATION__ = (label, mapUrl) => {
+    if (!socket) return;
+    if (!socket.connected) socket.connect();
+    socket.emit(
+      'user:send_message',
+      {
+        body: label || 'Shared Location',
+        msg_type: 'location',
+        file_url: mapUrl || '',
+        file_name: 'Google Maps Location',
+      },
+      (ack) => {
+        if (ack?.ok && ack.message) appendMessage(ack.message);
+      }
+    );
+  };
   const USER_CACHE_KEY = 'wa_support_user_cache';
   const LAST_USER_KEY = 'wa_support_last_user';
   const params = new URLSearchParams(window.location.search);

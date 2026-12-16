@@ -1218,10 +1218,10 @@ function parseSocketAttachment(payload) {
       file_mime: String(payload.file_mime || ''),
     };
   }
-  if (payload?.msg_type === 'request' || payload?.msg_type === 'feedback_request') {
+  if (payload?.msg_type === 'request' || payload?.msg_type === 'feedback_request' || payload?.msg_type === 'location_request' || payload?.msg_type === 'location') {
     return {
       msg_type: payload.msg_type,
-      file_url: '',
+      file_url: String(payload.file_url || ''),
       file_name: String(payload.file_name || payload.msg_type),
       file_mime: '',
     };
