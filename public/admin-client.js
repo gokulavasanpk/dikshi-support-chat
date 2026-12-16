@@ -283,21 +283,6 @@
         assignPill.title = `Handled by: ${handledMembers.join(', ')}`;
       }
       rightMeta.appendChild(assignPill);
-      if (c.dev_done_note && c.chat_status !== 'resolved') {
-        const devDone = document.createElement('span');
-        devDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
-        devDone.textContent = 'Dev Done ✓';
-        devDone.title = c.dev_done_note;
-        rightMeta.appendChild(devDone);
-      }
-      if (c.hw_done_note && c.chat_status !== 'resolved') {
-        const hwDone = document.createElement('span');
-        hwDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#ffedd5;color:#c2410c;';
-        hwDone.textContent = 'Field Done ✓';
-        hwDone.title = c.hw_done_note;
-        rightMeta.appendChild(hwDone);
-      }
-
       if (c.chat_status && c.chat_status !== 'open') {
         const stPill = document.createElement('span');
         stPill.className = `wa-status-pill wa-status-${c.chat_status}`;
@@ -308,21 +293,41 @@
       if (Number(c.escalated_to_dev) === 1) {
         const devPill = document.createElement('span');
         devPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#5b21b6;';
-        devPill.textContent = 'Dev';
+        devPill.textContent = c.assigned_dev ? `Dev: ${c.assigned_dev}` : 'Dev: Open';
         if (c.escalation_note) devPill.title = `Escalated: ${c.escalation_note}`;
         rightMeta.appendChild(devPill);
+      } else if (c.dev_done_note && c.chat_status !== 'resolved') {
+        const devDone = document.createElement('span');
+        devDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
+        devDone.textContent = c.assigned_dev ? `Dev: ${c.assigned_dev} ✓` : 'Dev Done ✓';
+        devDone.title = c.dev_done_note;
+        rightMeta.appendChild(devDone);
       }
+
+      if (Number(c.escalated_to_hw) === 1) {
+        const hwPill = document.createElement('span');
+        hwPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ffedd5;color:#c2410c;';
+        hwPill.textContent = c.assigned_hw ? `Field: ${c.assigned_hw}` : 'Field: Open';
+        if (c.hw_note) hwPill.title = `Field Request: ${c.hw_note}`;
+        rightMeta.appendChild(hwPill);
+      } else if (c.hw_done_note && c.chat_status !== 'resolved') {
+        const hwDone = document.createElement('span');
+        hwDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
+        hwDone.textContent = c.assigned_hw ? `Field: ${c.assigned_hw} ✓` : 'Field Done ✓';
+        hwDone.title = c.hw_done_note;
+        rightMeta.appendChild(hwDone);
+      }
+
       if (Number(c.escalated_to_admin) === 1) {
         const admPill = document.createElement('span');
         admPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fce7f3;color:#be185d;';
-        admPill.textContent = 'Admin';
+        admPill.textContent = 'With Admin';
         if (c.admin_note) admPill.title = `Needs Admin: ${c.admin_note}`;
         rightMeta.appendChild(admPill);
-      }
-      if (c.admin_done_note && c.chat_status !== 'resolved') {
+      } else if (c.admin_done_note && c.chat_status !== 'resolved') {
         const admDone = document.createElement('span');
         admDone.style.cssText = 'font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;';
-        admDone.textContent = 'Admin Done ✓';
+        admDone.textContent = 'Admin Solved ✓';
         admDone.title = c.admin_done_note;
         rightMeta.appendChild(admDone);
       }
