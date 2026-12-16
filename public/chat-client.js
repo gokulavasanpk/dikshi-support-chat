@@ -698,6 +698,9 @@
 
   // Quick Request Modal (Call / Demo / UltraViewer)
   const quickReqChoices = document.getElementById('quickReqChoices');
+  const hwExtraFields = document.getElementById('hwExtraFields');
+  const quickReqQtyInput = document.getElementById('quickReqQtyInput');
+  const quickReqAddressInput = document.getElementById('quickReqAddressInput');
   let activeQuickReqKind = 'call';
   let selectedQuickOptions = {};
 
@@ -714,7 +717,7 @@
     ],
     printer_roll: [
       { label: 'Roll Size (Click one)', key: 'Size', items: ['2-inch (58mm)', '3-inch (80mm)', 'Label / Barcode Roll'] },
-      { label: 'Quantity (Click one)', key: 'Qty', items: ['10 Rolls', '20 Rolls', '50 Rolls', '100 Rolls'] },
+      { label: 'Quantity (Click one or type below)', key: 'Qty', items: ['1 Roll', '5 Rolls', '10 Rolls', '20 Rolls', '50 Rolls', '100 Rolls'] },
     ],
     billing_machine: [
       { label: 'What do you need? (Click one)', key: 'Need', items: ['New Machine', 'Service / Repair', 'Battery / Charger', 'Setup / Training'] },
@@ -785,6 +788,10 @@
     };
     quickReqTitle.textContent = titles[kind] || 'Support Request';
     uvFields.classList.toggle('wa-hidden', kind !== 'ultraviewer');
+    const isHardwareReq = kind === 'printer' || kind === 'printer_roll' || kind === 'billing_machine';
+    if (hwExtraFields) hwExtraFields.classList.toggle('wa-hidden', !isHardwareReq);
+    if (quickReqQtyInput) quickReqQtyInput.value = '';
+    if (quickReqAddressInput) quickReqAddressInput.value = currentUser?.location || '';
     uvIdInput.required = kind === 'ultraviewer';
     uvIdInput.value = '';
     uvPassInput.value = '';
@@ -815,8 +822,10 @@
     const chosenSummary = Object.entries(selectedQuickOptions)
       .map(([k, v]) => `${k}: ${v}`)
       .join(' • ');
+    const customQty = quickReqQtyInput?.value?.trim() ? `Qty: ${quickReqQtyInput.value.trim()}` : '';
+    const customAddr = quickReqAddressInput?.value?.trim() ? `Address: ${quickReqAddressInput.value.trim()}` : '';
     const typedNote = quickReqNote.value.trim();
-    const combinedNote = [chosenSummary, typedNote].filter(Boolean).join(' — ');
+    const combinedNote = [chosenSummary, customQty, customAddr, typedNote].filter(Boolean).join(' • ');
 
     const payloadObj = {
       kind: activeQuickReqKind,

@@ -547,8 +547,18 @@
           </div>
         </div>
         <div id="quickReqChoices" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;"></div>
+        <div id="hwExtraFields" class="wa-hidden" style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="quickReqQtyInput">Custom Quantity (Optional)</label>
+            <input id="quickReqQtyInput" class="wa-input" type="number" min="1" placeholder="e.g. 1, 3, 15 (if not selected above)" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="quickReqAddressInput">Delivery / Visit Address (Optional)</label>
+            <input id="quickReqAddressInput" class="wa-input" type="text" maxlength="180" placeholder="Shop address / landmark (optional)" />
+          </div>
+        </div>
         <div class="form-group">
-          <label for="quickReqNote">Extra Note (Optional)</label>
+          <label for="quickReqNote">Extra Note / Model Details (Optional)</label>
           <input id="quickReqNote" class="wa-input" type="text" placeholder="e.g. Need help with billing setup..." />
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
@@ -616,6 +626,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=47"></script>
   <script src="/chat-media.js?v=61"></script>
-  <script src="/chat-client.js?v=52"></script>
+  <script src="/chat-client.js?v=53"></script>
 </body>
 </html>
