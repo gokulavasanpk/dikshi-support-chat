@@ -932,14 +932,16 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
   const fromMs = fromIso ? new Date(fromIso).getTime() : null;
   const toMs = toIso ? new Date(toIso).getTime() : null;
 
-  const [users, devRows, messages, logs] = await Promise.all([
+  const [users, devRows, hwRows, messages, logs] = await Promise.all([
     queryAll('SELECT * FROM users ORDER BY id DESC'),
     queryAll('SELECT name FROM developer_members'),
+    queryAll('SELECT name FROM hardware_members'),
     queryAll('SELECT id, user_id, sender_role, sender_name, body, msg_type, file_name, deleted_for_everyone, created_at FROM messages ORDER BY id ASC'),
     queryAll('SELECT id, user_id, event_type, actor_name, details, created_at FROM activity_logs ORDER BY id ASC'),
   ]);
 
   const devNames = new Set(['Developer', ...devRows.map((d) => String(d.name || '').trim()).filter(Boolean)]);
+  const hwNames = new Set(['Hardware Team', 'Field Service', ...hwRows.map((h) => String(h.name || '').trim()).filter(Boolean)]);
 
   const msgsByUser = new Map();
   const allAdminSendersByUser = new Map();
@@ -975,10 +977,11 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       ? (firstUserMsg.body || `[${firstUserMsg.msg_type}] ${firstUserMsg.file_name || ''}`.trim())
       : (anyMsg?.body || `[${anyMsg?.msg_type || 'file'}]`);
 
-    const supportSenders = allSenders.filter((s) => !devNames.has(s));
+    const supportSenders = allSenders.filter((s) => !devNames.has(s) && !hwNames.has(s) && s !== 'Admin');
     const devSenders = allSenders.filter((s) => devNames.has(s));
+    const hwSenders = allSenders.filter((s) => hwNames.has(s));
 
-    const supportMember = u.assigned_to || supportSenders[supportSenders.length - 1] || 'Unassigned';
+    const supportMember = u.assigned_to || supportSenders[supportSenders.length - 1] || (allSenders.includes('Admin') ? 'Admin' : 'Unassigned');
     const wasEscalatedLog = userLogs.some((l) => l.event_type === 'escalated');
     const wasHwLog = userLogs.some((l) => l.event_type === 'hardware');
     const connectedToDev =
@@ -989,8 +992,10 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
     const connectedToHw =
       Number(u.escalated_to_hw) === 1 ||
       Boolean(u.assigned_hw) ||
-      wasHwLog;
+      wasHwLog ||
+      hwSenders.length > 0;
     const developerName = u.assigned_dev || devSenders[devSenders.length - 1] || '';
+    const hardwareTech = u.assigned_hw || hwSenders[hwSenders.length - 1] || '';
 
     const resolvedLog = [...userLogs].reverse().find(
       (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')
@@ -1013,7 +1018,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       connected_to_dev: connectedToDev,
       developer_name: developerName,
       connected_to_hw: connectedToHw,
-      hardware_tech: u.assigned_hw || '',
+      hardware_tech: hardwareTech,
       chat_status: u.chat_status || 'open',
       problem_solved: problemSolved,
     });
