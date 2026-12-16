@@ -177,7 +177,9 @@
       railUnreadBadge.classList.toggle('wa-hidden', totalUnread === 0);
     }
     window.updateAppBadge?.(totalUnread);
-    document.title = 'Dikshi Technologies — Service Team Inbox';
+    document.title = IS_SUPPORT_PAGE
+      ? 'Dikshi Technologies — Support Team Desk'
+      : 'Dikshi Technologies — Master Admin Portal';
 
     const q = searchInput.value.trim().toLowerCase();
     const filterAssignee = selectedMemberFilter;
@@ -795,8 +797,8 @@
   function applyAdminIdentity(adminInfo) {
     if (!adminInfo) return;
     currentAdmin = adminInfo;
-    if (adminInfo.name && adminTitleText) {
-      adminTitleText.textContent = adminInfo.name;
+    if (adminTitleText) {
+      adminTitleText.textContent = IS_SUPPORT_PAGE ? (adminInfo.name || 'Support Team') : 'Master Admin';
     }
     if (adminRailAvatarImg) {
       adminRailAvatarImg.src = adminInfo.avatar_url || '/images/support-avatar.jpg';
@@ -808,10 +810,12 @@
       adminEditProfileBtn.style.display = IS_SUPPORT_PAGE ? 'none' : '';
     }
     if (IS_SUPPORT_PAGE) {
-      const qaTeam = document.getElementById('qaTeamBtn');
-      const qaProfile = document.getElementById('qaProfileBtn');
-      if (qaTeam) qaTeam.style.display = 'none';
-      if (qaProfile) qaProfile.style.display = 'none';
+      const emptyTitle = document.getElementById('emptyDeskTitle');
+      const emptyDesc = document.getElementById('emptyDeskDesc');
+      if (emptyTitle) emptyTitle.textContent = 'Dikshi Support Desk';
+      if (emptyDesc) emptyDesc.textContent = 'Select an unassigned chat on the left to claim it and reply 1-on-1, or escalate to Developer / Hardware.';
+      if (shortcutTeamBtn) shortcutTeamBtn.style.display = 'none';
+      if (shortcutProfileBtn) shortcutProfileBtn.style.display = 'none';
     }
   }
 
