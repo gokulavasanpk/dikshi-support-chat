@@ -184,6 +184,9 @@
     const filterStatus = statusFilterSelect ? statusFilterSelect.value : 'all';
 
     const filtered = conversations.filter((c) => {
+      if (IS_SUPPORT_PAGE && currentAdmin && c.assigned_to && c.assigned_to !== currentAdmin.name) {
+        return false;
+      }
       if (quickFilter === 'unread' && !(c.unread_count > 0)) return false;
       if (filterStatus === 'unassigned' && c.assigned_to) return false;
       if (filterStatus === 'open' && (c.chat_status || 'open') !== 'open') return false;
@@ -663,12 +666,18 @@
 
     socket.on('admin:conversation_assigned', ({ userId, assignedTo }) => {
       const conv = conversations.find((c) => c.user_id === userId);
+      if (IS_SUPPORT_PAGE && currentAdmin && assignedTo && assignedTo !== currentAdmin.name) {
+        removeConversationFromUI(userId);
+        return;
+      }
       if (conv) {
         conv.assigned_to = assignedTo;
         renderConversations();
         if (activeUserId === userId) {
           assignChatSelect.value = assignedTo;
         }
+      } else if (IS_SUPPORT_PAGE && (!assignedTo || assignedTo === currentAdmin?.name)) {
+        loadConversations().catch(() => {});
       }
     });
 
@@ -713,15 +722,18 @@
   }
 
   function renderTeamSelects() {
+    const visibleMembers = IS_SUPPORT_PAGE && currentAdmin?.name
+      ? [{ name: currentAdmin.name }]
+      : teamMembers;
     if (railMemberFilterMenu) {
-      if (!['all', 'unassigned', ...teamMembers.map((m) => m.name)].includes(selectedMemberFilter)) {
+      if (!['all', 'unassigned', ...visibleMembers.map((m) => m.name)].includes(selectedMemberFilter)) {
         selectedMemberFilter = 'all';
       }
       railMemberFilterMenu.innerHTML = '';
       const opts = [
-        { value: 'all', label: 'All Chats' },
+        { value: 'all', label: IS_SUPPORT_PAGE ? 'Unassigned + Mine' : 'All Chats' },
         { value: 'unassigned', label: 'Unassigned' },
-        ...teamMembers.map((m) => ({ value: m.name, label: m.name })),
+        ...visibleMembers.map((m) => ({ value: m.name, label: m.name })),
       ];
       opts.forEach((o) => {
         const btn = document.createElement('button');
@@ -745,7 +757,7 @@
     }
 
     assignChatSelect.innerHTML = '<option value="">Unassigned</option>';
-    teamMembers.forEach((m) => {
+    visibleMembers.forEach((m) => {
       const opt = document.createElement('option');
       opt.value = m.name;
       opt.textContent = `Assign: ${m.name}`;
@@ -791,6 +803,15 @@
     }
     if (railTeamBtn) {
       railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
+    }
+    if (adminEditProfileBtn) {
+      adminEditProfileBtn.style.display = IS_SUPPORT_PAGE ? 'none' : '';
+    }
+    if (IS_SUPPORT_PAGE) {
+      const qaTeam = document.getElementById('qaTeamBtn');
+      const qaProfile = document.getElementById('qaProfileBtn');
+      if (qaTeam) qaTeam.style.display = 'none';
+      if (qaProfile) qaProfile.style.display = 'none';
     }
   }
 

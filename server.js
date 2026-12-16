@@ -538,8 +538,13 @@ app.get('/api/messages', authMiddleware('user'), async (req, res) => {
 });
 
 // --- Admin Service Team API ---
-app.get('/api/admin/conversations', authMiddleware(['admin', 'support']), async (_req, res) => {
-  const conversations = (await db.getConversationsForAdmin()).map((conv) => ({
+app.get('/api/admin/conversations', authMiddleware(['admin', 'support']), async (req, res) => {
+  let list = await db.getConversationsForAdmin();
+  if (req.auth.role === 'support' && req.auth.name) {
+    const myName = String(req.auth.name).toLowerCase();
+    list = list.filter((c) => !c.assigned_to || String(c.assigned_to).toLowerCase() === myName);
+  }
+  const conversations = list.map((conv) => ({
     ...conv,
     online: onlineUsers.has(conv.user_id),
   }));
@@ -551,6 +556,13 @@ app.get('/api/admin/conversations/:userId/messages', authMiddleware(['admin', 's
   const user = await db.getUserById(userId);
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
+  }
+  if (
+    req.auth.role === 'support' &&
+    user.assigned_to &&
+    String(user.assigned_to).toLowerCase() !== String(req.auth.name || '').toLowerCase()
+  ) {
+    return res.status(403).json({ error: 'This chat is assigned to another support member.' });
   }
 
   const updated = await db.markMessagesRead(userId, 'admin');
