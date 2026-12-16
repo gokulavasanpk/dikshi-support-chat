@@ -713,6 +713,21 @@ app.put('/api/admin/conversations/:userId/status', authMiddleware(['admin', 'sup
   return res.json(result);
 });
 
+app.put('/api/admin/conversations/:userId/query', authMiddleware(['admin', 'support']), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const queryText = String(req.body?.query || '').trim();
+  const actorName = req.auth?.role === 'support' ? req.auth.name : 'Admin';
+  const result = await db.updateCustomerQuery(userId, queryText, actorName);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  io.to('admins').emit('admin:conversation_query', {
+    userId: result.userId,
+    customerQuery: result.customerQuery,
+  });
+  return res.json(result);
+});
+
 app.put('/api/admin/conversations/:userId/escalate', authMiddleware(['admin', 'support']), async (req, res) => {
   const userId = Number(req.params.userId);
   const escalated = Boolean(req.body?.escalated);

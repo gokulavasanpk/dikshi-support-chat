@@ -177,6 +177,7 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_hw TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_escalated_by TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_query TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -276,6 +277,7 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_hw TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_escalated_by TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_query TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -309,6 +311,7 @@ async function initDb() {
       ensureSqliteColumn('users', 'hw_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'assigned_hw', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'hw_escalated_by', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'customer_query', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -606,6 +609,7 @@ async function getConversationsForAdmin() {
       u.hw_note,
       u.assigned_hw,
       u.hw_escalated_by,
+      u.customer_query,
       u.last_seen,
       u.created_at,
       m.body AS last_message,
@@ -1013,7 +1017,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       first_message_at: rangeMsgs[0].created_at,
       last_message_at: rangeMsgs[rangeMsgs.length - 1].created_at,
       message_count: rangeMsgs.length,
-      query: queryText,
+      query: u.customer_query || queryText,
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
@@ -1117,9 +1121,10 @@ async function escalateConversationToDev(userId, escalated, note = '', assignedD
   const cleanBy = escalated ? String(escalatedBy || existing.assigned_to || 'Support Team').trim() : '';
 
   if (escalated) {
+    const nextQuery = existing.customer_query || cleanNote;
     await execute(
-      'UPDATE users SET escalated_to_dev = 1, escalation_note = ?, assigned_dev = ?, escalated_by = ? WHERE id = ?',
-      [cleanNote, cleanDev, cleanBy, id]
+      'UPDATE users SET escalated_to_dev = 1, escalation_note = ?, assigned_dev = ?, escalated_by = ?, customer_query = ? WHERE id = ?',
+      [cleanNote, cleanDev, cleanBy, nextQuery, id]
     );
   } else {
     await execute(
@@ -1240,9 +1245,10 @@ async function escalateConversationToHardware(userId, escalated, note = '', esca
   const cleanHw = escalated ? String(assignedHw || '').trim() : '';
 
   if (escalated) {
+    const nextQuery = existing.customer_query || cleanNote;
     await execute(
-      "UPDATE users SET escalated_to_hw = 1, hw_note = ?, assigned_hw = ?, hw_escalated_by = ? WHERE id = ?",
-      [cleanNote, cleanHw, cleanBy, id]
+      "UPDATE users SET escalated_to_hw = 1, hw_note = ?, assigned_hw = ?, hw_escalated_by = ?, customer_query = ? WHERE id = ?",
+      [cleanNote, cleanHw, cleanBy, nextQuery, id]
     );
   } else {
     await execute(
@@ -1304,6 +1310,26 @@ async function getActivityLogs({ userId = null, limit = 150 } = {}) {
   );
 }
 
+async function updateCustomerQuery(userId, queryText, actorName = '') {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Conversation not found' };
+  const cleanQuery = String(queryText || '').trim();
+  await execute('UPDATE users SET customer_query = ? WHERE id = ?', [cleanQuery, id]);
+  if (cleanQuery) {
+    await logActivity({
+      userId: id,
+      customerName: existing.name,
+      shopName: existing.shop_name,
+      eventType: 'status',
+      actorName: actorName || existing.assigned_to || 'Support Team',
+      details: `Query noted: ${cleanQuery}`,
+    });
+  }
+  return { ok: true, userId: id, customerQuery: cleanQuery };
+}
+
 module.exports = {
   isPg,
   initDb,
@@ -1353,4 +1379,5 @@ module.exports = {
   escalateConversationToHardware,
   saveStaffOtp,
   verifyStaffOtp,
+  updateCustomerQuery,
 };

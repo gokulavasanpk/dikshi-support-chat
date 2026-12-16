@@ -478,10 +478,12 @@
       conv.escalation_note = data.user.escalation_note || '';
       conv.escalated_to_hw = Number(data.user.escalated_to_hw || 0);
       conv.hw_note = data.user.hw_note || '';
+      conv.customer_query = data.user.customer_query || '';
       assignChatSelect.value = conv.assigned_to;
       if (statusChatSelect) statusChatSelect.value = conv.chat_status;
       updateEscalateButton(conv);
       updateHardwareButton(conv);
+      updateQueryButton(conv);
       updateActiveHeader(conv);
     }
 
@@ -735,6 +737,14 @@
         conv.hw_note = hwNote || '';
         renderConversations();
         if (activeUserId === userId) updateHardwareButton(conv);
+      }
+    });
+
+    socket.on('admin:conversation_query', ({ userId, customerQuery }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.customer_query = customerQuery || '';
+        if (activeUserId === userId) updateQueryButton(conv);
       }
     });
   }
@@ -1852,6 +1862,56 @@
       if (!note) return;
       await setEscalatedToHardware(activeUserId, true, note, assignedHw);
       escalateHwModal?.classList.add('wa-hidden');
+    });
+  }
+
+  const editQueryBtn = document.getElementById('editQueryBtn');
+  const queryNoteModal = document.getElementById('queryNoteModal');
+  const queryNoteForm = document.getElementById('queryNoteForm');
+  const queryNoteInput = document.getElementById('queryNoteInput');
+  const closeQueryNoteBtn = document.getElementById('closeQueryNoteBtn');
+  const cancelQueryNoteBtn = document.getElementById('cancelQueryNoteBtn');
+
+  function updateQueryButton(conv) {
+    if (!editQueryBtn) return;
+    const hasQ = Boolean(conv?.customer_query);
+    editQueryBtn.textContent = hasQ ? 'Query ✓' : 'Query ✎';
+    editQueryBtn.title = hasQ ? `Query: ${conv.customer_query}` : 'Enter / Edit Customer Query Summary';
+  }
+
+  if (editQueryBtn) {
+    editQueryBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      if (queryNoteInput) queryNoteInput.value = conv?.customer_query || '';
+      queryNoteModal?.classList.remove('wa-hidden');
+      queryNoteInput?.focus();
+    });
+  }
+  if (closeQueryNoteBtn) closeQueryNoteBtn.addEventListener('click', () => queryNoteModal?.classList.add('wa-hidden'));
+  if (cancelQueryNoteBtn) cancelQueryNoteBtn.addEventListener('click', () => queryNoteModal?.classList.add('wa-hidden'));
+  if (queryNoteForm) {
+    queryNoteForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUserId) return;
+      const q = queryNoteInput.value.trim();
+      if (!q) return;
+      const res = await fetch(`/api/admin/conversations/${activeUserId}/query`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ query: q }),
+      });
+      if (res.ok) {
+        const conv = conversations.find((c) => c.user_id === activeUserId);
+        if (conv) {
+          conv.customer_query = q;
+          updateQueryButton(conv);
+        }
+        queryNoteModal?.classList.add('wa-hidden');
+      }
     });
   }
 
