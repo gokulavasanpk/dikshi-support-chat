@@ -1716,41 +1716,67 @@ async function saveFeedback({ userId, rating, quickTags = '', comment = '' }) {
   return { ok: true, feedback };
 }
 
-async function getDashboardStats() {
+async function getDashboardStats({ period = 'overall' } = {}) {
   await initDb();
-  const [users, logs, feedbacks] = await Promise.all([
-    queryAll('SELECT id, assigned_to, assigned_dev, assigned_hw, chat_status, dev_done_note, hw_done_note, admin_done_note FROM users'),
-    queryAll("SELECT user_id, event_type, actor_name, details FROM activity_logs WHERE event_type IN ('status','escalated','hardware','admin_done')"),
-    queryAll('SELECT * FROM feedbacks ORDER BY id DESC LIMIT 50'),
+  const cleanPeriod = period === 'weekly' || period === 'monthly' ? period : 'overall';
+  const cutoffMs =
+    cleanPeriod === 'weekly'
+      ? Date.now() - 7 * 24 * 60 * 60 * 1000
+      : (cleanPeriod === 'monthly' ? Date.now() - 30 * 24 * 60 * 60 * 1000 : 0);
+
+  const [users, logs, allFeedbacks] = await Promise.all([
+    queryAll('SELECT id, assigned_to, assigned_dev, assigned_hw, chat_status, dev_done_note, hw_done_note, admin_done_note, last_seen FROM users'),
+    queryAll("SELECT user_id, event_type, actor_name, details, created_at FROM activity_logs WHERE event_type IN ('status','escalated','hardware','admin_done')"),
+    queryAll('SELECT * FROM feedbacks ORDER BY id DESC LIMIT 200'),
   ]);
+
+  const inRange = (iso) => !cutoffMs || parseDbTimestampMs(iso) >= cutoffMs;
+  const feedbacks = allFeedbacks.filter((f) => inRange(f.created_at));
 
   const supportMap = new Map();
   const devMap = new Map();
   const hwMap = new Map();
   let adminSolvedCount = 0;
 
-  for (const u of users) {
-    if (u.chat_status === 'resolved') {
-      const sup = String(u.assigned_to || '').trim() || 'Unassigned';
-      supportMap.set(sup, (supportMap.get(sup) || 0) + 1);
+  if (cleanPeriod === 'overall') {
+    for (const u of users) {
+      if (u.chat_status === 'resolved') {
+        const sup = String(u.assigned_to || '').trim() || 'Unassigned';
+        supportMap.set(sup, (supportMap.get(sup) || 0) + 1);
+      }
+      const uLogs = logs.filter((l) => l.user_id === u.id);
+      const devSolved =
+        Boolean(u.dev_done_note) ||
+        uLogs.some((l) => l.event_type === 'escalated' && String(l.details || '').includes('Developer completed'));
+      if (devSolved && u.assigned_dev) {
+        devMap.set(u.assigned_dev, (devMap.get(u.assigned_dev) || 0) + 1);
+      }
+      const hwSolved =
+        Boolean(u.hw_done_note) ||
+        uLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed'));
+      if (hwSolved && u.assigned_hw) {
+        hwMap.set(u.assigned_hw, (hwMap.get(u.assigned_hw) || 0) + 1);
+      }
+      const admSolved =
+        Boolean(u.admin_done_note) ||
+        uLogs.some((l) => l.event_type === 'admin_done');
+      if (admSolved) adminSolvedCount += 1;
     }
-    const uLogs = logs.filter((l) => l.user_id === u.id);
-    const devSolved =
-      Boolean(u.dev_done_note) ||
-      uLogs.some((l) => l.event_type === 'escalated' && String(l.details || '').includes('Developer completed'));
-    if (devSolved && u.assigned_dev) {
-      devMap.set(u.assigned_dev, (devMap.get(u.assigned_dev) || 0) + 1);
+  } else {
+    for (const l of logs) {
+      if (!inRange(l.created_at)) continue;
+      const details = String(l.details || '');
+      const actor = String(l.actor_name || '').trim() || 'Unassigned';
+      if (l.event_type === 'status' && details.startsWith('Resolved:')) {
+        supportMap.set(actor, (supportMap.get(actor) || 0) + 1);
+      } else if (l.event_type === 'escalated' && details.includes('Developer completed')) {
+        devMap.set(actor, (devMap.get(actor) || 0) + 1);
+      } else if (l.event_type === 'hardware' && details.includes('Field Service completed')) {
+        hwMap.set(actor, (hwMap.get(actor) || 0) + 1);
+      } else if (l.event_type === 'admin_done') {
+        adminSolvedCount += 1;
+      }
     }
-    const hwSolved =
-      Boolean(u.hw_done_note) ||
-      uLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed'));
-    if (hwSolved && u.assigned_hw) {
-      hwMap.set(u.assigned_hw, (hwMap.get(u.assigned_hw) || 0) + 1);
-    }
-    const admSolved =
-      Boolean(u.admin_done_note) ||
-      uLogs.some((l) => l.event_type === 'admin_done');
-    if (admSolved) adminSolvedCount += 1;
   }
 
   const toSorted = (m) =>

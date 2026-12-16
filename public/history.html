@@ -256,7 +256,14 @@
       </div>
       <div class="hist-chart-card" style="grid-column:1 / -1;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <div class="hist-chart-title" style="margin:0;">Who Solved Most Requests (By Team) &amp; Customer Feedback</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="hist-chart-title" style="margin:0;">🏆 Team Leaderboard &amp; Ratings</div>
+            <div style="display:inline-flex;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:999px;padding:2px;gap:2px;">
+              <button type="button" class="wa-btn lb-period-btn" data-lb-period="weekly" style="padding:3px 10px;font-size:11.5px;border-radius:999px;background:transparent;color:#334155;">Weekly Top</button>
+              <button type="button" class="wa-btn lb-period-btn" data-lb-period="monthly" style="padding:3px 10px;font-size:11.5px;border-radius:999px;background:transparent;color:#334155;">Monthly Top</button>
+              <button type="button" class="wa-btn lb-period-btn active" data-lb-period="overall" style="padding:3px 10px;font-size:11.5px;border-radius:999px;background:#0f3a85;color:#fff;">Overall Top</button>
+            </div>
+          </div>
           <div id="histAvgRatingBadge" style="font-size:12.5px;font-weight:700;color:#b45309;background:#fef3c7;padding:4px 10px;border-radius:999px;">⭐ Avg Rating: —</div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px;">
@@ -428,6 +435,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="/history-client.js?v=15"></script>
+  <script src="/history-client.js?v=16"></script>
 </body>
 </html>

@@ -527,6 +527,20 @@
   });
   applyHistView(localStorage.getItem(HIST_VIEW_KEY) || 'both');
 
+  let currentLbPeriod = 'overall';
+  const lbPeriodBtns = Array.from(document.querySelectorAll('.lb-period-btn'));
+  lbPeriodBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentLbPeriod = btn.dataset.lbPeriod || 'overall';
+      lbPeriodBtns.forEach((b) => {
+        const active = b.dataset.lbPeriod === currentLbPeriod;
+        b.style.background = active ? '#0f3a85' : 'transparent';
+        b.style.color = active ? '#ffffff' : '#334155';
+      });
+      loadDashboardStats();
+    });
+  });
+
   function renderLeaderboardList(el, items, emptyText) {
     if (!el) return;
     if (!items || items.length === 0) {
@@ -535,15 +549,15 @@
     }
     el.innerHTML = items
       .map(
-        (it) =>
-          `<div style="display:flex;justify-content:space-between;align-items:center;"><span>${escHtml(it.name)}</span><strong>${it.count}</strong></div>`
+        (it, idx) =>
+          `<div style="display:flex;justify-content:space-between;align-items:center;"><span>${idx === 0 ? '🏆 ' : `${idx + 1}. `}${escHtml(it.name)}</span><strong>${it.count}</strong></div>`
       )
       .join('');
   }
 
   async function loadDashboardStats() {
     try {
-      const res = await fetch('/api/history/dashboard', { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`/api/history/dashboard?period=${encodeURIComponent(currentLbPeriod)}`, { headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) return;
       const data = await res.json();
       const sc = data.solvedCounts || {};

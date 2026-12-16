@@ -999,8 +999,9 @@ app.get('/api/history/members', authMiddleware(['admin', 'support', 'developer',
   return res.json({ supportMembers, developerMembers, hardwareMembers });
 });
 
-app.get('/api/history/dashboard', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (_req, res) => {
-  const stats = await db.getDashboardStats();
+app.get('/api/history/dashboard', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
+  const period = String(req.query.period || 'overall').trim().toLowerCase();
+  const stats = await db.getDashboardStats({ period });
   return res.json(stats);
 });
 
