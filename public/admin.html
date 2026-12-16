@@ -1214,12 +1214,12 @@
           <select id="actCustomerFilter" class="wa-input" style="flex:1;min-width:140px;height:36px;padding:0 10px;font-size:12.5px;">
             <option value="">All Customers</option>
           </select>
-          <select id="actTypeFilter" class="wa-input" style="flex:1;min-width:130px;height:36px;padding:0 10px;font-size:12.5px;">
-            <option value="">All Events</option>
-            <option value="assigned">Assigned</option>
-            <option value="status">Status Changes</option>
-            <option value="replied">Member Replies</option>
-            <option value="new_chat">New Chats</option>
+          <select id="actTypeFilter" class="wa-input" style="flex:1;min-width:140px;height:36px;padding:0 10px;font-size:12.5px;">
+            <option value="milestones">Key Events (Recommended)</option>
+            <option value="resolved">Solved Queries Only</option>
+            <option value="assigned">Assignments Only</option>
+            <option value="escalated">Developer Escalations</option>
+            <option value="all">Everything (incl. Replies)</option>
           </select>
           <select id="actMemberFilter" class="wa-input" style="flex:1;min-width:130px;height:36px;padding:0 10px;font-size:12.5px;">
             <option value="">All Members</option>
@@ -1278,6 +1278,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/admin-client.js?v=57"></script>
+  <script src="/admin-client.js?v=58"></script>
 </body>
 </html>

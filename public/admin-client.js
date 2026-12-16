@@ -870,46 +870,51 @@
     }
 
     const custVal = actCustomerFilter?.value || '';
-    const typeVal = actTypeFilter?.value || '';
+    const typeVal = actTypeFilter?.value || 'milestones';
     const memVal = actMemberFilter?.value || '';
 
     const filtered = activityLogs.filter((l) => {
       if (custVal && String(l.user_id) !== custVal) return false;
-      if (typeVal && l.event_type !== typeVal) return false;
+      if (typeVal === 'milestones' && l.event_type === 'replied') return false;
+      if (typeVal === 'resolved' && !String(l.details || '').startsWith('Resolved:')) return false;
+      if (typeVal === 'assigned' && l.event_type !== 'assigned') return false;
+      if (typeVal === 'escalated' && l.event_type !== 'escalated') return false;
       if (memVal && l.actor_name !== memVal) return false;
       return true;
     });
 
     activityTimelineList.innerHTML = '';
     if (filtered.length === 0) {
-      activityTimelineList.innerHTML = '<div style="padding:22px;text-align:center;color:var(--wa-muted);font-size:13px;">No timeline events recorded yet. Events appear automatically as chats are assigned, updated, or replied to.</div>';
+      activityTimelineList.innerHTML = '<div style="padding:22px;text-align:center;color:var(--wa-muted);font-size:13px;">No matching events yet. Assign a member, escalate to Dev, or mark a query Resolved to see it here.</div>';
       return;
     }
 
     const colorMap = {
       assigned: '#2563eb',
       status: '#d97706',
-      replied: '#059669',
+      replied: '#64748b',
       new_chat: '#7c3aed',
+      escalated: '#5b21b6',
     };
     const labelMap = {
       assigned: 'Assigned',
       status: 'Status',
       replied: 'Reply',
-      new_chat: 'New Chat',
+      new_chat: 'Started Chat',
+      escalated: 'Sent to Dev',
     };
 
     const table = document.createElement('table');
-    table.style.cssText = 'width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px;';
+    table.style.cssText = 'width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px;';
 
     const thead = document.createElement('thead');
     thead.innerHTML = `
       <tr style="text-align:left;border-bottom:2px solid var(--wa-border);color:var(--wa-muted);font-size:11px;text-transform:uppercase;">
-        <th style="padding:8px 10px;white-space:nowrap;">Date &amp; Time</th>
-        <th style="padding:8px 10px;">Customer</th>
-        <th style="padding:8px 10px;">Member</th>
-        <th style="padding:8px 10px;">Event / Status</th>
-        <th style="padding:8px 10px;">Query / Solved Details</th>
+        <th style="padding:8px 10px;white-space:nowrap;">When</th>
+        <th style="padding:8px 10px;">Customer &amp; Shop</th>
+        <th style="padding:8px 10px;">Handled By</th>
+        <th style="padding:8px 10px;">Stage</th>
+        <th style="padding:8px 10px;">What Happened / Problem Solved</th>
       </tr>
     `;
     table.appendChild(thead);
@@ -917,18 +922,18 @@
     const tbody = document.createElement('tbody');
     filtered.forEach((log) => {
       const tr = document.createElement('tr');
-      tr.style.cssText = 'border-bottom:1px solid var(--wa-border);vertical-align:top;';
+      tr.style.cssText = 'border-bottom:1px solid var(--wa-border);vertical-align:middle;';
 
       const isResolvedNote = String(log.details || '').startsWith('Resolved:');
       const dotColor = isResolvedNote ? '#059669' : (colorMap[log.event_type] || '#64748b');
-      const badgeLabel = isResolvedNote ? 'Solved' : (labelMap[log.event_type] || log.event_type);
+      const badgeLabel = isResolvedNote ? 'Solved ✓' : (labelMap[log.event_type] || log.event_type);
 
       const tdTime = document.createElement('td');
-      tdTime.style.cssText = 'padding:9px 10px;white-space:nowrap;color:var(--wa-muted);font-size:12px;';
+      tdTime.style.cssText = 'padding:10px;white-space:nowrap;color:var(--wa-muted);font-size:12px;';
       tdTime.textContent = formatDateTime(log.created_at);
 
       const tdCust = document.createElement('td');
-      tdCust.style.cssText = 'padding:9px 10px;';
+      tdCust.style.cssText = 'padding:10px;';
       const cName = document.createElement('div');
       cName.style.fontWeight = '600';
       cName.textContent = log.customer_name || `User #${log.user_id}`;
@@ -941,26 +946,25 @@
       }
 
       const tdMember = document.createElement('td');
-      tdMember.style.cssText = 'padding:9px 10px;font-weight:600;white-space:nowrap;';
+      tdMember.style.cssText = 'padding:10px;font-weight:600;white-space:nowrap;';
       tdMember.textContent = log.actor_name || 'Support Team';
 
       const tdStatus = document.createElement('td');
-      tdStatus.style.cssText = 'padding:9px 10px;white-space:nowrap;';
+      tdStatus.style.cssText = 'padding:10px;white-space:nowrap;';
       const typeTag = document.createElement('span');
-      typeTag.style.cssText = `display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${dotColor}18;color:${dotColor};`;
+      typeTag.style.cssText = `display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:${dotColor}18;color:${dotColor};`;
       typeTag.textContent = badgeLabel;
-      const curSt = document.createElement('div');
-      curSt.style.cssText = 'font-size:10.5px;color:var(--wa-muted);margin-top:3px;text-transform:capitalize;';
-      curSt.textContent = `Now: ${log.current_status || 'open'}`;
-      tdStatus.append(typeTag, curSt);
+      tdStatus.appendChild(typeTag);
 
       const tdDetails = document.createElement('td');
-      tdDetails.style.cssText = 'padding:9px 10px;color:var(--wa-text);word-break:break-word;';
+      tdDetails.style.cssText = 'padding:10px;color:var(--wa-text);word-break:break-word;';
       if (isResolvedNote) {
         tdDetails.style.fontWeight = '600';
         tdDetails.style.color = '#047857';
+        tdDetails.textContent = String(log.details).replace(/^Resolved:\s*/i, '');
+      } else {
+        tdDetails.textContent = log.details || '—';
       }
-      tdDetails.textContent = log.details || '—';
 
       tr.append(tdTime, tdCust, tdMember, tdStatus, tdDetails);
       tbody.appendChild(tr);
