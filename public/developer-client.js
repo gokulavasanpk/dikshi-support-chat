@@ -980,6 +980,10 @@
         const conv = conversations.find((c) => c.user_id === activeUserId);
         if (conv) conv.assigned_dev = '';
         devReassignModal?.classList.add('wa-hidden');
+        activeUserId = null;
+        devApp.classList.remove('chat-open');
+        devActiveChat.classList.add('wa-hidden');
+        devEmptyState.classList.remove('wa-hidden');
         renderDevFilterPopover();
         renderConversations();
       } catch (err) {

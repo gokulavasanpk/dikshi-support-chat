@@ -1894,7 +1894,8 @@
         if (conv) {
           conv.escalated_to_dev = escalated ? 1 : 0;
           conv.escalation_note = escalated ? note : '';
-          conv.assigned_dev = escalated ? assignedDev : conv.assigned_dev;
+          conv.assigned_dev = escalated ? assignedDev : '';
+          if (escalated) conv.dev_done_note = '';
           renderConversations();
           if (activeUserId === userId) updateEscalateButton(conv);
         }
@@ -1990,6 +1991,8 @@
         if (conv) {
           conv.escalated_to_hw = escalated ? 1 : 0;
           conv.hw_note = escalated ? note : '';
+          conv.assigned_hw = escalated ? assignedHw : '';
+          if (escalated) conv.hw_done_note = '';
           renderConversations();
           if (activeUserId === userId) updateHardwareButton(conv);
         }

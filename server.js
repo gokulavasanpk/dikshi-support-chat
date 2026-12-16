@@ -881,12 +881,19 @@ app.delete('/api/developer/members/:memberId', authMiddleware('developer'), (_re
 app.put('/api/developer/conversations/:userId/assign', authMiddleware('developer'), async (req, res) => {
   const userId = Number(req.params.userId);
   const assignedDev = String(req.body?.assignedDev || '').trim();
+  const existingUser = await db.getUserById(userId);
   const result = await db.assignDeveloperConversation(userId, assignedDev);
   if (!result.ok) {
     return res.status(404).json({ error: result.reason });
   }
   io.to('developers').emit('dev:chat_assigned', {
     userId: result.userId,
+    assignedDev: result.assignedDev,
+  });
+  io.to('admins').emit('admin:conversation_escalated', {
+    userId: result.userId,
+    escalatedToDev: Number(existingUser?.escalated_to_dev || 1),
+    escalationNote: existingUser?.escalation_note || '',
     assignedDev: result.assignedDev,
   });
   io.to('developers').emit('dev:members_updated', { members: await db.getDeveloperMembers() });
@@ -977,12 +984,19 @@ app.get('/api/hardware/conversations/:userId/messages', authMiddleware('hardware
 app.put('/api/hardware/conversations/:userId/assign', authMiddleware('hardware'), async (req, res) => {
   const userId = Number(req.params.userId);
   const assignedHw = String(req.body?.assignedHw || '').trim();
+  const existingUser = await db.getUserById(userId);
   const result = await db.assignHardwareConversation(userId, assignedHw);
   if (!result.ok) {
     return res.status(404).json({ error: result.reason });
   }
   io.to('hardware').emit('hw:chat_assigned', {
     userId: result.userId,
+    assignedHw: result.assignedHw,
+  });
+  io.to('admins').emit('admin:conversation_hardware', {
+    userId: result.userId,
+    escalatedToHw: Number(existingUser?.escalated_to_hw || 1),
+    hwNote: existingUser?.hw_note || '',
     assignedHw: result.assignedHw,
   });
   io.to('hardware').emit('hw:members_updated', { members: await db.getHardwareMembers() });
