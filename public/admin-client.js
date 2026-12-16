@@ -522,6 +522,7 @@
           phone: user.phone || '',
           shop_name: user.shop_name || '',
           assigned_to: user.assigned_to || '',
+          chat_status: user.chat_status || 'open',
           online: true,
           unread_count: 0,
         };
@@ -529,6 +530,8 @@
       } else {
         conv.phone = user.phone || conv.phone;
         conv.shop_name = user.shop_name || conv.shop_name;
+        if (user.assigned_to !== undefined) conv.assigned_to = user.assigned_to;
+        if (user.chat_status !== undefined) conv.chat_status = user.chat_status;
       }
 
       conv.last_message = message.body;

@@ -698,24 +698,30 @@ io.on('connection', async (socket) => {
         const status = onlineAdmins.size > 0 ? 'delivered' : 'sent';
         const message = await db.addMessage(userId, 'user', body, status, attachment);
         await db.updateUserLastSeen(userId);
+        const reopenRes = await db.reopenResolvedConversationIfNeeded(userId);
+        const latestUser = reopenRes.user || (await db.getUserById(userId)) || user;
 
         // Emit strictly to this user's private room and to admins (never to other users)
         io.to(`user:${userId}`).emit('chat:new_message', message);
         io.to('admins').emit('admin:new_user_message', {
           user: {
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            phone: user.phone,
-            shop_name: user.shop_name,
-            assigned_to: user.assigned_to || '',
-            avatar_url: user.avatar_url || '',
-            location: user.location || '',
+            id: latestUser.id,
+            email: latestUser.email,
+            name: latestUser.name,
+            phone: latestUser.phone,
+            shop_name: latestUser.shop_name,
+            assigned_to: latestUser.assigned_to || '',
+            chat_status: latestUser.chat_status || 'open',
+            avatar_url: latestUser.avatar_url || '',
+            location: latestUser.location || '',
             online: true,
           },
           message,
         });
-        const latestUser = await db.getUserById(userId);
+        if (reopenRes.reopened) {
+          io.to('admins').emit('admin:conversation_status', { userId, chatStatus: 'pending' });
+          io.to('admins').emit('admin:conversation_assigned', { userId, assignedTo: '' });
+        }
         if (Number(latestUser?.escalated_to_dev) === 1) {
           io.to('developers').emit('dev:new_user_message', { userId, message });
         }

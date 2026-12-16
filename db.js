@@ -791,6 +791,28 @@ async function updateConversationStatus(userId, status, resolutionNote = '') {
   return { ok: true, userId: id, chatStatus: cleanStatus };
 }
 
+async function reopenResolvedConversationIfNeeded(userId) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing || existing.chat_status !== 'resolved') {
+    return { reopened: false, user: existing };
+  }
+  await execute(
+    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '' WHERE id = ?",
+    [id]
+  );
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'status',
+    actorName: 'Customer',
+    details: 'Customer replied after Resolved — reopened as Pending & Unassigned',
+  });
+  return { reopened: true, user: await getUserById(id) };
+}
+
 async function deleteConversationForAdmin(userId) {
   await initDb();
   const id = Number(userId);
@@ -959,4 +981,5 @@ module.exports = {
   addDeveloperMember,
   removeDeveloperMember,
   assignDeveloperConversation,
+  reopenResolvedConversationIfNeeded,
 };
