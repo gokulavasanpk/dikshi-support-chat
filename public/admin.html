@@ -901,16 +901,12 @@
                 <span id="activeOnlineDot" class="wa-dot"></span>
               </div>
               <div style="min-width:0;">
-                <div id="activeUserName" style="font-weight:600;font-size:15px;">User</div>
+                <div id="activeUserName" style="font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">User</div>
                 <div id="activeUserSub" style="font-size:12px;color:var(--wa-muted);">Offline</div>
               </div>
             </div>
           </div>
-          <div class="wa-chat-topbar-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;">
-            <button id="editQueryBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#e0f2fe;color:#0369a1;" title="Enter / Edit Customer Query Summary">Query ✎</button>
-            <button id="escalateDevBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#ede9fe;color:#5b21b6;" title="Send unresolved chat to Developer">Send to Dev</button>
-            <button id="escalateHwBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#ffedd5;color:#c2410c;" title="Send to Field Service (Printers, Billing Machine, Rolls)">Send to Field</button>
-            <button id="escalateAdminBtn" type="button" class="wa-btn" style="height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#fce7f3;color:#be185d;" title="Request Master Admin to handle this issue">Send to Admin</button>
+          <div class="wa-chat-topbar-actions" style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <select id="statusChatSelect" class="wa-input" style="width:auto;height:34px;padding:0 28px 0 12px;border-radius:999px;font-size:12px;font-weight:600;" title="Query Status">
               <option value="open">Open</option>
               <option value="pending">Pending</option>
@@ -938,6 +934,12 @@
               </div>
             </div>
           </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 16px;background:var(--wa-surface,#f8fafc);border-bottom:1px solid var(--wa-border);flex-shrink:0;">
+          <button id="editQueryBtn" type="button" class="wa-btn" style="height:29px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#e0f2fe;color:#0369a1;" title="Enter / Edit Customer Query Summary">Query ✎</button>
+          <button id="escalateDevBtn" type="button" class="wa-btn" style="height:29px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#ede9fe;color:#5b21b6;" title="Send unresolved chat to Developer">Send to Dev</button>
+          <button id="escalateHwBtn" type="button" class="wa-btn" style="height:29px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#ffedd5;color:#c2410c;" title="Send to Field Service (Printers, Billing Machine, Rolls)">Send to Field</button>
+          <button id="escalateAdminBtn" type="button" class="wa-btn" style="height:29px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:#fce7f3;color:#be185d;" title="Request Master Admin to handle this issue">Send to Admin</button>
         </div>
 
         <div id="adminChatSearchBar" class="wa-chat-search-bar wa-hidden">
