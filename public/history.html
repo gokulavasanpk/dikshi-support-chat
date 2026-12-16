@@ -5,30 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dikshi Technologies — Overall Chat History</title>
   <link rel="icon" type="image/png" href="/images/app-icon.png?v=4" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=40" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=46" />
   <link rel="stylesheet" href="/styles.css?v=50" />
   <style>
     body {
       margin: 0;
-      background: #f1f5f9;
+      background: radial-gradient(circle at top right, #e0ecff 0%, #f8fafc 42%, #f1f5f9 100%);
       color: #0f172a;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .hist-shell {
       max-width: 1440px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       min-height: 100vh;
       box-sizing: border-box;
     }
     .hist-topbar {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -48,9 +50,15 @@
     }
     .hist-kpi {
       background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 15px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .hist-kpi:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
     }
     .hist-kpi-label {
       font-size: 11px;
@@ -160,9 +168,10 @@
     }
     .hist-chart-card {
       background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
     .hist-chart-title {
       font-size: 12px;
@@ -202,10 +211,10 @@
         </div>
         <a href="/admin" class="wa-btn" style="text-decoration:none;background:#f1f5f9;color:#1e293b;font-size:12.5px;padding:7px 12px;">← Support Desk</a>
         <a href="/developer" class="wa-btn" style="text-decoration:none;background:#ede9fe;color:#4c1d95;font-size:12.5px;padding:7px 12px;">← Developer Desk</a>
-        <button id="histExportCsvBtn" type="button" class="wa-btn" style="background:#059669;color:#fff;font-size:12.5px;padding:7px 14px;">
+        <button id="histExportCsvBtn" type="button" class="wa-btn rb-magnet" style="background:#059669;color:#fff;font-size:12.5px;padding:7px 14px;">
           Download Excel (.xlsx)
         </button>
-        <button id="histSyncSheetBtn" type="button" class="wa-btn" style="background:#16a34a;color:#fff;font-size:12.5px;padding:7px 14px;">
+        <button id="histSyncSheetBtn" type="button" class="wa-btn rb-magnet" style="background:#16a34a;color:#fff;font-size:12.5px;padding:7px 14px;">
           Update Google Sheet
         </button>
         <a href="https://docs.google.com/spreadsheets/d/17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="wa-btn" style="text-decoration:none;background:#dcfce7;color:#15803d;font-size:12.5px;padding:7px 12px;">
@@ -215,46 +224,46 @@
     </header>
 
     <section class="hist-kpis">
-      <div class="hist-kpi">
+      <div class="hist-kpi rb-spotlight" style="border-top:3px solid #1d6ce0;">
         <div class="hist-kpi-label">Total Persons Chatted</div>
         <div id="kpiTotal" class="hist-kpi-val">0</div>
       </div>
-      <div class="hist-kpi">
+      <div class="hist-kpi rb-spotlight" style="border-top:3px solid #15803d;">
         <div class="hist-kpi-label">Resolved</div>
         <div id="kpiResolved" class="hist-kpi-val" style="color:#15803d;">0</div>
       </div>
-      <div class="hist-kpi">
+      <div class="hist-kpi rb-spotlight" style="border-top:3px solid #d97706;">
         <div class="hist-kpi-label">Pending (In Progress)</div>
         <div id="kpiPending" class="hist-kpi-val" style="color:#b45309;">0</div>
       </div>
-      <div class="hist-kpi">
+      <div class="hist-kpi rb-spotlight" style="border-top:3px solid #dc2626;">
         <div class="hist-kpi-label">Not Assigned</div>
         <div id="kpiUnassigned" class="hist-kpi-val" style="color:#dc2626;">0</div>
       </div>
-      <div class="hist-kpi">
+      <div class="hist-kpi rb-spotlight" style="border-top:3px solid #7c3aed;">
         <div class="hist-kpi-label">With Developer</div>
         <div id="kpiDev" class="hist-kpi-val" style="color:#5b21b6;">0</div>
       </div>
-      <div class="hist-kpi">
+      <div class="hist-kpi rb-spotlight" style="border-top:3px solid #ea580c;">
         <div class="hist-kpi-label">With Field Service</div>
         <div id="kpiHw" class="hist-kpi-val" style="color:#c2410c;">0</div>
       </div>
     </section>
 
     <section id="histChartsSection" class="hist-charts">
-      <div class="hist-chart-card">
+      <div class="hist-chart-card rb-spotlight">
         <div class="hist-chart-title">Chats by Support Member</div>
         <div style="height:180px;"><canvas id="chartSupport"></canvas></div>
       </div>
-      <div class="hist-chart-card">
+      <div class="hist-chart-card rb-spotlight">
         <div class="hist-chart-title">Status &amp; Developer Split</div>
         <div style="height:180px;"><canvas id="chartStatus"></canvas></div>
       </div>
-      <div class="hist-chart-card">
+      <div class="hist-chart-card rb-spotlight">
         <div class="hist-chart-title">Chats by Developer</div>
         <div style="height:180px;"><canvas id="chartDev"></canvas></div>
       </div>
-      <div class="hist-chart-card" style="grid-column:1 / -1;">
+      <div class="hist-chart-card rb-spotlight" style="grid-column:1 / -1;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <div class="hist-chart-title" style="margin:0;">🏆 Team Leaderboard &amp; Ratings</div>
@@ -435,6 +444,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="/reactbits-fx.js?v=51"></script>
   <script src="/history-client.js?v=16"></script>
 </body>
 </html>
