@@ -259,6 +259,7 @@ html, body {
   background: var(--wa-bot-bubble);
 }
 
+.wa-msg-row.bot .wa-bubble::before,
 .wa-msg-row.bot .wa-bubble::after {
   border-top-color: var(--wa-bot-bubble);
 }

@@ -572,21 +572,21 @@ window.ChatMedia = (() => {
       const img = document.createElement('img');
       img.src = '/images/admin-avatar.jpg';
       img.alt = clean;
-      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.18);';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
     } else if (clean === 'Developer') {
       avatar.style.background = '#ede9fe';
       const img = document.createElement('img');
       img.src = '/images/developer-avatar.jpg';
       img.alt = clean;
-      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.18);';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
     } else if (clean === 'Field Service') {
       avatar.style.background = '#ffedd5';
       const img = document.createElement('img');
       img.src = '/images/field-service-avatar.jpg';
       img.alt = clean;
-      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.18);';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
     } else {
       avatar.style.background = color;
