@@ -697,7 +697,73 @@
   });
 
   // Quick Request Modal (Call / Demo / UltraViewer)
+  const quickReqChoices = document.getElementById('quickReqChoices');
   let activeQuickReqKind = 'call';
+  let selectedQuickOptions = {};
+
+  const QUICK_CHOICE_GROUPS = {
+    call: [
+      { label: 'Topic (Click one)', key: 'Topic', items: ['Billing Software', 'Printer / Hardware', 'Account / Renewal', 'Urgent Help'] },
+    ],
+    demo: [
+      { label: 'Demo For (Click one)', key: 'Demo', items: ['Billing Software', 'Billing Machine', 'Printer + Software'] },
+    ],
+    printer: [
+      { label: 'What do you need? (Click one)', key: 'Need', items: ['New Printer', 'Not Printing', 'Paper Jam', 'Driver / Setup'] },
+      { label: 'Printer Type (Optional)', key: 'Type', items: ['2-inch Thermal', '3-inch Thermal', 'Bluetooth / USB'] },
+    ],
+    printer_roll: [
+      { label: 'Roll Size (Click one)', key: 'Size', items: ['2-inch (58mm)', '3-inch (80mm)', 'Label / Barcode Roll'] },
+      { label: 'Quantity (Click one)', key: 'Qty', items: ['10 Rolls', '20 Rolls', '50 Rolls', '100 Rolls'] },
+    ],
+    billing_machine: [
+      { label: 'What do you need? (Click one)', key: 'Need', items: ['New Machine', 'Service / Repair', 'Battery / Charger', 'Setup / Training'] },
+    ],
+  };
+
+  function renderQuickChoices(kind) {
+    if (!quickReqChoices) return;
+    selectedQuickOptions = {};
+    quickReqChoices.innerHTML = '';
+    const groups = QUICK_CHOICE_GROUPS[kind] || [];
+    quickReqChoices.classList.toggle('wa-hidden', groups.length === 0);
+
+    groups.forEach((group) => {
+      const wrap = document.createElement('div');
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'font-size:12px;font-weight:600;color:#3b4a54;margin-bottom:6px;';
+      lbl.textContent = group.label;
+      wrap.appendChild(lbl);
+
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+
+      group.items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = item;
+        btn.style.cssText = 'border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;';
+        btn.addEventListener('click', () => {
+          const already = selectedQuickOptions[group.key] === item;
+          if (already) {
+            delete selectedQuickOptions[group.key];
+          } else {
+            selectedQuickOptions[group.key] = item;
+          }
+          Array.from(row.children).forEach((b) => {
+            const active = selectedQuickOptions[group.key] === b.textContent;
+            b.style.background = active ? '#1d6ce0' : '#f8fafc';
+            b.style.color = active ? '#ffffff' : '#1e293b';
+            b.style.borderColor = active ? '#1d6ce0' : '#cbd5e1';
+          });
+        });
+        row.appendChild(btn);
+      });
+
+      wrap.appendChild(row);
+      quickReqChoices.appendChild(wrap);
+    });
+  }
 
   function openQuickRequestModal(kind) {
     activeQuickReqKind = kind;
@@ -710,12 +776,12 @@
       billing_machine: '💳 Request Billing Machine',
     };
     const placeholders = {
-      call: 'e.g. Please call me about billing setup',
-      demo: 'e.g. Looking for a demo for my shop',
+      call: 'Any extra details (optional)',
+      demo: 'Shop name / preferred time (optional)',
       ultraviewer: 'e.g. Need remote check on my PC',
-      printer: 'e.g. Thermal printer issue or need new printer',
-      printer_roll: 'e.g. Need 20 thermal paper rolls (2-inch / 3-inch)',
-      billing_machine: 'e.g. Need billing machine service or new machine',
+      printer: 'Model or extra details (optional)',
+      printer_roll: 'Any extra details (optional)',
+      billing_machine: 'Model or extra details (optional)',
     };
     quickReqTitle.textContent = titles[kind] || 'Support Request';
     uvFields.classList.toggle('wa-hidden', kind !== 'ultraviewer');
@@ -724,9 +790,9 @@
     uvPassInput.value = '';
     quickReqNote.value = '';
     quickReqNote.placeholder = placeholders[kind] || 'Add a short note (optional)';
+    renderQuickChoices(kind);
     quickRequestModal.classList.remove('wa-hidden');
     if (kind === 'ultraviewer') uvIdInput.focus();
-    else quickReqNote.focus();
   }
 
   function closeQuickRequestModal() {
@@ -746,6 +812,12 @@
     e.preventDefault();
     if (!socket) return;
 
+    const chosenSummary = Object.entries(selectedQuickOptions)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(' • ');
+    const typedNote = quickReqNote.value.trim();
+    const combinedNote = [chosenSummary, typedNote].filter(Boolean).join(' — ');
+
     const payloadObj = {
       kind: activeQuickReqKind,
       name: currentUser?.name || '',
@@ -753,7 +825,7 @@
       phone: currentUser?.phone || '',
       uvId: activeQuickReqKind === 'ultraviewer' ? uvIdInput.value.trim() : '',
       uvPass: activeQuickReqKind === 'ultraviewer' ? uvPassInput.value.trim() : '',
-      note: quickReqNote.value.trim(),
+      note: combinedNote,
     };
 
     socket.emit(
