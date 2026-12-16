@@ -982,6 +982,14 @@ app.put('/api/history/:userId', authMiddleware(['admin', 'support']), async (req
     userId,
     chatStatus: String(req.body?.chatStatus || 'open').toLowerCase(),
   });
+  io.to('admins').emit('admin:conversation_assigned', {
+    userId,
+    assignedTo: String(req.body?.assignedTo || '').trim(),
+  });
+  io.to('admins').emit('admin:conversation_query', {
+    userId,
+    customerQuery: String(req.body?.customerQuery || '').trim(),
+  });
   return res.json(result);
 });
 
@@ -1497,6 +1505,10 @@ async function startServer() {
     console.log(`- Admin Service Team   : http://localhost:${PORT}/admin`);
   });
 }
+
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled Promise Rejection:', err);
+});
 
 startServer().catch((err) => {
   console.error('Failed to start server:', err);
