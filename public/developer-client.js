@@ -638,7 +638,7 @@
     currentDevInfo = developerInfo || null;
     const devIdentityLabel = document.getElementById('devIdentityLabel');
     if (devIdentityLabel && developerInfo?.name) {
-      devIdentityLabel.textContent = `Logged in as: ${developerInfo.name}`;
+      devIdentityLabel.textContent = `Profile: ${developerInfo.name}`;
     }
     devLoginView.classList.add('wa-hidden');
     devApp.classList.remove('wa-hidden');

@@ -383,7 +383,7 @@
     token = hwToken;
     currentTech = techInfo || null;
     if (hwIdentityLabel && techInfo?.name) {
-      hwIdentityLabel.textContent = `Logged in as: ${techInfo.name}`;
+      hwIdentityLabel.textContent = `Profile: ${techInfo.name}`;
     }
     hwLoginView.classList.add('wa-hidden');
     hwApp.classList.remove('wa-hidden');
