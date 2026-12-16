@@ -28,7 +28,6 @@
   const hwOnlineDot = document.getElementById('hwOnlineDot');
   const hwActiveName = document.getElementById('hwActiveName');
   const hwActiveSub = document.getElementById('hwActiveSub');
-  const hwAssignedBadge = document.getElementById('hwAssignedBadge');
   const hwBanner = document.getElementById('hwBanner');
   const hwMessagesList = document.getElementById('hwMessagesList');
   const hwComposerForm = document.getElementById('hwComposerForm');
@@ -296,7 +295,6 @@
       hwActiveName.textContent = conv.name;
       hwActiveSub.textContent = conv.online ? 'Online' : 'Offline';
       hwActiveSub.style.color = conv.online ? '#1daa61' : 'var(--wa-muted)';
-      hwAssignedBadge.textContent = conv.assigned_hw ? `Tech: ${conv.assigned_hw}` : 'Unassigned';
       const supBy = conv.hw_escalated_by || conv.assigned_to || 'Support Team';
       hwBanner.textContent = `Sent by ${supBy}${conv.hw_note ? ` • Issue: ${conv.hw_note}` : ''}${conv.location ? ` • Location: ${conv.location}` : ''}`;
     }
@@ -356,7 +354,6 @@
         renderConversations();
         return;
       }
-      if (activeUserId === userId) hwAssignedBadge.textContent = assignedHw ? `Tech: ${assignedHw}` : 'Unassigned';
       renderFilterPopover();
       renderConversations();
     });
