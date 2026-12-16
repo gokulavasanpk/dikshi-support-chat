@@ -430,7 +430,10 @@
       msg.sender_name !== 'Support Team' &&
       !msg.deleted_for_everyone
     ) {
-      extLabel = msg.sender_name;
+      const team = msg.sender_team || '';
+      extLabel = msg.sender_name === 'Admin'
+        ? 'Admin'
+        : (team && team !== msg.sender_name ? `${team} • ${msg.sender_name}` : msg.sender_name);
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
       extLabel = 'Support Team';

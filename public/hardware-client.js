@@ -239,7 +239,11 @@
       extLabel = 'Auto Greeting';
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
-      extLabel = msg.sender_name || 'Hardware Team';
+      const rawName = msg.sender_name || 'Field Service';
+      const teamPrefix = msg.sender_team || 'Field';
+      extLabel = (rawName === 'Admin' || rawName === 'Support Team' || rawName === 'Field Service' || rawName === 'Hardware Team')
+        ? rawName
+        : `${teamPrefix} • ${rawName}`;
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 

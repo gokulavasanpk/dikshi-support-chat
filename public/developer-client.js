@@ -216,9 +216,14 @@
       avatarRole = 'Auto Greeting';
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
-      extLabel = msg.sender_name || 'Support Team';
-      const isDev = extLabel === 'Developer' || developerMembers.some((d) => d.name === extLabel);
-      avatarRole = extLabel === 'Admin' ? 'Admin' : (isDev ? 'Developer' : 'Support Team');
+      const rawName = msg.sender_name || 'Support Team';
+      const isDev = msg.sender_team === 'Developer' || rawName === 'Developer' || developerMembers.some((d) => d.name === rawName);
+      const isHw = msg.sender_team === 'Field';
+      const teamPrefix = msg.sender_team || (isDev ? 'Developer' : 'Support');
+      extLabel = (rawName === 'Admin' || rawName === 'Support Team' || rawName === 'Developer')
+        ? rawName
+        : `${teamPrefix} • ${rawName}`;
+      avatarRole = rawName === 'Admin' ? 'Admin' : (isDev ? 'Developer' : (isHw ? 'Field Service' : 'Support Team'));
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 

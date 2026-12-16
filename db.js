@@ -527,12 +527,33 @@ async function addMessage(userId, senderRole, body, status = 'sent', attachment 
     fileMime,
   ]);
 
-  return queryOne('SELECT * FROM messages WHERE id = ?', [info.lastInsertRowid]);
+  const saved = await queryOne('SELECT * FROM messages WHERE id = ?', [info.lastInsertRowid]);
+  const [enriched] = await attachStaffTeamLabels([saved]);
+  return enriched;
+}
+
+async function attachStaffTeamLabels(messages) {
+  if (!Array.isArray(messages) || messages.length === 0) return messages || [];
+  const [devRows, hwRows] = await Promise.all([
+    queryAll('SELECT name FROM developer_members'),
+    queryAll('SELECT name FROM hardware_members'),
+  ]);
+  const devSet = new Set(['Developer', ...devRows.map((d) => String(d.name || '').trim()).filter(Boolean)]);
+  const hwSet = new Set(['Hardware Team', 'Field Service', ...hwRows.map((h) => String(h.name || '').trim()).filter(Boolean)]);
+  return messages.map((m) => {
+    if (!m || m.sender_role !== 'admin') return m;
+    const name = String(m.sender_name || '').trim();
+    let team = 'Support';
+    if (name === 'Admin') team = 'Admin';
+    else if (devSet.has(name)) team = 'Developer';
+    else if (hwSet.has(name)) team = 'Field';
+    return { ...m, sender_team: team };
+  });
 }
 
 async function getMessagesForUser(userId) {
   await initDb();
-  return queryAll(
+  const rows = await queryAll(
     `
     SELECT id, user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, deleted_for_everyone, created_at
     FROM messages
@@ -541,6 +562,7 @@ async function getMessagesForUser(userId) {
     `,
     [userId]
   );
+  return attachStaffTeamLabels(rows);
 }
 
 async function deleteMessageForEveryone(messageId, requesterRole, requesterUserId = null) {
