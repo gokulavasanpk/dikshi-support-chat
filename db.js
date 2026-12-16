@@ -1738,45 +1738,34 @@ async function getDashboardStats({ period = 'overall' } = {}) {
   const hwMap = new Map();
   let adminSolvedCount = 0;
 
-  if (cleanPeriod === 'overall') {
-    for (const u of users) {
-      if (u.chat_status === 'resolved') {
-        const sup = String(u.assigned_to || '').trim() || 'Unassigned';
-        supportMap.set(sup, (supportMap.get(sup) || 0) + 1);
-      }
-      const uLogs = logs.filter((l) => l.user_id === u.id);
-      const devSolved =
-        Boolean(u.dev_done_note) ||
-        uLogs.some((l) => l.event_type === 'escalated' && String(l.details || '').includes('Developer completed'));
-      if (devSolved && u.assigned_dev) {
-        devMap.set(u.assigned_dev, (devMap.get(u.assigned_dev) || 0) + 1);
-      }
-      const hwSolved =
-        Boolean(u.hw_done_note) ||
-        uLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed'));
-      if (hwSolved && u.assigned_hw) {
-        hwMap.set(u.assigned_hw, (hwMap.get(u.assigned_hw) || 0) + 1);
-      }
-      const admSolved =
-        Boolean(u.admin_done_note) ||
-        uLogs.some((l) => l.event_type === 'admin_done');
-      if (admSolved) adminSolvedCount += 1;
+  for (const u of users) {
+    const uLogs = logs.filter((l) => l.user_id === u.id);
+    const hasRecentActivity =
+      cleanPeriod === 'overall' ||
+      inRange(u.last_seen) ||
+      uLogs.some((l) => inRange(l.created_at));
+    if (!hasRecentActivity) continue;
+
+    if (u.chat_status === 'resolved') {
+      const sup = String(u.assigned_to || '').trim() || 'Unassigned';
+      supportMap.set(sup, (supportMap.get(sup) || 0) + 1);
     }
-  } else {
-    for (const l of logs) {
-      if (!inRange(l.created_at)) continue;
-      const details = String(l.details || '');
-      const actor = String(l.actor_name || '').trim() || 'Unassigned';
-      if (l.event_type === 'status' && details.startsWith('Resolved:')) {
-        supportMap.set(actor, (supportMap.get(actor) || 0) + 1);
-      } else if (l.event_type === 'escalated' && details.includes('Developer completed')) {
-        devMap.set(actor, (devMap.get(actor) || 0) + 1);
-      } else if (l.event_type === 'hardware' && details.includes('Field Service completed')) {
-        hwMap.set(actor, (hwMap.get(actor) || 0) + 1);
-      } else if (l.event_type === 'admin_done') {
-        adminSolvedCount += 1;
-      }
+    const devSolved =
+      Boolean(u.dev_done_note) ||
+      uLogs.some((l) => l.event_type === 'escalated' && String(l.details || '').includes('Developer completed') && inRange(l.created_at));
+    if (devSolved && u.assigned_dev) {
+      devMap.set(u.assigned_dev, (devMap.get(u.assigned_dev) || 0) + 1);
     }
+    const hwSolved =
+      Boolean(u.hw_done_note) ||
+      uLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed') && inRange(l.created_at));
+    if (hwSolved && u.assigned_hw) {
+      hwMap.set(u.assigned_hw, (hwMap.get(u.assigned_hw) || 0) + 1);
+    }
+    const admSolved =
+      Boolean(u.admin_done_note) ||
+      uLogs.some((l) => l.event_type === 'admin_done' && inRange(l.created_at));
+    if (admSolved) adminSolvedCount += 1;
   }
 
   const toSorted = (m) =>
