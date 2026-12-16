@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#c2410c" />
+  <title>Dikshi Technologies — Hardware &amp; Field Service Desk</title>
+  <link rel="icon" type="image/png" href="/images/app-icon.png?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=49" />
+  <style>
+    .hw-login-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+    }
+    .hw-login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--wa-surface, #fff);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 18px 45px rgba(154, 52, 18, 0.14);
+      border: 1px solid #fed7aa;
+    }
+    .hw-app {
+      display: flex;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--wa-bg);
+    }
+    .hw-rail {
+      width: 60px;
+      flex-shrink: 0;
+      background: var(--wa-panel, #f8fafc);
+      border-right: 1px solid var(--wa-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+    }
+    .hw-rail-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .hw-sidebar {
+      width: 340px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--wa-surface, #fff);
+      border-right: 1px solid var(--wa-border);
+    }
+    .hw-sidebar-header {
+      padding: 14px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--wa-border);
+    }
+    .hw-search-box {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--wa-border);
+    }
+    .hw-search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--wa-panel, #f1f5f9);
+      border-radius: 999px;
+      padding: 7px 14px;
+    }
+    .hw-search-pill input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      color: var(--wa-text);
+    }
+    .hw-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      position: relative;
+    }
+    .hw-chat-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--wa-panel, #f8fafc);
+      border-bottom: 1px solid var(--wa-border);
+      min-height: 60px;
+    }
+    .hw-chat-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .hw-chat-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .hw-banner {
+      background: #fff7ed;
+      color: #9a3412;
+      border-bottom: 1px solid #fed7aa;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 768px) {
+      .hw-rail { display: none; }
+      .hw-sidebar { width: 100%; }
+      .hw-main { display: none; width: 100%; }
+      .hw-app.chat-open .hw-sidebar { display: none; }
+      .hw-app.chat-open .hw-main { display: flex; }
+      .wa-back-btn { display: inline-flex !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="hwLoginView" class="hw-login-shell">
+    <div class="hw-login-card rb-spotlight">
+      <div style="margin-bottom:10px;">
+        <span class="rb-live-pill" style="color:#c2410c;background:rgba(234,88,12,0.12);border-color:rgba(234,88,12,0.3);">Printers • Billing Machines • Field Visits</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
+        <h2 style="margin:0;color:#7c2d12;font-size:20px;">Hardware &amp; Field Service</h2>
+      </div>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--wa-muted);">Sign in or create your technician profile to handle hardware issues and customer visits.</p>
+      <div id="hwLoginAlert" class="wa-alert wa-alert-error wa-hidden"></div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button id="hwTabLoginBtn" type="button" class="wa-btn wa-btn-primary" style="flex:1;font-size:13px;background:#c2410c;">Sign In</button>
+        <button id="hwTabRegisterBtn" type="button" class="wa-btn" style="flex:1;font-size:13px;background:#f1f5f9;color:#334155;">Create Profile</button>
+      </div>
+      <form id="hwLoginForm">
+        <div class="form-group">
+          <label for="hwEmail">Technician Email</label>
+          <input id="hwEmail" class="wa-input" type="email" placeholder="Enter your email" required />
+        </div>
+        <div class="form-group">
+          <label for="hwPassword">Password</label>
+          <input id="hwPassword" class="wa-input" type="password" placeholder="Enter password" required />
+        </div>
+        <button class="wa-btn wa-btn-primary" style="width:100%;background:#c2410c;" type="submit">
+          Sign in to Hardware Desk
+        </button>
+      </form>
+      <form id="hwRegisterForm" class="wa-hidden">
+        <div class="form-group">
+          <label for="regHwName">Technician Name</label>
+          <input id="regHwName" class="wa-input" type="text" placeholder="e.g. Rajesh" required />
+        </div>
+        <div class="form-group">
+          <label for="regHwEmail">Work Email</label>
+          <input id="regHwEmail" class="wa-input" type="email" placeholder="e.g. rajesh@dikshitech.com" required />
+        </div>
+        <div class="form-group">
+          <label for="regHwPassword">Create Password (min 4 chars)</label>
+          <input id="regHwPassword" class="wa-input" type="password" minlength="4" placeholder="Create password" required />
+        </div>
+        <button class="wa-btn wa-btn-primary" style="width:100%;background:#c2410c;" type="submit">
+          Create Profile &amp; Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="hwApp" class="hw-app wa-hidden">
+    <nav class="hw-rail" aria-label="Hardware & Field Navigation">
+      <div class="hw-rail-group">
+        <button type="button" class="wa-rail-btn active" title="Hardware & Field Queue" style="color:#c2410c;background:#ffedd5;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span id="hwRailCountBadge" class="wa-rail-badge wa-hidden" style="background:#c2410c;">0</span>
+        </button>
+        <div style="position:relative;">
+          <button id="hwFilterBtn" type="button" class="wa-rail-btn" title="Filter Queue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          </button>
+          <div id="hwFilterPopover" class="wa-hidden" style="position:absolute;left:56px;top:0;min-width:190px;background:var(--wa-surface,#fff);border:1px solid var(--wa-border);border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,0.16);padding:8px;z-index:120;">
+            <div style="font-size:11px;font-weight:700;color:var(--wa-muted);padding:4px 8px 6px;text-transform:uppercase;">Filter Hardware Queue</div>
+            <div id="hwFilterPopoverList" style="display:flex;flex-direction:column;gap:2px;"></div>
+          </div>
+        </div>
+        <a href="/history" class="wa-rail-btn" title="Overall History Sheet (Excel View)" style="text-decoration:none;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+        </a>
+      </div>
+      <div class="hw-rail-group">
+        <button id="hwLogoutBtn" type="button" class="wa-rail-btn" title="Sign out">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <aside class="hw-sidebar">
+      <div class="hw-sidebar-header">
+        <div>
+          <div style="font-weight:700;font-size:19px;color:#9a3412;letter-spacing:-0.3px;">Hardware &amp; Field</div>
+          <div id="hwIdentityLabel" style="font-size:11px;color:var(--wa-muted);">Printers, Billing Machines &amp; Visits</div>
+        </div>
+      </div>
+      <div class="hw-search-box">
+        <div class="hw-search-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#667781">
+            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+          <input id="hwSearchInput" type="search" placeholder="Search name, shop, location, or issue" />
+        </div>
+      </div>
+      <div id="hwConvList" style="flex:1;overflow-y:auto;padding:8px;"></div>
+    </aside>
+
+    <main class="hw-main">
+      <div id="hwEmptyState" class="wa-empty-state">
+        <div class="wa-empty-card rb-spotlight">
+          <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:68px;height:68px;object-fit:contain;" />
+          <h3 style="color:#9a3412;">Hardware &amp; Field Service Queue</h3>
+          <p>Select a customer request on the left, assign it to yourself, and resolve it via chat or physical site visit.</p>
+        </div>
+      </div>
+
+      <div id="hwActiveChat" class="wa-wallpaper wa-hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div class="hw-chat-topbar">
+          <div class="hw-chat-topbar-left">
+            <button id="hwMobileBackBtn" class="wa-back-btn" type="button">←</button>
+            <div id="hwContactTrigger" style="display:flex;align-items:center;gap:11px;cursor:pointer;min-width:0;" title="Click to view customer shop & location">
+              <div class="wa-avatar" style="background:#ffedd5;color:#9a3412;">
+                <span id="hwAvatarText">U</span>
+                <span id="hwOnlineDot" class="wa-dot"></span>
+              </div>
+              <div style="min-width:0;">
+                <div id="hwActiveName" style="font-weight:600;font-size:15px;">Customer</div>
+                <div id="hwActiveSub" style="font-size:12px;color:var(--wa-muted);">Offline</div>
+              </div>
+            </div>
+          </div>
+          <div class="hw-chat-topbar-actions">
+            <span id="hwAssignedBadge" style="font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#ffedd5;color:#9a3412;">Assigned</span>
+            <button id="hwMarkFixedBtn" type="button" class="wa-btn" style="background:#059669;color:#fff;height:34px;padding:0 13px;font-size:12px;font-weight:600;border-radius:999px;">
+              Mark Resolved / Visit Done ✓
+            </button>
+            <button id="hwInfoBtn" type="button" class="wa-icon-btn" title="Shop & Location Info">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="hwBanner" class="hw-banner"></div>
+        <div id="hwMessagesList" class="wa-messages wa-wallpaper"></div>
+
+        <div id="hwRecordingBar" class="wa-recording-bar wa-hidden">
+          <span><span class="wa-rec-dot"></span>Recording audio... <span id="hwRecTimer">0:00</span></span>
+          <div class="wa-rec-actions">
+            <button id="hwRecCancelBtn" type="button" class="wa-btn" style="background:#fee2e2;color:#b91c1c;padding:6px 12px;font-size:12px;">Cancel</button>
+            <button id="hwRecSendBtn" type="button" class="wa-btn wa-btn-primary" style="padding:6px 14px;font-size:12px;">Send Audio</button>
+          </div>
+        </div>
+
+        <form id="hwComposerForm" class="wa-composer">
+          <div class="wa-quick-wrap">
+            <button id="hwQuickRepliesBtn" type="button" class="wa-icon-btn" title="Quick replies">⚡</button>
+            <div id="hwQuickRepliesMenu" class="wa-quick-menu wa-hidden"></div>
+          </div>
+          <button id="hwAttachBtn" type="button" class="wa-icon-btn" title="Attach file or photo">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <button id="hwRecordBtn" type="button" class="wa-icon-btn" title="Record voice note">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <input id="hwFileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" class="wa-hidden" />
+          <input id="hwMessageInput" class="wa-composer-input" type="text" placeholder="Reply or schedule physical visit..." autocomplete="off" />
+          <button class="wa-send-btn" type="submit" aria-label="Send" style="background:#c2410c;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Customer Shop & Location Modal -->
+  <div id="hwInfoModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:400px;">
+      <div class="wa-camera-header" style="background:#9a3412;">
+        <span>Customer Shop &amp; Visit Info</span>
+        <button id="closeHwInfoBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:20px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;">
+        <div><strong id="hiName" style="font-size:17px;">Customer</strong></div>
+        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Shop Name</span><div id="hiShop" style="font-weight:600;margin-top:2px;"></div></div>
+        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Phone</span><div id="hiPhone" style="font-weight:600;margin-top:2px;"></div></div>
+        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Visit Location / Address</span><div id="hiLoc" style="font-weight:600;margin-top:2px;color:#0f3a85;"></div></div>
+        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Issue / Escalated By</span><div id="hiIssue" style="font-weight:600;margin-top:2px;color:#c2410c;"></div></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+          <button id="doneHwInfoBtn" type="button" class="wa-btn wa-btn-primary" style="background:#c2410c;">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self-Assign Gate Modal -->
+  <div id="hwSelfAssignModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:400px;">
+      <div class="wa-camera-header" style="background:#c2410c;">
+        <span>Assign Hardware Request</span>
+        <button id="closeHwSelfAssignBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <div style="padding:18px;">
+        <p id="hwSelfAssignText" style="margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--wa-text);">
+          This hardware/field request is <strong>Unassigned</strong>. Assign it to yourself to open and handle?
+        </p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="cancelHwSelfAssignBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button id="confirmHwSelfAssignBtn" type="button" class="wa-btn wa-btn-primary" style="background:#c2410c;">Assign to Me &amp; Open</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mark Resolved / Visit Done Modal -->
+  <div id="hwResolveModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:420px;">
+      <div class="wa-camera-header" style="background:#059669;">
+        <span>Mark Hardware / Field Issue Resolved</span>
+        <button id="closeHwResolveBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+      </div>
+      <form id="hwResolveForm" style="padding:18px;">
+        <div class="form-group">
+          <label for="hwResolveNoteInput">In one line, how was it resolved (chat or physical visit)?</label>
+          <input id="hwResolveNoteInput" class="wa-input" type="text" maxlength="140" placeholder="e.g. Replaced thermal printer head on-site & tested" required />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button id="cancelHwResolveBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
+          <button type="submit" class="wa-btn wa-btn-primary" style="background:#059669;">Save &amp; Resolve</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/reactbits-fx.js?v=49"></script>
+  <script src="/chat-media.js?v=49"></script>
+  <script src="/hardware-client.js?v=1"></script>
+</body>
+</html>

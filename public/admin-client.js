@@ -438,9 +438,12 @@
       conv.chat_status = data.user.chat_status || 'open';
       conv.escalated_to_dev = Number(data.user.escalated_to_dev || 0);
       conv.escalation_note = data.user.escalation_note || '';
+      conv.escalated_to_hw = Number(data.user.escalated_to_hw || 0);
+      conv.hw_note = data.user.hw_note || '';
       assignChatSelect.value = conv.assigned_to;
       if (statusChatSelect) statusChatSelect.value = conv.chat_status;
       updateEscalateButton(conv);
+      updateHardwareButton(conv);
       updateActiveHeader(conv);
     }
 
@@ -678,6 +681,16 @@
         conv.escalation_note = escalationNote || '';
         renderConversations();
         if (activeUserId === userId) updateEscalateButton(conv);
+      }
+    });
+
+    socket.on('admin:conversation_hardware', ({ userId, escalatedToHw, hwNote }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) {
+        conv.escalated_to_hw = Number(escalatedToHw || 0);
+        conv.hw_note = hwNote || '';
+        renderConversations();
+        if (activeUserId === userId) updateHardwareButton(conv);
       }
     });
   }
@@ -1638,6 +1651,75 @@
       if (!assignedDev || !note) return;
       await setEscalatedToDev(activeUserId, true, note, assignedDev);
       escalateDevModal?.classList.add('wa-hidden');
+    });
+  }
+
+  const escalateHwBtn = document.getElementById('escalateHwBtn');
+  const escalateHwModal = document.getElementById('escalateHwModal');
+  const escalateHwForm = document.getElementById('escalateHwForm');
+  const escalateHwNoteInput = document.getElementById('escalateHwNoteInput');
+  const closeEscalateHwBtn = document.getElementById('closeEscalateHwBtn');
+  const cancelEscalateHwBtn = document.getElementById('cancelEscalateHwBtn');
+
+  function updateHardwareButton(conv) {
+    if (!escalateHwBtn) return;
+    const isHw = Number(conv?.escalated_to_hw) === 1;
+    escalateHwBtn.textContent = isHw ? 'With Hardware ✓' : 'Send to Hardware';
+    escalateHwBtn.style.background = isHw ? '#c2410c' : '#ffedd5';
+    escalateHwBtn.style.color = isHw ? '#ffffff' : '#c2410c';
+  }
+
+  async function setEscalatedToHardware(userId, escalated, note = '') {
+    try {
+      const res = await fetch(`/api/admin/conversations/${userId}/hardware`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ escalated, note }),
+      });
+      if (res.ok) {
+        const conv = conversations.find((c) => c.user_id === userId);
+        if (conv) {
+          conv.escalated_to_hw = escalated ? 1 : 0;
+          conv.hw_note = escalated ? note : '';
+          renderConversations();
+          if (activeUserId === userId) updateHardwareButton(conv);
+        }
+      }
+    } catch {
+      alert('Failed to update Hardware & Field Service escalation');
+    }
+  }
+
+  if (escalateHwBtn) {
+    escalateHwBtn.addEventListener('click', () => {
+      if (!activeUserId) return;
+      const conv = conversations.find((c) => c.user_id === activeUserId);
+      if (Number(conv?.escalated_to_hw) === 1) {
+        if (confirm('Recall this chat from Hardware & Field Service back to Support Team?')) {
+          setEscalatedToHardware(activeUserId, false, '');
+        }
+        return;
+      }
+      if (escalateHwNoteInput) escalateHwNoteInput.value = '';
+      if (escalateHwModal) {
+        escalateHwModal.classList.remove('wa-hidden');
+        escalateHwNoteInput?.focus();
+      }
+    });
+  }
+  if (closeEscalateHwBtn) closeEscalateHwBtn.addEventListener('click', () => escalateHwModal?.classList.add('wa-hidden'));
+  if (cancelEscalateHwBtn) cancelEscalateHwBtn.addEventListener('click', () => escalateHwModal?.classList.add('wa-hidden'));
+  if (escalateHwForm) {
+    escalateHwForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeUserId) return;
+      const note = escalateHwNoteInput.value.trim();
+      if (!note) return;
+      await setEscalatedToHardware(activeUserId, true, note);
+      escalateHwModal?.classList.add('wa-hidden');
     });
   }
 

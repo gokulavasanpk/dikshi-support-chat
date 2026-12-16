@@ -131,6 +131,13 @@ async function initDb() {
           name TEXT UNIQUE NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS hardware_members (
+          id SERIAL PRIMARY KEY,
+          name TEXT UNIQUE NOT NULL,
+          email TEXT NOT NULL DEFAULT '',
+          password TEXT NOT NULL DEFAULT ''
+        );
+
         CREATE TABLE IF NOT EXISTS app_settings (
           key TEXT PRIMARY KEY,
           value TEXT NOT NULL
@@ -166,6 +173,10 @@ async function initDb() {
         ALTER TABLE team_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
         ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
         ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_hw INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_hw TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_escalated_by TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -218,6 +229,13 @@ async function initDb() {
           name TEXT UNIQUE NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS hardware_members (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT UNIQUE NOT NULL,
+          email TEXT NOT NULL DEFAULT '',
+          password TEXT NOT NULL DEFAULT ''
+        );
+
         CREATE TABLE IF NOT EXISTS app_settings (
           key TEXT PRIMARY KEY,
           value TEXT NOT NULL
@@ -254,6 +272,10 @@ async function initDb() {
         ALTER TABLE team_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
         ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
         ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_hw INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_hw TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_escalated_by TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -283,6 +305,10 @@ async function initDb() {
       ensureSqliteColumn('team_members', 'password', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('developer_members', 'email', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('developer_members', 'password', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'escalated_to_hw', 'INTEGER NOT NULL DEFAULT 0');
+      ensureSqliteColumn('users', 'hw_note', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'assigned_hw', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('users', 'hw_escalated_by', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -548,6 +574,10 @@ async function getConversationsForAdmin() {
       u.escalation_note,
       u.assigned_dev,
       u.escalated_by,
+      u.escalated_to_hw,
+      u.hw_note,
+      u.assigned_hw,
+      u.hw_escalated_by,
       u.last_seen,
       u.created_at,
       m.body AS last_message,
@@ -847,7 +877,7 @@ async function reopenResolvedConversationIfNeeded(userId) {
     return { reopened: false, user: existing };
   }
   await execute(
-    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '' WHERE id = ?",
+    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '' WHERE id = ?",
     [id]
   );
   await logActivity({
@@ -922,11 +952,16 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
 
     const supportMember = u.assigned_to || supportSenders[supportSenders.length - 1] || 'Unassigned';
     const wasEscalatedLog = userLogs.some((l) => l.event_type === 'escalated');
+    const wasHwLog = userLogs.some((l) => l.event_type === 'hardware');
     const connectedToDev =
       Number(u.escalated_to_dev) === 1 ||
       Boolean(u.assigned_dev) ||
       wasEscalatedLog ||
       devSenders.length > 0;
+    const connectedToHw =
+      Number(u.escalated_to_hw) === 1 ||
+      Boolean(u.assigned_hw) ||
+      wasHwLog;
     const developerName = u.assigned_dev || devSenders[devSenders.length - 1] || '';
 
     const resolvedLog = [...userLogs].reverse().find(
@@ -949,6 +984,8 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
+      connected_to_hw: connectedToHw,
+      hardware_tech: u.assigned_hw || '',
       chat_status: u.chat_status || 'open',
       problem_solved: problemSolved,
     });
@@ -1078,6 +1115,127 @@ async function escalateConversationToDev(userId, escalated, note = '', assignedD
   };
 }
 
+async function getConversationsForHardware() {
+  const all = await getConversationsForAdmin();
+  return all.filter((c) => Number(c.escalated_to_hw) === 1);
+}
+
+async function isHardwareInUse(hwName) {
+  await initDb();
+  const assignedCount = await queryOne('SELECT COUNT(*) AS c FROM users WHERE assigned_hw = ?', [hwName]);
+  const chattedCount = await queryOne(
+    "SELECT COUNT(*) AS c FROM messages WHERE sender_role = 'admin' AND sender_name = ?",
+    [hwName]
+  );
+  return Number(assignedCount?.c || 0) > 0 || Number(chattedCount?.c || 0) > 0;
+}
+
+async function getHardwareMembers() {
+  await initDb();
+  const rows = await queryAll('SELECT id, name, email FROM hardware_members ORDER BY id ASC');
+  return Promise.all(rows.map(async (m) => ({ ...m, in_use: await isHardwareInUse(m.name) })));
+}
+
+async function addHardwareMember(name, email = '', password = '') {
+  await initDb();
+  const cleanName = String(name || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPass = String(password || '');
+  if (!cleanName) return { ok: false, reason: 'Technician name is required.' };
+  const exists = await queryOne('SELECT id FROM hardware_members WHERE LOWER(name) = LOWER(?)', [cleanName]);
+  if (exists) return { ok: false, reason: 'A technician with this name already exists.' };
+  if (cleanEmail) {
+    const emailExists = await queryOne('SELECT id FROM hardware_members WHERE LOWER(email) = LOWER(?)', [cleanEmail]);
+    if (emailExists) return { ok: false, reason: 'A technician with this email already exists.' };
+  }
+
+  await execute('INSERT INTO hardware_members (name, email, password) VALUES (?, ?, ?)', [cleanName, cleanEmail, cleanPass]);
+  const created = await queryOne('SELECT id, name, email FROM hardware_members WHERE LOWER(name) = LOWER(?)', [cleanName]);
+  return { ok: true, member: created, members: await getHardwareMembers() };
+}
+
+async function removeHardwareMember(memberId) {
+  await initDb();
+  const member = await queryOne('SELECT id, name FROM hardware_members WHERE id = ?', [Number(memberId)]);
+  if (!member) return { ok: false, reason: 'Technician not found.' };
+  if (await isHardwareInUse(member.name)) {
+    return {
+      ok: false,
+      reason: `Cannot remove "${member.name}" because they are assigned to or have replied in a conversation.`,
+    };
+  }
+  await execute('DELETE FROM hardware_members WHERE id = ?', [member.id]);
+  return { ok: true, members: await getHardwareMembers() };
+}
+
+async function authenticateHardwareMember(email, password) {
+  await initDb();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !password) return null;
+  const row = await queryOne("SELECT * FROM hardware_members WHERE LOWER(email) = LOWER(?) AND email != ''", [cleanEmail]);
+  if (!row || row.password !== String(password)) return null;
+  return { id: row.id, name: row.name, email: row.email };
+}
+
+async function assignHardwareConversation(userId, assignedHw) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Conversation not found' };
+  const cleanHw = String(assignedHw || '').trim();
+  await execute('UPDATE users SET assigned_hw = ? WHERE id = ?', [cleanHw, id]);
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'assigned',
+    actorName: cleanHw || 'Unassigned Tech',
+    details: cleanHw ? `Hardware/Field assigned to ${cleanHw}` : 'Cleared hardware assignment',
+  });
+  return { ok: true, userId: id, assignedHw: cleanHw };
+}
+
+async function escalateConversationToHardware(userId, escalated, note = '', escalatedBy = '') {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Conversation not found' };
+
+  const flag = escalated ? 1 : 0;
+  const cleanNote = escalated ? String(note || '').trim() : '';
+  const cleanBy = escalated ? String(escalatedBy || existing.assigned_to || 'Support Team').trim() : '';
+
+  if (escalated) {
+    await execute(
+      "UPDATE users SET escalated_to_hw = 1, hw_note = ?, assigned_hw = '', hw_escalated_by = ? WHERE id = ?",
+      [cleanNote, cleanBy, id]
+    );
+  } else {
+    await execute(
+      "UPDATE users SET escalated_to_hw = 0, hw_note = '', hw_escalated_by = '' WHERE id = ?",
+      [id]
+    );
+  }
+
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'hardware',
+    actorName: cleanBy || existing.assigned_to || 'Support Team',
+    details: escalated
+      ? `Sent to Hardware & Field Service${cleanNote ? `: ${cleanNote}` : ''}`
+      : 'Returned from Hardware & Field Service',
+  });
+  return {
+    ok: true,
+    userId: id,
+    escalatedToHw: flag,
+    hwNote: cleanNote,
+    hwEscalatedBy: cleanBy,
+  };
+}
+
 async function logActivity({ userId, customerName = '', shopName = '', eventType, actorName = '', details = '' }) {
   await initDb();
   await execute(
@@ -1151,4 +1309,11 @@ module.exports = {
   getOverallHistory,
   authenticateTeamMember,
   authenticateDeveloperMember,
+  getConversationsForHardware,
+  getHardwareMembers,
+  addHardwareMember,
+  removeHardwareMember,
+  authenticateHardwareMember,
+  assignHardwareConversation,
+  escalateConversationToHardware,
 };

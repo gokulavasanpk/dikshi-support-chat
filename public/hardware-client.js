@@ -1,0 +1,570 @@
+(() => {
+  const HW_TOKEN_KEY = 'wa_support_hw_token';
+
+  const hwLoginView = document.getElementById('hwLoginView');
+  const hwApp = document.getElementById('hwApp');
+  const hwLoginForm = document.getElementById('hwLoginForm');
+  const hwRegisterForm = document.getElementById('hwRegisterForm');
+  const hwTabLoginBtn = document.getElementById('hwTabLoginBtn');
+  const hwTabRegisterBtn = document.getElementById('hwTabRegisterBtn');
+  const hwEmail = document.getElementById('hwEmail');
+  const hwPassword = document.getElementById('hwPassword');
+  const regHwName = document.getElementById('regHwName');
+  const regHwEmail = document.getElementById('regHwEmail');
+  const regHwPassword = document.getElementById('regHwPassword');
+  const hwLoginAlert = document.getElementById('hwLoginAlert');
+  const hwLogoutBtn = document.getElementById('hwLogoutBtn');
+  const hwIdentityLabel = document.getElementById('hwIdentityLabel');
+  const hwRailCountBadge = document.getElementById('hwRailCountBadge');
+  const hwFilterBtn = document.getElementById('hwFilterBtn');
+  const hwFilterPopover = document.getElementById('hwFilterPopover');
+  const hwFilterPopoverList = document.getElementById('hwFilterPopoverList');
+  const hwSearchInput = document.getElementById('hwSearchInput');
+  const hwConvList = document.getElementById('hwConvList');
+  const hwEmptyState = document.getElementById('hwEmptyState');
+  const hwActiveChat = document.getElementById('hwActiveChat');
+  const hwMobileBackBtn = document.getElementById('hwMobileBackBtn');
+  const hwContactTrigger = document.getElementById('hwContactTrigger');
+  const hwAvatarText = document.getElementById('hwAvatarText');
+  const hwOnlineDot = document.getElementById('hwOnlineDot');
+  const hwActiveName = document.getElementById('hwActiveName');
+  const hwActiveSub = document.getElementById('hwActiveSub');
+  const hwAssignedBadge = document.getElementById('hwAssignedBadge');
+  const hwBanner = document.getElementById('hwBanner');
+  const hwMessagesList = document.getElementById('hwMessagesList');
+  const hwComposerForm = document.getElementById('hwComposerForm');
+  const hwMessageInput = document.getElementById('hwMessageInput');
+  const hwFileInput = document.getElementById('hwFileInput');
+  const hwQuickRepliesBtn = document.getElementById('hwQuickRepliesBtn');
+  const hwQuickRepliesMenu = document.getElementById('hwQuickRepliesMenu');
+  const hwAttachBtn = document.getElementById('hwAttachBtn');
+  const hwRecordBtn = document.getElementById('hwRecordBtn');
+  const hwMarkFixedBtn = document.getElementById('hwMarkFixedBtn');
+  const hwInfoBtn = document.getElementById('hwInfoBtn');
+  const hwInfoModal = document.getElementById('hwInfoModal');
+  const closeHwInfoBtn = document.getElementById('closeHwInfoBtn');
+  const doneHwInfoBtn = document.getElementById('doneHwInfoBtn');
+  const hwSelfAssignModal = document.getElementById('hwSelfAssignModal');
+  const hwSelfAssignText = document.getElementById('hwSelfAssignText');
+  const closeHwSelfAssignBtn = document.getElementById('closeHwSelfAssignBtn');
+  const cancelHwSelfAssignBtn = document.getElementById('cancelHwSelfAssignBtn');
+  const confirmHwSelfAssignBtn = document.getElementById('confirmHwSelfAssignBtn');
+  const hwResolveModal = document.getElementById('hwResolveModal');
+  const hwResolveForm = document.getElementById('hwResolveForm');
+  const hwResolveNoteInput = document.getElementById('hwResolveNoteInput');
+  const closeHwResolveBtn = document.getElementById('closeHwResolveBtn');
+  const cancelHwResolveBtn = document.getElementById('cancelHwResolveBtn');
+
+  let token = null;
+  let currentTech = null;
+  let socket = null;
+  let conversations = [];
+  let selectedFilter = 'all';
+  let activeUserId = null;
+  let pendingSelfAssignUserId = null;
+  let renderedIds = new Set();
+
+  function initials(name) {
+    const parts = String(name || 'U').trim().split(/\s+/);
+    return (parts[0]?.[0] || 'U').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
+  }
+
+  function formatTime(isoOrSqlite) {
+    if (window.formatWaTime) return window.formatWaTime(isoOrSqlite);
+    if (!isoOrSqlite) return '';
+    const norm = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
+    const d = new Date(norm);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+
+  function renderTicks(status) {
+    if (window.renderWaTicks) return window.renderWaTicks(status);
+    return status === 'read' ? '<span class="wa-ticks read">✓✓</span>' : '<span class="wa-ticks">✓</span>';
+  }
+
+  async function api(url, options = {}) {
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function renderFilterPopover() {
+    if (!hwFilterPopoverList) return;
+    hwFilterPopoverList.innerHTML = '';
+    const myName = currentTech?.name || '';
+    const options = [
+      { key: 'all', label: `All Requests (${conversations.length})` },
+      { key: 'unassigned', label: `Unassigned (${conversations.filter((c) => !c.assigned_hw).length})` },
+      { key: 'mine', label: `Assigned to Me (${conversations.filter((c) => c.assigned_hw === myName).length})` },
+    ];
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = opt.label;
+      btn.style.cssText = `text-align:left;padding:7px 10px;border-radius:8px;border:none;font-size:12.5px;cursor:pointer;font-weight:${selectedFilter === opt.key ? '700' : '500'};background:${selectedFilter === opt.key ? '#ffedd5' : 'transparent'};color:${selectedFilter === opt.key ? '#9a3412' : 'var(--wa-text)'};`;
+      btn.addEventListener('click', () => {
+        selectedFilter = opt.key;
+        hwFilterPopover.classList.add('wa-hidden');
+        renderFilterPopover();
+        renderConversations();
+      });
+      hwFilterPopoverList.appendChild(btn);
+    });
+  }
+
+  function renderConversations() {
+    if (hwRailCountBadge) {
+      hwRailCountBadge.textContent = String(conversations.length);
+      hwRailCountBadge.classList.toggle('wa-hidden', conversations.length === 0);
+    }
+
+    const q = (hwSearchInput?.value || '').trim().toLowerCase();
+    const myName = currentTech?.name || '';
+    const list = conversations.filter((c) => {
+      if (selectedFilter === 'unassigned' && c.assigned_hw) return false;
+      if (selectedFilter === 'mine' && c.assigned_hw !== myName) return false;
+      if (!q) return true;
+      return (
+        String(c.name || '').toLowerCase().includes(q) ||
+        String(c.shop_name || '').toLowerCase().includes(q) ||
+        String(c.location || '').toLowerCase().includes(q) ||
+        String(c.phone || '').toLowerCase().includes(q) ||
+        String(c.hw_note || '').toLowerCase().includes(q)
+      );
+    });
+
+    hwConvList.innerHTML = '';
+    if (list.length === 0) {
+      hwConvList.innerHTML = '<div style="padding:24px;text-align:center;color:var(--wa-muted);font-size:13px;">No hardware or field requests right now.</div>';
+      return;
+    }
+
+    list.forEach((c) => {
+      const item = document.createElement('div');
+      item.className = `wa-conv-item ${c.user_id === activeUserId ? 'active' : ''}`;
+      item.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px;border:1px solid transparent;';
+      if (c.user_id === activeUserId) {
+        item.style.background = '#fff7ed';
+        item.style.borderColor = '#fed7aa';
+      }
+      item.addEventListener('click', () => handleConvClick(c));
+
+      const av = document.createElement('div');
+      av.className = 'wa-avatar';
+      av.style.cssText = 'width:40px;height:40px;background:#ffedd5;color:#9a3412;flex-shrink:0;';
+      av.textContent = initials(c.name);
+      const dot = document.createElement('span');
+      dot.className = `wa-dot ${c.online ? 'online' : ''}`;
+      av.appendChild(dot);
+
+      const info = document.createElement('div');
+      info.style.cssText = 'flex:1;min-width:0;';
+
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;';
+      const nameEl = document.createElement('strong');
+      nameEl.style.fontSize = '14px';
+      nameEl.textContent = c.name;
+      const timeEl = document.createElement('span');
+      timeEl.style.cssText = 'font-size:11px;color:var(--wa-muted);';
+      timeEl.textContent = formatTime(c.last_message_at);
+      top.append(nameEl, timeEl);
+
+      const sub = document.createElement('div');
+      sub.style.cssText = 'font-size:12px;color:var(--wa-muted);margin-top:2px;';
+      sub.textContent = [c.shop_name, c.location, c.phone].filter(Boolean).join(' • ') || c.email;
+
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:11.5px;color:#c2410c;margin-top:3px;font-weight:600;';
+      note.textContent = c.hw_note ? `Issue: ${c.hw_note}` : 'Hardware / Field Request';
+
+      const badges = document.createElement('div');
+      badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;';
+      const hwPill = document.createElement('span');
+      hwPill.style.cssText = c.assigned_hw
+        ? 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ffedd5;color:#9a3412;'
+        : 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;';
+      hwPill.textContent = c.assigned_hw || 'Unassigned (Click to Claim)';
+      badges.appendChild(hwPill);
+
+      const supBy = c.hw_escalated_by || c.assigned_to;
+      if (supBy) {
+        const supPill = document.createElement('span');
+        supPill.style.cssText = 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#e0ecff;color:#0f3a85;';
+        supPill.textContent = `Support: ${supBy}`;
+        badges.appendChild(supPill);
+      }
+
+      info.append(top, sub, note, badges);
+      item.append(av, info);
+      hwConvList.appendChild(item);
+    });
+  }
+
+  function handleConvClick(conv) {
+    if (!conv.assigned_hw && currentTech?.name) {
+      pendingSelfAssignUserId = conv.user_id;
+      hwSelfAssignText.innerHTML = `This hardware/field request from <strong>${conv.name}</strong> (${conv.shop_name || 'Customer'}) is <strong>Unassigned</strong>. Assign it to yourself (<strong>${currentTech.name}</strong>) first to open?`;
+      hwSelfAssignModal.classList.remove('wa-hidden');
+      return;
+    }
+    openConversation(conv.user_id);
+  }
+
+  function appendMessage(msg) {
+    if (renderedIds.has(msg.id)) return;
+    renderedIds.add(msg.id);
+    window.ChatMedia.maybeAppendDateDivider(hwMessagesList, msg.created_at);
+
+    const row = document.createElement('div');
+    const isOut = msg.sender_role === 'admin' || msg.sender_role === 'bot';
+    row.className = `wa-msg-row ${isOut ? 'out' : 'in'} ${msg.sender_role === 'bot' ? 'bot' : ''}`;
+    row.dataset.msgId = msg.id;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'wa-bubble';
+
+    if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
+      const tag = document.createElement('div');
+      tag.className = 'wa-sender-tag';
+      tag.textContent = msg.sender_name || 'Hardware Team';
+      bubble.appendChild(tag);
+    }
+
+    window.ChatMedia.renderMessageContent(bubble, msg);
+
+    const meta = document.createElement('span');
+    meta.className = 'wa-msg-meta';
+    meta.innerHTML = `<span>${formatTime(msg.created_at)}</span>${msg.sender_role === 'admin' && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
+    bubble.appendChild(meta);
+
+    row.appendChild(bubble);
+    hwMessagesList.appendChild(row);
+    hwMessagesList.scrollTop = hwMessagesList.scrollHeight;
+  }
+
+  async function openConversation(userId) {
+    activeUserId = userId;
+    hwApp.classList.add('chat-open');
+    hwEmptyState.classList.add('wa-hidden');
+    hwActiveChat.classList.remove('wa-hidden');
+
+    const conv = conversations.find((c) => c.user_id === userId);
+    if (conv) {
+      hwAvatarText.textContent = initials(conv.name);
+      hwOnlineDot.className = `wa-dot ${conv.online ? 'online' : ''}`;
+      hwActiveName.textContent = conv.name;
+      hwActiveSub.textContent = conv.online ? 'Online' : 'Offline';
+      hwActiveSub.style.color = conv.online ? '#1daa61' : 'var(--wa-muted)';
+      hwAssignedBadge.textContent = conv.assigned_hw ? `Tech: ${conv.assigned_hw}` : 'Unassigned';
+      const supBy = conv.hw_escalated_by || conv.assigned_to || 'Support Team';
+      hwBanner.textContent = `Sent by ${supBy}${conv.hw_note ? ` • Issue: ${conv.hw_note}` : ''}${conv.location ? ` • Location: ${conv.location}` : ''}`;
+    }
+    renderConversations();
+
+    const data = await api(`/api/hardware/conversations/${userId}/messages`);
+    hwMessagesList.innerHTML = '';
+    delete hwMessagesList.dataset.lastDateLabel;
+    renderedIds = new Set();
+    data.messages.forEach(appendMessage);
+  }
+
+  async function loadConversations() {
+    const data = await api('/api/hardware/conversations');
+    conversations = data.conversations || [];
+    renderFilterPopover();
+    renderConversations();
+  }
+
+  function connectSocket() {
+    if (socket) socket.disconnect();
+    socket = io({ auth: { token } });
+
+    socket.on('hw:chat_escalated', async ({ conversation }) => {
+      await loadConversations();
+      if (conversation) {
+        window.ChatMedia.notifyIncoming(`Hardware Request: ${conversation.name}`, conversation.hw_note || 'New hardware/field request');
+      }
+    });
+
+    socket.on('hw:chat_removed', ({ userId }) => {
+      conversations = conversations.filter((c) => c.user_id !== userId);
+      if (activeUserId === userId) {
+        activeUserId = null;
+        hwApp.classList.remove('chat-open');
+        hwActiveChat.classList.add('wa-hidden');
+        hwEmptyState.classList.remove('wa-hidden');
+      }
+      renderFilterPopover();
+      renderConversations();
+    });
+
+    socket.on('hw:chat_assigned', ({ userId, assignedHw }) => {
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) conv.assigned_hw = assignedHw;
+      if (activeUserId === userId) hwAssignedBadge.textContent = assignedHw ? `Tech: ${assignedHw}` : 'Unassigned';
+      renderFilterPopover();
+      renderConversations();
+    });
+
+    socket.on('hw:new_user_message', ({ userId, message }) => {
+      if (activeUserId === userId) appendMessage(message);
+      const conv = conversations.find((c) => c.user_id === userId);
+      if (conv) window.ChatMedia.notifyIncoming(conv.name, message.body || 'New message');
+    });
+
+    socket.on('hw:message_sent', ({ userId, message }) => {
+      if (activeUserId === userId) appendMessage(message);
+    });
+  }
+
+  async function enterDashboard(hwToken, techInfo) {
+    token = hwToken;
+    currentTech = techInfo || null;
+    if (hwIdentityLabel && techInfo?.name) {
+      hwIdentityLabel.textContent = `Logged in as: ${techInfo.name}`;
+    }
+    hwLoginView.classList.add('wa-hidden');
+    hwApp.classList.remove('wa-hidden');
+    await loadConversations();
+    connectSocket();
+  }
+
+  hwTabLoginBtn.addEventListener('click', () => {
+    hwLoginAlert.classList.add('wa-hidden');
+    hwLoginForm.classList.remove('wa-hidden');
+    hwRegisterForm.classList.add('wa-hidden');
+    hwTabLoginBtn.style.background = '#c2410c';
+    hwTabLoginBtn.style.color = '#fff';
+    hwTabRegisterBtn.style.background = '#f1f5f9';
+    hwTabRegisterBtn.style.color = '#334155';
+  });
+
+  hwTabRegisterBtn.addEventListener('click', () => {
+    hwLoginAlert.classList.add('wa-hidden');
+    hwLoginForm.classList.add('wa-hidden');
+    hwRegisterForm.classList.remove('wa-hidden');
+    hwTabRegisterBtn.style.background = '#c2410c';
+    hwTabRegisterBtn.style.color = '#fff';
+    hwTabLoginBtn.style.background = '#f1f5f9';
+    hwTabLoginBtn.style.color = '#334155';
+  });
+
+  hwLoginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hwLoginAlert.classList.add('wa-hidden');
+    try {
+      const res = await fetch('/api/auth/hardware-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: hwEmail.value.trim(), password: hwPassword.value }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        hwLoginAlert.textContent = data.error || 'Login failed';
+        hwLoginAlert.classList.remove('wa-hidden');
+        return;
+      }
+      localStorage.setItem(HW_TOKEN_KEY, data.token);
+      await enterDashboard(data.token, data.hardware);
+    } catch {
+      hwLoginAlert.textContent = 'Network error. Please try again.';
+      hwLoginAlert.classList.remove('wa-hidden');
+    }
+  });
+
+  hwRegisterForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hwLoginAlert.classList.add('wa-hidden');
+    try {
+      const res = await fetch('/api/auth/hardware-register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: regHwName.value.trim(),
+          email: regHwEmail.value.trim(),
+          password: regHwPassword.value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        hwLoginAlert.textContent = data.error || 'Registration failed';
+        hwLoginAlert.classList.remove('wa-hidden');
+        return;
+      }
+      localStorage.setItem(HW_TOKEN_KEY, data.token);
+      await enterDashboard(data.token, data.hardware);
+    } catch {
+      hwLoginAlert.textContent = 'Network error. Please try again.';
+      hwLoginAlert.classList.remove('wa-hidden');
+    }
+  });
+
+  hwLogoutBtn.addEventListener('click', () => {
+    localStorage.removeItem(HW_TOKEN_KEY);
+    token = null;
+    if (socket) socket.disconnect();
+    hwApp.classList.add('wa-hidden');
+    hwLoginView.classList.remove('wa-hidden');
+  });
+
+  hwMobileBackBtn.addEventListener('click', () => hwApp.classList.remove('chat-open'));
+  hwSearchInput.addEventListener('input', renderConversations);
+
+  hwFilterBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    renderFilterPopover();
+    hwFilterPopover.classList.toggle('wa-hidden');
+  });
+
+  closeHwSelfAssignBtn.addEventListener('click', () => hwSelfAssignModal.classList.add('wa-hidden'));
+  cancelHwSelfAssignBtn.addEventListener('click', () => hwSelfAssignModal.classList.add('wa-hidden'));
+  confirmHwSelfAssignBtn.addEventListener('click', async () => {
+    if (!pendingSelfAssignUserId || !currentTech?.name) return;
+    const uid = pendingSelfAssignUserId;
+    confirmHwSelfAssignBtn.disabled = true;
+    try {
+      await api(`/api/hardware/conversations/${uid}/assign`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assignedHw: currentTech.name }),
+      });
+      const conv = conversations.find((c) => c.user_id === uid);
+      if (conv) conv.assigned_hw = currentTech.name;
+      hwSelfAssignModal.classList.add('wa-hidden');
+      await openConversation(uid);
+    } finally {
+      confirmHwSelfAssignBtn.disabled = false;
+    }
+  });
+
+  function openInfoModal() {
+    const conv = conversations.find((c) => c.user_id === activeUserId);
+    if (!conv) return;
+    document.getElementById('hiName').textContent = conv.name || '—';
+    document.getElementById('hiShop').textContent = conv.shop_name || '—';
+    document.getElementById('hiPhone').innerHTML = conv.phone
+      ? `<a href="tel:${conv.phone}" style="color:#c2410c;text-decoration:none;">${conv.phone}</a>` : '—';
+    document.getElementById('hiLoc').textContent = conv.location || 'Not provided (ask customer in chat)';
+    document.getElementById('hiIssue').textContent = `${conv.hw_escalated_by || conv.assigned_to || 'Support'} • ${conv.hw_note || 'Hardware/Field Issue'}`;
+    hwInfoModal.classList.remove('wa-hidden');
+  }
+  hwInfoBtn.addEventListener('click', openInfoModal);
+  hwContactTrigger.addEventListener('click', openInfoModal);
+  closeHwInfoBtn.addEventListener('click', () => hwInfoModal.classList.add('wa-hidden'));
+  doneHwInfoBtn.addEventListener('click', () => hwInfoModal.classList.add('wa-hidden'));
+
+  hwComposerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const body = hwMessageInput.value.trim();
+    if (!body || !activeUserId || !socket) return;
+    socket.emit('hw:send_message', { userId: activeUserId, body }, (ack) => {
+      if (ack?.ok && ack.message) appendMessage(ack.message);
+    });
+    hwMessageInput.value = '';
+  });
+
+  hwAttachBtn.addEventListener('click', () => hwFileInput.click());
+  hwFileInput.addEventListener('change', async () => {
+    const file = hwFileInput.files?.[0];
+    hwFileInput.value = '';
+    if (!file || !activeUserId || !socket) return;
+    const uploaded = await window.ChatMedia.uploadFile(file, token);
+    socket.emit('hw:send_message', { userId: activeUserId, ...uploaded }, (ack) => {
+      if (ack?.ok && ack.message) appendMessage(ack.message);
+    });
+  });
+
+  window.ChatMedia.setupVoiceRecorder({
+    recordBtn: hwRecordBtn,
+    recordingBar: document.getElementById('hwRecordingBar'),
+    timerEl: document.getElementById('hwRecTimer'),
+    cancelBtn: document.getElementById('hwRecCancelBtn'),
+    sendBtn: document.getElementById('hwRecSendBtn'),
+    getToken: () => token,
+    onRecorded: (uploaded) => {
+      if (!activeUserId || !socket) return;
+      socket.emit('hw:send_message', { userId: activeUserId, ...uploaded }, (ack) => {
+        if (ack?.ok && ack.message) appendMessage(ack.message);
+      });
+    },
+  });
+
+  const HW_REPLIES = [
+    'Hello! I am from the Dikshi Hardware & Field Service team.',
+    'Please share a photo or video of your printer / billing machine.',
+    'I can visit your shop today to fix this in person. Please confirm your address & timing.',
+    'Your billing rolls / hardware issue has been resolved.',
+  ];
+  HW_REPLIES.forEach((txt) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'wa-quick-item';
+    b.textContent = txt;
+    b.addEventListener('click', () => {
+      hwMessageInput.value = txt;
+      hwQuickRepliesMenu.classList.add('wa-hidden');
+      hwMessageInput.focus();
+    });
+    hwQuickRepliesMenu.appendChild(b);
+  });
+  hwQuickRepliesBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hwQuickRepliesMenu.classList.toggle('wa-hidden');
+  });
+  document.addEventListener('click', () => {
+    hwQuickRepliesMenu.classList.add('wa-hidden');
+    hwFilterPopover.classList.add('wa-hidden');
+  });
+
+  hwMarkFixedBtn.addEventListener('click', () => {
+    if (!activeUserId) return;
+    hwResolveNoteInput.value = '';
+    hwResolveModal.classList.remove('wa-hidden');
+    hwResolveNoteInput.focus();
+  });
+  closeHwResolveBtn.addEventListener('click', () => hwResolveModal.classList.add('wa-hidden'));
+  cancelHwResolveBtn.addEventListener('click', () => hwResolveModal.classList.add('wa-hidden'));
+  hwResolveForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!activeUserId) return;
+    const note = hwResolveNoteInput.value.trim();
+    if (!note) return;
+    await api(`/api/hardware/conversations/${activeUserId}/resolve`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note }),
+    });
+    hwResolveModal.classList.add('wa-hidden');
+    conversations = conversations.filter((c) => c.user_id !== activeUserId);
+    activeUserId = null;
+    hwApp.classList.remove('chat-open');
+    hwActiveChat.classList.add('wa-hidden');
+    hwEmptyState.classList.remove('wa-hidden');
+    renderFilterPopover();
+    renderConversations();
+  });
+
+  const saved = localStorage.getItem(HW_TOKEN_KEY);
+  if (saved) {
+    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${saved}` } })
+      .then(async (r) => {
+        if (r.status === 401 || r.status === 403) {
+          localStorage.removeItem(HW_TOKEN_KEY);
+          return;
+        }
+        if (r.ok) {
+          const me = await r.json();
+          if (me?.role === 'hardware') enterDashboard(saved, me.hardware);
+        }
+      })
+      .catch(() => {});
+  }
+})();

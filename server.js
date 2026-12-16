@@ -147,6 +147,10 @@ app.get('/developer', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'developer.html'));
 });
 
+app.get('/hardware', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'hardware.html'));
+});
+
 app.get('/history', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'history.html'));
 });
@@ -436,7 +440,57 @@ app.post('/api/auth/developer-register', async (req, res) => {
   });
 });
 
+app.post('/api/auth/hardware-login', async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const tech = await db.authenticateHardwareMember(email, password);
+  if (!tech) {
+    return res.status(401).json({ error: 'Invalid hardware & field technician email or password.' });
+  }
+  const token = jwt.sign(
+    { role: 'hardware', memberId: tech.id, email: tech.email, name: tech.name },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+  return res.json({
+    ok: true,
+    token,
+    hardware: { email: tech.email, name: tech.name, role: 'hardware' },
+  });
+});
+
+app.post('/api/auth/hardware-register', async (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  if (!name || !isValidEmail(email) || password.length < 4) {
+    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
+  }
+  const result = await db.addHardwareMember(name, email, password);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('hardware').emit('hw:members_updated', { members: result.members });
+  const h = result.member;
+  const token = jwt.sign(
+    { role: 'hardware', memberId: h.id, email: h.email, name: h.name },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+  return res.json({
+    ok: true,
+    token,
+    hardware: { email: h.email, name: h.name, role: 'hardware' },
+  });
+});
+
 app.get('/api/auth/me', authMiddleware(), async (req, res) => {
+  if (req.auth.role === 'hardware') {
+    return res.json({
+      role: 'hardware',
+      hardware: { email: req.auth.email, name: req.auth.name, role: 'hardware' },
+    });
+  }
   if (req.auth.role === 'developer') {
     return res.json({
       role: 'developer',
@@ -656,6 +710,26 @@ app.put('/api/admin/conversations/:userId/escalate', authMiddleware('admin'), as
   return res.json(result);
 });
 
+app.put('/api/admin/conversations/:userId/hardware', authMiddleware('admin'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const escalated = Boolean(req.body?.escalated);
+  const note = String(req.body?.note || '').trim();
+  const escalatedBy = req.auth?.isMasterAdmin === false ? req.auth.name : '';
+  const result = await db.escalateConversationToHardware(userId, escalated, note, escalatedBy);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  io.to('admins').emit('admin:conversation_hardware', result);
+  if (escalated) {
+    const hwConvs = await db.getConversationsForHardware();
+    const conv = hwConvs.find((c) => c.user_id === userId);
+    io.to('hardware').emit('hw:chat_escalated', { conversation: conv });
+  } else {
+    io.to('hardware').emit('hw:chat_removed', { userId });
+  }
+  return res.json(result);
+});
+
 // --- Developer Escalation API ---
 app.get('/api/developer/conversations', authMiddleware('developer'), async (req, res) => {
   let list = await db.getConversationsForDeveloper();
@@ -740,11 +814,66 @@ app.get('/api/developer/activity', authMiddleware('developer'), async (req, res)
   return res.json({ logs });
 });
 
-app.get('/api/history', authMiddleware(['admin', 'developer']), async (req, res) => {
+app.get('/api/history', authMiddleware(['admin', 'developer', 'hardware']), async (req, res) => {
   const fromIso = String(req.query.fromIso || '').trim();
   const toIso = String(req.query.toIso || '').trim();
   const rows = await db.getOverallHistory({ fromIso, toIso });
   return res.json({ rows });
+});
+
+// --- Hardware & Field Service API ---
+app.get('/api/hardware/conversations', authMiddleware('hardware'), async (_req, res) => {
+  const conversations = (await db.getConversationsForHardware()).map((conv) => ({
+    ...conv,
+    online: onlineUsers.has(conv.user_id),
+  }));
+  return res.json({ conversations });
+});
+
+app.get('/api/hardware/conversations/:userId/messages', authMiddleware('hardware'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const user = await db.getUserById(userId);
+  if (!user || Number(user.escalated_to_hw) !== 1) {
+    return res.status(404).json({ error: 'Hardware & Field request not found' });
+  }
+  const messages = await db.getMessagesForUser(userId);
+  return res.json({
+    user: { ...user, online: onlineUsers.has(userId) },
+    messages,
+  });
+});
+
+app.put('/api/hardware/conversations/:userId/assign', authMiddleware('hardware'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const assignedHw = String(req.body?.assignedHw || '').trim();
+  const result = await db.assignHardwareConversation(userId, assignedHw);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  io.to('hardware').emit('hw:chat_assigned', {
+    userId: result.userId,
+    assignedHw: result.assignedHw,
+  });
+  io.to('hardware').emit('hw:members_updated', { members: await db.getHardwareMembers() });
+  return res.json(result);
+});
+
+app.put('/api/hardware/conversations/:userId/resolve', authMiddleware('hardware'), async (req, res) => {
+  const userId = Number(req.params.userId);
+  const note = String(req.body?.note || '').trim() || 'Resolved by Hardware & Field Service';
+  const statusRes = await db.updateConversationStatus(userId, 'resolved', note);
+  if (!statusRes.ok) {
+    return res.status(404).json({ error: statusRes.reason });
+  }
+  await db.escalateConversationToHardware(userId, false, '');
+  io.to('admins').emit('admin:conversation_status', { userId, chatStatus: 'resolved' });
+  io.to('admins').emit('admin:conversation_hardware', { userId, escalatedToHw: 0, hwNote: '' });
+  io.to('hardware').emit('hw:chat_removed', { userId });
+  return res.json({ ok: true, userId });
+});
+
+app.get('/api/hardware/members', authMiddleware('hardware'), async (_req, res) => {
+  return res.json({ members: await db.getHardwareMembers() });
 });
 
 // --- Socket.IO Real-time Messaging ---
@@ -840,6 +969,9 @@ io.on('connection', async (socket) => {
         }
         if (Number(latestUser?.escalated_to_dev) === 1) {
           io.to('developers').emit('dev:new_user_message', { userId, message });
+        }
+        if (Number(latestUser?.escalated_to_hw) === 1) {
+          io.to('hardware').emit('hw:new_user_message', { userId, message });
         }
 
         sendWebPush('admin', null, {
@@ -1019,6 +1151,50 @@ io.on('connection', async (socket) => {
         sendWebPush('user', userId, {
           title: 'Dikshi Developer Support',
           body: preview || 'New reply from Developer',
+          url: '/chat',
+          tag: 'dikshi-support-reply',
+        });
+
+        ack?.({ ok: true, message });
+      } catch (err) {
+        ack?.({ ok: false, error: err.message });
+      }
+    });
+  } else if (role === 'hardware') {
+    socket.join('hardware');
+    socket.on('hw:send_message', async (payload, ack) => {
+      try {
+        const userId = Number(payload?.userId);
+        const body = String(payload?.body || '').trim();
+        const attachment = parseSocketAttachment(payload);
+        if (!userId || (!body && !attachment)) {
+          return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });
+        }
+        const targetUser = await db.getUserById(userId);
+        if (!targetUser) {
+          return ack?.({ ok: false, error: 'Target user not found' });
+        }
+        const userOnline = onlineUsers.has(userId);
+        const status = userOnline ? 'delivered' : 'sent';
+        const senderName = socket.auth.name || targetUser.assigned_hw || 'Hardware Team';
+        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
+
+        io.to(`user:${userId}`).emit('chat:new_message', message);
+        io.to('admins').emit('admin:message_sent', { userId, message });
+        io.to('hardware').emit('hw:message_sent', { userId, message });
+
+        const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
+        await db.logActivity({
+          userId,
+          customerName: targetUser.name,
+          shopName: targetUser.shop_name,
+          eventType: 'replied',
+          actorName: senderName,
+          details: `Hardware/Field Replied: "${preview.slice(0, 70)}${preview.length > 70 ? '...' : ''}"`,
+        });
+        sendWebPush('user', userId, {
+          title: 'Dikshi Hardware & Field Support',
+          body: preview || 'New reply from Hardware & Field Team',
           url: '/chat',
           tag: 'dikshi-support-reply',
         });
