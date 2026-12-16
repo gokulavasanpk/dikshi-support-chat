@@ -527,7 +527,66 @@
   });
   applyHistView(localStorage.getItem(HIST_VIEW_KEY) || 'both');
 
+  function renderLeaderboardList(el, items, emptyText) {
+    if (!el) return;
+    if (!items || items.length === 0) {
+      el.innerHTML = `<span style="color:#94a3b8;font-size:12px;">${emptyText}</span>`;
+      return;
+    }
+    el.innerHTML = items
+      .map(
+        (it) =>
+          `<div style="display:flex;justify-content:space-between;align-items:center;"><span>${escHtml(it.name)}</span><strong>${it.count}</strong></div>`
+      )
+      .join('');
+  }
+
+  async function loadDashboardStats() {
+    try {
+      const res = await fetch('/api/history/dashboard', { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const data = await res.json();
+      const sc = data.solvedCounts || {};
+      renderLeaderboardList(document.getElementById('lbSupportList'), sc.support, 'No resolved chats yet');
+      renderLeaderboardList(document.getElementById('lbDevList'), sc.developer, 'No dev fixes yet');
+      renderLeaderboardList(document.getElementById('lbHwList'), sc.hardware, 'No field fixes yet');
+      const admEl = document.getElementById('lbAdminCount');
+      if (admEl) admEl.textContent = String(sc.admin || 0);
+
+      const fb = data.feedbackSummary || {};
+      const avgBadge = document.getElementById('histAvgRatingBadge');
+      if (avgBadge) {
+        avgBadge.textContent = fb.totalCount
+          ? `⭐ Avg Rating: ${fb.avgRating}/5 (${fb.totalCount} reviews)`
+          : '⭐ Avg Rating: No ratings yet';
+      }
+      const fbList = document.getElementById('histFeedbackList');
+      if (fbList) {
+        const recent = fb.recent || [];
+        if (recent.length === 0) {
+          fbList.innerHTML = '<span style="color:#94a3b8;font-size:12px;">No customer feedback submitted yet.</span>';
+        } else {
+          fbList.innerHTML = recent
+            .map((f) => {
+              const stars = '★'.repeat(f.rating || 5) + '☆'.repeat(5 - (f.rating || 5));
+              return `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;font-size:12px;min-width:210px;flex:1;">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <strong>${escHtml(f.customer_name || 'Customer')}</strong>
+                  <span style="color:#d97706;font-weight:700;">${stars}</span>
+                </div>
+                <div style="font-size:11px;color:#64748b;margin-top:2px;">Support: ${escHtml(f.support_member || '—')}</div>
+                ${f.quick_tags ? `<div style="font-size:11px;color:#0f3a85;font-weight:600;margin-top:3px;">${escHtml(f.quick_tags)}</div>` : ''}
+                ${f.comment ? `<div style="color:#334155;margin-top:3px;">"${escHtml(f.comment)}"</div>` : ''}
+              </div>`;
+            })
+            .join('');
+        }
+      }
+    } catch {}
+  }
+
   if (histSyncSheetBtn) histSyncSheetBtn.addEventListener('click', () => syncToGoogleSheet());
+  loadDashboardStats();
   if (closeHistSheetModal) closeHistSheetModal.addEventListener('click', () => histSheetModal?.classList.add('wa-hidden'));
   if (cancelHistSheetModal) cancelHistSheetModal.addEventListener('click', () => histSheetModal?.classList.add('wa-hidden'));
   if (saveHistSheetWebhookBtn) {

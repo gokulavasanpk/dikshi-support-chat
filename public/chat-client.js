@@ -1,5 +1,7 @@
 (() => {
   const TOKEN_KEY = 'wa_support_user_token';
+  window.__IS_CUSTOMER_CHAT__ = true;
+  window.__GET_USER_TOKEN__ = () => localStorage.getItem(TOKEN_KEY);
   const USER_CACHE_KEY = 'wa_support_user_cache';
   const LAST_USER_KEY = 'wa_support_last_user';
   const params = new URLSearchParams(window.location.search);

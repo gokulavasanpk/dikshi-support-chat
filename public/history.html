@@ -254,6 +254,32 @@
         <div class="hist-chart-title">Chats by Developer</div>
         <div style="height:180px;"><canvas id="chartDev"></canvas></div>
       </div>
+      <div class="hist-chart-card" style="grid-column:1 / -1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div class="hist-chart-title" style="margin:0;">Who Solved Most Requests (By Team) &amp; Customer Feedback</div>
+          <div id="histAvgRatingBadge" style="font-size:12.5px;font-weight:700;color:#b45309;background:#fef3c7;padding:4px 10px;border-radius:999px;">⭐ Avg Rating: —</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px;">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;">
+            <div style="font-size:11px;font-weight:700;color:#0f3a85;text-transform:uppercase;margin-bottom:6px;">Support Team Solved</div>
+            <div id="lbSupportList" style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;"></div>
+          </div>
+          <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:10px;">
+            <div style="font-size:11px;font-weight:700;color:#5b21b6;text-transform:uppercase;margin-bottom:6px;">Developers Solved</div>
+            <div id="lbDevList" style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;"></div>
+          </div>
+          <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:10px;">
+            <div style="font-size:11px;font-weight:700;color:#c2410c;text-transform:uppercase;margin-bottom:6px;">Field Service Solved</div>
+            <div id="lbHwList" style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;"></div>
+          </div>
+          <div style="background:#fdf2f8;border:1px solid #fbcfe8;border-radius:8px;padding:10px;">
+            <div style="font-size:11px;font-weight:700;color:#be185d;text-transform:uppercase;margin-bottom:6px;">Master Admin Solved</div>
+            <div id="lbAdminCount" style="font-size:22px;font-weight:700;color:#be185d;">0</div>
+          </div>
+        </div>
+        <div style="font-size:11.5px;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:6px;">Recent Customer Ratings &amp; Feedback</div>
+        <div id="histFeedbackList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      </div>
     </section>
 
     <section class="hist-filters">
@@ -398,6 +424,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="/history-client.js?v=13"></script>
+  <script src="/history-client.js?v=14"></script>
 </body>
 </html>

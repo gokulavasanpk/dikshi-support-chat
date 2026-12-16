@@ -881,6 +881,16 @@
       window.StaffReminders?.refresh();
     });
 
+    socket.on('admin:feedback_received', ({ feedback }) => {
+      if (!feedback) return;
+      window.ChatMedia?.playNotificationChime?.();
+      showSupportToast(
+        `⭐ ${feedback.rating}★ Feedback • ${feedback.customer_name || 'Customer'}`,
+        `${feedback.quick_tags || ''}${feedback.comment ? ` — "${feedback.comment}"` : ''}` || 'Customer submitted feedback!',
+        '#b45309'
+      );
+    });
+
     socket.on('admin:conversation_admin', ({ userId, escalatedToAdmin, adminNote, adminDoneNote }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
@@ -2070,6 +2080,30 @@
       if (!activeUserId) return;
       const conv = conversations.find((c) => c.user_id === activeUserId);
       window.StaffReminders?.openSetModal(activeUserId, conv?.name || 'Customer');
+    });
+  }
+
+  const askFeedbackBtn = document.getElementById('askFeedbackBtn');
+  if (askFeedbackBtn) {
+    askFeedbackBtn.addEventListener('click', () => {
+      if (!activeUserId || !socket) return;
+      if (!socket.connected) socket.connect();
+      socket.emit(
+        'admin:send_message',
+        {
+          userId: activeUserId,
+          body: 'Please rate our support service!',
+          msg_type: 'feedback_request',
+          file_name: 'feedback_request',
+        },
+        (ack) => {
+          if (ack?.ok && ack.message) {
+            appendMessage(ack.message);
+          } else if (ack && !ack.ok) {
+            alert(ack.error || 'Failed to send feedback request');
+          }
+        }
+      );
     });
   }
 

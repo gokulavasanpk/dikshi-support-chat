@@ -963,6 +963,29 @@ app.get('/api/history/members', authMiddleware(['admin', 'support', 'developer',
   return res.json({ supportMembers, developerMembers, hardwareMembers });
 });
 
+app.get('/api/history/dashboard', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (_req, res) => {
+  const stats = await db.getDashboardStats();
+  return res.json(stats);
+});
+
+app.post('/api/chat/feedback', authMiddleware('user'), async (req, res) => {
+  const userId = req.auth.userId;
+  const rating = Number(req.body?.rating || 5);
+  const quickTags = String(req.body?.quickTags || '').trim();
+  const comment = String(req.body?.comment || '').trim();
+  const result = await db.saveFeedback({ userId, rating, quickTags, comment });
+  if (!result.ok) {
+    return res.status(404).json({ error: result.reason });
+  }
+  const starsText = '★'.repeat(result.feedback.rating) + '☆'.repeat(5 - result.feedback.rating);
+  const summaryBody = `⭐ Service Rating: ${starsText} (${result.feedback.rating}/5)${quickTags ? ` • ${quickTags}` : ''}${comment ? `\n"${comment}"` : ''}`;
+  const msg = await db.addMessage(userId, 'user', summaryBody, 'sent', null, '');
+  io.to(`user:${userId}`).emit('chat:new_message', msg);
+  io.to('admins').emit('admin:new_user_message', { userId, message: msg });
+  io.to('admins').emit('admin:feedback_received', { feedback: result.feedback });
+  return res.json({ ok: true, feedback: result.feedback, message: msg });
+});
+
 app.put('/api/history/:userId', authMiddleware(['admin', 'support']), async (req, res) => {
   const userId = Number(req.params.userId);
   const actorName = req.auth?.role === 'support' ? req.auth.name : 'Admin';
@@ -1195,11 +1218,11 @@ function parseSocketAttachment(payload) {
       file_mime: String(payload.file_mime || ''),
     };
   }
-  if (payload?.msg_type === 'request') {
+  if (payload?.msg_type === 'request' || payload?.msg_type === 'feedback_request') {
     return {
-      msg_type: 'request',
+      msg_type: payload.msg_type,
       file_url: '',
-      file_name: String(payload.file_name || 'request'),
+      file_name: String(payload.file_name || payload.msg_type),
       file_mime: '',
     };
   }

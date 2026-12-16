@@ -177,6 +177,20 @@ async function initDb() {
           created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
         );
 
+        CREATE TABLE IF NOT EXISTS feedbacks (
+          id SERIAL PRIMARY KEY,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          customer_name TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          support_member TEXT NOT NULL DEFAULT '',
+          developer_name TEXT NOT NULL DEFAULT '',
+          hardware_tech TEXT NOT NULL DEFAULT '',
+          rating INTEGER NOT NULL,
+          quick_tags TEXT NOT NULL DEFAULT '',
+          comment TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
+
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
@@ -295,6 +309,21 @@ async function initDb() {
           remind_at TEXT NOT NULL,
           note TEXT NOT NULL DEFAULT '',
           status TEXT NOT NULL DEFAULT 'pending',
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS feedbacks (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          customer_name TEXT NOT NULL DEFAULT '',
+          shop_name TEXT NOT NULL DEFAULT '',
+          support_member TEXT NOT NULL DEFAULT '',
+          developer_name TEXT NOT NULL DEFAULT '',
+          hardware_tech TEXT NOT NULL DEFAULT '',
+          rating INTEGER NOT NULL,
+          quick_tags TEXT NOT NULL DEFAULT '',
+          comment TEXT NOT NULL DEFAULT '',
           created_at TEXT NOT NULL DEFAULT (datetime('now')),
           FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         );
@@ -1641,6 +1670,104 @@ async function deleteReminder(id) {
   return { ok: true, id: Number(id) };
 }
 
+async function saveFeedback({ userId, rating, quickTags = '', comment = '' }) {
+  await initDb();
+  const id = Number(userId);
+  const existing = await getUserById(id);
+  if (!existing) return { ok: false, reason: 'Customer not found' };
+  const stars = Math.max(1, Math.min(5, Math.round(Number(rating) || 5)));
+  const cleanTags = String(quickTags || '').trim();
+  const cleanComment = String(comment || '').trim();
+  const insertSql = isPg
+    ? `INSERT INTO feedbacks (user_id, customer_name, shop_name, support_member, developer_name, hardware_tech, rating, quick_tags, comment)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+    : `INSERT INTO feedbacks (user_id, customer_name, shop_name, support_member, developer_name, hardware_tech, rating, quick_tags, comment)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  const info = await execute(insertSql, [
+    id,
+    existing.name || 'Customer',
+    existing.shop_name || '',
+    existing.assigned_to || 'Unassigned',
+    existing.assigned_dev || '',
+    existing.assigned_hw || '',
+    stars,
+    cleanTags,
+    cleanComment,
+  ]);
+  const feedback = await queryOne('SELECT * FROM feedbacks WHERE id = ?', [info.lastInsertRowid]);
+  await logActivity({
+    userId: id,
+    customerName: existing.name,
+    shopName: existing.shop_name,
+    eventType: 'status',
+    actorName: existing.name || 'Customer',
+    details: `Feedback: ${stars}/5 Stars${cleanTags ? ` (${cleanTags})` : ''}${cleanComment ? ` — ${cleanComment}` : ''}`,
+  });
+  return { ok: true, feedback };
+}
+
+async function getDashboardStats() {
+  await initDb();
+  const [users, logs, feedbacks] = await Promise.all([
+    queryAll('SELECT id, assigned_to, assigned_dev, assigned_hw, chat_status, dev_done_note, hw_done_note, admin_done_note FROM users'),
+    queryAll("SELECT user_id, event_type, actor_name, details FROM activity_logs WHERE event_type IN ('status','escalated','hardware','admin_done')"),
+    queryAll('SELECT * FROM feedbacks ORDER BY id DESC LIMIT 50'),
+  ]);
+
+  const supportMap = new Map();
+  const devMap = new Map();
+  const hwMap = new Map();
+  let adminSolvedCount = 0;
+
+  for (const u of users) {
+    if (u.chat_status === 'resolved') {
+      const sup = String(u.assigned_to || '').trim() || 'Unassigned';
+      supportMap.set(sup, (supportMap.get(sup) || 0) + 1);
+    }
+    const uLogs = logs.filter((l) => l.user_id === u.id);
+    const devSolved =
+      Boolean(u.dev_done_note) ||
+      uLogs.some((l) => l.event_type === 'escalated' && String(l.details || '').includes('Developer completed'));
+    if (devSolved && u.assigned_dev) {
+      devMap.set(u.assigned_dev, (devMap.get(u.assigned_dev) || 0) + 1);
+    }
+    const hwSolved =
+      Boolean(u.hw_done_note) ||
+      uLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed'));
+    if (hwSolved && u.assigned_hw) {
+      hwMap.set(u.assigned_hw, (hwMap.get(u.assigned_hw) || 0) + 1);
+    }
+    const admSolved =
+      Boolean(u.admin_done_note) ||
+      uLogs.some((l) => l.event_type === 'admin_done');
+    if (admSolved) adminSolvedCount += 1;
+  }
+
+  const toSorted = (m) =>
+    Array.from(m.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+
+  const totalRatings = feedbacks.length;
+  const avgRating = totalRatings
+    ? Number((feedbacks.reduce((s, f) => s + Number(f.rating || 0), 0) / totalRatings).toFixed(1))
+    : 0;
+
+  return {
+    solvedCounts: {
+      support: toSorted(supportMap),
+      developer: toSorted(devMap),
+      hardware: toSorted(hwMap),
+      admin: adminSolvedCount,
+    },
+    feedbackSummary: {
+      avgRating,
+      totalCount: totalRatings,
+      recent: feedbacks.slice(0, 15),
+    },
+  };
+}
+
 module.exports = {
   isPg,
   initDb,
@@ -1700,4 +1827,6 @@ module.exports = {
   getReminders,
   markReminderDone,
   deleteReminder,
+  saveFeedback,
+  getDashboardStats,
 };

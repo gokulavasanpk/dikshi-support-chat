@@ -88,6 +88,122 @@ window.ChatMedia = (() => {
       }
     }
 
+    if (msg.msg_type === 'feedback_request') {
+      const card = document.createElement('div');
+      card.className = 'wa-request-card';
+      card.style.minWidth = '240px';
+      const titleEl = document.createElement('div');
+      titleEl.className = 'wa-request-title';
+      titleEl.textContent = window.__IS_CUSTOMER_CHAT__ ? '⭐ Rate Our Support Service' : '⭐ Feedback Request Sent';
+      card.appendChild(titleEl);
+
+      if (!window.__IS_CUSTOMER_CHAT__) {
+        const sub = document.createElement('div');
+        sub.className = 'wa-request-row';
+        sub.textContent = 'Customer received the 5-star feedback form.';
+        card.appendChild(sub);
+        bubble.appendChild(card);
+        return;
+      }
+
+      const sub = document.createElement('div');
+      sub.className = 'wa-request-row';
+      sub.textContent = 'Tap 1–5 stars and share quick feedback:';
+      card.appendChild(sub);
+
+      let selectedRating = 5;
+      const selectedTags = new Set();
+      const HIGH_TAGS = ['Fast Support', 'Very Helpful', 'Problem Solved', 'Polite Staff'];
+      const LOW_TAGS = ['Slow Response', 'Issue Not Solved', 'Need Follow-up', 'Better Explanation'];
+
+      const starsRow = document.createElement('div');
+      starsRow.style.cssText = 'display:flex;gap:4px;margin:6px 0 8px;';
+      const tagsRow = document.createElement('div');
+      tagsRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;';
+
+      function renderTagChips() {
+        tagsRow.innerHTML = '';
+        const list = selectedRating >= 4 ? HIGH_TAGS : LOW_TAGS;
+        list.forEach((tag) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = selectedTags.has(tag);
+          btn.textContent = tag;
+          btn.style.cssText = `border:1px solid ${active ? '#1d6ce0' : '#cbd5e1'};background:${active ? '#1d6ce0' : '#f8fafc'};color:${active ? '#fff' : '#334155'};border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;`;
+          btn.addEventListener('click', () => {
+            if (selectedTags.has(tag)) selectedTags.delete(tag);
+            else selectedTags.add(tag);
+            renderTagChips();
+          });
+          tagsRow.appendChild(btn);
+        });
+      }
+
+      function renderStars() {
+        starsRow.innerHTML = '';
+        for (let s = 1; s <= 5; s += 1) {
+          const sb = document.createElement('button');
+          sb.type = 'button';
+          sb.textContent = s <= selectedRating ? '★' : '☆';
+          sb.style.cssText = `border:none;background:transparent;font-size:22px;line-height:1;cursor:pointer;padding:0 2px;color:${s <= selectedRating ? '#f59e0b' : '#cbd5e1'};`;
+          sb.addEventListener('click', () => {
+            const wasHigh = selectedRating >= 4;
+            selectedRating = s;
+            if ((s >= 4) !== wasHigh) selectedTags.clear();
+            renderStars();
+            renderTagChips();
+          });
+          starsRow.appendChild(sb);
+        }
+      }
+
+      renderStars();
+      renderTagChips();
+
+      const commentInput = document.createElement('input');
+      commentInput.type = 'text';
+      commentInput.placeholder = 'Write a short comment (optional)...';
+      commentInput.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;font-size:12px;margin-bottom:8px;outline:none;';
+
+      const submitBtn = document.createElement('button');
+      submitBtn.type = 'button';
+      submitBtn.textContent = 'Submit Feedback';
+      submitBtn.style.cssText = 'width:100%;border:none;border-radius:8px;background:#0f3a85;color:#fff;font-size:12px;font-weight:600;padding:7px 10px;cursor:pointer;';
+      submitBtn.addEventListener('click', async () => {
+        const tok = window.__GET_USER_TOKEN__?.();
+        if (!tok) return;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+        try {
+          const res = await fetch('/api/chat/feedback', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${tok}`,
+            },
+            body: JSON.stringify({
+              rating: selectedRating,
+              quickTags: Array.from(selectedTags).join(', '),
+              comment: commentInput.value.trim(),
+            }),
+          });
+          if (res.ok) {
+            card.innerHTML = `<div class="wa-request-title" style="color:#15803d;">✓ Thank you for your ${selectedRating}★ feedback!</div>`;
+          } else {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Feedback';
+          }
+        } catch {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Feedback';
+        }
+      });
+
+      card.append(starsRow, tagsRow, commentInput, submitBtn);
+      bubble.appendChild(card);
+      return;
+    }
+
     if (msg.msg_type === 'image' && msg.file_url) {
       const link = document.createElement('a');
       link.href = msg.file_url;
