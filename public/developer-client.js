@@ -66,6 +66,7 @@
   let conversations = [];
   let developerMembers = [];
   let selectedDevFilter = 'all';
+  let quickFilter = 'all';
   let timelineMode = 'key';
   let timelineLogs = [];
   let activeUserId = null;
@@ -108,8 +109,15 @@
       devRailCountBadge.classList.toggle('wa-hidden', conversations.length === 0);
     }
 
+    const totalUnread = conversations.reduce((s, c) => s + Number(c.unread_count || 0), 0);
+    const devUnreadChip = document.getElementById('devUnreadChip');
+    if (devUnreadChip) {
+      devUnreadChip.textContent = totalUnread > 0 ? `Unread ${totalUnread}` : 'Unread';
+    }
+
     const q = (devSearchInput?.value || '').trim().toLowerCase();
     const list = conversations.filter((c) => {
+      if (quickFilter === 'unread' && !(Number(c.unread_count || 0) > 0)) return false;
       if (selectedDevFilter === 'unassigned' && c.assigned_dev) return false;
       if (selectedDevFilter !== 'all' && selectedDevFilter !== 'unassigned' && c.assigned_dev !== selectedDevFilter) {
         return false;
@@ -270,6 +278,7 @@
 
     const conv = conversations.find((c) => c.user_id === userId);
     if (conv) {
+      conv.unread_count = 0;
       devAvatarText.textContent = initials(conv.name);
       devOnlineDot.className = `wa-dot ${conv.online ? 'online' : ''}`;
       devActiveName.textContent = conv.name;
@@ -513,6 +522,7 @@
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
         conv.last_message_at = message.created_at;
+        if (activeUserId !== userId) conv.unread_count = Number(conv.unread_count || 0) + 1;
         renderConversations();
         window.ChatMedia.notifyIncoming(conv.name, message.body || 'New message');
       }
@@ -757,6 +767,57 @@
   });
 
   devSearchInput.addEventListener('input', renderConversations);
+
+  const devAllChip = document.getElementById('devAllChip');
+  const devUnreadChipEl = document.getElementById('devUnreadChip');
+  if (devAllChip && devUnreadChipEl) {
+    devAllChip.addEventListener('click', () => {
+      quickFilter = 'all';
+      devAllChip.classList.add('active');
+      devUnreadChipEl.classList.remove('active');
+      renderConversations();
+    });
+    devUnreadChipEl.addEventListener('click', () => {
+      quickFilter = 'unread';
+      devUnreadChipEl.classList.add('active');
+      devAllChip.classList.remove('active');
+      renderConversations();
+    });
+  }
+
+  const devSidebar = document.getElementById('devSidebar');
+  const devToggleSidebarBtn = document.getElementById('devToggleSidebarBtn');
+  const devRailQueueBtn = document.getElementById('devRailQueueBtn');
+  const devSidebarResizer = document.getElementById('devSidebarResizer');
+  if (devToggleSidebarBtn && devSidebar) {
+    devToggleSidebarBtn.addEventListener('click', () => {
+      devSidebar.classList.toggle('collapsed');
+    });
+  }
+  if (devRailQueueBtn && devSidebar) {
+    devRailQueueBtn.addEventListener('click', () => {
+      devSidebar.classList.remove('collapsed');
+    });
+  }
+  if (devSidebarResizer && devSidebar) {
+    let dragging = false;
+    devSidebarResizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      dragging = true;
+      devSidebarResizer.classList.add('dragging');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const w = Math.max(240, Math.min(520, e.clientX - 58));
+      devSidebar.classList.remove('collapsed');
+      devSidebar.style.width = `${w}px`;
+    });
+    window.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      devSidebarResizer.classList.remove('dragging');
+    });
+  }
   if (devInfoBtn) devInfoBtn.addEventListener('click', openDevInfoModal);
   if (devContactTrigger) devContactTrigger.addEventListener('click', openDevInfoModal);
   if (closeDevInfoBtn) closeDevInfoBtn.addEventListener('click', () => devInfoModal?.classList.add('wa-hidden'));

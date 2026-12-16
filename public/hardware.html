@@ -57,6 +57,13 @@
       flex-direction: column;
       background: var(--wa-surface, #fff);
       border-right: 1px solid var(--wa-border);
+      transition: width 0.2s ease, min-width 0.2s ease;
+    }
+    .hw-sidebar.collapsed {
+      width: 0 !important;
+      min-width: 0 !important;
+      overflow: hidden;
+      border-right: none;
     }
     .hw-sidebar-header {
       padding: 14px 16px 10px;
@@ -171,7 +178,7 @@
   <div id="hwApp" class="hw-app wa-hidden">
     <nav class="hw-rail" aria-label="Hardware & Field Navigation">
       <div class="hw-rail-group">
-        <button type="button" class="wa-rail-btn active" title="Hardware & Field Queue" style="color:#c2410c;background:#ffedd5;">
+        <button id="hwRailQueueBtn" type="button" class="wa-rail-btn active" title="Hardware & Field Queue (Click to Show/Expand List)" style="color:#c2410c;background:#ffedd5;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
           <span id="hwRailCountBadge" class="wa-rail-badge wa-hidden" style="background:#c2410c;">0</span>
         </button>
@@ -197,12 +204,15 @@
       </div>
     </nav>
 
-    <aside class="hw-sidebar">
+    <aside id="hwSidebar" class="hw-sidebar">
       <div class="hw-sidebar-header">
         <div>
           <div style="font-weight:700;font-size:19px;color:#9a3412;letter-spacing:-0.3px;">Hardware &amp; Field</div>
           <div id="hwIdentityLabel" style="font-size:11px;color:var(--wa-muted);">Printers, Billing Machines &amp; Visits</div>
         </div>
+        <button id="hwToggleSidebarBtn" type="button" class="wa-icon-btn" title="Shrink / Collapse chat list" style="width:30px;height:30px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
       </div>
       <div class="hw-search-box">
         <div class="hw-search-pill">
@@ -211,9 +221,14 @@
           </svg>
           <input id="hwSearchInput" type="search" placeholder="Search name, shop, location, or issue" />
         </div>
+        <div class="wa-filter-chips" style="margin-top:8px;">
+          <button id="hwAllChip" type="button" class="wa-chip active">All</button>
+          <button id="hwUnreadChip" type="button" class="wa-chip">Unread</button>
+        </div>
       </div>
       <div id="hwConvList" style="flex:1;overflow-y:auto;padding:8px;"></div>
     </aside>
+    <div id="hwSidebarResizer" class="wa-resizer" title="Drag to resize chat list"></div>
 
     <main class="hw-main">
       <div id="hwEmptyState" class="wa-empty-state">
@@ -346,6 +361,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=50"></script>
   <script src="/chat-media.js?v=56"></script>
-  <script src="/hardware-client.js?v=8"></script>
+  <script src="/hardware-client.js?v=9"></script>
 </body>
 </html>

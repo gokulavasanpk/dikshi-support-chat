@@ -60,6 +60,7 @@
   let socket = null;
   let conversations = [];
   let selectedFilter = 'all';
+  let quickFilter = 'all';
   let activeUserId = null;
   let pendingSelfAssignUserId = null;
   let renderedIds = new Set();
@@ -125,9 +126,16 @@
       hwRailCountBadge.classList.toggle('wa-hidden', conversations.length === 0);
     }
 
+    const totalUnread = conversations.reduce((s, c) => s + Number(c.unread_count || 0), 0);
+    const hwUnreadChip = document.getElementById('hwUnreadChip');
+    if (hwUnreadChip) {
+      hwUnreadChip.textContent = totalUnread > 0 ? `Unread ${totalUnread}` : 'Unread';
+    }
+
     const q = (hwSearchInput?.value || '').trim().toLowerCase();
     const myName = currentTech?.name || '';
     const list = conversations.filter((c) => {
+      if (quickFilter === 'unread' && !(Number(c.unread_count || 0) > 0)) return false;
       if (selectedFilter === 'unassigned' && c.assigned_hw) return false;
       if (selectedFilter === 'mine' && c.assigned_hw !== myName) return false;
       if (!q) return true;
@@ -274,6 +282,7 @@
 
     const conv = conversations.find((c) => c.user_id === userId);
     if (conv) {
+      conv.unread_count = 0;
       hwAvatarText.textContent = initials(conv.name);
       hwOnlineDot.className = `wa-dot ${conv.online ? 'online' : ''}`;
       hwActiveName.textContent = conv.name;
@@ -346,6 +355,7 @@
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
         conv.last_message_at = message.created_at;
+        if (activeUserId !== userId) conv.unread_count = Number(conv.unread_count || 0) + 1;
         renderConversations();
         window.ChatMedia.notifyIncoming(conv.name, message.body || 'New message');
       }
@@ -407,6 +417,57 @@
 
   hwMobileBackBtn.addEventListener('click', () => hwApp.classList.remove('chat-open'));
   hwSearchInput.addEventListener('input', renderConversations);
+
+  const hwAllChip = document.getElementById('hwAllChip');
+  const hwUnreadChipEl = document.getElementById('hwUnreadChip');
+  if (hwAllChip && hwUnreadChipEl) {
+    hwAllChip.addEventListener('click', () => {
+      quickFilter = 'all';
+      hwAllChip.classList.add('active');
+      hwUnreadChipEl.classList.remove('active');
+      renderConversations();
+    });
+    hwUnreadChipEl.addEventListener('click', () => {
+      quickFilter = 'unread';
+      hwUnreadChipEl.classList.add('active');
+      hwAllChip.classList.remove('active');
+      renderConversations();
+    });
+  }
+
+  const hwSidebar = document.getElementById('hwSidebar');
+  const hwToggleSidebarBtn = document.getElementById('hwToggleSidebarBtn');
+  const hwRailQueueBtn = document.getElementById('hwRailQueueBtn');
+  const hwSidebarResizer = document.getElementById('hwSidebarResizer');
+  if (hwToggleSidebarBtn && hwSidebar) {
+    hwToggleSidebarBtn.addEventListener('click', () => {
+      hwSidebar.classList.toggle('collapsed');
+    });
+  }
+  if (hwRailQueueBtn && hwSidebar) {
+    hwRailQueueBtn.addEventListener('click', () => {
+      hwSidebar.classList.remove('collapsed');
+    });
+  }
+  if (hwSidebarResizer && hwSidebar) {
+    let dragging = false;
+    hwSidebarResizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      dragging = true;
+      hwSidebarResizer.classList.add('dragging');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const w = Math.max(240, Math.min(520, e.clientX - 60));
+      hwSidebar.classList.remove('collapsed');
+      hwSidebar.style.width = `${w}px`;
+    });
+    window.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      hwSidebarResizer.classList.remove('dragging');
+    });
+  }
 
   hwFilterBtn.addEventListener('click', (e) => {
     e.stopPropagation();

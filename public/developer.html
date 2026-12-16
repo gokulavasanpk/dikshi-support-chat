@@ -60,6 +60,13 @@
       display: flex;
       flex-direction: column;
       background: #fff;
+      transition: width 0.2s ease, min-width 0.2s ease;
+    }
+    .dev-sidebar.collapsed {
+      width: 0 !important;
+      min-width: 0 !important;
+      overflow: hidden;
+      border-right: none;
     }
     .dev-sidebar-header {
       padding: 14px 16px 10px;
@@ -225,7 +232,7 @@
   <div id="devApp" class="dev-app wa-hidden">
     <nav class="dev-rail" aria-label="Developer Navigation">
       <div class="dev-rail-group">
-        <button type="button" class="wa-rail-btn active" title="Escalated Queue" style="color:#5b21b6;background:#ede9fe;">
+        <button id="devRailQueueBtn" type="button" class="wa-rail-btn active" title="Escalated Queue (Click to Show/Expand List)" style="color:#5b21b6;background:#ede9fe;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           <span id="devRailCountBadge" class="wa-rail-badge wa-hidden" style="background:#5b21b6;">0</span>
         </button>
@@ -260,12 +267,15 @@
       </div>
     </nav>
 
-    <aside class="dev-sidebar">
+    <aside id="devSidebar" class="dev-sidebar">
       <div class="dev-sidebar-header">
         <div>
           <div style="font-weight:700;font-size:20px;color:#4c1d95;letter-spacing:-0.3px;">Developer Desk</div>
           <div id="devIdentityLabel" style="font-size:11px;color:var(--wa-muted);">Escalated Customer Issues</div>
         </div>
+        <button id="devToggleSidebarBtn" type="button" class="wa-icon-btn" title="Shrink / Collapse chat list" style="width:30px;height:30px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
       </div>
       <div class="dev-search-box">
         <div class="dev-search-pill">
@@ -274,9 +284,14 @@
           </svg>
           <input id="devSearchInput" type="search" placeholder="Search name, shop, phone, or issue" />
         </div>
+        <div class="wa-filter-chips" style="margin-top:8px;">
+          <button id="devAllChip" type="button" class="wa-chip active">All</button>
+          <button id="devUnreadChip" type="button" class="wa-chip">Unread</button>
+        </div>
       </div>
       <div id="devConvList" style="flex:1;overflow-y:auto;padding:8px;"></div>
     </aside>
+    <div id="devSidebarResizer" class="wa-resizer" title="Drag to resize chat list"></div>
 
     <main class="dev-main">
       <div id="devEmptyState" class="wa-empty-state">
@@ -543,6 +558,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=50"></script>
   <script src="/chat-media.js?v=56"></script>
-  <script src="/developer-client.js?v=13"></script>
+  <script src="/developer-client.js?v=14"></script>
 </body>
 </html>
