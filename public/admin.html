@@ -752,10 +752,6 @@
       </div>
       <p>Sign in to reply 1-on-1 to customer support chats.</p>
       <div id="adminLoginError" class="wa-alert wa-alert-error wa-hidden"></div>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <button id="adminTabLoginBtn" type="button" class="wa-btn wa-btn-primary" style="flex:1;font-size:13px;">Sign In</button>
-        <button id="adminTabRegisterBtn" type="button" class="wa-btn" style="flex:1;font-size:13px;background:#f1f5f9;color:#334155;">Create Support Profile</button>
-      </div>
       <form id="adminLoginForm">
         <div class="form-group">
           <label for="adminEmail">Support / Admin Email</label>
@@ -767,27 +763,6 @@
         </div>
         <button id="adminLoginBtn" class="wa-btn wa-btn-primary" style="width: 100%;" type="submit">
           Sign in to Inbox
-        </button>
-      </form>
-      <form id="adminRegisterForm" class="wa-hidden">
-        <div class="form-group">
-          <label for="regMemberName">Your Name (Support Member)</label>
-          <input id="regMemberName" class="wa-input" type="text" placeholder="e.g. Illaya" required />
-        </div>
-        <div class="form-group">
-          <label for="regMemberEmail">Work Email</label>
-          <input id="regMemberEmail" class="wa-input" type="email" placeholder="e.g. illaya@dikshitech.com" required />
-        </div>
-        <div class="form-group">
-          <label for="regMemberPassword">Create Password (min 4 chars)</label>
-          <input id="regMemberPassword" class="wa-input" type="password" minlength="4" placeholder="Create password" required />
-        </div>
-        <div id="regMemberOtpWrap" class="form-group wa-hidden">
-          <label for="regMemberOtp">6-Digit Email Verification Code</label>
-          <input id="regMemberOtp" class="wa-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code sent to your email" />
-        </div>
-        <button id="regMemberSubmitBtn" class="wa-btn wa-btn-primary" style="width: 100%;" type="submit">
-          Send Verification Code
         </button>
       </form>
     </div>
@@ -1069,26 +1044,29 @@
     </div>
   </div>
 
-  <!-- Manage Service Team Members Modal (Add & Remove) -->
+  <!-- Manage All 3 Teams Modal (Admin Only) -->
   <div id="teamMembersModal" class="wa-camera-modal wa-hidden">
-    <div class="wa-camera-card" style="max-width:420px;">
+    <div class="wa-camera-card" style="max-width:480px;">
       <div class="wa-camera-header">
-        <span>Service Team Members</span>
+        <span>Manage Teams (Admin Only)</span>
         <button id="closeTeamModalBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
       </div>
       <div style="padding:18px;">
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <button type="button" class="wa-btn wa-btn-primary" data-team-tab="support" style="flex:1;font-size:12px;padding:7px 8px;">Support Team</button>
+          <button type="button" class="wa-btn" data-team-tab="developer" style="flex:1;font-size:12px;padding:7px 8px;background:#f1f5f9;color:#334155;">Developers</button>
+          <button type="button" class="wa-btn" data-team-tab="hardware" style="flex:1;font-size:12px;padding:7px 8px;background:#f1f5f9;color:#334155;">Hardware &amp; Field</button>
+        </div>
         <div id="teamMembersError" class="wa-alert wa-alert-error wa-hidden"></div>
         <form id="addMemberForm" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          <input id="newMemberNameInput" class="wa-input" type="text" placeholder="Full Name (e.g. Illaya)" required />
           <div style="display:flex;gap:8px;">
-            <input id="newMemberNameInput" class="wa-input" type="text" placeholder="Member name..." required style="flex:1;" />
-            <button id="addMemberBtn" type="submit" class="wa-btn wa-btn-primary" style="white-space:nowrap;">+ Add</button>
+            <input id="newMemberEmailInput" class="wa-input" type="email" placeholder="Work Email (required)" required style="flex:1;font-size:12.5px;height:36px;" />
+            <input id="newMemberPasswordInput" class="wa-input" type="password" minlength="4" placeholder="Password (4+ chars)" required style="flex:1;font-size:12.5px;height:36px;" />
           </div>
-          <div style="display:flex;gap:8px;">
-            <input id="newMemberEmailInput" class="wa-input" type="email" placeholder="Login email (optional)" style="flex:1;font-size:12px;height:34px;" />
-            <input id="newMemberPasswordInput" class="wa-input" type="password" placeholder="Password (optional)" style="flex:1;font-size:12px;height:34px;" />
-          </div>
+          <button id="addMemberBtn" type="submit" class="wa-btn wa-btn-primary" style="width:100%;">+ Add Member to Selected Team</button>
         </form>
-        <div id="teamMembersList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="teamMembersList" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
         <div style="display:flex;justify-content:flex-end;margin-top:14px;">
           <button id="cancelTeamModalBtn" type="button" class="wa-btn" style="background:#e2e8f0;color:#0f172a;">Close</button>
         </div>
@@ -1343,6 +1321,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/admin-client.js?v=62"></script>
+  <script src="/admin-client.js?v=63"></script>
 </body>
 </html>

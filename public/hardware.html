@@ -150,10 +150,6 @@
       </div>
       <p style="margin:0 0 14px;font-size:13px;color:var(--wa-muted);">Sign in or create your technician profile to handle hardware issues and customer visits.</p>
       <div id="hwLoginAlert" class="wa-alert wa-alert-error wa-hidden"></div>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <button id="hwTabLoginBtn" type="button" class="wa-btn wa-btn-primary" style="flex:1;font-size:13px;background:#c2410c;">Sign In</button>
-        <button id="hwTabRegisterBtn" type="button" class="wa-btn" style="flex:1;font-size:13px;background:#f1f5f9;color:#334155;">Create Profile</button>
-      </div>
       <form id="hwLoginForm">
         <div class="form-group">
           <label for="hwEmail">Technician Email</label>
@@ -167,27 +163,7 @@
           Sign in to Hardware Desk
         </button>
       </form>
-      <form id="hwRegisterForm" class="wa-hidden">
-        <div class="form-group">
-          <label for="regHwName">Technician Name</label>
-          <input id="regHwName" class="wa-input" type="text" placeholder="e.g. Rajesh" required />
-        </div>
-        <div class="form-group">
-          <label for="regHwEmail">Work Email</label>
-          <input id="regHwEmail" class="wa-input" type="email" placeholder="e.g. rajesh@dikshitech.com" required />
-        </div>
-        <div class="form-group">
-          <label for="regHwPassword">Create Password (min 4 chars)</label>
-          <input id="regHwPassword" class="wa-input" type="password" minlength="4" placeholder="Create password" required />
-        </div>
-        <div id="regHwOtpWrap" class="form-group wa-hidden">
-          <label for="regHwOtp">6-Digit Email Verification Code</label>
-          <input id="regHwOtp" class="wa-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code sent to your email" />
-        </div>
-        <button id="regHwSubmitBtn" class="wa-btn wa-btn-primary" style="width:100%;background:#c2410c;" type="submit">
-          Send Verification Code
-        </button>
-      </form>
+      <p style="margin:12px 0 0;font-size:12px;color:var(--wa-muted);text-align:center;">Technician accounts are created by Master Admin in the Admin Team Manager.</p>
     </div>
   </div>
 
@@ -369,6 +345,6 @@
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=49"></script>
   <script src="/chat-media.js?v=49"></script>
-  <script src="/hardware-client.js?v=2"></script>
+  <script src="/hardware-client.js?v=3"></script>
 </body>
 </html>

@@ -337,26 +337,6 @@
     connectSocket();
   }
 
-  hwTabLoginBtn.addEventListener('click', () => {
-    hwLoginAlert.classList.add('wa-hidden');
-    hwLoginForm.classList.remove('wa-hidden');
-    hwRegisterForm.classList.add('wa-hidden');
-    hwTabLoginBtn.style.background = '#c2410c';
-    hwTabLoginBtn.style.color = '#fff';
-    hwTabRegisterBtn.style.background = '#f1f5f9';
-    hwTabRegisterBtn.style.color = '#334155';
-  });
-
-  hwTabRegisterBtn.addEventListener('click', () => {
-    hwLoginAlert.classList.add('wa-hidden');
-    hwLoginForm.classList.add('wa-hidden');
-    hwRegisterForm.classList.remove('wa-hidden');
-    hwTabRegisterBtn.style.background = '#c2410c';
-    hwTabRegisterBtn.style.color = '#fff';
-    hwTabLoginBtn.style.background = '#f1f5f9';
-    hwTabLoginBtn.style.color = '#334155';
-  });
-
   hwLoginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     hwLoginAlert.classList.add('wa-hidden');
@@ -375,66 +355,6 @@
       localStorage.setItem(HW_TOKEN_KEY, data.token);
       await enterDashboard(data.token, data.hardware);
     } catch {
-      hwLoginAlert.textContent = 'Network error. Please try again.';
-      hwLoginAlert.classList.remove('wa-hidden');
-    }
-  });
-
-  const regHwOtpWrap = document.getElementById('regHwOtpWrap');
-  const regHwOtp = document.getElementById('regHwOtp');
-  const regHwSubmitBtn = document.getElementById('regHwSubmitBtn');
-  let regHwOtpSent = false;
-
-  hwRegisterForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    hwLoginAlert.classList.add('wa-hidden');
-    try {
-      if (!regHwOtpSent) {
-        regHwSubmitBtn.disabled = true;
-        const res = await fetch('/api/auth/staff-send-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: regHwName.value.trim(),
-            email: regHwEmail.value.trim(),
-          }),
-        });
-        const data = await res.json();
-        regHwSubmitBtn.disabled = false;
-        if (!res.ok) {
-          hwLoginAlert.textContent = data.error || 'Failed to send verification code';
-          hwLoginAlert.classList.remove('wa-hidden');
-          return;
-        }
-        regHwOtpSent = true;
-        regHwOtpWrap.classList.remove('wa-hidden');
-        regHwOtp.required = true;
-        regHwSubmitBtn.textContent = 'Verify & Create Profile';
-        if (data.demoCode) regHwOtp.value = data.demoCode;
-        regHwOtp.focus();
-        return;
-      }
-
-      const res = await fetch('/api/auth/hardware-register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: regHwName.value.trim(),
-          email: regHwEmail.value.trim(),
-          password: regHwPassword.value,
-          otpCode: regHwOtp.value.trim(),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        hwLoginAlert.textContent = data.error || 'Registration failed';
-        hwLoginAlert.classList.remove('wa-hidden');
-        return;
-      }
-      localStorage.setItem(HW_TOKEN_KEY, data.token);
-      await enterDashboard(data.token, data.hardware);
-    } catch {
-      regHwSubmitBtn.disabled = false;
       hwLoginAlert.textContent = 'Network error. Please try again.';
       hwLoginAlert.classList.remove('wa-hidden');
     }

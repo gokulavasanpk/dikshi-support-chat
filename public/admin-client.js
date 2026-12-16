@@ -772,6 +772,9 @@
     if (adminRailAvatarImg) {
       adminRailAvatarImg.src = adminInfo.avatar_url || '/images/support-avatar.jpg';
     }
+    if (railTeamBtn) {
+      railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
+    }
   }
 
   async function enterDashboard(savedToken, adminInfo) {
@@ -826,97 +829,6 @@
       adminLoginBtn.disabled = false;
     }
   });
-
-  const adminTabLoginBtn = document.getElementById('adminTabLoginBtn');
-  const adminTabRegisterBtn = document.getElementById('adminTabRegisterBtn');
-  const adminRegisterForm = document.getElementById('adminRegisterForm');
-  const regMemberName = document.getElementById('regMemberName');
-  const regMemberEmail = document.getElementById('regMemberEmail');
-  const regMemberPassword = document.getElementById('regMemberPassword');
-
-  const regMemberOtpWrap = document.getElementById('regMemberOtpWrap');
-  const regMemberOtp = document.getElementById('regMemberOtp');
-  const regMemberSubmitBtn = document.getElementById('regMemberSubmitBtn');
-  let regMemberOtpSent = false;
-
-  if (adminTabLoginBtn && adminTabRegisterBtn && adminRegisterForm) {
-    adminTabLoginBtn.addEventListener('click', () => {
-      adminLoginError.classList.add('wa-hidden');
-      adminLoginForm.classList.remove('wa-hidden');
-      adminRegisterForm.classList.add('wa-hidden');
-      adminTabLoginBtn.className = 'wa-btn wa-btn-primary';
-      adminTabRegisterBtn.className = 'wa-btn';
-      adminTabRegisterBtn.style.background = '#f1f5f9';
-      adminTabRegisterBtn.style.color = '#334155';
-    });
-    adminTabRegisterBtn.addEventListener('click', () => {
-      adminLoginError.classList.add('wa-hidden');
-      adminLoginForm.classList.add('wa-hidden');
-      adminRegisterForm.classList.remove('wa-hidden');
-      adminTabRegisterBtn.className = 'wa-btn wa-btn-primary';
-      adminTabRegisterBtn.style.background = '';
-      adminTabRegisterBtn.style.color = '';
-      adminTabLoginBtn.className = 'wa-btn';
-      adminTabLoginBtn.style.background = '#f1f5f9';
-      adminTabLoginBtn.style.color = '#334155';
-    });
-    adminRegisterForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      adminLoginError.classList.add('wa-hidden');
-      try {
-        if (!regMemberOtpSent) {
-          regMemberSubmitBtn.disabled = true;
-          const res = await fetch('/api/auth/staff-send-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: regMemberName.value.trim(),
-              email: regMemberEmail.value.trim(),
-            }),
-          });
-          const data = await res.json();
-          regMemberSubmitBtn.disabled = false;
-          if (!res.ok) {
-            adminLoginError.textContent = data.error || 'Failed to send verification code';
-            adminLoginError.classList.remove('wa-hidden');
-            return;
-          }
-          regMemberOtpSent = true;
-          regMemberOtpWrap.classList.remove('wa-hidden');
-          regMemberOtp.required = true;
-          regMemberSubmitBtn.textContent = 'Verify & Create Profile';
-          if (data.demoCode) {
-            regMemberOtp.value = data.demoCode;
-          }
-          regMemberOtp.focus();
-          return;
-        }
-
-        const res = await fetch('/api/auth/team-register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: regMemberName.value.trim(),
-            email: regMemberEmail.value.trim(),
-            password: regMemberPassword.value,
-            otpCode: regMemberOtp.value.trim(),
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          adminLoginError.textContent = data.error || 'Registration failed';
-          adminLoginError.classList.remove('wa-hidden');
-          return;
-        }
-        localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
-        await enterDashboard(data.token, data.admin);
-      } catch {
-        regMemberSubmitBtn.disabled = false;
-        adminLoginError.textContent = 'Network error. Please try again.';
-        adminLoginError.classList.remove('wa-hidden');
-      }
-    });
-  }
 
   const selfAssignModal = document.getElementById('selfAssignModal');
   const selfAssignText = document.getElementById('selfAssignText');
@@ -1256,26 +1168,83 @@
     }
   });
 
+  let activeManageTab = 'support';
+  let managedDevMembers = [];
+  let managedHwMembers = [];
+  const teamTabBtns = Array.from(document.querySelectorAll('[data-team-tab]'));
+
+  function getManageEndpoint() {
+    if (activeManageTab === 'developer') return '/api/admin/developers';
+    if (activeManageTab === 'hardware') return '/api/admin/hardware-members';
+    return '/api/admin/team-members';
+  }
+
+  function getActiveManageList() {
+    if (activeManageTab === 'developer') return managedDevMembers;
+    if (activeManageTab === 'hardware') return managedHwMembers;
+    return teamMembers;
+  }
+
+  function setActiveManageList(list) {
+    if (activeManageTab === 'developer') managedDevMembers = list;
+    else if (activeManageTab === 'hardware') managedHwMembers = list;
+    else teamMembers = list;
+  }
+
+  async function loadManagedTabList() {
+    const res = await fetch(getManageEndpoint(), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setActiveManageList(data.members || []);
+    }
+  }
+
+  teamTabBtns.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      activeManageTab = btn.dataset.teamTab;
+      teamMembersError.classList.add('wa-hidden');
+      teamTabBtns.forEach((b) => {
+        const isOn = b.dataset.teamTab === activeManageTab;
+        b.className = isOn ? 'wa-btn wa-btn-primary' : 'wa-btn';
+        b.style.background = isOn ? '' : '#f1f5f9';
+        b.style.color = isOn ? '' : '#334155';
+      });
+      await loadManagedTabList();
+      renderTeamMembersModalList();
+    });
+  });
+
   function renderTeamMembersModalList() {
     teamMembersList.innerHTML = '';
-    if (teamMembers.length === 0) {
+    const list = getActiveManageList();
+    if (list.length === 0) {
       teamMembersList.innerHTML = '<div style="font-size:13px;color:var(--wa-muted);text-align:center;padding:12px;">No members added yet.</div>';
       return;
     }
 
-    teamMembers.forEach((m) => {
+    list.forEach((m) => {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;';
 
       const nameWrap = document.createElement('div');
-      nameWrap.style.cssText = 'font-size:14px;font-weight:600;color:#0f172a;display:flex;align-items:center;gap:8px;';
-      nameWrap.textContent = m.name;
-
+      nameWrap.style.cssText = 'font-size:13.5px;font-weight:600;color:#0f172a;display:flex;flex-direction:column;gap:2px;';
+      const titleLine = document.createElement('div');
+      titleLine.style.cssText = 'display:flex;align-items:center;gap:6px;';
+      titleLine.textContent = m.name;
       if (m.in_use) {
         const badge = document.createElement('span');
-        badge.textContent = 'In active chat';
-        badge.style.cssText = 'font-size:11px;background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-weight:600;';
-        nameWrap.appendChild(badge);
+        badge.textContent = 'Active';
+        badge.style.cssText = 'font-size:10.5px;background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-weight:600;';
+        titleLine.appendChild(badge);
+      }
+      nameWrap.appendChild(titleLine);
+      if (m.email) {
+        const em = document.createElement('span');
+        em.style.cssText = 'font-size:11.5px;font-weight:500;color:#64748b;';
+        em.textContent = m.email;
+        nameWrap.appendChild(em);
       }
 
       const removeBtn = document.createElement('button');
@@ -1289,7 +1258,7 @@
       removeBtn.addEventListener('click', async () => {
         teamMembersError.classList.add('wa-hidden');
         try {
-          const res = await fetch(`/api/admin/team-members/${m.id}`, {
+          const res = await fetch(`${getManageEndpoint()}/${m.id}`, {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${token}` },
           });
@@ -1299,8 +1268,8 @@
             teamMembersError.classList.remove('wa-hidden');
             return;
           }
-          teamMembers = data.members || [];
-          renderTeamSelects();
+          setActiveManageList(data.members || []);
+          if (activeManageTab === 'support') renderTeamSelects();
           renderTeamMembersModalList();
         } catch {
           teamMembersError.textContent = 'Network error. Please try again.';
@@ -1315,7 +1284,7 @@
 
   async function openTeamModal() {
     teamMembersError.classList.add('wa-hidden');
-    await loadTeamMembers();
+    await loadManagedTabList();
     renderTeamMembersModalList();
     teamMembersModal.classList.remove('wa-hidden');
     newMemberNameInput.focus();
@@ -1333,11 +1302,11 @@
     const name = newMemberNameInput.value.trim();
     const email = document.getElementById('newMemberEmailInput')?.value.trim() || '';
     const password = document.getElementById('newMemberPasswordInput')?.value || '';
-    if (!name || !token) return;
+    if (!name || !email || !password || !token) return;
 
     addMemberBtn.disabled = true;
     try {
-      const res = await fetch('/api/admin/team-members', {
+      const res = await fetch(getManageEndpoint(), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1356,8 +1325,8 @@
       const pwEl = document.getElementById('newMemberPasswordInput');
       if (emEl) emEl.value = '';
       if (pwEl) pwEl.value = '';
-      teamMembers = data.members || [];
-      renderTeamSelects();
+      setActiveManageList(data.members || []);
+      if (activeManageTab === 'support') renderTeamSelects();
       renderTeamMembersModalList();
     } catch {
       teamMembersError.textContent = 'Network error. Please try again.';

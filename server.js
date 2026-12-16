@@ -356,55 +356,12 @@ app.post('/api/auth/admin-login', async (req, res) => {
   return res.status(401).json({ error: 'Invalid support team email or password.' });
 });
 
-app.post('/api/auth/staff-send-otp', async (req, res) => {
-  try {
-    const name = String(req.body?.name || '').trim();
-    const email = String(req.body?.email || '').trim().toLowerCase();
-    if (!name || !isValidEmail(email)) {
-      return res.status(400).json({ error: 'Name and valid work email are required.' });
-    }
-    const code = String(crypto.randomInt(100000, 999999));
-    await db.saveStaffOtp(email, code, 10 * 60 * 1000);
-    const mailResult = await mailer.sendOtpEmail(email, code, name);
-    return res.json({
-      ok: true,
-      sentViaSmtp: mailResult.sentViaSmtp,
-      demoCode: mailResult.demoCode,
-    });
-  } catch (err) {
-    return res.status(500).json({ error: 'Failed to send verification code.' });
+function requireMasterAdmin(req, res, next) {
+  if (req.auth?.role !== 'admin' || req.auth?.isMasterAdmin === false) {
+    return res.status(403).json({ error: 'Only Master Admin can add or remove team members.' });
   }
-});
-
-app.post('/api/auth/team-register', async (req, res) => {
-  const name = String(req.body?.name || '').trim();
-  const email = String(req.body?.email || '').trim().toLowerCase();
-  const password = String(req.body?.password || '');
-  const otpCode = String(req.body?.otpCode || '').trim();
-  if (!name || !isValidEmail(email) || password.length < 4 || !otpCode) {
-    return res.status(400).json({ error: 'Name, valid email, password (4+ chars), and 6-digit code are required.' });
-  }
-  const otpRes = await db.verifyStaffOtp(email, otpCode);
-  if (!otpRes.ok) {
-    return res.status(400).json({ error: otpRes.reason });
-  }
-  const result = await db.addTeamMember(name, email, password);
-  if (!result.ok) {
-    return res.status(400).json({ error: result.reason });
-  }
-  io.to('admins').emit('admin:team_members_updated', { members: result.members });
-  const m = result.member;
-  const token = jwt.sign(
-    { role: 'admin', isMasterAdmin: false, memberId: m.id, email: m.email, name: m.name },
-    JWT_SECRET,
-    { expiresIn: '30d' }
-  );
-  return res.json({
-    ok: true,
-    token,
-    admin: { email: m.email, name: m.name, avatar_url: '', role: 'admin', isMasterAdmin: false },
-  });
-});
+  return next();
+}
 
 app.post('/api/auth/developer-login', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
@@ -440,36 +397,6 @@ app.post('/api/auth/developer-login', async (req, res) => {
   return res.status(401).json({ error: 'Invalid developer email or password.' });
 });
 
-app.post('/api/auth/developer-register', async (req, res) => {
-  const name = String(req.body?.name || '').trim();
-  const email = String(req.body?.email || '').trim().toLowerCase();
-  const password = String(req.body?.password || '');
-  const otpCode = String(req.body?.otpCode || '').trim();
-  if (!name || !isValidEmail(email) || password.length < 4 || !otpCode) {
-    return res.status(400).json({ error: 'Name, valid email, password (4+ chars), and 6-digit code are required.' });
-  }
-  const otpRes = await db.verifyStaffOtp(email, otpCode);
-  if (!otpRes.ok) {
-    return res.status(400).json({ error: otpRes.reason });
-  }
-  const result = await db.addDeveloperMember(name, email, password);
-  if (!result.ok) {
-    return res.status(400).json({ error: result.reason });
-  }
-  io.to('developers').emit('dev:members_updated', { members: result.members });
-  const d = result.member;
-  const token = jwt.sign(
-    { role: 'developer', isMasterDev: false, memberId: d.id, email: d.email, name: d.name },
-    JWT_SECRET,
-    { expiresIn: '30d' }
-  );
-  return res.json({
-    ok: true,
-    token,
-    developer: { email: d.email, name: d.name, role: 'developer', isMasterDev: false },
-  });
-});
-
 app.post('/api/auth/hardware-login', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
@@ -486,36 +413,6 @@ app.post('/api/auth/hardware-login', async (req, res) => {
     ok: true,
     token,
     hardware: { email: tech.email, name: tech.name, role: 'hardware' },
-  });
-});
-
-app.post('/api/auth/hardware-register', async (req, res) => {
-  const name = String(req.body?.name || '').trim();
-  const email = String(req.body?.email || '').trim().toLowerCase();
-  const password = String(req.body?.password || '');
-  const otpCode = String(req.body?.otpCode || '').trim();
-  if (!name || !isValidEmail(email) || password.length < 4 || !otpCode) {
-    return res.status(400).json({ error: 'Name, valid email, password (4+ chars), and 6-digit code are required.' });
-  }
-  const otpRes = await db.verifyStaffOtp(email, otpCode);
-  if (!otpRes.ok) {
-    return res.status(400).json({ error: otpRes.reason });
-  }
-  const result = await db.addHardwareMember(name, email, password);
-  if (!result.ok) {
-    return res.status(400).json({ error: result.reason });
-  }
-  io.to('hardware').emit('hw:members_updated', { members: result.members });
-  const h = result.member;
-  const token = jwt.sign(
-    { role: 'hardware', memberId: h.id, email: h.email, name: h.name },
-    JWT_SECRET,
-    { expiresIn: '30d' }
-  );
-  return res.json({
-    ok: true,
-    token,
-    hardware: { email: h.email, name: h.name, role: 'hardware' },
   });
 });
 
@@ -672,8 +569,23 @@ app.get('/api/admin/team-members', authMiddleware('admin'), async (_req, res) =>
   return res.json({ members: await db.getTeamMembers() });
 });
 
-app.post('/api/admin/team-members', authMiddleware('admin'), async (req, res) => {
-  const result = await db.addTeamMember(req.body?.name, req.body?.email, req.body?.password);
+app.post('/api/admin/team-members', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  if (!name || !isValidEmail(email) || password.length < 4) {
+    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
+  }
+  const result = await db.addTeamMember(name, email, password);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('admins').emit('admin:team_members_updated', { members: result.members });
+  return res.json(result);
+});
+
+app.delete('/api/admin/team-members/:memberId', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
+  const result = await db.removeTeamMember(req.params.memberId);
   if (!result.ok) {
     return res.status(400).json({ error: result.reason });
   }
@@ -685,12 +597,55 @@ app.get('/api/admin/developers', authMiddleware('admin'), async (_req, res) => {
   return res.json({ members: await db.getDeveloperMembers() });
 });
 
-app.delete('/api/admin/team-members/:memberId', authMiddleware('admin'), async (req, res) => {
-  const result = await db.removeTeamMember(req.params.memberId);
+app.post('/api/admin/developers', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  if (!name || !isValidEmail(email) || password.length < 4) {
+    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
+  }
+  const result = await db.addDeveloperMember(name, email, password);
   if (!result.ok) {
     return res.status(400).json({ error: result.reason });
   }
-  io.to('admins').emit('admin:team_members_updated', { members: result.members });
+  io.to('developers').emit('dev:members_updated', { members: result.members });
+  return res.json(result);
+});
+
+app.delete('/api/admin/developers/:memberId', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
+  const result = await db.removeDeveloperMember(req.params.memberId);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('developers').emit('dev:members_updated', { members: result.members });
+  return res.json(result);
+});
+
+app.get('/api/admin/hardware-members', authMiddleware('admin'), requireMasterAdmin, async (_req, res) => {
+  return res.json({ members: await db.getHardwareMembers() });
+});
+
+app.post('/api/admin/hardware-members', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  if (!name || !isValidEmail(email) || password.length < 4) {
+    return res.status(400).json({ error: 'Name, valid email, and password (4+ chars) are required.' });
+  }
+  const result = await db.addHardwareMember(name, email, password);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('hardware').emit('hw:members_updated', { members: result.members });
+  return res.json(result);
+});
+
+app.delete('/api/admin/hardware-members/:memberId', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
+  const result = await db.removeHardwareMember(req.params.memberId);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason });
+  }
+  io.to('hardware').emit('hw:members_updated', { members: result.members });
   return res.json(result);
 });
 
@@ -809,22 +764,12 @@ app.get('/api/developer/members', authMiddleware('developer'), async (_req, res)
   return res.json({ members: await db.getDeveloperMembers() });
 });
 
-app.post('/api/developer/members', authMiddleware('developer'), async (req, res) => {
-  const result = await db.addDeveloperMember(req.body?.name, req.body?.email, req.body?.password);
-  if (!result.ok) {
-    return res.status(400).json({ error: result.reason });
-  }
-  io.to('developers').emit('dev:members_updated', { members: result.members });
-  return res.json(result);
+app.post('/api/developer/members', authMiddleware('developer'), (_req, res) => {
+  return res.status(403).json({ error: 'Only Master Admin can add developers.' });
 });
 
-app.delete('/api/developer/members/:memberId', authMiddleware('developer'), async (req, res) => {
-  const result = await db.removeDeveloperMember(req.params.memberId);
-  if (!result.ok) {
-    return res.status(400).json({ error: result.reason });
-  }
-  io.to('developers').emit('dev:members_updated', { members: result.members });
-  return res.json(result);
+app.delete('/api/developer/members/:memberId', authMiddleware('developer'), (_req, res) => {
+  return res.status(403).json({ error: 'Only Master Admin can remove developers.' });
 });
 
 app.put('/api/developer/conversations/:userId/assign', authMiddleware('developer'), async (req, res) => {

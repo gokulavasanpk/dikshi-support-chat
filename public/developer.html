@@ -202,10 +202,6 @@
       </div>
       <p style="margin:0 0 16px;font-size:13px;color:var(--wa-muted);">Sign in to handle customer chats escalated by Support Team.</p>
       <div id="devLoginAlert" class="wa-alert wa-alert-error wa-hidden"></div>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <button id="devTabLoginBtn" type="button" class="wa-btn wa-btn-primary" style="flex:1;font-size:13px;background:#5b21b6;">Sign In</button>
-        <button id="devTabRegisterBtn" type="button" class="wa-btn" style="flex:1;font-size:13px;background:#f1f5f9;color:#334155;">Create Developer Profile</button>
-      </div>
       <form id="devLoginForm">
         <div class="form-group">
           <label for="devEmail">Developer Email</label>
@@ -219,27 +215,7 @@
           Sign in to Developer Desk
         </button>
       </form>
-      <form id="devRegisterForm" class="wa-hidden">
-        <div class="form-group">
-          <label for="regDevName">Developer Name</label>
-          <input id="regDevName" class="wa-input" type="text" placeholder="e.g. Karthik" required />
-        </div>
-        <div class="form-group">
-          <label for="regDevEmail">Work Email</label>
-          <input id="regDevEmail" class="wa-input" type="email" placeholder="e.g. karthik@dikshitech.com" required />
-        </div>
-        <div class="form-group">
-          <label for="regDevPassword">Create Password (min 4 chars)</label>
-          <input id="regDevPassword" class="wa-input" type="password" minlength="4" placeholder="Create password" required />
-        </div>
-        <div id="regDevOtpWrap" class="form-group wa-hidden">
-          <label for="regDevOtp">6-Digit Email Verification Code</label>
-          <input id="regDevOtp" class="wa-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code sent to your email" />
-        </div>
-        <button id="regDevSubmitBtn" class="wa-btn wa-btn-primary" style="width:100%;background:#5b21b6;" type="submit">
-          Send Verification Code
-        </button>
-      </form>
+      <p style="margin:12px 0 0;font-size:12px;color:var(--wa-muted);text-align:center;">Accounts are created by Master Admin in the Admin Team Manager.</p>
     </div>
   </div>
 
@@ -250,7 +226,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           <span id="devRailCountBadge" class="wa-rail-badge wa-hidden" style="background:#5b21b6;">0</span>
         </button>
-        <button id="devManageMembersBtn" type="button" class="wa-rail-btn" title="Manage Developers">
+        <button id="devManageMembersBtn" type="button" class="wa-rail-btn wa-hidden" title="Manage Developers">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </button>
         <button id="devTimelineBtn" type="button" class="wa-rail-btn" title="Developer Timeline &amp; History">
