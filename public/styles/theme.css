@@ -123,6 +123,77 @@ textarea:focus-visible {
   color: #93c5fd;
 }
 
+/* High-contrast dark mode: keep chat content readable over every inline light style. */
+[data-theme="dark"] .wa-sidebar,
+[data-theme="dark"] .wa-sidebar-header,
+[data-theme="dark"] .wa-search-box,
+[data-theme="dark"] .wa-conv-list,
+[data-theme="dark"] .wa-main-pane,
+[data-theme="dark"] .wa-chat-topbar {
+  background: #111b21 !important;
+  border-color: #2a3942 !important;
+  color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .wa-sidebar-title,
+[data-theme="dark"] .wa-conv-name,
+[data-theme="dark"] .wa-chat-topbar #activeUserName,
+[data-theme="dark"] .wa-detail-pill,
+[data-theme="dark"] .wa-empty-card h3 {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .wa-sidebar-sub,
+[data-theme="dark"] .wa-conv-email,
+[data-theme="dark"] .wa-conv-preview,
+[data-theme="dark"] .wa-conv-time,
+[data-theme="dark"] #activeUserSub,
+[data-theme="dark"] .wa-msg-meta {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .wa-conv-item,
+[data-theme="dark"] .wa-empty-card,
+[data-theme="dark"] .wa-shortcut-tile {
+  background: #182229 !important;
+  border-color: #2a3942 !important;
+  color: #e9edef !important;
+}
+
+[data-theme="dark"] .wa-conv-item.active {
+  background: #243b53 !important;
+  border-color: #3b82f6 !important;
+}
+
+[data-theme="dark"] .wa-bubble {
+  color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .wa-msg-row.out .wa-bubble {
+  background: #173b73 !important;
+  border-color: #3b82f6 !important;
+}
+
+[data-theme="dark"] .wa-msg-row.in .wa-bubble,
+[data-theme="dark"] .wa-msg-row.bot .wa-bubble {
+  background: #202c33 !important;
+  border-color: #374751 !important;
+}
+
+[data-theme="dark"] .wa-composer input,
+[data-theme="dark"] .wa-composer input::placeholder {
+  color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .wa-composer input::placeholder {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .wa-avatar {
+  background: #243b53 !important;
+  color: #bfdbfe !important;
+}
+
 @media (max-width: 700px) {
   .wa-chat-topbar-actions {
     overflow-x: auto;
