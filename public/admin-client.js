@@ -2012,9 +2012,6 @@
     statusChatSelect.value = 'resolved';
     statusChatSelect.dispatchEvent(new Event('change'));
   });
-  document.getElementById('quickAskFeedbackBarBtn')?.addEventListener('click', () => {
-    document.getElementById('askFeedbackBtn')?.click();
-  });
   document.getElementById('quickSetReminderBarBtn')?.addEventListener('click', () => {
     document.getElementById('adminSetReminderBtn')?.click();
   });
