@@ -1,0 +1,143 @@
+:root {
+  --dikshi-primary: #2563eb;
+  --dikshi-primary-dark: #1e40af;
+  --dikshi-primary-soft: #eff6ff;
+  --dikshi-border: #e2e8f0;
+  --dikshi-surface: #ffffff;
+  --dikshi-panel: #f8fafc;
+  --dikshi-text: #0f172a;
+  --dikshi-muted: #64748b;
+  --dikshi-radius: 10px;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.24);
+  outline-offset: 2px;
+}
+
+.wa-btn,
+.wa-icon-btn,
+.wa-send-btn,
+.wa-quick-btn {
+  font-family: inherit;
+  line-height: 1.2;
+}
+
+.wa-icon-btn {
+  border: 1px solid var(--dikshi-border);
+  border-radius: 9px;
+  background: var(--dikshi-surface);
+  color: var(--dikshi-muted);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.wa-icon-btn:hover {
+  background: var(--dikshi-primary-soft);
+  border-color: #bfdbfe;
+  color: var(--dikshi-primary);
+}
+
+.wa-btn:not(.wa-btn-primary):not(.wa-btn-ghost) {
+  border: 1px solid var(--dikshi-border);
+  background: var(--dikshi-surface);
+  color: var(--dikshi-text);
+}
+
+.wa-btn:not(.wa-btn-primary):not(.wa-btn-ghost):hover {
+  background: var(--dikshi-primary-soft);
+  border-color: #bfdbfe;
+  color: var(--dikshi-primary-dark);
+}
+
+.wa-btn-primary,
+.wa-send-btn {
+  background: var(--dikshi-primary);
+}
+
+.wa-btn-primary:hover,
+.wa-send-btn:hover {
+  background: var(--dikshi-primary-dark);
+}
+
+.wa-chat-topbar,
+.wa-sidebar-header {
+  border-color: var(--dikshi-border);
+}
+
+.wa-chat-topbar-actions {
+  flex-shrink: 0;
+}
+
+.wa-composer {
+  border-color: var(--dikshi-border);
+  background: var(--dikshi-surface);
+}
+
+.wa-composer input::placeholder,
+.wa-search-pill input::placeholder {
+  color: #94a3b8;
+}
+
+.wa-quick-bar {
+  min-height: 42px;
+}
+
+.wa-quick-btn {
+  border-radius: 9px;
+  min-height: 30px;
+}
+
+[data-theme="dark"] .wa-icon-btn,
+[data-theme="dark"] .wa-btn:not(.wa-btn-primary):not(.wa-btn-ghost),
+[data-theme="dark"] .wa-composer {
+  border-color: #2a3942;
+  background: #202c33;
+  color: #e9edef;
+}
+
+[data-theme="dark"] .wa-icon-btn:hover,
+[data-theme="dark"] .wa-btn:not(.wa-btn-primary):not(.wa-btn-ghost):hover {
+  background: rgba(96, 165, 250, 0.16);
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+
+@media (max-width: 700px) {
+  .wa-chat-topbar-actions {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .wa-chat-topbar-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wa-chat-topbar-actions > * {
+    flex-shrink: 0;
+  }
+
+  .wa-composer {
+    border-radius: 14px;
+  }
+}
