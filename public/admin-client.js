@@ -289,13 +289,13 @@
 
       if (Number(c.escalated_to_dev) === 1) {
         const devPill = document.createElement('span');
-        devPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#5b21b6;';
+        devPill.style.cssText = 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#f8fafc;color:#334155;border:1px solid #e2e8f0;';
         devPill.textContent = c.assigned_dev ? `Dev: ${c.assigned_dev}` : 'Dev: Open';
         if (c.escalation_note) devPill.title = `Escalated: ${c.escalation_note}`;
         rowTeams.appendChild(devPill);
       } else if (c.dev_done_note && c.chat_status !== 'resolved') {
         const devDone = document.createElement('span');
-        devDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#5b21b6;border:1px solid #86efac;';
+        devDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;';
         devDone.textContent = c.assigned_dev ? `Dev: ${c.assigned_dev} ✓` : 'Dev Done ✓';
         devDone.title = c.dev_done_note;
         rowTeams.appendChild(devDone);
@@ -303,13 +303,13 @@
 
       if (Number(c.escalated_to_hw) === 1) {
         const hwPill = document.createElement('span');
-        hwPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ffedd5;color:#c2410c;';
+        hwPill.style.cssText = 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#f8fafc;color:#334155;border:1px solid #e2e8f0;';
         hwPill.textContent = c.assigned_hw ? `Field: ${c.assigned_hw}` : 'Field: Open';
         if (c.hw_note) hwPill.title = `Field Request: ${c.hw_note}`;
         rowTeams.appendChild(hwPill);
       } else if (c.hw_done_note && c.chat_status !== 'resolved') {
         const hwDone = document.createElement('span');
-        hwDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ffedd5;color:#c2410c;border:1px solid #86efac;';
+        hwDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;';
         hwDone.textContent = c.assigned_hw ? `Field: ${c.assigned_hw} ✓` : 'Field Done ✓';
         hwDone.title = c.hw_done_note;
         rowTeams.appendChild(hwDone);
@@ -317,13 +317,13 @@
 
       if (Number(c.escalated_to_admin) === 1) {
         const admPill = document.createElement('span');
-        admPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fce7f3;color:#be185d;';
+        admPill.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;';
         admPill.textContent = 'With Admin';
         if (c.admin_note) admPill.title = `Needs Admin: ${c.admin_note}`;
         rowTeams.appendChild(admPill);
       } else if (c.admin_done_note && c.chat_status !== 'resolved') {
         const admDone = document.createElement('span');
-        admDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fce7f3;color:#be185d;border:1px solid #86efac;';
+        admDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;';
         admDone.textContent = 'Admin Solved ✓';
         admDone.title = c.admin_done_note;
         rowTeams.appendChild(admDone);
