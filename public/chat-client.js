@@ -557,10 +557,12 @@
     e.preventDefault();
     const body = messageInput.value.trim();
     if (!body || !socket) return;
+    const replyTo = window.ChatMedia.getReply(messageInput);
 
     messageInput.value = '';
+    window.ChatMedia.clearReply(messageInput);
     socket.emit('user:typing', { isTyping: false });
-    socket.emit('user:send_message', { body }, (ack) => {
+    socket.emit('user:send_message', { body, reply_to: replyTo }, (ack) => {
       if (ack?.ok && ack.message) {
         appendMessage(ack.message);
       }

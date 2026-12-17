@@ -1273,6 +1273,16 @@ function parseSocketAttachment(payload) {
   return null;
 }
 
+function parseReplyTo(payload) {
+  const reply = payload?.reply_to;
+  if (!reply || !reply.body) return null;
+  return {
+    id: Number(reply.id) || null,
+    sender: String(reply.sender || '').slice(0, 120),
+    body: String(reply.body || '').slice(0, 500),
+  };
+}
+
 io.on('connection', async (socket) => {
   const { role } = socket.auth;
 
@@ -1302,11 +1312,12 @@ io.on('connection', async (socket) => {
       try {
         const body = String(payload?.body || '').trim();
         const attachment = parseSocketAttachment(payload);
+        const replyTo = parseReplyTo(payload);
 
         if (!body && !attachment) return ack?.({ ok: false, error: 'Empty message' });
 
         const status = onlineAdmins.size > 0 ? 'delivered' : 'sent';
-        const message = await db.addMessage(userId, 'user', body, status, attachment);
+        const message = await db.addMessage(userId, 'user', body, status, attachment, '', replyTo);
         await db.updateUserLastSeen(userId);
         const reopenRes = await db.reopenResolvedConversationIfNeeded(userId);
         const latestUser = reopenRes.user || (await db.getUserById(userId)) || user;
@@ -1397,6 +1408,7 @@ io.on('connection', async (socket) => {
         const userId = Number(payload?.userId);
         const body = String(payload?.body || '').trim();
         const attachment = parseSocketAttachment(payload);
+        const replyTo = parseReplyTo(payload);
 
         if (!userId || (!body && !attachment)) {
           return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });
@@ -1412,7 +1424,7 @@ io.on('connection', async (socket) => {
         const senderName = socket.auth.role === 'support'
           ? (socket.auth.name || 'Support Team')
           : 'Admin';
-        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
+        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName, replyTo);
 
         // Strictly 1-on-1: send only to that specific user's room & admin room
         const customerRoleLabel = socket.auth.role === 'support' ? 'Support Team' : 'Admin';
@@ -1492,6 +1504,7 @@ io.on('connection', async (socket) => {
         const userId = Number(payload?.userId);
         const body = String(payload?.body || '').trim();
         const attachment = parseSocketAttachment(payload);
+        const replyTo = parseReplyTo(payload);
         if (!userId || (!body && !attachment)) {
           return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });
         }
@@ -1504,7 +1517,7 @@ io.on('connection', async (socket) => {
         const senderName = !socket.auth.isMasterDev && socket.auth.name
           ? socket.auth.name
           : (targetUser.assigned_dev || DEVELOPER_NAME);
-        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
+        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName, replyTo);
 
         io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: 'Developer' });
         io.to('admins').emit('admin:message_sent', { userId, message });
@@ -1542,6 +1555,7 @@ io.on('connection', async (socket) => {
         const userId = Number(payload?.userId);
         const body = String(payload?.body || '').trim();
         const attachment = parseSocketAttachment(payload);
+        const replyTo = parseReplyTo(payload);
         if (!userId || (!body && !attachment)) {
           return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });
         }
@@ -1552,7 +1566,7 @@ io.on('connection', async (socket) => {
         const userOnline = onlineUsers.has(userId);
         const status = userOnline ? 'delivered' : 'sent';
         const senderName = socket.auth.name || targetUser.assigned_hw || 'Hardware Team';
-        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName);
+        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName, replyTo);
 
         io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: 'Field Service' });
         io.to('admins').emit('admin:message_sent', { userId, message });

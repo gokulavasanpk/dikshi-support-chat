@@ -555,7 +555,9 @@
     e.preventDefault();
     const body = hwMessageInput.value.trim();
     if (!body || !activeUserId || !socket) return;
-    socket.emit('hw:send_message', { userId: activeUserId, body }, (ack) => {
+    const replyTo = window.ChatMedia.getReply(hwMessageInput);
+    window.ChatMedia.clearReply(hwMessageInput);
+    socket.emit('hw:send_message', { userId: activeUserId, body, reply_to: replyTo }, (ack) => {
       if (ack?.ok && ack.message) appendMessage(ack.message);
     });
     hwMessageInput.value = '';

@@ -1778,10 +1778,12 @@
     e.preventDefault();
     const body = adminMessageInput.value.trim();
     if (!body || !activeUserId || !socket) return;
+    const replyTo = window.ChatMedia.getReply(adminMessageInput);
 
     adminMessageInput.value = '';
+    window.ChatMedia.clearReply(adminMessageInput);
     socket.emit('admin:typing', { userId: activeUserId, isTyping: false });
-    socket.emit('admin:send_message', { userId: activeUserId, body }, (ack) => {
+    socket.emit('admin:send_message', { userId: activeUserId, body, reply_to: replyTo }, (ack) => {
       if (ack?.ok && ack.message) {
         appendMessage(ack.message);
       }

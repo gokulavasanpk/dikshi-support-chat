@@ -109,6 +109,9 @@ async function initDb() {
           file_url TEXT NOT NULL DEFAULT '',
           file_name TEXT NOT NULL DEFAULT '',
           file_mime TEXT NOT NULL DEFAULT '',
+          reply_to_id INTEGER,
+          reply_to_sender TEXT NOT NULL DEFAULT '',
+          reply_to_body TEXT NOT NULL DEFAULT '',
           deleted_for_everyone INTEGER NOT NULL DEFAULT 0,
           created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
         );
@@ -213,6 +216,9 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_escalated_by TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_done_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS history_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_id INTEGER;
+        ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_sender TEXT NOT NULL DEFAULT '';
+        ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_body TEXT NOT NULL DEFAULT '';
       `);
     } else {
       sqliteDb.exec(`
@@ -399,6 +405,9 @@ async function initDb() {
       ensureSqliteColumn('messages', 'file_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('messages', 'file_name', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('messages', 'file_mime', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('messages', 'reply_to_id', 'INTEGER');
+      ensureSqliteColumn('messages', 'reply_to_sender', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('messages', 'reply_to_body', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('messages', 'deleted_for_everyone', 'INTEGER NOT NULL DEFAULT 0');
       ensureSqliteColumn('messages', 'sender_name', "TEXT NOT NULL DEFAULT ''");
     }
@@ -557,7 +566,7 @@ async function verifyStaffOtp(email, code) {
   return { ok: true };
 }
 
-async function addMessage(userId, senderRole, body, status = 'sent', attachment = null, senderName = '') {
+async function addMessage(userId, senderRole, body, status = 'sent', attachment = null, senderName = '', replyTo = null) {
   await initDb();
   const cleanBody = String(body || '').trim();
   const msgType = attachment?.msg_type || 'text';
@@ -565,16 +574,19 @@ async function addMessage(userId, senderRole, body, status = 'sent', attachment 
   const fileName = String(attachment?.file_name || '');
   const fileMime = String(attachment?.file_mime || '');
   const cleanSenderName = String(senderName || '').trim();
+  const replyToId = Number(replyTo?.id) || null;
+  const replyToSender = String(replyTo?.sender || '').trim();
+  const replyToBody = String(replyTo?.body || '').trim().slice(0, 500);
 
   if (!cleanBody && !fileUrl) {
     throw new Error('Message body or attachment is required');
   }
 
   const insertSql = isPg
-    ? `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
-    : `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+    ? `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, reply_to_id, reply_to_sender, reply_to_body)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+    : `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, reply_to_id, reply_to_sender, reply_to_body)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
   const info = await execute(insertSql, [
     userId,
@@ -586,6 +598,9 @@ async function addMessage(userId, senderRole, body, status = 'sent', attachment 
     fileUrl,
     fileName,
     fileMime,
+    replyToId,
+    replyToSender,
+    replyToBody,
   ]);
 
   const saved = await queryOne('SELECT * FROM messages WHERE id = ?', [info.lastInsertRowid]);

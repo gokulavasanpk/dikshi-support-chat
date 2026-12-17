@@ -889,8 +889,10 @@
     e.preventDefault();
     const text = devMessageInput.value.trim();
     if (!text) return;
+    const replyTo = window.ChatMedia.getReply(devMessageInput);
     devMessageInput.value = '';
-    sendDevPayload({ body: text });
+    window.ChatMedia.clearReply(devMessageInput);
+    sendDevPayload({ body: text, reply_to: replyTo });
   });
 
   devAttachBtn.addEventListener('click', () => devFileInput.click());

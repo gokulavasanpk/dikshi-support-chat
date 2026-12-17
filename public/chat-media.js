@@ -8,6 +8,17 @@ window.ChatMedia = (() => {
       return;
     }
 
+    if (msg.reply_to_body) {
+      const quote = document.createElement('div');
+      quote.className = 'wa-reply-quote';
+      const quoteSender = document.createElement('strong');
+      quoteSender.textContent = msg.reply_to_sender || 'Message';
+      const quoteBody = document.createElement('span');
+      quoteBody.textContent = msg.reply_to_body;
+      quote.append(quoteSender, quoteBody);
+      bubble.appendChild(quote);
+    }
+
     if (msg.msg_type === 'request') {
       try {
         const req = JSON.parse(msg.body || '{}');
@@ -455,6 +466,50 @@ window.ChatMedia = (() => {
     }
   });
 
+  function prepareReply(input, message) {
+    const reply = {
+      id: Number(message?.id) || null,
+      sender: String(message?.sender_name || message?.sender_role || 'Message'),
+      body: String(message?.body || message?.file_name || '').trim().slice(0, 500),
+    };
+    input.dataset.replyTo = JSON.stringify(reply);
+    const form = input.closest('.wa-composer');
+    if (form) {
+      let preview = form.querySelector('.wa-reply-preview');
+      if (!preview) {
+        preview = document.createElement('div');
+        preview.className = 'wa-reply-preview';
+        form.insertBefore(preview, form.firstChild);
+      }
+      preview.innerHTML = '';
+      const text = document.createElement('span');
+      text.textContent = `${reply.sender}: ${reply.body}`;
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '×';
+      close.title = 'Cancel reply';
+      close.addEventListener('click', () => clearReply(input));
+      preview.append(text, close);
+      form.classList.add('has-reply');
+    }
+    input.focus();
+  }
+
+  function getReply(input) {
+    try {
+      return input.dataset.replyTo ? JSON.parse(input.dataset.replyTo) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function clearReply(input) {
+    delete input.dataset.replyTo;
+    const form = input.closest('.wa-composer');
+    form?.querySelector('.wa-reply-preview')?.remove();
+    form?.classList.remove('has-reply');
+  }
+
   function attachBubbleMenu(bubble, options = {}) {
     if (typeof options === 'function') options = { onDeleteEveryone: options };
     const message = options.message || {};
@@ -490,10 +545,7 @@ window.ChatMedia = (() => {
     addItem('Reply', () => {
       const input = document.querySelector('#adminMessageInput, #devMessageInput, #hwMessageInput, #messageInput');
       if (!input) return;
-      const text = String(message.body || message.file_name || '').trim().replace(/\s+/g, ' ');
-      input.value = text ? `↩ ${text.slice(0, 120)} ` : '↩ ';
-      input.focus();
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+      prepareReply(input, message);
       closeMenu();
     });
 
@@ -968,6 +1020,9 @@ window.ChatMedia = (() => {
     uploadChatFile,
     setupVoiceRecorder,
     attachBubbleMenu,
+    prepareReply,
+    getReply,
+    clearReply,
     setupCameraCapture,
     maybeAppendDateDivider,
     setupInChatSearch,
