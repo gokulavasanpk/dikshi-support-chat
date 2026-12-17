@@ -211,8 +211,63 @@
     .pill-pending { background: #fef3c7; color: #b45309; }
     .pill-resolved { background: #dcfce7; color: #15803d; }
     @media (max-width: 768px) {
+      .hist-shell {
+        padding: 8px;
+        gap: 10px;
+      }
+      .hist-topbar {
+        padding: 12px;
+        border-radius: 12px;
+        gap: 10px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .hist-topbar-head {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .hist-subtitle {
+        display: none;
+      }
+      .hist-desk-links {
+        display: none !important;
+      }
+      #histMoreMenuWrap {
+        display: inline-block !important;
+      }
+      .hist-topbar-controls {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+      .hist-view-toggle {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .hist-view-toggle .wa-btn {
+        width: 100%;
+        text-align: center;
+        padding: 6px 4px !important;
+      }
+      .hist-export-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px !important;
+        width: 100%;
+      }
+      .hist-export-row .wa-btn {
+        width: 100%;
+        padding: 8px 6px !important;
+        font-size: 12px !important;
+        text-align: center;
+        justify-content: center;
+      }
       .hist-kpis {
-        grid-template-columns: repeat(2, minmax(120px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
       }
       .hist-charts {
         grid-template-columns: 1fr !important;
@@ -294,33 +349,57 @@
 
   <div id="histApp" class="hist-shell wa-hidden">
     <header class="hist-topbar">
-      <div class="hist-title-wrap">
-        <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:34px;height:34px;object-fit:contain;" />
-        <div>
-          <div style="font-size:18px;font-weight:800;color:#0f3a85;">Overall Chat History (Excel Sheet)</div>
-          <div style="font-size:12px;color:#64748b;">Customer queries, Support Team member, Developer escalation, status &amp; resolution details</div>
+      <div class="hist-topbar-head" style="display:flex;align-items:center;gap:10px;justify-content:space-between;flex:1;min-width:0;">
+        <div class="hist-title-wrap" style="min-width:0;">
+          <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:32px;height:32px;object-fit:contain;flex-shrink:0;" />
+          <div style="min-width:0;">
+            <div style="font-size:17px;font-weight:800;color:#0f3a85;line-height:1.2;">Overall Chat History</div>
+            <div class="hist-subtitle" style="font-size:12px;color:#64748b;">Customer queries, Support Team member, Developer escalation, status &amp; resolution details</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/support';}" class="wa-btn" style="background:#e2e8f0;color:#0f172a;font-size:12px;padding:6px 10px;">← Back</button>
+          <div id="histMoreMenuWrap" class="wa-menu-wrap" style="display:none;position:relative;">
+            <button id="histMoreBtn" type="button" class="wa-icon-btn" title="Desks &amp; Sheet Menu" aria-label="Open menu" style="width:32px;height:32px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="5" r="2"/>
+                <circle cx="12" cy="12" r="2"/>
+                <circle cx="12" cy="19" r="2"/>
+              </svg>
+            </button>
+            <div id="histMoreMenu" class="wa-header-dropdown wa-hidden" style="right:0;top:36px;min-width:190px;z-index:80;">
+              <a href="/support" class="wa-dropdown-item" style="text-decoration:none;display:block;">Support Desk</a>
+              <a href="/admin" class="wa-dropdown-item" style="text-decoration:none;display:block;">Master Admin</a>
+              <a href="/developer" class="wa-dropdown-item" style="text-decoration:none;display:block;">Developer Desk</a>
+              <a href="/hardware" class="wa-dropdown-item" style="text-decoration:none;display:block;">Field Service</a>
+              <a href="https://docs.google.com/spreadsheets/d/17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="wa-dropdown-item" style="text-decoration:none;display:block;color:#15803d;">Open Google Sheet ↗</a>
+            </div>
+          </div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button type="button" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/support';}" class="wa-btn" style="background:#e2e8f0;color:#0f172a;font-size:12.5px;padding:7px 12px;">← Back</button>
-        <div style="display:inline-flex;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:2px;gap:2px;" role="group" aria-label="View toggle">
+      <div class="hist-topbar-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div class="hist-view-toggle" style="display:inline-flex;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:2px;gap:2px;" role="group" aria-label="View toggle">
           <button type="button" class="wa-btn hist-view-btn active" data-hist-view="both" style="padding:5px 10px;font-size:12px;border-radius:6px;background:#0f3a85;color:#fff;">Both</button>
           <button type="button" class="wa-btn hist-view-btn" data-hist-view="table" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Table Only</button>
           <button type="button" class="wa-btn hist-view-btn" data-hist-view="graphs" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Graphs Only</button>
         </div>
-        <a href="/support" class="wa-btn" style="text-decoration:none;background:#e0ecff;color:#0f3a85;font-size:12.5px;padding:7px 12px;">Support Desk</a>
-        <a href="/admin" class="wa-btn" style="text-decoration:none;background:#f1f5f9;color:#1e293b;font-size:12.5px;padding:7px 12px;">Master Admin</a>
-        <a href="/developer" class="wa-btn" style="text-decoration:none;background:#ede9fe;color:#4c1d95;font-size:12.5px;padding:7px 12px;">Developer Desk</a>
-        <a href="/hardware" class="wa-btn" style="text-decoration:none;background:#ffedd5;color:#c2410c;font-size:12.5px;padding:7px 12px;">Field Service</a>
-        <button id="histExportCsvBtn" type="button" class="wa-btn rb-magnet" style="background:#059669;color:#fff;font-size:12.5px;padding:7px 14px;">
-          Download Excel (.xlsx)
-        </button>
-        <button id="histSyncSheetBtn" type="button" class="wa-btn rb-magnet" style="background:#16a34a;color:#fff;font-size:12.5px;padding:7px 14px;">
-          Update Google Sheet
-        </button>
-        <a href="https://docs.google.com/spreadsheets/d/17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="wa-btn" style="text-decoration:none;background:#dcfce7;color:#15803d;font-size:12.5px;padding:7px 12px;">
-          Open Sheet ↗
-        </a>
+        <div class="hist-desk-links" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <a href="/support" class="wa-btn" style="text-decoration:none;background:#e0ecff;color:#0f3a85;font-size:12.5px;padding:7px 12px;">Support Desk</a>
+          <a href="/admin" class="wa-btn" style="text-decoration:none;background:#f1f5f9;color:#1e293b;font-size:12.5px;padding:7px 12px;">Master Admin</a>
+          <a href="/developer" class="wa-btn" style="text-decoration:none;background:#ede9fe;color:#4c1d95;font-size:12.5px;padding:7px 12px;">Developer Desk</a>
+          <a href="/hardware" class="wa-btn" style="text-decoration:none;background:#ffedd5;color:#c2410c;font-size:12.5px;padding:7px 12px;">Field Service</a>
+          <a href="https://docs.google.com/spreadsheets/d/17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="wa-btn" style="text-decoration:none;background:#dcfce7;color:#15803d;font-size:12.5px;padding:7px 12px;">
+            Open Sheet ↗
+          </a>
+        </div>
+        <div class="hist-export-row" style="display:flex;gap:8px;align-items:center;">
+          <button id="histExportCsvBtn" type="button" class="wa-btn rb-magnet" style="background:#059669;color:#fff;font-size:12.5px;padding:7px 14px;">
+            Download Excel (.xlsx)
+          </button>
+          <button id="histSyncSheetBtn" type="button" class="wa-btn rb-magnet" style="background:#16a34a;color:#fff;font-size:12.5px;padding:7px 14px;">
+            Update Google Sheet
+          </button>
+        </div>
       </div>
     </header>
 
@@ -553,5 +632,21 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="/reactbits-fx.js?v=51"></script>
   <script src="/history-client.js?v=17"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById('histMoreBtn');
+      const menu = document.getElementById('histMoreMenu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('wa-hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('wa-hidden') && !menu.contains(e.target) && e.target !== btn) {
+          menu.classList.add('wa-hidden');
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
