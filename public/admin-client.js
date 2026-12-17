@@ -2007,11 +2007,6 @@
     const panel = document.getElementById('desktopCustomerInfoPanel');
     if (panel) panel.style.display = 'none';
   });
-  document.getElementById('quickMarkResolvedBtn')?.addEventListener('click', () => {
-    if (!statusChatSelect) return;
-    statusChatSelect.value = 'resolved';
-    statusChatSelect.dispatchEvent(new Event('change'));
-  });
   document.getElementById('quickSetReminderBarBtn')?.addEventListener('click', () => {
     document.getElementById('adminSetReminderBtn')?.click();
   });
