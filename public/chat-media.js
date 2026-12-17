@@ -168,7 +168,7 @@ window.ChatMedia = (() => {
       const submitBtn = document.createElement('button');
       submitBtn.type = 'button';
       submitBtn.textContent = 'Submit Feedback';
-      submitBtn.style.cssText = 'width:100%;border:none;border-radius:8px;background:#0f3a85;color:#fff;font-size:12px;font-weight:600;padding:7px 10px;cursor:pointer;';
+      submitBtn.style.cssText = 'width:100%;border:none;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:600;padding:8px 10px;cursor:pointer;margin-bottom:4px;';
       submitBtn.addEventListener('click', async () => {
         const tok = window.__GET_USER_TOKEN__?.();
         if (!tok) return;
@@ -230,7 +230,7 @@ window.ChatMedia = (() => {
       const gpsBtn = document.createElement('button');
       gpsBtn.type = 'button';
       gpsBtn.textContent = '📍 Share Current GPS Location';
-      gpsBtn.style.cssText = 'width:100%;border:none;border-radius:8px;background:#c2410c;color:#fff;font-size:12px;font-weight:600;padding:8px 10px;cursor:pointer;margin:6px 0 8px;';
+      gpsBtn.style.cssText = 'width:100%;border:none;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:600;padding:8px 10px;cursor:pointer;margin:6px 0 8px;';
       gpsBtn.addEventListener('click', () => {
         if (!navigator.geolocation) {
           alert('GPS is not supported on this browser. Please paste your Google Maps link or address below.');

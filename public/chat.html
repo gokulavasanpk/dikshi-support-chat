@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#1d6ce0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles/whatsapp.css?v=50" />
   <style>
     .chat-app-wrap {
@@ -280,6 +280,27 @@
       font-style: italic;
       background: var(--wa-bg);
     }
+    .wa-quick-bar {
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 6px 16px 4px;
+    }
+    .wa-quick-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .wa-quick-bar .wa-quick-btn {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      flex-shrink: 0;
+    }
+    .wa-quick-bar .wa-quick-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
   </style>
 </head>
 <body>
@@ -287,23 +308,29 @@
     <!-- Left Icon Rail (matches Admin WhatsApp Web rail) -->
     <nav class="wa-rail" aria-label="Chat Navigation">
       <div class="wa-rail-group">
+        <div style="position:relative;margin-bottom:6px;display:flex;align-items:center;justify-content:center;padding-bottom:10px;border-bottom:1px solid #f1f5f9;">
+          <div style="width:36px;height:36px;border-radius:10px;background:#2563eb;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(37,99,235,0.28);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff">
+              <path d="M12 3C7.03 3 3 6.58 3 11c0 2.13.94 4.06 2.47 5.49L4.5 20l3.87-1.55C9.49 18.81 10.72 19 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8z"/>
+            </svg>
+          </div>
+          <span style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#f97316;border:2px solid #ffffff;"></span>
+        </div>
         <button type="button" class="wa-rail-btn active" title="Support Chat">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
           </svg>
         </button>
       </div>
       <div class="wa-rail-group">
         <button type="button" class="wa-rail-btn" data-open-settings="userSettingsModal" title="Settings">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
         <button id="userRailProfileBtn" type="button" class="wa-rail-btn wa-hidden" title="Edit Profile" style="padding:3px;">
           <div id="userRailAvatarBox" style="width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#123472;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;overflow:hidden;border:1px solid #cbd5e1;">U</div>
         </button>
         <button id="userRailLogoutBtn" type="button" class="wa-rail-btn wa-hidden" title="Switch Email / Sign out">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         </button>
       </div>
     </nav>
@@ -321,12 +348,12 @@
         </div>
       </div>
       <div class="chat-header-actions">
-        <button id="userChatSearchBtn" type="button" class="wa-icon-btn wa-hidden" title="Search messages in this chat" style="width:34px;height:34px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <button id="userChatSearchBtn" type="button" class="wa-icon-btn wa-hidden" title="Search messages in this chat" style="width:32px;height:32px;border-radius:9px;border:1px solid #e2e8f0;background:#ffffff;color:#334155;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
         <div class="wa-menu-wrap">
-          <button id="userChatMenuBtn" type="button" class="wa-icon-btn" title="More options" style="width:34px;height:34px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+          <button id="userChatMenuBtn" type="button" class="wa-icon-btn" title="More options" style="width:32px;height:32px;border-radius:9px;border:1px solid #e2e8f0;background:#ffffff;color:#334155;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
           </button>
           <div id="userChatDropdown" class="wa-header-dropdown wa-hidden">
             <button id="menuUserSearchBtn" type="button" class="wa-header-dropdown-item wa-hidden">Search messages</button>
@@ -455,22 +482,24 @@
           <button id="userRecSend" class="wa-rec-btn wa-rec-send" type="button">Send Audio</button>
         </div>
       </div>
-      <form id="composerForm" class="wa-composer">
+      <form id="composerForm" class="wa-composer" style="border-radius:14px;border:1px solid #e2e8f0;padding:6px 8px 6px 12px;box-shadow:0 2px 10px rgba(15,23,42,0.04);gap:4px;">
         <input id="userFileInput" type="file" accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" class="wa-hidden" />
-        <button id="userAttachBtn" class="wa-icon-btn" type="button" title="Attach photo, audio, or file">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        <button id="userAttachBtn" class="wa-icon-btn" type="button" title="Attach photo, audio, or file" style="width:32px;height:32px;color:#64748b;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
         </button>
-        <button id="userCameraBtn" class="wa-icon-btn" type="button" title="Take photo with camera">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <button id="userCameraBtn" class="wa-icon-btn" type="button" title="Take photo with camera" style="width:32px;height:32px;color:#64748b;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
-        <button id="userRecordBtn" class="wa-icon-btn" type="button" title="Record voice audio">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <button id="userRecordBtn" class="wa-icon-btn" type="button" title="Record voice audio" style="width:32px;height:32px;color:#64748b;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="9" x2="6" y2="15"/><line x1="10" y1="6" x2="10" y2="18"/><line x1="14" y1="4" x2="14" y2="20"/><line x1="18" y1="8" x2="18" y2="16"/></svg>
         </button>
-        <input id="messageInput" type="text" placeholder="Type a message..." autocomplete="off" />
-        <button class="wa-send-btn" type="submit" aria-label="Send message">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        <span style="width:1px;height:20px;background:#e2e8f0;margin:0 4px;flex-shrink:0;"></span>
+        <input id="messageInput" type="text" placeholder="Type a message..." autocomplete="off" style="padding:8px 6px;" />
+        <button class="wa-send-btn" type="submit" aria-label="Send message" style="width:auto;min-width:40px;height:36px;padding:0 16px;border-radius:10px;gap:6px;font-size:13px;font-weight:600;background:#2563eb;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
           </svg>
+          <span>Send</span>
         </button>
       </form>
     </section>
@@ -643,7 +672,7 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=51"></script>
-  <script src="/chat-media.js?v=63"></script>
+  <script src="/chat-media.js?v=64"></script>
   <script src="/chat-client.js?v=56"></script>
 </body>
 </html>
