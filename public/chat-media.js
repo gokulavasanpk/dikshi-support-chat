@@ -450,6 +450,7 @@ window.ChatMedia = (() => {
     if (activeDropdown) {
       activeDropdown.dropdown.classList.add('wa-hidden');
       activeDropdown.btn.classList.remove('open');
+      activeDropdown.bubble.style.zIndex = '';
       activeDropdown = null;
     }
   });
@@ -470,6 +471,7 @@ window.ChatMedia = (() => {
     const closeMenu = () => {
       dropdown.classList.add('wa-hidden');
       menuBtn.classList.remove('open');
+      bubble.style.zIndex = '';
       activeDropdown = null;
     };
     const addItem = (label, handler, className = '') => {
@@ -572,6 +574,7 @@ window.ChatMedia = (() => {
       if (activeDropdown && activeDropdown.dropdown !== dropdown) {
         activeDropdown.dropdown.classList.add('wa-hidden');
         activeDropdown.btn.classList.remove('open');
+        activeDropdown.bubble.style.zIndex = '';
       }
       if (isCurrentlyOpen) {
         dropdown.classList.add('wa-hidden');
@@ -580,7 +583,8 @@ window.ChatMedia = (() => {
       } else {
         dropdown.classList.remove('wa-hidden');
         menuBtn.classList.add('open');
-        activeDropdown = { dropdown, btn: menuBtn };
+        bubble.style.zIndex = '1200';
+        activeDropdown = { dropdown, btn: menuBtn, bubble };
         requestAnimationFrame(() => {
           const rect = bubble.getBoundingClientRect();
           const menuHeight = dropdown.getBoundingClientRect().height;
