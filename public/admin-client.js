@@ -1978,10 +1978,6 @@
     const panel = document.getElementById('desktopCustomerInfoPanel');
     if (panel) panel.style.display = 'none';
   });
-  document.getElementById('sidebarSlidersBtn')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    document.getElementById('railMemberFilterBtn')?.click();
-  });
   document.getElementById('quickAddNoteBtn')?.addEventListener('click', () => {
     document.getElementById('editQueryBtn')?.click();
   });

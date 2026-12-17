@@ -822,15 +822,6 @@
             <circle cx="8" cy="18" r="0.8" fill="currentColor"/><circle cx="12" cy="18" r="0.8" fill="currentColor"/><circle cx="16" cy="18" r="0.8" fill="currentColor"/>
           </svg>
         </a>
-        <div class="wa-menu-wrap" style="position:relative;">
-          <button id="railMemberFilterBtn" type="button" class="wa-rail-btn" title="Filter Chats by Member">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
-              <line x1="7" y1="7" x2="7.01" y2="7"/>
-            </svg>
-          </button>
-          <div id="railMemberFilterMenu" class="wa-header-dropdown wa-hidden" style="left:52px;top:0;right:auto;min-width:170px;z-index:60;"></div>
-        </div>
       </div>
       <div class="wa-rail-group">
         <button type="button" class="wa-rail-btn" data-open-settings="adminSettingsModal" title="Settings">
@@ -887,14 +878,17 @@
             </svg>
             <input id="searchInput" type="search" placeholder="Search customer, shop, phone..." />
           </div>
-          <button id="sidebarSlidersBtn" type="button" class="wa-icon-btn" title="Filter by Member" style="width:36px;height:36px;border-radius:10px;border:1px solid #e2e8f0;background:#ffffff;color:#475569;flex-shrink:0;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
-              <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
-              <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
-              <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-            </svg>
-          </button>
+          <div class="wa-menu-wrap" style="position:relative;flex-shrink:0;">
+            <button id="railMemberFilterBtn" type="button" class="wa-icon-btn" title="Filter by Member" style="width:36px;height:36px;border-radius:10px;border:1px solid #e2e8f0;background:#ffffff;color:#475569;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+              </svg>
+            </button>
+            <div id="railMemberFilterMenu" class="wa-header-dropdown wa-hidden" style="right:0;top:40px;left:auto;min-width:175px;z-index:85;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 10px 28px rgba(15,23,42,0.12);"></div>
+          </div>
         </div>
         <div class="wa-filter-chips">
           <button id="allFilterChip" type="button" class="wa-chip active" data-quick-filter="all">All</button>
