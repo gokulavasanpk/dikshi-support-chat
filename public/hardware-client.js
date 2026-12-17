@@ -181,14 +181,10 @@
 
       const sub = document.createElement('div');
       sub.style.cssText = 'font-size:12px;color:var(--wa-muted);margin-top:2px;';
-      sub.textContent = [c.shop_name, c.location, c.phone].filter(Boolean).join(' • ') || c.email;
-
-      const note = document.createElement('div');
-      note.style.cssText = 'font-size:11.5px;color:#1d4ed8;margin-top:3px;font-weight:600;';
-      note.textContent = c.hw_note ? `Issue: ${c.hw_note}` : 'Hardware / Field Request';
+      sub.textContent = c.shop_name || c.email || '';
 
       const badges = document.createElement('div');
-      badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;';
+      badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;';
       const hwPill = document.createElement('span');
       hwPill.style.cssText = c.assigned_hw
         ? 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#f8fafc;color:#334155;border:1px solid #e2e8f0;'
@@ -199,12 +195,12 @@
       const supBy = c.hw_escalated_by || c.assigned_to;
       if (supBy) {
         const supPill = document.createElement('span');
-        supPill.style.cssText = 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#e0ecff;color:#0f3a85;';
+        supPill.style.cssText = 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#f8fafc;color:#334155;border:1px solid #e2e8f0;';
         supPill.textContent = `Support: ${supBy}`;
         badges.appendChild(supPill);
       }
 
-      info.append(top, sub, note, badges);
+      info.append(top, sub, badges);
       item.append(av, info);
       hwConvList.appendChild(item);
     });
