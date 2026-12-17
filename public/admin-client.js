@@ -182,6 +182,23 @@
       adminReqChip.textContent = adminReqCount > 0 ? `Admin ${adminReqCount}` : 'Admin';
     }
     window.updateAppBadge?.(totalUnread);
+
+    const livePill = document.getElementById('emptyLiveActivity');
+    if (livePill) {
+      livePill.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:#0ea5e9;display:inline-block;"></span>Live Activity: ${totalUnread} unread ${totalUnread === 1 ? 'message' : 'messages'} awaiting response`;
+    }
+    const emptyUnreadText = document.getElementById('emptyUnreadBtnText');
+    if (emptyUnreadText) emptyUnreadText.textContent = totalUnread > 0 ? `View Unread Chats (${totalUnread})` : 'View Unread Chats';
+    const statTotal = document.getElementById('emptyStatTotal');
+    const statRes = document.getElementById('emptyStatResolved');
+    const statPen = document.getElementById('emptyStatPending');
+    const statUna = document.getElementById('emptyStatUnassigned');
+    if (statTotal) statTotal.textContent = `${conversations.length} Total Chats`;
+    if (statRes) statRes.textContent = `${conversations.filter((c) => c.chat_status === 'resolved').length} Resolved`;
+    if (statPen) statPen.textContent = `${conversations.filter((c) => c.chat_status !== 'resolved').length} Pending / Open`;
+    if (statUna) statUna.textContent = `${conversations.filter((c) => !c.assigned_to).length} Unassigned`;
+    const roleBadge = document.getElementById('emptyProfileRoleBadge');
+    if (roleBadge) roleBadge.textContent = IS_SUPPORT_PAGE ? (currentAdmin?.name || 'Support') : 'CEO';
     document.title = IS_SUPPORT_PAGE
       ? 'Dikshi Technologies — Support Team Desk'
       : 'Dikshi Technologies — Master Admin Portal';
