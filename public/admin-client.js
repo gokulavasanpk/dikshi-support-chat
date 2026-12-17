@@ -1995,9 +1995,6 @@
     const panel = document.getElementById('desktopCustomerInfoPanel');
     if (panel) panel.style.display = 'none';
   });
-  document.getElementById('quickAddNoteBtn')?.addEventListener('click', () => {
-    document.getElementById('editQueryBtn')?.click();
-  });
   document.getElementById('quickMarkResolvedBtn')?.addEventListener('click', () => {
     if (!statusChatSelect) return;
     statusChatSelect.value = 'resolved';
