@@ -267,7 +267,7 @@
       type: 'bar',
       data: {
         labels: Object.keys(supportCounts).length ? Object.keys(supportCounts) : ['None'],
-        datasets: [{ label: 'Chats', data: Object.keys(supportCounts).length ? Object.values(supportCounts) : [0], backgroundColor: '#1d6ce0', borderRadius: 6 }],
+        datasets: [{ label: 'Chats', data: Object.keys(supportCounts).length ? Object.values(supportCounts) : [0], backgroundColor: '#2563eb', borderRadius: 8 }],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
     });
@@ -276,16 +276,16 @@
       type: 'doughnut',
       data: {
         labels: ['Open', 'Pending', 'Resolved'],
-        datasets: [{ data: [openCnt, pendingCnt, resolvedCnt], backgroundColor: ['#3b82f6', '#f59e0b', '#10b981'] }],
+        datasets: [{ data: [openCnt, pendingCnt, resolvedCnt], backgroundColor: ['#2563eb', '#f59e0b', '#22c55e'], borderWidth: 2, borderColor: '#ffffff' }],
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'right' } } },
     });
 
     devChart = new window.Chart(devCanvas, {
       type: 'bar',
       data: {
         labels: Object.keys(devCounts).length ? Object.keys(devCounts) : ['None'],
-        datasets: [{ label: 'Escalated', data: Object.keys(devCounts).length ? Object.values(devCounts) : [0], backgroundColor: '#7c3aed', borderRadius: 6 }],
+        datasets: [{ label: 'Escalated', data: Object.keys(devCounts).length ? Object.values(devCounts) : [0], backgroundColor: '#8b5cf6', borderRadius: 8 }],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
     });
