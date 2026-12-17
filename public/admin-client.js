@@ -1146,6 +1146,10 @@
       const emptyDesc = document.getElementById('emptyDeskDesc');
       if (emptyTitle) emptyTitle.textContent = 'Dikshi Support Desk';
       if (emptyDesc) emptyDesc.textContent = 'Select an unassigned chat on the left to claim it and reply 1-on-1, or escalate to Developer / Hardware.';
+      if (emptyState) {
+        emptyState.style.justifyContent = 'center';
+        emptyState.style.padding = '22px 24px 80px';
+      }
       if (shortcutTeamBtn) shortcutTeamBtn.style.display = 'none';
       if (shortcutProfileBtn) shortcutProfileBtn.style.display = 'none';
       document.getElementById('shortcutTeamCard')?.style.setProperty('display', 'none');
