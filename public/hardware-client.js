@@ -596,7 +596,7 @@
   HW_REPLIES.forEach((txt) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'wa-quick-item';
+    b.className = 'wa-quick-reply-item';
     b.textContent = txt;
     b.addEventListener('click', () => {
       hwMessageInput.value = txt;
