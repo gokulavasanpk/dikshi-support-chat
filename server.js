@@ -222,10 +222,17 @@ app.post('/api/upload', authMiddleware(), upload.single('file'), (req, res) => {
   if (mime.startsWith('image/')) msgType = 'image';
   else if (mime.startsWith('audio/')) msgType = 'audio';
 
+  let fileUrl = `/uploads/${req.file.filename}`;
+  if (msgType === 'image') {
+    const imageData = fs.readFileSync(req.file.path).toString('base64');
+    fileUrl = `data:${mime};base64,${imageData}`;
+    fs.unlink(req.file.path, () => {});
+  }
+
   return res.json({
     ok: true,
     msg_type: msgType,
-    file_url: `/uploads/${req.file.filename}`,
+    file_url: fileUrl,
     file_name: req.file.originalname || req.file.filename,
     file_mime: mime,
   });
