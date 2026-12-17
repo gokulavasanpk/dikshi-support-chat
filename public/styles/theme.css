@@ -99,6 +99,24 @@ textarea:focus-visible {
   color: #94a3b8;
 }
 
+.wa-messages {
+  gap: 4px;
+  padding-top: 12px;
+}
+
+.wa-bubble {
+  padding: 6px 8px 5px 9px;
+  border-radius: 12px;
+}
+
+.wa-bubble:has(.wa-media-img) {
+  padding: 4px 4px 3px;
+}
+
+.wa-sender-tag {
+  margin-bottom: 2px;
+}
+
 .wa-quick-bar {
   min-height: 42px;
 }
