@@ -1998,7 +1998,10 @@
   viewContactInfoBtn?.addEventListener('click', () => {
     const panel = document.getElementById('desktopCustomerInfoPanel');
     if (window.innerWidth > 1024 && panel) {
-      panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+      const isOpening = panel.style.display === 'none';
+      panel.style.display = isOpening ? 'flex' : 'none';
+      const label = viewContactInfoBtn.querySelector('.wa-desktop-only-label');
+      if (label) label.style.display = isOpening ? 'none' : '';
     } else {
       openCustomerDetailsModal();
     }
@@ -2006,6 +2009,8 @@
   document.getElementById('closeDesktopInfoBtn')?.addEventListener('click', () => {
     const panel = document.getElementById('desktopCustomerInfoPanel');
     if (panel) panel.style.display = 'none';
+    const label = viewContactInfoBtn?.querySelector('.wa-desktop-only-label');
+    if (label) label.style.display = '';
   });
   document.getElementById('quickSetReminderBarBtn')?.addEventListener('click', () => {
     document.getElementById('adminSetReminderBtn')?.click();
