@@ -358,6 +358,69 @@
     });
   }
 
+  function updateStatusSelectStyle(status) {
+    if (!statusChatSelect) return;
+    if (status === 'resolved') {
+      statusChatSelect.style.background = '#dcfce7';
+      statusChatSelect.style.borderColor = '#bbf7d0';
+      statusChatSelect.style.color = '#15803d';
+    } else if (status === 'pending') {
+      statusChatSelect.style.background = '#fef3c7';
+      statusChatSelect.style.borderColor = '#fde68a';
+      statusChatSelect.style.color = '#b45309';
+    } else {
+      statusChatSelect.style.background = '#eff6ff';
+      statusChatSelect.style.borderColor = '#bfdbfe';
+      statusChatSelect.style.color = '#1d4ed8';
+    }
+  }
+
+  function renderDesktopCustomerInfo(conv) {
+    if (!conv) return;
+    const dciAvatarBox = document.getElementById('dciAvatarBox');
+    const dciName = document.getElementById('dciName');
+    const dciShop = document.getElementById('dciShop');
+    const dciSupport = document.getElementById('dciSupport');
+    const dciPhone = document.getElementById('dciPhone');
+    const dciEmail = document.getElementById('dciEmail');
+    const dciLocRow = document.getElementById('dciLocRow');
+    const dciLocation = document.getElementById('dciLocation');
+    const dciQuery = document.getElementById('dciQuery');
+    const dciTeam = document.getElementById('dciTeam');
+    const dciNotes = document.getElementById('dciNotes');
+    if (!dciName) return;
+
+    if (dciAvatarBox) {
+      if (conv.avatar_url) {
+        dciAvatarBox.innerHTML = `<img src="${conv.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />`;
+      } else {
+        dciAvatarBox.textContent = initials(conv.name);
+      }
+    }
+    dciName.textContent = conv.name || '—';
+    if (dciShop) dciShop.textContent = conv.shop_name || 'Customer';
+    if (dciSupport) dciSupport.textContent = conv.assigned_to || 'Unassigned';
+    if (dciPhone) dciPhone.innerHTML = conv.phone ? `<a href="tel:${conv.phone}" style="color:#2563eb;text-decoration:none;">${conv.phone}</a>` : '—';
+    if (dciEmail) dciEmail.innerHTML = conv.email ? `<a href="mailto:${conv.email}" style="color:#2563eb;text-decoration:none;">${conv.email}</a>` : '—';
+    if (dciLocRow && dciLocation) {
+      dciLocRow.style.display = conv.location ? '' : 'none';
+      dciLocation.textContent = conv.location || '';
+    }
+    if (dciQuery) dciQuery.textContent = conv.customer_query || 'No query summary yet';
+    if (dciTeam) {
+      const parts = [];
+      if (conv.assigned_to) parts.push(`Support: ${conv.assigned_to}`);
+      if (Number(conv.escalated_to_dev) === 1) parts.push(`Dev: ${conv.assigned_dev || 'Open'}`);
+      if (Number(conv.escalated_to_hw) === 1) parts.push(`Field: ${conv.assigned_hw || 'Open'}`);
+      if (Number(conv.escalated_to_admin) === 1) parts.push('Admin Requested');
+      dciTeam.textContent = parts.length ? parts.join(' • ') : 'Not assigned yet';
+    }
+    if (dciNotes) {
+      const noteText = conv.admin_done_note || conv.dev_done_note || conv.hw_done_note || conv.escalation_note || conv.hw_note || '';
+      dciNotes.textContent = noteText || `Status: ${conv.chat_status || 'open'}`;
+    }
+  }
+
   function updateActiveHeader(conv) {
     if (!conv) return;
     if (conv.avatar_url) {
@@ -366,18 +429,20 @@
       activeAvatarText.textContent = initials(conv.name);
     }
     activeOnlineDot.className = `wa-dot ${conv.online ? 'online' : ''}`;
-    activeUserName.textContent = conv.name;
+    activeUserName.textContent = conv.shop_name ? `${conv.name} • ${conv.shop_name}` : conv.name;
 
     if (typingUsers.has(conv.user_id)) {
       activeUserSub.textContent = 'typing...';
-      activeUserSub.style.color = '#1d6ce0';
+      activeUserSub.style.color = '#2563eb';
     } else if (conv.online) {
-      activeUserSub.textContent = 'Online';
-      activeUserSub.style.color = '#1daa61';
+      activeUserSub.textContent = 'Active now';
+      activeUserSub.style.color = '#16a34a';
     } else {
       activeUserSub.textContent = 'Offline';
       activeUserSub.style.color = 'var(--wa-muted)';
     }
+    updateStatusSelectStyle(conv.chat_status || 'open');
+    renderDesktopCustomerInfo(conv);
   }
 
   function openCustomerDetailsModal() {
@@ -1896,7 +1961,32 @@
     adminChatDropdown.classList.add('wa-hidden');
     openCustomerDetailsModal();
   });
-  viewContactInfoBtn?.addEventListener('click', openCustomerDetailsModal);
+  viewContactInfoBtn?.addEventListener('click', () => {
+    const panel = document.getElementById('desktopCustomerInfoPanel');
+    if (window.innerWidth > 1024 && panel) {
+      panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+    } else {
+      openCustomerDetailsModal();
+    }
+  });
+  document.getElementById('closeDesktopInfoBtn')?.addEventListener('click', () => {
+    const panel = document.getElementById('desktopCustomerInfoPanel');
+    if (panel) panel.style.display = 'none';
+  });
+  document.getElementById('quickAddNoteBtn')?.addEventListener('click', () => {
+    document.getElementById('editQueryBtn')?.click();
+  });
+  document.getElementById('quickMarkResolvedBtn')?.addEventListener('click', () => {
+    if (!statusChatSelect) return;
+    statusChatSelect.value = 'resolved';
+    statusChatSelect.dispatchEvent(new Event('change'));
+  });
+  document.getElementById('quickAskFeedbackBarBtn')?.addEventListener('click', () => {
+    document.getElementById('askFeedbackBtn')?.click();
+  });
+  document.getElementById('quickSetReminderBarBtn')?.addEventListener('click', () => {
+    document.getElementById('adminSetReminderBtn')?.click();
+  });
   activeContactTrigger?.addEventListener('click', openCustomerDetailsModal);
   closeCustomerDetailsBtn?.addEventListener('click', closeCustomerDetailsModal);
   doneCustomerDetailsBtn?.addEventListener('click', closeCustomerDetailsModal);
@@ -1952,8 +2042,9 @@
     escalateDevBtn.title = isDev
       ? `Assigned to ${conv?.assigned_dev || 'Open Developer Queue'} (Click to recall)`
       : 'Send unresolved chat to Developer';
-    escalateDevBtn.style.background = isDev ? '#5b21b6' : '#ede9fe';
-    escalateDevBtn.style.color = isDev ? '#ffffff' : '#5b21b6';
+    escalateDevBtn.style.background = isDev ? '#f0fdf4' : '#f8fafc';
+    escalateDevBtn.style.color = isDev ? '#15803d' : '#475569';
+    escalateDevBtn.style.border = isDev ? '1px solid #bbf7d0' : '1px solid #e2e8f0';
   }
 
   async function setEscalatedToDev(userId, escalated, note = '', assignedDev = '') {
@@ -2049,8 +2140,9 @@
     escalateHwBtn.title = isHw
       ? `Assigned to ${conv?.assigned_hw || 'Open Field Service Queue'} (Click to recall)`
       : 'Send to Field Service (Printers, Billing Machine, Rolls)';
-    escalateHwBtn.style.background = isHw ? '#c2410c' : '#ffedd5';
-    escalateHwBtn.style.color = isHw ? '#ffffff' : '#c2410c';
+    escalateHwBtn.style.background = isHw ? '#f0fdf4' : '#f8fafc';
+    escalateHwBtn.style.color = isHw ? '#15803d' : '#475569';
+    escalateHwBtn.style.border = isHw ? '1px solid #bbf7d0' : '1px solid #e2e8f0';
   }
 
   async function setEscalatedToHardware(userId, escalated, note = '', assignedHw = '') {
