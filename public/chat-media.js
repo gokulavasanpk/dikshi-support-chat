@@ -581,6 +581,11 @@ window.ChatMedia = (() => {
         dropdown.classList.remove('wa-hidden');
         menuBtn.classList.add('open');
         activeDropdown = { dropdown, btn: menuBtn };
+        requestAnimationFrame(() => {
+          const rect = bubble.getBoundingClientRect();
+          const menuHeight = dropdown.getBoundingClientRect().height;
+          dropdown.classList.toggle('wa-bubble-dropdown-up', rect.bottom + menuHeight > window.innerHeight - 12);
+        });
       }
     });
 
