@@ -641,9 +641,13 @@
       conv.assigned_to = data.user.assigned_to || '';
       conv.chat_status = data.user.chat_status || 'open';
       conv.escalated_to_dev = Number(data.user.escalated_to_dev || 0);
+      conv.assigned_dev = data.user.assigned_dev || '';
       conv.escalation_note = data.user.escalation_note || '';
+      conv.dev_done_note = data.user.dev_done_note || '';
       conv.escalated_to_hw = Number(data.user.escalated_to_hw || 0);
+      conv.assigned_hw = data.user.assigned_hw || '';
       conv.hw_note = data.user.hw_note || '';
+      conv.hw_done_note = data.user.hw_done_note || '';
       conv.escalated_to_admin = Number(data.user.escalated_to_admin || 0);
       conv.admin_note = data.user.admin_note || '';
       conv.admin_done_note = data.user.admin_done_note || '';
@@ -2056,14 +2060,27 @@
   function updateEscalateButton(conv) {
     if (!escalateDevBtn) return;
     const isDev = Number(conv?.escalated_to_dev) === 1;
+    const isDone = !isDev && Boolean(conv?.dev_done_note) && conv?.chat_status !== 'resolved';
     const devLabel = conv?.assigned_dev ? `Dev: ${conv.assigned_dev}` : 'Dev: Open';
-    escalateDevBtn.textContent = isDev ? `${devLabel} ✓` : 'Send to Dev';
-    escalateDevBtn.title = isDev
-      ? `Assigned to ${conv?.assigned_dev || 'Open Developer Queue'} (Click to recall)`
-      : 'Send unresolved chat to Developer';
-    escalateDevBtn.style.background = isDev ? '#f0fdf4' : '#f8fafc';
-    escalateDevBtn.style.color = isDev ? '#15803d' : '#475569';
-    escalateDevBtn.style.border = isDev ? '1px solid #bbf7d0' : '1px solid #e2e8f0';
+    if (isDev) {
+      escalateDevBtn.textContent = devLabel;
+      escalateDevBtn.title = `Assigned to ${conv?.assigned_dev || 'Open Developer Queue'} (Click to recall)`;
+      escalateDevBtn.style.background = '#eff6ff';
+      escalateDevBtn.style.color = '#1d4ed8';
+      escalateDevBtn.style.border = '1px solid #bfdbfe';
+    } else if (isDone) {
+      escalateDevBtn.textContent = `${conv?.assigned_dev ? `Dev: ${conv.assigned_dev}` : 'Dev Done'} ✓`;
+      escalateDevBtn.title = `Developer solved: ${conv.dev_done_note} (Click to re-escalate)`;
+      escalateDevBtn.style.background = '#f0fdf4';
+      escalateDevBtn.style.color = '#15803d';
+      escalateDevBtn.style.border = '1px solid #bbf7d0';
+    } else {
+      escalateDevBtn.textContent = 'Send to Dev';
+      escalateDevBtn.title = 'Send unresolved chat to Developer';
+      escalateDevBtn.style.background = '#f8fafc';
+      escalateDevBtn.style.color = '#475569';
+      escalateDevBtn.style.border = '1px solid #e2e8f0';
+    }
   }
 
   async function setEscalatedToDev(userId, escalated, note = '', assignedDev = '') {
@@ -2154,14 +2171,27 @@
   function updateHardwareButton(conv) {
     if (!escalateHwBtn) return;
     const isHw = Number(conv?.escalated_to_hw) === 1;
+    const isDone = !isHw && Boolean(conv?.hw_done_note) && conv?.chat_status !== 'resolved';
     const hwLabel = conv?.assigned_hw ? `Field: ${conv.assigned_hw}` : 'Field: Open';
-    escalateHwBtn.textContent = isHw ? `${hwLabel} ✓` : 'Send to Field';
-    escalateHwBtn.title = isHw
-      ? `Assigned to ${conv?.assigned_hw || 'Open Field Service Queue'} (Click to recall)`
-      : 'Send to Field Service (Printers, Billing Machine, Rolls)';
-    escalateHwBtn.style.background = isHw ? '#f0fdf4' : '#f8fafc';
-    escalateHwBtn.style.color = isHw ? '#15803d' : '#475569';
-    escalateHwBtn.style.border = isHw ? '1px solid #bbf7d0' : '1px solid #e2e8f0';
+    if (isHw) {
+      escalateHwBtn.textContent = hwLabel;
+      escalateHwBtn.title = `Assigned to ${conv?.assigned_hw || 'Open Field Service Queue'} (Click to recall)`;
+      escalateHwBtn.style.background = '#eff6ff';
+      escalateHwBtn.style.color = '#1d4ed8';
+      escalateHwBtn.style.border = '1px solid #bfdbfe';
+    } else if (isDone) {
+      escalateHwBtn.textContent = `${conv?.assigned_hw ? `Field: ${conv.assigned_hw}` : 'Field Done'} ✓`;
+      escalateHwBtn.title = `Field Service solved: ${conv.hw_done_note} (Click to re-escalate)`;
+      escalateHwBtn.style.background = '#f0fdf4';
+      escalateHwBtn.style.color = '#15803d';
+      escalateHwBtn.style.border = '1px solid #bbf7d0';
+    } else {
+      escalateHwBtn.textContent = 'Send to Field';
+      escalateHwBtn.title = 'Send to Field Service (Printers, Billing Machine, Rolls)';
+      escalateHwBtn.style.background = '#f8fafc';
+      escalateHwBtn.style.color = '#475569';
+      escalateHwBtn.style.border = '1px solid #e2e8f0';
+    }
   }
 
   async function setEscalatedToHardware(userId, escalated, note = '', assignedHw = '') {
