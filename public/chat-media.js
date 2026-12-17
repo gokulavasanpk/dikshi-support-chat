@@ -462,6 +462,7 @@ window.ChatMedia = (() => {
       activeDropdown.dropdown.classList.add('wa-hidden');
       activeDropdown.btn.classList.remove('open');
       activeDropdown.bubble.style.zIndex = '';
+      activeDropdown.row.style.zIndex = '';
       activeDropdown = null;
     }
   });
@@ -527,6 +528,7 @@ window.ChatMedia = (() => {
       dropdown.classList.add('wa-hidden');
       menuBtn.classList.remove('open');
       bubble.style.zIndex = '';
+      bubble.closest('.wa-msg-row')?.style.setProperty('z-index', '');
       activeDropdown = null;
     };
     const addItem = (label, handler, className = '') => {
@@ -627,6 +629,7 @@ window.ChatMedia = (() => {
         activeDropdown.dropdown.classList.add('wa-hidden');
         activeDropdown.btn.classList.remove('open');
         activeDropdown.bubble.style.zIndex = '';
+        activeDropdown.row.style.zIndex = '';
       }
       if (isCurrentlyOpen) {
         dropdown.classList.add('wa-hidden');
@@ -636,7 +639,9 @@ window.ChatMedia = (() => {
         dropdown.classList.remove('wa-hidden');
         menuBtn.classList.add('open');
         bubble.style.zIndex = '1200';
-        activeDropdown = { dropdown, btn: menuBtn, bubble };
+        const row = bubble.closest('.wa-msg-row');
+        if (row) row.style.zIndex = '1200';
+        activeDropdown = { dropdown, btn: menuBtn, bubble, row };
         requestAnimationFrame(() => {
           const rect = bubble.getBoundingClientRect();
           const menuHeight = dropdown.getBoundingClientRect().height;
