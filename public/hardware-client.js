@@ -36,6 +36,7 @@
   const hwQuickRepliesBtn = document.getElementById('hwQuickRepliesBtn');
   const hwQuickRepliesMenu = document.getElementById('hwQuickRepliesMenu');
   const hwAttachBtn = document.getElementById('hwAttachBtn');
+  const hwCameraBtn = document.getElementById('hwCameraBtn');
   const hwRecordBtn = document.getElementById('hwRecordBtn');
   const hwMarkFixedBtn = document.getElementById('hwMarkFixedBtn');
   const hwInfoBtn = document.getElementById('hwInfoBtn');
@@ -589,6 +590,21 @@
         });
       } catch (err) {
         alert(err.message || 'Audio upload failed');
+      }
+    },
+  });
+
+  window.ChatMedia.setupCameraCapture({
+    cameraBtn: hwCameraBtn,
+    onCaptured: async (file) => {
+      if (!activeUserId || !socket) return;
+      try {
+        const uploaded = await window.ChatMedia.uploadChatFile(file, token);
+        socket.emit('hw:send_message', { userId: activeUserId, ...uploaded }, (ack) => {
+          if (ack?.ok && ack.message) appendMessage(ack.message);
+        });
+      } catch (err) {
+        alert(err.message || 'Camera upload failed');
       }
     },
   });
