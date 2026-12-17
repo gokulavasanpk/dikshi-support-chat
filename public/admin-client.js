@@ -430,6 +430,10 @@
     }
     activeOnlineDot.className = `wa-dot ${conv.online ? 'online' : ''}`;
     activeUserName.textContent = conv.shop_name ? `${conv.name} • ${conv.shop_name}` : conv.name;
+    if (adminMessageInput) {
+      const firstName = (conv.name || 'customer').split(' ')[0];
+      adminMessageInput.placeholder = `Type a reply to ${firstName}...`;
+    }
 
     if (typingUsers.has(conv.user_id)) {
       activeUserSub.textContent = 'typing...';
