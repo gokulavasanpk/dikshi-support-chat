@@ -1173,6 +1173,38 @@
         adminWelcomeCard.style.maxWidth = '820px';
         adminWelcomeCard.style.alignSelf = 'center';
       }
+      const adminCardsGrid = document.querySelector('.portal-cards-grid');
+      if (adminCardsGrid) {
+        adminCardsGrid.style.display = 'flex';
+        adminCardsGrid.style.justifyContent = 'center';
+        adminCardsGrid.style.gap = '16px';
+        adminCardsGrid.querySelectorAll(':scope > div').forEach((card) => {
+          const action = card.querySelector(':scope > button, :scope > a');
+          const title = card.querySelector(':scope > div > div:first-child > div')?.textContent?.trim() || 'Admin action';
+          const icon = card.querySelector(':scope > div > div:first-child > span');
+          if (!icon) return;
+          card.title = title;
+          card.setAttribute('aria-label', title);
+          card.style.width = '64px';
+          card.style.height = '64px';
+          card.style.padding = '0';
+          card.style.flex = '0 0 64px';
+          card.style.alignItems = 'center';
+          card.style.justifyContent = 'center';
+          card.style.cursor = action ? 'pointer' : 'default';
+          const content = card.querySelector(':scope > div');
+          if (content) {
+            content.style.margin = '0';
+            content.querySelectorAll(':scope > div:not(:first-child)').forEach((el) => { el.style.display = 'none'; });
+            content.querySelector(':scope > div:first-child')?.style.setProperty('margin', '0');
+            content.querySelector(':scope > div:first-child > div')?.style.setProperty('display', 'none');
+          }
+          if (action) {
+            action.style.display = 'none';
+            card.addEventListener('click', () => action.click());
+          }
+        });
+      }
     }
   }
 
