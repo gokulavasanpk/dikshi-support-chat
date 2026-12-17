@@ -1164,6 +1164,15 @@
       if (analyticsCard) {
         analyticsCard.style.display = 'none';
       }
+    } else if (emptyState) {
+      emptyState.style.justifyContent = 'center';
+      emptyState.style.alignItems = 'center';
+      emptyState.style.padding = '24px';
+      const adminWelcomeCard = emptyState.querySelector('.rb-spotlight');
+      if (adminWelcomeCard) {
+        adminWelcomeCard.style.maxWidth = '820px';
+        adminWelcomeCard.style.alignSelf = 'center';
+      }
     }
   }
 
