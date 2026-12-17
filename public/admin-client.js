@@ -1153,7 +1153,7 @@
       const supportWelcomeCard = document.querySelector('#emptyState .rb-spotlight');
       if (supportWelcomeCard) {
         supportWelcomeCard.style.width = '100%';
-        supportWelcomeCard.style.maxWidth = '440px';
+        supportWelcomeCard.style.maxWidth = '820px';
         supportWelcomeCard.style.alignSelf = 'center';
       }
       if (shortcutTeamBtn) shortcutTeamBtn.style.display = 'none';
