@@ -1177,7 +1177,8 @@
       if (adminCardsGrid) {
         adminCardsGrid.style.display = 'flex';
         adminCardsGrid.style.justifyContent = 'center';
-        adminCardsGrid.style.gap = '16px';
+        adminCardsGrid.style.gap = '20px';
+        adminCardsGrid.style.marginTop = '4px';
         adminCardsGrid.querySelectorAll(':scope > div').forEach((card) => {
           const action = card.querySelector(':scope > button, :scope > a');
           const title = card.querySelector(':scope > div > div:first-child > div')?.textContent?.trim() || 'Admin action';
@@ -1185,10 +1186,14 @@
           if (!icon) return;
           card.title = title;
           card.setAttribute('aria-label', title);
-          card.style.width = '64px';
-          card.style.height = '64px';
+          card.style.width = '58px';
+          card.style.height = '58px';
           card.style.padding = '0';
-          card.style.flex = '0 0 64px';
+          card.style.flex = '0 0 58px';
+          card.style.border = 'none';
+          card.style.borderRadius = '50%';
+          card.style.background = '#f0f2f5';
+          card.style.boxShadow = '0 1px 4px rgba(15, 23, 42, 0.08)';
           card.style.alignItems = 'center';
           card.style.justifyContent = 'center';
           card.style.cursor = action ? 'pointer' : 'default';
