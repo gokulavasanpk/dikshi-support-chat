@@ -546,7 +546,6 @@
     bubble.appendChild(meta);
 
     if (!msg.deleted_for_everyone) {
-      bubble.style.paddingRight = '28px';
       window.ChatMedia.attachBubbleMenu(bubble, {
         message: msg,
         onDeleteEveryone: isOut ? () => {
