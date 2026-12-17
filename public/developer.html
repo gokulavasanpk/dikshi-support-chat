@@ -18,7 +18,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at 80% 25%, #3b0764 0%, #1e1b4b 55%, #090d16 100%);
+      background: radial-gradient(circle at 80% 25%, #0d2b73 0%, #071a4a 50%, #040d21 100%);
     }
     .dev-login-card {
       width: 100%;
@@ -164,9 +164,9 @@
       flex-shrink: 0;
     }
     .dev-escalation-banner {
-      background: #f5f3ff;
-      border-bottom: 1px solid #ddd6fe;
-      color: #4c1d95;
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      color: #1e40af;
       padding: 7px 16px;
       font-size: 12.5px;
       font-weight: 600;
@@ -290,15 +290,6 @@
         <a href="/history" class="wa-rail-btn" title="Overall History Sheet (Excel View)" style="text-decoration:none;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="8" cy="14" r="0.8" fill="currentColor"/><circle cx="12" cy="14" r="0.8" fill="currentColor"/><circle cx="16" cy="14" r="0.8" fill="currentColor"/><circle cx="8" cy="18" r="0.8" fill="currentColor"/><circle cx="12" cy="18" r="0.8" fill="currentColor"/><circle cx="16" cy="18" r="0.8" fill="currentColor"/></svg>
         </a>
-        <div style="position:relative;">
-          <button id="devFilterBtn" type="button" class="wa-rail-btn" title="Filter by Developer">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-          </button>
-          <div id="devFilterPopover" class="wa-hidden" style="position:absolute;left:56px;top:0;min-width:190px;background:var(--wa-surface,#fff);border:1px solid var(--wa-border);border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,0.16);padding:8px;z-index:120;">
-            <div style="font-size:11px;font-weight:700;color:var(--wa-muted);padding:4px 8px 6px;text-transform:uppercase;">Filter by Developer</div>
-            <div id="devFilterPopoverList" style="display:flex;flex-direction:column;gap:2px;"></div>
-          </div>
-        </div>
       </div>
       <div class="dev-rail-group">
         <button type="button" class="wa-rail-btn" data-open-settings="devSettingsModal" title="Settings">
@@ -324,14 +315,31 @@
         </button>
       </div>
       <div class="dev-search-box">
-        <div class="dev-search-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#667781">
-            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-          </svg>
-          <input id="devSearchInput" type="search" placeholder="Search name, shop, phone, or issue" />
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="dev-search-pill" style="flex:1;min-width:0;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="devSearchInput" type="search" placeholder="Search name, shop, phone, or issue" />
+          </div>
+          <div style="position:relative;flex-shrink:0;">
+            <button id="devFilterBtn" type="button" class="wa-icon-btn" title="Filter by Developer" style="width:36px;height:36px;border-radius:10px;border:1px solid #e2e8f0;background:#ffffff;color:#475569;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+              </svg>
+            </button>
+            <div id="devFilterPopover" class="wa-hidden" style="position:absolute;right:0;top:40px;left:auto;min-width:190px;background:var(--wa-surface,#fff);border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,0.12);padding:8px;z-index:120;">
+              <div style="font-size:11px;font-weight:700;color:var(--wa-muted);padding:4px 8px 6px;text-transform:uppercase;">Filter by Developer</div>
+              <div id="devFilterPopoverList" style="display:flex;flex-direction:column;gap:2px;"></div>
+            </div>
+          </div>
         </div>
-        <div class="wa-filter-chips" style="margin-top:8px;">
+        <div class="wa-filter-chips" style="margin-top:10px;">
           <button id="devAllChip" type="button" class="wa-chip active">All</button>
+          <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="devUnreadChip" type="button" class="wa-chip">Unread</button>
         </div>
       </div>
@@ -340,10 +348,10 @@
     <div id="devSidebarResizer" class="wa-resizer" title="Drag to resize chat list"></div>
 
     <main class="dev-main">
-      <div id="devEmptyState" class="wa-empty-state">
-        <div class="wa-empty-card rb-spotlight">
-          <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:68px;height:68px;object-fit:contain;" />
-          <h3 style="color:#4c1d95;">Developer Escalation Queue</h3>
+      <div id="devEmptyState" class="wa-empty-state" style="background:#f4f7fb;">
+        <div class="wa-empty-card rb-spotlight" style="border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 4px 20px rgba(15,23,42,0.04);">
+          <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:68px;height:68px;border-radius:16px;object-fit:contain;" />
+          <h3 style="color:#0f172a;">Developer Escalation Queue</h3>
           <p>Select an escalated customer chat on the left to inspect the technical issue, reply directly 1-on-1, or mark it fixed.</p>
         </div>
       </div>
@@ -668,6 +676,6 @@
   <script src="/reactbits-fx.js?v=51"></script>
   <script src="/chat-media.js?v=63"></script>
   <script src="/reminders.js?v=1"></script>
-  <script src="/developer-client.js?v=25"></script>
+  <script src="/developer-client.js?v=26"></script>
 </body>
 </html>

@@ -107,7 +107,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = opt.label;
-      btn.style.cssText = `text-align:left;padding:7px 10px;border-radius:8px;border:none;font-size:12.5px;cursor:pointer;font-weight:${selectedFilter === opt.key ? '700' : '500'};background:${selectedFilter === opt.key ? '#ffedd5' : 'transparent'};color:${selectedFilter === opt.key ? '#9a3412' : 'var(--wa-text)'};`;
+      btn.style.cssText = `text-align:left;padding:7px 10px;border-radius:8px;border:none;font-size:12.5px;cursor:pointer;font-weight:${selectedFilter === opt.key ? '700' : '500'};background:${selectedFilter === opt.key ? '#eff6ff' : 'transparent'};color:${selectedFilter === opt.key ? '#1d4ed8' : 'var(--wa-text)'};`;
       btn.addEventListener('click', () => {
         selectedFilter = opt.key;
         hwFilterPopover.classList.add('wa-hidden');
@@ -160,7 +160,7 @@
 
       const av = document.createElement('div');
       av.className = 'wa-avatar';
-      av.style.cssText = 'width:40px;height:40px;background:#ffedd5;color:#9a3412;flex-shrink:0;';
+      av.style.cssText = 'width:40px;height:40px;background:#dbeafe;color:#1e40af;flex-shrink:0;';
       av.textContent = initials(c.name);
       const dot = document.createElement('span');
       dot.className = `wa-dot ${c.online ? 'online' : ''}`;
@@ -184,15 +184,15 @@
       sub.textContent = [c.shop_name, c.location, c.phone].filter(Boolean).join(' • ') || c.email;
 
       const note = document.createElement('div');
-      note.style.cssText = 'font-size:11.5px;color:#c2410c;margin-top:3px;font-weight:600;';
+      note.style.cssText = 'font-size:11.5px;color:#1d4ed8;margin-top:3px;font-weight:600;';
       note.textContent = c.hw_note ? `Issue: ${c.hw_note}` : 'Hardware / Field Request';
 
       const badges = document.createElement('div');
       badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;';
       const hwPill = document.createElement('span');
       hwPill.style.cssText = c.assigned_hw
-        ? 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ffedd5;color:#9a3412;'
-        : 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;';
+        ? 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#f8fafc;color:#334155;border:1px solid #e2e8f0;'
+        : 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#fef3c7;color:#b45309;border:1px solid #fde68a;';
       hwPill.textContent = c.assigned_hw || 'Unassigned (Click to Claim)';
       badges.appendChild(hwPill);
 
@@ -525,7 +525,7 @@
     document.getElementById('hiName').textContent = conv.name || '—';
     document.getElementById('hiShop').textContent = conv.shop_name || '—';
     document.getElementById('hiPhone').innerHTML = conv.phone
-      ? `<a href="tel:${conv.phone}" style="color:#c2410c;text-decoration:none;">${conv.phone}</a>` : '—';
+      ? `<a href="tel:${conv.phone}" style="color:#2563eb;text-decoration:none;">${conv.phone}</a>` : '—';
     document.getElementById('hiLoc').textContent = conv.location || 'Not provided (ask customer in chat)';
     document.getElementById('hiIssue').textContent = `${conv.hw_escalated_by || conv.assigned_to || 'Support'} • ${conv.hw_note || 'Hardware/Field Issue'}`;
     hwInfoModal.classList.remove('wa-hidden');

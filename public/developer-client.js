@@ -145,7 +145,7 @@
 
       const av = document.createElement('div');
       av.className = 'wa-avatar';
-      av.style.cssText = 'width:40px;height:40px;background:#ede9fe;color:#4c1d95;flex-shrink:0;';
+      av.style.cssText = 'width:40px;height:40px;background:#dbeafe;color:#1e40af;flex-shrink:0;';
       av.textContent = initials(c.name);
       const dot = document.createElement('span');
       dot.className = `wa-dot ${c.online ? 'online' : ''}`;
@@ -170,15 +170,15 @@
       sub.textContent = c.shop_name || c.phone || c.email;
 
       const note = document.createElement('div');
-      note.style.cssText = 'font-size:11.5px;color:#5b21b6;margin-top:3px;font-weight:600;';
+      note.style.cssText = 'font-size:11.5px;color:#1d4ed8;margin-top:3px;font-weight:600;';
       note.textContent = c.escalation_note ? `Issue: ${c.escalation_note}` : 'Escalated by Support';
 
       const badges = document.createElement('div');
       badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;';
       const devPill = document.createElement('span');
       devPill.style.cssText = c.assigned_dev
-        ? 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#4c1d95;'
-        : 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;';
+        ? 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#f8fafc;color:#334155;border:1px solid #e2e8f0;'
+        : 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#fef3c7;color:#b45309;border:1px solid #fde68a;';
       devPill.textContent = c.assigned_dev || 'Open (Click to Claim)';
       badges.appendChild(devPill);
 
@@ -355,11 +355,12 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = opt.label;
-      btn.style.cssText = `text-align:left;padding:7px 10px;border-radius:8px;border:none;font-size:12.5px;cursor:pointer;font-weight:${selectedDevFilter === opt.key ? '700' : '500'};background:${selectedDevFilter === opt.key ? '#ede9fe' : 'transparent'};color:${selectedDevFilter === opt.key ? '#4c1d95' : 'var(--wa-text)'};`;
+      btn.style.cssText = `text-align:left;padding:7px 10px;border-radius:8px;border:none;font-size:12.5px;cursor:pointer;font-weight:${selectedDevFilter === opt.key ? '700' : '500'};background:${selectedDevFilter === opt.key ? '#eff6ff' : 'transparent'};color:${selectedDevFilter === opt.key ? '#1d4ed8' : 'var(--wa-text)'};`;
       btn.addEventListener('click', () => {
         selectedDevFilter = opt.key;
         devFilterPopover.classList.add('wa-hidden');
-        devFilterBtn.style.color = selectedDevFilter === 'all' ? '' : '#5b21b6';
+        devFilterBtn.style.color = selectedDevFilter === 'all' ? '#475569' : '#2563eb';
+        devFilterBtn.style.borderColor = selectedDevFilter === 'all' ? '#e2e8f0' : '#93c5fd';
         renderDevFilterPopover();
         renderConversations();
       });
