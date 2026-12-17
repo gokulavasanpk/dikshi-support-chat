@@ -1550,6 +1550,8 @@
         if (conv) {
           conv.assigned_to = assignedTo;
           renderConversations();
+          renderDesktopCustomerInfo(conv);
+          window.syncTopbarPills?.();
         }
       }
     } catch {
@@ -2101,7 +2103,10 @@
           conv.assigned_dev = escalated ? assignedDev : '';
           if (escalated) conv.dev_done_note = '';
           renderConversations();
-          if (activeUserId === userId) updateEscalateButton(conv);
+          if (activeUserId === userId) {
+            updateEscalateButton(conv);
+            renderDesktopCustomerInfo(conv);
+          }
         }
       }
     } catch {
@@ -2493,6 +2498,11 @@
         if (conv) {
           conv.chat_status = status;
           renderConversations();
+          if (activeUserId === userId) {
+            updateStatusSelectStyle(status);
+            renderDesktopCustomerInfo(conv);
+            window.syncTopbarPills?.();
+          }
         }
       }
     } catch {
@@ -2504,7 +2514,10 @@
     if (resolveNoteModal) resolveNoteModal.classList.add('wa-hidden');
     if (revertSelect && activeUserId && statusChatSelect) {
       const conv = conversations.find((c) => c.user_id === activeUserId);
-      statusChatSelect.value = conv?.chat_status || 'open';
+      const st = conv?.chat_status || 'open';
+      statusChatSelect.value = st;
+      updateStatusSelectStyle(st);
+      window.syncTopbarPills?.();
     }
   }
 
