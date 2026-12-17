@@ -2439,6 +2439,9 @@
     const hasQ = Boolean(conv?.customer_query);
     editQueryBtn.textContent = hasQ ? 'Query ✓' : 'Query ✎';
     editQueryBtn.title = hasQ ? `Query: ${conv.customer_query}` : 'Enter / Edit Customer Query Summary';
+    editQueryBtn.style.background = hasQ ? '#f0fdf4' : '#ffffff';
+    editQueryBtn.style.color = hasQ ? '#15803d' : '#0f172a';
+    editQueryBtn.style.border = hasQ ? '1px solid #bbf7d0' : '1px solid #e2e8f0';
   }
 
   if (editQueryBtn) {
