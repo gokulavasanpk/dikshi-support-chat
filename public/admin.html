@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=47" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=48" />
   <style>
     .admin-login-wrap {
       height: 100vh;
@@ -206,11 +206,11 @@
     .wa-filter-chips {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       margin-top: 10px;
       padding: 3px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      border: none;
       border-radius: 10px;
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -785,14 +785,14 @@
         <div style="position:relative;margin-bottom:6px;display:flex;align-items:center;justify-content:center;padding-bottom:10px;border-bottom:1px solid #f1f5f9;">
           <div style="width:36px;height:36px;border-radius:10px;background:#2563eb;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(37,99,235,0.28);">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff">
-              <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+              <path d="M12 3C7.03 3 3 6.58 3 11c0 2.13.94 4.06 2.47 5.49L4.5 20l3.87-1.55C9.49 18.81 10.72 19 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8z"/>
             </svg>
           </div>
           <span style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#f97316;border:2px solid #ffffff;"></span>
         </div>
         <button id="railChatsBtn" type="button" class="wa-rail-btn active" title="All Customer Chats">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
           </svg>
           <span id="railUnreadBadge" class="wa-rail-badge wa-hidden">0</span>
         </button>
@@ -818,6 +818,8 @@
             <line x1="16" y1="2" x2="16" y2="6"/>
             <line x1="8" y1="2" x2="8" y2="6"/>
             <line x1="3" y1="10" x2="21" y2="10"/>
+            <circle cx="8" cy="14" r="0.8" fill="currentColor"/><circle cx="12" cy="14" r="0.8" fill="currentColor"/><circle cx="16" cy="14" r="0.8" fill="currentColor"/>
+            <circle cx="8" cy="18" r="0.8" fill="currentColor"/><circle cx="12" cy="18" r="0.8" fill="currentColor"/><circle cx="16" cy="18" r="0.8" fill="currentColor"/>
           </svg>
         </a>
         <div class="wa-menu-wrap" style="position:relative;">
@@ -896,8 +898,10 @@
         </div>
         <div class="wa-filter-chips">
           <button id="allFilterChip" type="button" class="wa-chip active" data-quick-filter="all">All</button>
+          <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="unreadFilterChip" type="button" class="wa-chip" data-quick-filter="unread">Unread</button>
-          <button id="adminReqFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="needs_admin" style="border-color:#fbcfe8;color:#be185d;">Admin</button>
+          <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
+          <button id="adminReqFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="needs_admin" style="color:#be185d;">Admin</button>
           <select id="statusFilterSelect" class="wa-chip-select" title="Filter by status">
             <option value="all">All Status</option>
             <option value="unassigned">Unassigned</option>

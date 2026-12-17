@@ -1130,7 +1130,18 @@ html, body {
 }
 
 .wa-rail-btn.active {
-  box-shadow: inset 3px 0 0 #2563eb;
+  box-shadow: none;
+}
+
+.wa-rail-btn.active::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 9px;
+  bottom: 9px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background: #2563eb;
 }
 
 [data-theme="dark"] .wa-rail {
