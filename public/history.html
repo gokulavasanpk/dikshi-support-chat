@@ -37,8 +37,10 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 0;
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      bottom: 0;
       height: 100vh;
       box-sizing: border-box;
       z-index: 30;
@@ -86,6 +88,7 @@
     .hist-main-col {
       flex: 1;
       min-width: 0;
+      margin-left: 58px;
       padding: 14px 18px;
       display: flex;
       flex-direction: column;
@@ -281,6 +284,7 @@
         display: none;
       }
       .hist-main-col {
+        margin-left: 0;
         padding: 8px;
         gap: 10px;
       }
