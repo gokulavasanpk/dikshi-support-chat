@@ -454,7 +454,9 @@ window.ChatMedia = (() => {
     }
   });
 
-  function attachBubbleMenu(bubble, onDeleteEveryone) {
+  function attachBubbleMenu(bubble, options = {}) {
+    if (typeof options === 'function') options = { onDeleteEveryone: options };
+    const message = options.message || {};
     const menuBtn = document.createElement('button');
     menuBtn.type = 'button';
     menuBtn.className = 'wa-bubble-menu-btn';
@@ -465,19 +467,104 @@ window.ChatMedia = (() => {
     const dropdown = document.createElement('div');
     dropdown.className = 'wa-bubble-dropdown wa-hidden';
 
-    const delItem = document.createElement('button');
-    delItem.type = 'button';
-    delItem.className = 'wa-bubble-dropdown-item';
-    delItem.textContent = 'Delete for everyone';
-    delItem.addEventListener('click', (e) => {
-      e.stopPropagation();
+    const closeMenu = () => {
       dropdown.classList.add('wa-hidden');
       menuBtn.classList.remove('open');
       activeDropdown = null;
-      onDeleteEveryone();
+    };
+    const addItem = (label, handler, className = '') => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = `wa-bubble-dropdown-item ${className}`.trim();
+      item.textContent = label;
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handler(e, item);
+      });
+      dropdown.appendChild(item);
+      return item;
+    };
+
+    addItem('Reply', () => {
+      const input = document.querySelector('#adminMessageInput, #devMessageInput, #hwMessageInput, #messageInput');
+      if (!input) return;
+      const text = String(message.body || message.file_name || '').trim().replace(/\s+/g, ' ');
+      input.value = text ? `↩ ${text.slice(0, 120)} ` : '↩ ';
+      input.focus();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      closeMenu();
     });
 
-    dropdown.appendChild(delItem);
+    const reactItem = addItem('React', (e, item) => {
+      let picker = dropdown.querySelector('.wa-reaction-picker');
+      if (picker) {
+        picker.remove();
+        return;
+      }
+      picker = document.createElement('div');
+      picker.className = 'wa-reaction-picker';
+      ['👍', '❤️', '😂', '😮', '😢', '🙏'].forEach((emoji) => {
+        const reaction = document.createElement('button');
+        reaction.type = 'button';
+        reaction.className = 'wa-reaction-option';
+        reaction.textContent = emoji;
+        reaction.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const badge = bubble.querySelector('.wa-reaction-badge') || document.createElement('span');
+          badge.className = 'wa-reaction-badge';
+          badge.textContent = emoji;
+          if (!badge.parentElement) bubble.appendChild(badge);
+          if (message.id) localStorage.setItem(`wa_reaction_${message.id}`, emoji);
+          closeMenu();
+        });
+        picker.appendChild(reaction);
+      });
+      item.after(picker);
+    });
+
+    addItem('Copy', async () => {
+      const text = String(message.body || message.file_name || '').trim();
+      if (text) await navigator.clipboard?.writeText(text);
+      closeMenu();
+    });
+
+    addItem('Pin', () => {
+      const pinned = bubble.classList.toggle('wa-pinned');
+      const badge = bubble.querySelector('.wa-pin-badge');
+      if (pinned) {
+        const pin = badge || document.createElement('span');
+        pin.className = 'wa-pin-badge';
+        pin.textContent = '📌 Pinned';
+        if (!pin.parentElement) bubble.appendChild(pin);
+        if (message.id) localStorage.setItem(`wa_pin_${message.id}`, '1');
+      } else {
+        badge?.remove();
+        if (message.id) localStorage.removeItem(`wa_pin_${message.id}`);
+      }
+      closeMenu();
+    });
+
+    if (typeof options.onDeleteEveryone === 'function') {
+      addItem('Delete for everyone', () => {
+        closeMenu();
+        options.onDeleteEveryone();
+      }, 'danger');
+    }
+
+    if (message.id && localStorage.getItem(`wa_pin_${message.id}`) === '1') {
+      bubble.classList.add('wa-pinned');
+      const pin = document.createElement('span');
+      pin.className = 'wa-pin-badge';
+      pin.textContent = '📌 Pinned';
+      bubble.appendChild(pin);
+    }
+    const savedReaction = message.id && localStorage.getItem(`wa_reaction_${message.id}`);
+    if (savedReaction) {
+      const reaction = document.createElement('span');
+      reaction.className = 'wa-reaction-badge';
+      reaction.textContent = savedReaction;
+      bubble.appendChild(reaction);
+    }
 
     menuBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -495,6 +582,11 @@ window.ChatMedia = (() => {
         menuBtn.classList.add('open');
         activeDropdown = { dropdown, btn: menuBtn };
       }
+    });
+
+    bubble.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      menuBtn.click();
     });
 
     bubble.appendChild(menuBtn);

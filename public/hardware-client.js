@@ -249,6 +249,11 @@
     meta.innerHTML = `<span>${formatTime(msg.created_at)}</span>${msg.sender_role === 'admin' && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
     bubble.appendChild(meta);
 
+    if (!msg.deleted_for_everyone) {
+      bubble.style.paddingRight = '28px';
+      window.ChatMedia.attachBubbleMenu(bubble, { message: msg });
+    }
+
     if (!isOut) {
       const conv = conversations.find((c) => c.user_id === activeUserId);
       row.classList.add('has-ext-avatar');

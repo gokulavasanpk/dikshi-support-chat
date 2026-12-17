@@ -126,6 +126,59 @@ textarea:focus-visible {
   min-height: 30px;
 }
 
+.wa-bubble-dropdown-item {
+  color: var(--wa-text);
+  white-space: nowrap;
+}
+
+.wa-bubble-dropdown-item:hover {
+  background: var(--wa-panel);
+}
+
+.wa-bubble-dropdown-item.danger {
+  color: #dc2626;
+}
+
+.wa-reaction-picker {
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 6px;
+  border-top: 1px solid var(--wa-border);
+}
+
+.wa-reaction-option {
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 3px;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wa-reaction-option:hover {
+  background: var(--wa-panel);
+  transform: scale(1.12);
+}
+
+.wa-reaction-badge,
+.wa-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: var(--wa-surface);
+  border: 1px solid var(--wa-border);
+  font-size: 11px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.wa-pin-badge {
+  color: #b45309;
+}
+
 [data-theme="dark"] .wa-icon-btn,
 [data-theme="dark"] .wa-btn:not(.wa-btn-primary):not(.wa-btn-ghost),
 [data-theme="dark"] .wa-composer {

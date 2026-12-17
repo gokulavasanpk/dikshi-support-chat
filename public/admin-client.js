@@ -545,13 +545,16 @@
 
     bubble.appendChild(meta);
 
-    if (isOut && !msg.deleted_for_everyone) {
+    if (!msg.deleted_for_everyone) {
       bubble.style.paddingRight = '28px';
-      window.ChatMedia.attachBubbleMenu(bubble, () => {
+      window.ChatMedia.attachBubbleMenu(bubble, {
+        message: msg,
+        onDeleteEveryone: isOut ? () => {
         if (!socket || !confirm('Delete this message for everyone?')) return;
         socket.emit('message:delete_everyone', { messageId: msg.id }, (ack) => {
           if (ack && !ack.ok) alert(ack.reason || 'Could not delete message');
         });
+        } : null,
       });
     }
 
