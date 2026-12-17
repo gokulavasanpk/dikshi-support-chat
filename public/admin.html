@@ -626,33 +626,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       }
       .wa-rail {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        width: 100% !important;
-        height: 56px;
-        flex-direction: row !important;
-        justify-content: space-evenly;
-        align-items: center;
-        padding: 0 8px !important;
-        border-right: none !important;
-        border-top: 1px solid #e2e8f0;
-        z-index: 40;
-      }
-      .wa-rail-group {
-        display: contents;
-      }
-      #railChatsBtn {
-        display: none;
-      }
-      #railMemberFilterMenu {
-        top: auto !important;
-        bottom: 58px !important;
-        left: 10px !important;
-      }
-      .wa-app.chat-open .wa-rail {
-        display: none;
+        display: none !important;
       }
       .wa-resizer {
         display: none !important;
@@ -662,10 +636,12 @@
         max-width: 100% !important;
         min-width: 0 !important;
         flex: 1 1 100% !important;
-        padding-bottom: 58px;
       }
       #toggleSidebarBtn {
         display: none !important;
+      }
+      #sidebarMoreMenuWrap {
+        display: inline-block !important;
       }
       .wa-app.chat-open .wa-sidebar {
         display: none;
@@ -832,6 +808,24 @@
           <button id="toggleSidebarBtn" type="button" class="wa-icon-btn" title="Shrink / Collapse chat list" style="width:30px;height:30px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
+          <div id="sidebarMoreMenuWrap" class="wa-menu-wrap" style="display:none;position:relative;">
+            <button id="sidebarMoreBtn" type="button" class="wa-icon-btn" title="Menu" aria-label="Open menu" style="width:34px;height:34px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="5" r="2"/>
+                <circle cx="12" cy="12" r="2"/>
+                <circle cx="12" cy="19" r="2"/>
+              </svg>
+            </button>
+            <div id="sidebarMoreMenu" class="wa-header-dropdown wa-hidden" style="right:0;top:38px;min-width:195px;z-index:80;">
+              <button type="button" class="wa-dropdown-item" data-more-action="team">Manage Teams</button>
+              <button type="button" class="wa-dropdown-item" data-more-action="activity">Activity &amp; Dashboard</button>
+              <a href="/history" class="wa-dropdown-item" style="text-decoration:none;display:block;">Overall History (Excel)</a>
+              <button type="button" class="wa-dropdown-item" data-more-action="reminders">Reminders</button>
+              <button type="button" class="wa-dropdown-item" data-more-action="settings">Settings</button>
+              <button type="button" class="wa-dropdown-item" data-more-action="profile">Edit Profile</button>
+              <button type="button" class="wa-dropdown-item" data-more-action="logout" style="color:#b91c1c;">Sign Out</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="wa-search-box">
@@ -1411,5 +1405,36 @@
   <script src="/chat-media.js?v=63"></script>
   <script src="/reminders.js?v=1"></script>
   <script src="/admin-client.js?v=99"></script>
+  <script>
+    (function () {
+      const moreBtn = document.getElementById('sidebarMoreBtn');
+      const moreMenu = document.getElementById('sidebarMoreMenu');
+      if (!moreBtn || !moreMenu) return;
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moreMenu.classList.toggle('wa-hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!moreMenu.classList.contains('wa-hidden') && !moreMenu.contains(e.target) && e.target !== moreBtn) {
+          moreMenu.classList.add('wa-hidden');
+        }
+      });
+      const actions = {
+        team: () => document.getElementById('railTeamBtn')?.click(),
+        activity: () => document.getElementById('railHistoryBtn')?.click(),
+        reminders: () => document.getElementById('staffRemindersBellBtn')?.click(),
+        settings: () => document.querySelector('[data-open-settings="adminSettingsModal"]')?.click(),
+        profile: () => document.getElementById('adminEditProfileBtn')?.click(),
+        logout: () => document.getElementById('adminLogoutBtn')?.click(),
+      };
+      moreMenu.querySelectorAll('[data-more-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          moreMenu.classList.add('wa-hidden');
+          const fn = actions[btn.dataset.moreAction];
+          if (fn) fn();
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
