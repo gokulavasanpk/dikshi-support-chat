@@ -84,6 +84,61 @@
       align-items: center;
       gap: 10px;
     }
+    .hist-preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+    .hist-preset-row::-webkit-scrollbar {
+      display: none;
+    }
+    .hist-preset-row > * {
+      flex-shrink: 0;
+    }
+    .hist-date-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .hist-date-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .hist-date-field label {
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .hist-date-field .wa-input {
+      height: 32px;
+      padding: 0 8px;
+      font-size: 12px;
+      width: auto;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .hist-selects-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hist-selects-row .wa-select,
+    .hist-selects-row .wa-btn {
+      height: 32px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
     .hist-preset-btn {
       height: 32px;
       padding: 0 12px;
@@ -161,6 +216,47 @@
       }
       .hist-charts {
         grid-template-columns: 1fr !important;
+      }
+      .hist-filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px;
+      }
+      .hist-preset-row {
+        width: 100%;
+      }
+      .hist-date-range {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .hist-date-field {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+      .hist-date-field .wa-input {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      #histSearchInput {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+      }
+      .hist-selects-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .hist-selects-row .wa-select,
+      .hist-selects-row .wa-btn {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
       }
     }
     .hist-charts {
@@ -308,7 +404,7 @@
     </section>
 
     <section class="hist-filters">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <div class="hist-preset-row">
         <button type="button" class="hist-preset-btn active" data-range="today">Today</button>
         <button type="button" class="hist-preset-btn" data-range="yesterday">Yesterday</button>
         <button type="button" class="hist-preset-btn" data-range="week">Last 7 Days</button>
@@ -316,31 +412,37 @@
         <button type="button" class="hist-preset-btn" data-range="30days">Last 30 Days</button>
         <button type="button" class="hist-preset-btn" data-range="all">All Dates</button>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#475569;max-width:100%;">
-        <label for="histFromDate">From</label>
-        <input id="histFromDate" type="date" class="wa-input" style="height:32px;padding:0 8px;font-size:12px;width:auto;max-width:100%;" />
-        <label for="histToDate">To</label>
-        <input id="histToDate" type="date" class="wa-input" style="height:32px;padding:0 8px;font-size:12px;width:auto;max-width:100%;" />
+      <div class="hist-date-range">
+        <div class="hist-date-field">
+          <label for="histFromDate">From</label>
+          <input id="histFromDate" type="date" class="wa-input" />
+        </div>
+        <div class="hist-date-field">
+          <label for="histToDate">To</label>
+          <input id="histToDate" type="date" class="wa-input" />
+        </div>
       </div>
       <input id="histSearchInput" type="search" class="wa-input" placeholder="Search customer, shop, phone, query, member, dev..." style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1;" />
-      <select id="histDevFilter" class="wa-select" style="height:32px;padding:0 10px;font-size:12.5px;border-radius:8px;">
-        <option value="all">Dev: All</option>
-        <option value="yes">Connected to Dev: Yes</option>
-        <option value="no">Connected to Dev: No</option>
-      </select>
-      <select id="histHwFilter" class="wa-select" style="height:32px;padding:0 10px;font-size:12.5px;border-radius:8px;">
-        <option value="all">Hardware: All</option>
-        <option value="yes">Connected to Hardware: Yes</option>
-        <option value="no">Connected to Hardware: No</option>
-      </select>
-      <select id="histStatusFilter" class="wa-select" style="height:32px;padding:0 10px;font-size:12.5px;border-radius:8px;">
-        <option value="all">Status: All</option>
-        <option value="unassigned">Not Assigned</option>
-        <option value="open">Open</option>
-        <option value="pending">Pending</option>
-        <option value="resolved">Resolved</option>
-      </select>
-      <button id="histRefreshBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;background:#e0ecff;color:#0f3a85;">Refresh</button>
+      <div class="hist-selects-row">
+        <select id="histDevFilter" class="wa-select" style="padding:0 10px;">
+          <option value="all">Dev: All</option>
+          <option value="yes">Connected to Dev: Yes</option>
+          <option value="no">Connected to Dev: No</option>
+        </select>
+        <select id="histHwFilter" class="wa-select" style="padding:0 10px;">
+          <option value="all">Hardware: All</option>
+          <option value="yes">Connected to Hardware: Yes</option>
+          <option value="no">Connected to Hardware: No</option>
+        </select>
+        <select id="histStatusFilter" class="wa-select" style="padding:0 10px;">
+          <option value="all">Status: All</option>
+          <option value="unassigned">Not Assigned</option>
+          <option value="open">Open</option>
+          <option value="pending">Pending</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <button id="histRefreshBtn" type="button" class="wa-btn" style="padding:0 12px;background:#e0ecff;color:#0f3a85;">Refresh</button>
+      </div>
     </section>
 
     <div id="histTableSection" class="hist-sheet-wrap">
