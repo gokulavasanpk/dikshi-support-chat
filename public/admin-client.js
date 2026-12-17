@@ -1150,6 +1150,12 @@
         emptyState.style.justifyContent = 'center';
         emptyState.style.padding = '22px 24px 80px';
       }
+      const supportWelcomeCard = document.querySelector('#emptyState .rb-spotlight');
+      if (supportWelcomeCard) {
+        supportWelcomeCard.style.width = '100%';
+        supportWelcomeCard.style.maxWidth = '440px';
+        supportWelcomeCard.style.alignSelf = 'center';
+      }
       if (shortcutTeamBtn) shortcutTeamBtn.style.display = 'none';
       if (shortcutProfileBtn) shortcutProfileBtn.style.display = 'none';
       document.getElementById('shortcutTeamCard')?.style.setProperty('display', 'none');
