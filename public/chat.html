@@ -57,10 +57,10 @@
         overflow-x: hidden;
       }
       .wa-quick-bar {
-        padding: 6px 6px !important;
-        gap: 4px !important;
+        padding: 6px 10px 4px !important;
+        gap: 6px !important;
         flex-wrap: nowrap !important;
-        justify-content: space-between;
+        justify-content: flex-start !important;
         overflow-x: auto;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -69,11 +69,11 @@
         display: none;
       }
       .wa-quick-btn {
-        font-size: 10.5px !important;
-        padding: 5px 6px !important;
-        gap: 3px !important;
+        font-size: 11.5px !important;
+        padding: 5px 10px !important;
+        gap: 4px !important;
         white-space: nowrap;
-        flex: 1 1 auto;
+        flex: 0 0 auto !important;
         justify-content: center;
       }
       .wa-quick-btn svg {
@@ -100,21 +100,15 @@
         font-size: 14px !important;
       }
       .wa-composer .wa-send-btn {
-        width: 34px !important;
-        height: 34px !important;
+        width: 36px !important;
+        min-width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
         flex-shrink: 0;
       }
-    }
-
-    @media (max-width: 360px) {
-      .wa-quick-btn {
-        font-size: 9.5px !important;
-        padding: 4px 4px !important;
-        gap: 2px !important;
-      }
-      .wa-quick-btn svg {
-        width: 10px;
-        height: 10px;
+      .wa-desktop-only-label {
+        display: none !important;
       }
     }
 
@@ -494,7 +488,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
           </svg>
-          <span>Send</span>
+          <span class="wa-desktop-only-label">Send</span>
         </button>
       </form>
     </section>
@@ -667,7 +661,7 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=51"></script>
-  <script src="/chat-media.js?v=64"></script>
+  <script src="/chat-media.js?v=65"></script>
   <script src="/chat-client.js?v=57"></script>
 </body>
 </html>

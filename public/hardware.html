@@ -206,6 +206,17 @@
       .hw-chat-topbar { flex-wrap: wrap; padding: 8px 10px; gap: 6px; }
       .hw-chat-topbar-left { flex: 1 1 100%; }
       .hw-chat-topbar-actions { width: 100%; justify-content: space-between; }
+      .wa-composer {
+        width: calc(100% - 16px) !important;
+        margin: 6px 8px 10px !important;
+        padding: 5px 6px !important;
+        gap: 4px !important;
+        box-sizing: border-box;
+      }
+      .wa-composer .wa-icon-btn { width: 30px !important; height: 30px !important; flex-shrink: 0; }
+      .wa-composer input[type="text"] { min-width: 0 !important; flex: 1 1 auto; padding: 8px 10px !important; font-size: 14px !important; }
+      .wa-composer .wa-send-btn { width: 36px !important; min-width: 36px !important; height: 36px !important; padding: 0 !important; border-radius: 50% !important; flex-shrink: 0; }
+      .wa-desktop-only-label { display: none !important; }
     }
   </style>
 </head>
@@ -383,7 +394,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
             </svg>
-            <span>Send</span>
+            <span class="wa-desktop-only-label">Send</span>
           </button>
         </form>
       </div>
@@ -562,7 +573,7 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=51"></script>
-  <script src="/chat-media.js?v=63"></script>
+  <script src="/chat-media.js?v=65"></script>
   <script src="/reminders.js?v=1"></script>
   <script src="/hardware-client.js?v=24"></script>
 </body>

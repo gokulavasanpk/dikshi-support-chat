@@ -297,7 +297,7 @@ window.ChatMedia = (() => {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = '🗺️ Open in Google Maps ↗';
-        link.style.cssText = 'display:inline-block;margin-top:6px;padding:5px 10px;border-radius:8px;background:#ffedd5;color:#c2410c;font-weight:700;font-size:12px;text-decoration:none;';
+        link.style.cssText = 'display:inline-block;margin-top:6px;padding:5px 10px;border-radius:8px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-weight:700;font-size:12px;text-decoration:none;';
         card.appendChild(link);
       }
       bubble.appendChild(card);
