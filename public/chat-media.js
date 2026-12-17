@@ -535,6 +535,8 @@ window.ChatMedia = (() => {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = `wa-bubble-dropdown-item ${className}`.trim();
+      item.style.color = className.includes('danger') ? '#dc2626' : 'var(--wa-text)';
+      item.style.display = 'block';
       item.textContent = label;
       item.addEventListener('click', (e) => {
         e.stopPropagation();
