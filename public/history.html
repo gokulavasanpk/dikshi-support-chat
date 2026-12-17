@@ -403,6 +403,48 @@
       </div>
     </header>
 
+    <section class="hist-filters">
+      <div class="hist-preset-row">
+        <button type="button" class="hist-preset-btn active" data-range="today">Today</button>
+        <button type="button" class="hist-preset-btn" data-range="yesterday">Yesterday</button>
+        <button type="button" class="hist-preset-btn" data-range="week">Last 7 Days</button>
+        <button type="button" class="hist-preset-btn" data-range="15days">Last 15 Days</button>
+        <button type="button" class="hist-preset-btn" data-range="30days">Last 30 Days</button>
+        <button type="button" class="hist-preset-btn" data-range="all">All Dates</button>
+      </div>
+      <div class="hist-date-range">
+        <div class="hist-date-field">
+          <label for="histFromDate">From</label>
+          <input id="histFromDate" type="date" class="wa-input" />
+        </div>
+        <div class="hist-date-field">
+          <label for="histToDate">To</label>
+          <input id="histToDate" type="date" class="wa-input" />
+        </div>
+      </div>
+      <input id="histSearchInput" type="search" class="wa-input" placeholder="Search customer, shop, phone, query, member, dev..." style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1;" />
+      <div class="hist-selects-row">
+        <select id="histDevFilter" class="wa-select" style="padding:0 10px;">
+          <option value="all">Dev: All</option>
+          <option value="yes">Connected to Dev: Yes</option>
+          <option value="no">Connected to Dev: No</option>
+        </select>
+        <select id="histHwFilter" class="wa-select" style="padding:0 10px;">
+          <option value="all">Hardware: All</option>
+          <option value="yes">Connected to Hardware: Yes</option>
+          <option value="no">Connected to Hardware: No</option>
+        </select>
+        <select id="histStatusFilter" class="wa-select" style="padding:0 10px;">
+          <option value="all">Status: All</option>
+          <option value="unassigned">Not Assigned</option>
+          <option value="open">Open</option>
+          <option value="pending">Pending</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <button id="histRefreshBtn" type="button" class="wa-btn" style="padding:0 12px;background:#e0ecff;color:#0f3a85;">Refresh</button>
+      </div>
+    </section>
+
     <section class="hist-kpis">
       <div class="hist-kpi rb-spotlight" style="border-top:3px solid #1d6ce0;">
         <div class="hist-kpi-label">Total Persons Chatted</div>
@@ -479,48 +521,6 @@
         </div>
         <div style="font-size:11.5px;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:6px;">Recent Customer Ratings &amp; Feedback</div>
         <div id="histFeedbackList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-      </div>
-    </section>
-
-    <section class="hist-filters">
-      <div class="hist-preset-row">
-        <button type="button" class="hist-preset-btn active" data-range="today">Today</button>
-        <button type="button" class="hist-preset-btn" data-range="yesterday">Yesterday</button>
-        <button type="button" class="hist-preset-btn" data-range="week">Last 7 Days</button>
-        <button type="button" class="hist-preset-btn" data-range="15days">Last 15 Days</button>
-        <button type="button" class="hist-preset-btn" data-range="30days">Last 30 Days</button>
-        <button type="button" class="hist-preset-btn" data-range="all">All Dates</button>
-      </div>
-      <div class="hist-date-range">
-        <div class="hist-date-field">
-          <label for="histFromDate">From</label>
-          <input id="histFromDate" type="date" class="wa-input" />
-        </div>
-        <div class="hist-date-field">
-          <label for="histToDate">To</label>
-          <input id="histToDate" type="date" class="wa-input" />
-        </div>
-      </div>
-      <input id="histSearchInput" type="search" class="wa-input" placeholder="Search customer, shop, phone, query, member, dev..." style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1;" />
-      <div class="hist-selects-row">
-        <select id="histDevFilter" class="wa-select" style="padding:0 10px;">
-          <option value="all">Dev: All</option>
-          <option value="yes">Connected to Dev: Yes</option>
-          <option value="no">Connected to Dev: No</option>
-        </select>
-        <select id="histHwFilter" class="wa-select" style="padding:0 10px;">
-          <option value="all">Hardware: All</option>
-          <option value="yes">Connected to Hardware: Yes</option>
-          <option value="no">Connected to Hardware: No</option>
-        </select>
-        <select id="histStatusFilter" class="wa-select" style="padding:0 10px;">
-          <option value="all">Status: All</option>
-          <option value="unassigned">Not Assigned</option>
-          <option value="open">Open</option>
-          <option value="pending">Pending</option>
-          <option value="resolved">Resolved</option>
-        </select>
-        <button id="histRefreshBtn" type="button" class="wa-btn" style="padding:0 12px;background:#e0ecff;color:#0f3a85;">Refresh</button>
       </div>
     </section>
 
