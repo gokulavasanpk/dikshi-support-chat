@@ -1004,11 +1004,11 @@
             <button type="button" class="wa-btn" data-team-tab="hardware" style="flex:1;font-size:13px;padding:9px 12px;background:#f1f5f9;color:#334155;">Hardware &amp; Field</button>
           </div>
           <div id="teamMembersError" class="wa-alert wa-alert-error wa-hidden"></div>
-          <form id="addMemberForm" autocomplete="off" style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-bottom:18px;align-items:center;">
-            <input id="newMemberNameInput" class="wa-input" type="text" autocomplete="off" placeholder="Full Name (e.g. Illaya)" required />
-            <input id="newMemberEmailInput" class="wa-input" type="email" autocomplete="new-password" placeholder="Work Email (required)" required />
-            <input id="newMemberPasswordInput" class="wa-input" type="password" autocomplete="new-password" minlength="4" placeholder="Password (4+ chars)" required />
-            <button id="addMemberBtn" type="submit" class="wa-btn wa-btn-primary" style="white-space:nowrap;height:38px;">+ Add Member</button>
+          <form id="addMemberForm" autocomplete="off" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center;">
+            <input id="newMemberNameInput" class="wa-input" type="text" autocomplete="off" placeholder="Full Name (e.g. Illaya)" style="flex:1 1 135px;min-width:0;" required />
+            <input id="newMemberEmailInput" class="wa-input" type="email" autocomplete="new-password" placeholder="Work Email (required)" style="flex:1 1 155px;min-width:0;" required />
+            <input id="newMemberPasswordInput" class="wa-input" type="password" autocomplete="new-password" minlength="4" placeholder="Password (4+ chars)" style="flex:1 1 135px;min-width:0;" required />
+            <button id="addMemberBtn" type="submit" class="wa-btn wa-btn-primary" style="white-space:nowrap;height:38px;flex:0 0 auto;">+ Add Member</button>
           </form>
           <div id="teamMembersList" style="display:flex;flex-direction:column;gap:8px;"></div>
           <button id="cancelTeamModalBtn" type="button" class="wa-hidden">Close</button>
@@ -1025,7 +1025,7 @@
             </div>
             <button id="closeActivityModalBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#334155;font-size:12.5px;padding:7px 14px;">← Back to Chats</button>
           </div>
-          <div id="actSummaryGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
+          <div id="actSummaryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;">
             <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;">
               <div style="font-size:11px;font-weight:700;color:#1e40af;text-transform:uppercase;">Total Chats</div>
               <div id="actStatTotal" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">0</div>
@@ -1410,6 +1410,6 @@
   <script src="/reactbits-fx.js?v=51"></script>
   <script src="/chat-media.js?v=63"></script>
   <script src="/reminders.js?v=1"></script>
-  <script src="/admin-client.js?v=97"></script>
+  <script src="/admin-client.js?v=98"></script>
 </body>
 </html>

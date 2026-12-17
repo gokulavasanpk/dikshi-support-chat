@@ -1523,10 +1523,10 @@
 
     list.forEach((m) => {
       const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;';
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;';
 
       const nameWrap = document.createElement('div');
-      nameWrap.style.cssText = 'font-size:13.5px;font-weight:600;color:#0f172a;display:flex;flex-direction:column;gap:2px;';
+      nameWrap.style.cssText = 'font-size:13.5px;font-weight:600;color:#0f172a;display:flex;flex-direction:column;gap:2px;min-width:0;word-break:break-word;';
       const titleLine = document.createElement('div');
       titleLine.style.cssText = 'display:flex;align-items:center;gap:6px;';
       titleLine.textContent = m.name;
