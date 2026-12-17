@@ -220,7 +220,7 @@ html, body {
 }
 
 .wa-bubble {
-  padding: 10px 14px 8px;
+  padding: 8px 10px 6px 12px;
   border-radius: 14px;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   font-size: var(--wa-font-size);
@@ -228,6 +228,7 @@ html, body {
   word-break: break-word;
   white-space: pre-wrap;
   position: relative;
+  display: flow-root;
 }
 
 .wa-msg-row.out .wa-bubble {
@@ -248,15 +249,16 @@ html, body {
 }
 
 .wa-msg-meta {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
-  font-size: 11px;
+  gap: 3px;
+  font-size: 10.5px;
+  line-height: 1;
   color: var(--wa-muted);
-  margin-top: 3px;
-  width: 100%;
-  float: none;
+  float: right;
+  margin: 6px 0 -1px 10px;
+  white-space: nowrap;
 }
 
 .wa-ticks {
