@@ -15,9 +15,10 @@
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .hist-shell {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 18px 20px;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -205,13 +206,16 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/support';}" class="wa-btn" style="background:#e2e8f0;color:#0f172a;font-size:12.5px;padding:7px 12px;">← Back</button>
         <div style="display:inline-flex;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:2px;gap:2px;" role="group" aria-label="View toggle">
           <button type="button" class="wa-btn hist-view-btn active" data-hist-view="both" style="padding:5px 10px;font-size:12px;border-radius:6px;background:#0f3a85;color:#fff;">Both</button>
           <button type="button" class="wa-btn hist-view-btn" data-hist-view="table" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Table Only</button>
           <button type="button" class="wa-btn hist-view-btn" data-hist-view="graphs" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Graphs Only</button>
         </div>
-        <a href="/admin" class="wa-btn" style="text-decoration:none;background:#f1f5f9;color:#1e293b;font-size:12.5px;padding:7px 12px;">← Support Desk</a>
-        <a href="/developer" class="wa-btn" style="text-decoration:none;background:#ede9fe;color:#4c1d95;font-size:12.5px;padding:7px 12px;">← Developer Desk</a>
+        <a href="/support" class="wa-btn" style="text-decoration:none;background:#e0ecff;color:#0f3a85;font-size:12.5px;padding:7px 12px;">Support Desk</a>
+        <a href="/admin" class="wa-btn" style="text-decoration:none;background:#f1f5f9;color:#1e293b;font-size:12.5px;padding:7px 12px;">Master Admin</a>
+        <a href="/developer" class="wa-btn" style="text-decoration:none;background:#ede9fe;color:#4c1d95;font-size:12.5px;padding:7px 12px;">Developer Desk</a>
+        <a href="/hardware" class="wa-btn" style="text-decoration:none;background:#ffedd5;color:#c2410c;font-size:12.5px;padding:7px 12px;">Field Service</a>
         <button id="histExportCsvBtn" type="button" class="wa-btn rb-magnet" style="background:#059669;color:#fff;font-size:12.5px;padding:7px 14px;">
           Download Excel (.xlsx)
         </button>
