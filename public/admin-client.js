@@ -447,6 +447,7 @@
     }
     updateStatusSelectStyle(conv.chat_status || 'open');
     renderDesktopCustomerInfo(conv);
+    if (typeof window.syncTopbarPills === 'function') window.syncTopbarPills();
   }
 
   function openCustomerDetailsModal() {
