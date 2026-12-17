@@ -1,20 +1,20 @@
 :root {
-  --wa-teal-dark: #123472;
-  --wa-teal: #1d6ce0;
+  --wa-teal-dark: #1e40af;
+  --wa-teal: #2563eb;
   --wa-sky: #60a5fa;
   --wa-coral: #f25c3b;
-  --wa-green: #25d366;
-  --wa-bg: #efeae2;
+  --wa-green: #22c55e;
+  --wa-bg: #f4f7fb;
   --wa-surface: #ffffff;
-  --wa-panel: #f0f2f5;
+  --wa-panel: #f8fafc;
   --wa-white: #ffffff;
-  --wa-out-bubble: #cce0ff;
+  --wa-out-bubble: #dbeafe;
   --wa-in-bubble: #ffffff;
-  --wa-bot-bubble: #e3eeff;
+  --wa-bot-bubble: #eff6ff;
   --wa-text: #0f172a;
-  --wa-muted: #475569;
-  --wa-border: #d8e0ea;
-  --wa-blue-tick: #1d6ce0;
+  --wa-muted: #64748b;
+  --wa-border: #e2e8f0;
+  --wa-blue-tick: #2563eb;
   --wa-font-size: 14px;
 }
 
@@ -220,9 +220,9 @@ html, body {
 }
 
 .wa-bubble {
-  padding: 8px 11px 6px;
-  border-radius: 9px;
-  box-shadow: 0 1px 1px rgba(11, 20, 26, 0.16);
+  padding: 10px 13px 8px;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
   font-size: var(--wa-font-size);
   line-height: 1.45;
   word-break: break-word;
@@ -232,43 +232,18 @@ html, body {
 
 .wa-msg-row.out .wa-bubble {
   background: var(--wa-out-bubble);
-  border-top-right-radius: 0;
-}
-
-.wa-msg-row.out .wa-bubble::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: -7px;
-  width: 0;
-  height: 0;
-  border-top: 8px solid var(--wa-out-bubble);
-  border-right: 8px solid transparent;
+  color: #0f172a;
+  border: 1px solid #bfdbfe;
+  border-bottom-right-radius: 4px;
 }
 
 .wa-msg-row.in .wa-bubble {
   background: var(--wa-in-bubble);
-  border-top-left-radius: 0;
+  border: 1px solid var(--wa-border);
+  border-bottom-left-radius: 4px;
 }
-
-.wa-msg-row.in .wa-bubble::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -7px;
-  width: 0;
-  height: 0;
-  border-top: 8px solid var(--wa-in-bubble);
-  border-left: 8px solid transparent;
-}
-
 .wa-msg-row.bot .wa-bubble {
   background: var(--wa-bot-bubble);
-}
-
-.wa-msg-row.bot .wa-bubble::before,
-.wa-msg-row.bot .wa-bubble::after {
-  border-top-color: var(--wa-bot-bubble);
 }
 
 .wa-msg-meta {
@@ -1115,14 +1090,14 @@ html, body {
 
 /* Shared WhatsApp Left Icon Rail */
 .wa-rail {
-  width: 58px;
-  background: #f0f2f5;
-  border-right: 1px solid #e9edef;
+  width: 60px;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 0;
+  padding: 14px 0;
   flex-shrink: 0;
 }
 
@@ -1130,28 +1105,32 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .wa-rail-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   border: none;
   background: transparent;
-  color: #54656f;
+  color: #64748b;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   position: relative;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .wa-rail-btn:hover,
 .wa-rail-btn.active {
-  background: #dbeafe;
-  color: #1d6ce0;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.wa-rail-btn.active {
+  box-shadow: inset 3px 0 0 #2563eb;
 }
 
 [data-theme="dark"] .wa-rail {
