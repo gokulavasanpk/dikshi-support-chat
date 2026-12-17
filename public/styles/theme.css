@@ -194,6 +194,25 @@ textarea:focus-visible {
   color: #bfdbfe !important;
 }
 
+[data-theme="dark"] .rb-shiny-text,
+[data-theme="dark"] .wa-sidebar-title,
+[data-theme="dark"] .dev-sidebar-header > div > div:first-child,
+[data-theme="dark"] .hw-sidebar-header > div > div:first-child,
+[data-theme="dark"] .hist-topbar .hist-title-wrap > div > div:first-child,
+[data-theme="dark"] #emptyDeskTitle {
+  background: none !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  animation: none !important;
+}
+
+[data-theme="dark"] #adminProfileSub,
+[data-theme="dark"] #devIdentityLabel,
+[data-theme="dark"] #hwIdentityLabel,
+[data-theme="dark"] .hist-subtitle {
+  color: #93c5fd !important;
+}
+
 @media (max-width: 700px) {
   .wa-chat-topbar-actions {
     overflow-x: auto;
