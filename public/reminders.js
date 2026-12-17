@@ -64,7 +64,7 @@
     wrap.innerHTML = `
       <div id="staffReminderSetModal" class="wa-camera-modal wa-hidden">
         <div class="wa-camera-card" style="max-width:420px;">
-          <div class="wa-camera-header" style="background:#b45309;">
+          <div class="wa-camera-header" style="background:#1e40af;">
             <span>⏰ Set Follow-Up Reminder</span>
             <button id="closeRemSetBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
           </div>
@@ -73,9 +73,9 @@
             <div>
               <div style="font-size:12px;font-weight:600;color:var(--wa-muted);margin-bottom:6px;">Quick Time (Click one or pick below)</div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <button type="button" class="wa-btn rem-preset-btn" data-preset="1h" style="background:#fef3c7;color:#92400e;font-size:12px;padding:5px 10px;border-radius:999px;">In 1 Hour</button>
-                <button type="button" class="wa-btn rem-preset-btn" data-preset="tom10" style="background:#fef3c7;color:#92400e;font-size:12px;padding:5px 10px;border-radius:999px;">Tomorrow 10:00 AM</button>
-                <button type="button" class="wa-btn rem-preset-btn" data-preset="tom15" style="background:#fef3c7;color:#92400e;font-size:12px;padding:5px 10px;border-radius:999px;">Tomorrow 3:00 PM</button>
+                <button type="button" class="wa-btn rem-preset-btn" data-preset="1h" style="background:#eff6ff;color:#1d4ed8;font-size:12px;padding:5px 10px;border-radius:999px;">In 1 Hour</button>
+                <button type="button" class="wa-btn rem-preset-btn" data-preset="tom10" style="background:#eff6ff;color:#1d4ed8;font-size:12px;padding:5px 10px;border-radius:999px;">Tomorrow 10:00 AM</button>
+                <button type="button" class="wa-btn rem-preset-btn" data-preset="tom15" style="background:#eff6ff;color:#1d4ed8;font-size:12px;padding:5px 10px;border-radius:999px;">Tomorrow 3:00 PM</button>
               </div>
             </div>
             <div class="form-group" style="margin:0;">
@@ -88,7 +88,7 @@
             </div>
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
               <button id="cancelRemSetBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-              <button type="submit" class="wa-btn wa-btn-primary" style="background:#b45309;">Save Alarm</button>
+              <button type="submit" class="wa-btn wa-btn-primary" style="background:#2563eb;">Save Alarm</button>
             </div>
           </form>
         </div>
@@ -96,14 +96,14 @@
 
       <div id="staffRemindersListModal" class="wa-camera-modal wa-hidden">
         <div class="wa-camera-card" style="max-width:560px;width:94vw;">
-          <div class="wa-camera-header" style="background:#b45309;">
+          <div class="wa-camera-header" style="background:#1e40af;">
             <span>⏰ Follow-Up Reminders &amp; Alarms</span>
             <button id="closeRemListBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
           </div>
           <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
             <div id="remListContainer" style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
             <div style="display:flex;justify-content:flex-end;">
-              <button id="doneRemListBtn" type="button" class="wa-btn wa-btn-primary" style="background:#b45309;">Close</button>
+              <button id="doneRemListBtn" type="button" class="wa-btn wa-btn-primary" style="background:#2563eb;">Close</button>
             </div>
           </div>
         </div>
@@ -276,7 +276,7 @@
     }
     const toast = document.createElement('div');
     toast.id = `rem-alarm-toast-${r.id}`;
-    toast.style.cssText = 'position:fixed;top:18px;right:18px;z-index:2500;background:#b45309;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 14px 32px rgba(0,0,0,0.28);max-width:340px;font-size:13px;';
+      toast.style.cssText = 'position:fixed;top:18px;right:18px;z-index:2500;background:#1e40af;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 14px 32px rgba(0,0,0,0.28);max-width:340px;font-size:13px;';
     toast.innerHTML = `
       <div style="font-weight:700;font-size:14px;margin-bottom:4px;">⏰ Follow-Up Alarm • ${r.customer_name || 'Customer'}</div>
       <div style="margin-bottom:6px;line-height:1.4;">${r.note || ''}</div>
