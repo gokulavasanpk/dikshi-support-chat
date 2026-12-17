@@ -153,7 +153,7 @@
       item.className = `wa-conv-item ${c.user_id === activeUserId ? 'active' : ''}`;
       item.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px;border:1px solid transparent;';
       if (c.user_id === activeUserId) {
-        item.style.background = '#fff7ed';
+        item.style.background = '#eff6ff';
         item.style.borderColor = '#fed7aa';
       }
       item.addEventListener('click', () => handleConvClick(c));
