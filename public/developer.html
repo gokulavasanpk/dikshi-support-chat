@@ -454,21 +454,35 @@
 
   <!-- Customer Contact Info Modal -->
   <div id="devInfoModal" class="wa-camera-modal wa-hidden">
-    <div class="wa-camera-card" style="max-width:400px;">
-      <div class="wa-camera-header" style="background:#1e40af;">
-        <span>Customer Contact Info</span>
-        <button id="closeDevInfoBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+    <div class="wa-camera-card" style="max-width:380px;border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 20px 50px rgba(15,23,42,0.16);">
+      <div class="wa-camera-header" style="background:#ffffff;color:#0f172a;border-bottom:1px solid #e2e8f0;padding:14px 16px;">
+        <span style="font-size:14.5px;font-weight:700;">Customer Info</span>
+        <button id="closeDevInfoBtn" type="button" class="wa-icon-btn" style="width:28px;height:28px;color:#64748b;" title="Close">✕</button>
       </div>
-      <div style="padding:20px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;">
-        <div><strong id="diName" style="font-size:17px;">Customer</strong></div>
-        <div id="diShopRow"><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Shop Name</span><div id="diShop" style="font-weight:600;margin-top:2px;"></div></div>
-        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Phone</span><div id="diPhone" style="font-weight:600;margin-top:2px;"></div></div>
-        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Email</span><div id="diEmail" style="font-weight:600;margin-top:2px;word-break:break-all;"></div></div>
-        <div id="diLocRow"><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Location</span><div id="diLoc" style="font-weight:600;margin-top:2px;"></div></div>
-        <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Escalated By / Issue</span><div id="diIssue" style="font-weight:600;margin-top:2px;color:#5b21b6;"></div></div>
-        <div style="display:flex;justify-content:flex-end;margin-top:6px;">
-          <button id="doneDevInfoBtn" type="button" class="wa-btn wa-btn-primary">Close</button>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fafc;">
+        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+          <div id="diName" style="font-size:15.5px;font-weight:700;color:#0f172a;">Customer</div>
+          <div id="diShopRow" style="font-size:12.5px;color:#64748b;margin-top:2px;"><span id="diShop">—</span></div>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#334155;">
+            <div>📞 <span id="diPhone" style="font-weight:600;">—</span></div>
+            <div>✉️ <span id="diEmail" style="font-weight:600;word-break:break-all;">—</span></div>
+          </div>
         </div>
+        <div id="diLocRow" style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;align-items:flex-start;gap:10px;">
+          <div style="width:32px;height:32px;border-radius:9px;background:#eff6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;">📍</div>
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:700;color:#0f172a;">Location</div>
+            <div id="diLoc" style="font-size:12px;color:#1d4ed8;font-weight:600;margin-top:2px;word-break:break-word;">—</div>
+          </div>
+        </div>
+        <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;align-items:flex-start;gap:10px;">
+          <div style="width:32px;height:32px;border-radius:9px;background:#f0fdf4;color:#15803d;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;">💬</div>
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:700;color:#0f172a;">Escalated By / Issue</div>
+            <div id="diIssue" style="font-size:12px;color:#334155;font-weight:600;margin-top:2px;word-break:break-word;">—</div>
+          </div>
+        </div>
+        <button id="doneDevInfoBtn" type="button" class="wa-btn wa-btn-primary" style="width:100%;background:#2563eb;border-radius:10px;padding:9px 14px;font-size:13px;">Close</button>
       </div>
     </div>
   </div>
