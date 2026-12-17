@@ -1084,7 +1084,7 @@
     if (!adminInfo) return;
     currentAdmin = adminInfo;
     if (adminTitleText) {
-      adminTitleText.textContent = IS_SUPPORT_PAGE ? 'Support Team' : 'Master Admin';
+      adminTitleText.textContent = IS_SUPPORT_PAGE ? 'Support Team' : 'Master Admin • CEO Dashboard';
     }
     const adminProfileSub = document.getElementById('adminProfileSub');
     if (adminProfileSub) {
@@ -1972,6 +1972,10 @@
   document.getElementById('closeDesktopInfoBtn')?.addEventListener('click', () => {
     const panel = document.getElementById('desktopCustomerInfoPanel');
     if (panel) panel.style.display = 'none';
+  });
+  document.getElementById('sidebarSlidersBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('railMemberFilterBtn')?.click();
   });
   document.getElementById('quickAddNoteBtn')?.addEventListener('click', () => {
     document.getElementById('editQueryBtn')?.click();
