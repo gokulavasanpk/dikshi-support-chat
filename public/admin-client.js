@@ -1150,6 +1150,16 @@
       if (shortcutProfileBtn) shortcutProfileBtn.style.display = 'none';
       document.getElementById('shortcutTeamCard')?.style.setProperty('display', 'none');
       document.getElementById('shortcutProfileCard')?.style.setProperty('display', 'none');
+      const cardsGrid = document.querySelector('.portal-cards-grid');
+      const analyticsCard = document.getElementById('shortcutAnalyticsCard');
+      if (cardsGrid) {
+        cardsGrid.style.display = 'flex';
+        cardsGrid.style.justifyContent = 'center';
+      }
+      if (analyticsCard) {
+        analyticsCard.style.width = '100%';
+        analyticsCard.style.maxWidth = '340px';
+      }
     }
   }
 
