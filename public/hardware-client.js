@@ -312,7 +312,23 @@
 
   function connectSocket() {
     if (socket) socket.disconnect();
-    socket = io({ auth: { token } });
+    let hasConnectedOnce = false;
+    socket = io({ auth: { token }, reconnection: true, reconnectionDelay: 1000 });
+
+    socket.on('connect', () => {
+      if (hasConnectedOnce) {
+        loadConversations().catch(() => {});
+        if (activeUserId) openConversation(activeUserId).catch(() => {});
+      }
+      hasConnectedOnce = true;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && token && !hwApp.classList.contains('wa-hidden')) {
+        loadConversations().catch(() => {});
+        if (activeUserId) openConversation(activeUserId).catch(() => {});
+      }
+    });
 
     socket.on('hw:chat_escalated', async ({ conversation }) => {
       await loadConversations();

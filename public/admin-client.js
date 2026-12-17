@@ -720,13 +720,19 @@
   function connectSocket() {
     if (socket) socket.disconnect();
     let hasConnectedOnce = false;
-    socket = io({ auth: { token } });
+    socket = io({ auth: { token }, reconnection: true, reconnectionDelay: 1000 });
 
     socket.on('connect', () => {
       if (hasConnectedOnce) {
         syncAdminState();
       }
       hasConnectedOnce = true;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && token && !adminApp.classList.contains('wa-hidden')) {
+        syncAdminState();
+      }
     });
 
     socket.on('admin:new_user_message', ({ user, message }) => {

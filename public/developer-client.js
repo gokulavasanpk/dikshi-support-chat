@@ -496,7 +496,7 @@
   function connectSocket() {
     if (socket) socket.disconnect();
     let hasConnectedOnce = false;
-    socket = io({ auth: { token } });
+    socket = io({ auth: { token }, reconnection: true, reconnectionDelay: 1000 });
 
     socket.on('connect', () => {
       if (hasConnectedOnce) {
@@ -504,6 +504,13 @@
         if (activeUserId) openConversation(activeUserId).catch(() => {});
       }
       hasConnectedOnce = true;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && token && !devApp.classList.contains('wa-hidden')) {
+        loadConversations().catch(() => {});
+        if (activeUserId) openConversation(activeUserId).catch(() => {});
+      }
     });
 
     socket.on('dev:chat_escalated', async ({ conversation }) => {

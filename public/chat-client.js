@@ -400,13 +400,19 @@
   function connectSocket(token) {
     if (socket) socket.disconnect();
     let hasConnectedOnce = false;
-    socket = io({ auth: { token } });
+    socket = io({ auth: { token }, reconnection: true, reconnectionDelay: 1000 });
 
     socket.on('connect', () => {
       if (hasConnectedOnce) {
         syncUserMessages();
       }
       hasConnectedOnce = true;
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && token && !chatView.classList.contains('wa-hidden')) {
+        syncUserMessages();
+      }
     });
 
     socket.on('chat:new_message', (msg) => {
