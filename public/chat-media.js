@@ -580,6 +580,17 @@ window.ChatMedia = (() => {
       item.after(picker);
     });
 
+    if (message.msg_type === 'image' && message.file_url) {
+      addItem('Download', () => {
+        const link = document.createElement('a');
+        link.href = message.file_url;
+        link.download = message.file_name || 'image';
+        link.target = '_blank';
+        link.click();
+        closeMenu();
+      });
+    }
+
     addItem('Copy', async () => {
       const text = String(message.body || message.file_name || '').trim();
       if (text) await navigator.clipboard?.writeText(text);
