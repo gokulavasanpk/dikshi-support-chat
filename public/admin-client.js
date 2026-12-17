@@ -527,6 +527,7 @@
     } else if (activeUserId) {
       activeChatWrap?.classList.remove('wa-hidden');
     } else {
+      adminApp.classList.remove('chat-open');
       emptyState?.classList.remove('wa-hidden');
     }
   }
