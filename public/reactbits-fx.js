@@ -69,7 +69,14 @@
   });
 
   // 4. Shared Dark/Light Theme & Font Size (A- / A+) Preferences
-  const THEME_KEY = 'wa_theme';
+  const THEME_SCOPE = (() => {
+    const path = window.location.pathname.replace(/\/$/, '') || '/';
+    if (path === '/support' || path === '/admin' || path === '/developer' || path === '/hardware' || path === '/chat') {
+      return path.slice(1);
+    }
+    return 'public';
+  })();
+  const THEME_KEY = `wa_theme_${THEME_SCOPE}`;
   const FONT_KEY = 'wa_font_size';
   const SOUND_KEY = 'wa_sound';
   const VOLUME_KEY = 'wa_sound_volume';
@@ -198,7 +205,10 @@
     });
   }
 
-  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+  const savedTheme = localStorage.getItem(THEME_KEY)
+    || (THEME_SCOPE === 'admin' ? localStorage.getItem('wa_theme') : null)
+    || 'light';
+  applyTheme(savedTheme);
   applyFontSize(localStorage.getItem(FONT_KEY) || 14);
   applySoundPref(localStorage.getItem(SOUND_KEY) || 'on');
   const savedVol = localStorage.getItem(VOLUME_KEY);
