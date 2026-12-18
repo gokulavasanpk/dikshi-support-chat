@@ -106,7 +106,7 @@ textarea:focus-visible {
 
 .wa-bubble {
   padding: 6px 8px 5px 9px;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .wa-bubble:has(.wa-media-img) {
@@ -317,14 +317,14 @@ textarea:focus-visible {
 }
 
 [data-theme="dark"] .wa-msg-row.out .wa-bubble {
-  background: #173b73 !important;
-  border-color: #3b82f6 !important;
+  background: var(--wa-out-bubble) !important;
+  border-color: var(--wa-out-bubble-border) !important;
 }
 
 [data-theme="dark"] .wa-msg-row.in .wa-bubble,
 [data-theme="dark"] .wa-msg-row.bot .wa-bubble {
-  background: #202c33 !important;
-  border-color: #374751 !important;
+  background: var(--wa-in-bubble) !important;
+  border-color: var(--wa-in-bubble-border) !important;
 }
 
 [data-theme="dark"] .wa-composer input,
