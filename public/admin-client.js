@@ -1170,6 +1170,21 @@
         supportWelcomeCard.style.width = '100%';
         supportWelcomeCard.style.maxWidth = '820px';
         supportWelcomeCard.style.alignSelf = 'center';
+        supportWelcomeCard.style.padding = '18px 20px 14px';
+        const logo = supportWelcomeCard.querySelector('img');
+        if (logo) {
+          logo.style.width = '52px';
+          logo.style.height = '52px';
+          logo.style.marginBottom = '6px';
+        }
+        const description = document.getElementById('emptyDeskDesc');
+        if (description) description.style.marginBottom = '12px';
+        const stats = supportWelcomeCard.querySelector(':scope > div');
+        if (stats) {
+          stats.style.marginTop = '14px';
+          stats.style.paddingTop = '10px';
+          stats.style.gap = '12px';
+        }
       }
       if (shortcutTeamBtn) shortcutTeamBtn.style.display = 'none';
       if (shortcutProfileBtn) shortcutProfileBtn.style.display = 'none';
