@@ -82,6 +82,7 @@
   const VOLUME_KEY = 'wa_sound_volume';
   const TIME_FORMAT_KEY = 'wa_time_format';
   const DENSITY_KEY = 'wa_density';
+  const CHAT_BG_TONE_KEY = 'wa_chat_bg_tone';
 
   const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
   const MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -191,6 +192,25 @@
     });
   }
 
+  function applyChatBackgroundTone(value, persist = true) {
+    const tone = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+    const strength = Math.round(Math.abs(tone - 50) * 1.3);
+    const label = tone === 50
+      ? 'Default'
+      : `${tone < 50 ? 'Lighter' : 'Darker'} (${Math.abs(tone - 50)}%)`;
+
+    document.documentElement.style.setProperty('--wa-wallpaper-tone-color', tone < 50 ? '#fff' : '#000');
+    document.documentElement.style.setProperty('--wa-wallpaper-tone-strength', `${strength}%`);
+    if (persist) localStorage.setItem(CHAT_BG_TONE_KEY, String(tone));
+    document.querySelectorAll('[data-chat-bg-slider]').forEach((el) => {
+      el.value = String(tone);
+      el.setAttribute('aria-valuetext', label);
+    });
+    document.querySelectorAll('[data-chat-bg-label]').forEach((el) => {
+      el.textContent = label;
+    });
+  }
+
   function applyBrowserNotifStatus() {
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';
     document.querySelectorAll('[data-browser-notif-label]').forEach((el) => {
@@ -215,7 +235,15 @@
   applySoundVolume(savedVol === null ? 85 : savedVol);
   applyTimeFormat(localStorage.getItem(TIME_FORMAT_KEY) || '12h');
   applyDensity(localStorage.getItem(DENSITY_KEY) || 'normal');
+  const savedChatBgTone = localStorage.getItem(CHAT_BG_TONE_KEY);
+  applyChatBackgroundTone(savedChatBgTone === null ? 50 : savedChatBgTone);
   applyBrowserNotifStatus();
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === CHAT_BG_TONE_KEY) {
+      applyChatBackgroundTone(e.newValue === null ? 50 : e.newValue, false);
+    }
+  });
 
   document.addEventListener('click', (e) => {
     const openSettings = e.target.closest('[data-open-settings]');
@@ -267,10 +295,16 @@
       applySoundVolume(85);
       applyTimeFormat('12h');
       applyDensity('normal');
+      applyChatBackgroundTone(50);
     }
   });
 
   document.addEventListener('input', (e) => {
+    const chatBgSlider = e.target.closest('[data-chat-bg-slider]');
+    if (chatBgSlider) {
+      applyChatBackgroundTone(chatBgSlider.value);
+    }
+
     const slider = e.target.closest('[data-volume-slider]');
     if (slider) {
       applySoundVolume(slider.value);

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=50" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=51" />
   <link rel="stylesheet" href="/styles/theme.css?v=3" />
   <style>
     .admin-login-wrap {
@@ -1291,6 +1291,14 @@
           </div>
           <button type="button" class="wa-btn" data-theme-toggle data-theme-btn-text="1" style="background:#e0ecff;color:#0f3a85;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:12px;"></button>
         </div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:600;font-size:14px;">Chat Background</div>
+            <div style="font-size:12px;color:var(--wa-muted);">Current: <span data-chat-bg-label>Default</span></div>
+          </div>
+          <input type="range" min="0" max="100" step="1" value="50" data-chat-bg-slider aria-label="Chat background tone" style="width:100%;accent-color:#1d6ce0;cursor:pointer;" />
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--wa-muted);"><span>Lighter</span><span>Darker</span></div>
+        </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div>
             <div style="font-weight:600;font-size:14px;">Chat Font Size</div>
@@ -1579,7 +1587,7 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/reactbits-fx.js?v=52"></script>
+  <script src="/reactbits-fx.js?v=53"></script>
   <script src="/chat-media.js?v=73"></script>
   <script src="/reminders.js?v=2"></script>
   <script src="/admin-client.js?v=113"></script>
