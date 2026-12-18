@@ -893,9 +893,16 @@ html, body {
   box-sizing: border-box;
   width: 100%;
   max-width: 440px;
+  height: 290px;
   min-height: 290px;
   padding: 16px 20px;
   margin-inline: auto;
+}
+
+@media (max-width: 960px) {
+  .wa-empty-card.wa-welcome-panel {
+    height: auto;
+  }
 }
 
 .wa-empty-card img {
