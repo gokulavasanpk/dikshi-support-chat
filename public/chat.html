@@ -261,25 +261,25 @@
     }
 
     .login-layout {
-      width: min(100%, 1160px);
+      width: min(100%, 1280px);
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: clamp(24px, 5vw, 64px);
+      justify-content: space-between;
+      gap: clamp(28px, 4vw, 72px);
     }
 
     .login-illustration {
       order: 0;
-      flex: 0 1 620px;
-      width: 620px;
-      max-width: min(52vw, 680px);
+      flex: 1 1 850px;
+      width: 850px;
+      max-width: min(66vw, 900px);
       min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .login-illustration img { display: block; width: 100%; max-width: 680px; height: min(62vh, 590px); object-fit: contain; mix-blend-mode: multiply; }
+    .login-illustration img { display: block; width: 100%; max-width: 900px; height: min(74vh, 700px); object-fit: contain; mix-blend-mode: multiply; }
 
     .login-card { order: 1; }
 
@@ -291,11 +291,12 @@
 
     .login-card {
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       background: #fff;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.1);
     }
 
     .login-card h2 {
@@ -420,7 +421,7 @@
     </header>
 
     <!-- Email Login View -->
-    <main id="loginView" class="login-view" style="background:#f5f5f5;">
+    <main id="loginView" class="login-view" style="background:radial-gradient(ellipse at 78% 48%, #edf5fc 0%, #f7faff 36%, #ffffff 78%);">
       <div class="login-layout">
       <div class="login-card rb-spotlight" style="box-shadow:0 18px 45px rgba(15,23,42,0.12);">
         <div style="margin-bottom:10px;">
