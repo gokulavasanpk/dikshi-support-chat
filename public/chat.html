@@ -260,6 +260,31 @@
       padding: 20px;
     }
 
+    .login-layout {
+      width: min(100%, 900px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(24px, 5vw, 64px);
+    }
+
+    .login-illustration {
+      flex: 1 1 380px;
+      max-width: 430px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-illustration svg { display: block; width: 100%; max-height: 420px; }
+
+    @media (max-width: 760px) {
+      .login-view { overflow-y: auto; }
+      .login-layout { justify-content: center; }
+      .login-illustration { display: none; }
+    }
+
     .login-card {
       width: 100%;
       max-width: 360px;
@@ -392,6 +417,7 @@
 
     <!-- Email Login View -->
     <main id="loginView" class="login-view" style="background:radial-gradient(circle at 80% 25%, #0d2b73 0%, #071a4a 50%, #040d21 100%);">
+      <div class="login-layout">
       <div class="login-card rb-spotlight" style="box-shadow:0 20px 50px rgba(0,0,0,0.35);">
         <div style="margin-bottom:10px;">
           <span class="rb-live-pill" style="color:#059669;background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);">1-on-1 Live Support</span>
@@ -459,6 +485,27 @@
             Use a different email
           </button>
         </form>
+      </div>
+      <div class="login-illustration" aria-hidden="true">
+        <svg viewBox="0 0 440 390" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="220" cy="355" rx="180" ry="15" fill="#9eb7e8" opacity=".35"/>
+          <circle cx="79" cy="112" r="46" fill="#dce8ff"/><circle cx="363" cy="94" r="22" fill="#dce8ff"/>
+          <path d="M59 306c10-69 18-117 42-126 24-8 37 36 39 126M82 242c-31-24-34-48-27-54 12-10 31 25 38 32m12 7c22-31 33-35 39-29 8 9-14 29-34 47" fill="#254b85"/>
+          <path d="M54 306h93l-8 12H60z" fill="#132c59"/>
+          <rect x="205" y="38" width="138" height="282" rx="25" fill="#112448" stroke="#b7d1ff" stroke-width="6"/>
+          <rect x="215" y="56" width="118" height="246" rx="16" fill="#f8fbff"/>
+          <rect x="250" y="45" width="48" height="6" rx="3" fill="#7185a8"/>
+          <circle cx="274" cy="83" r="20" fill="#dceafe"/><path d="M265 82a9 9 0 1 1 18 0 9 9 0 0 1-18 0" fill="#3784cf"/>
+          <text x="274" y="124" text-anchor="middle" fill="#18345e" font-size="17" font-family="Arial" font-weight="700">Welcome</text>
+          <rect x="231" y="140" width="86" height="23" rx="7" fill="#fff" stroke="#d5dfed"/><text x="240" y="155" fill="#8292aa" font-size="8" font-family="Arial">Your name</text>
+          <rect x="231" y="171" width="86" height="23" rx="7" fill="#fff" stroke="#d5dfed"/><text x="240" y="186" fill="#8292aa" font-size="8" font-family="Arial">Email address</text>
+          <rect x="231" y="202" width="86" height="23" rx="7" fill="#fff" stroke="#d5dfed"/><text x="240" y="217" fill="#8292aa" font-size="8" font-family="Arial">Phone number</text>
+          <rect x="231" y="240" width="86" height="25" rx="8" fill="#2563eb"/><text x="274" y="256" text-anchor="middle" fill="#fff" font-size="9" font-family="Arial" font-weight="700">CONTINUE</text>
+          <path d="M166 320c-4-42-6-81 6-101 7-12 16-8 18 3l8 38 11-49c4-16 17-11 16 2l-4 40 13-37c6-15 18-8 14 5l-10 42 12-24c7-13 18-5 12 8l-23 54c-6 14-16 21-31 21z" fill="#f2a58d"/>
+          <path d="M164 314c-4-41-1-73 9-83 6-6 14-3 15 8l4 35 10-40c4-13 16-9 15 3l-4 35 12-27c5-11 15-6 12 5l-8 32c-5 18-13 30-28 32z" fill="#ffc1aa"/>
+          <path d="M145 318h75v9h-75z" fill="#426bb0" opacity=".8"/>
+        </svg>
+      </div>
       </div>
     </main>
 
