@@ -58,6 +58,9 @@
     }
 
     #customerChatApp.wa-workspace-page-open .user-workspace-empty-state img {
+      width: min(calc(100vw - var(--wa-workspace-page-left, 58px) - var(--wa-workspace-page-width, 350px) - 72px), 1120px);
+      height: auto;
+      max-height: 78vh;
       transform: translateX(calc(var(--wa-workspace-page-width, 350px) / 2));
     }
 
