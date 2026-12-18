@@ -49,8 +49,6 @@
   const railMemberFilterMenu = document.getElementById('railMemberFilterMenu');
   let selectedMemberFilter = 'all';
   const statusFilterSelect = document.getElementById('statusFilterSelect');
-  const pinnedStatusFiltersWrap = document.getElementById('pinnedStatusFilters');
-  const quickFilterAddSelect = document.getElementById('quickFilterAddSelect');
   const allFilterChip = document.getElementById('allFilterChip');
   const unreadFilterChip = document.getElementById('unreadFilterChip');
   const statusChatSelect = document.getElementById('statusChatSelect');
@@ -139,8 +137,6 @@
   let currentAdmin = null;
   let conversations = [];
   let teamMembers = [];
-  let pinnedStatusFilters = [];
-  let pinnedStatusFiltersStorageKey = '';
   let quickFilter = 'all';
   let activeUserId = null;
   let renderedMsgIds = new Set();
@@ -166,117 +162,6 @@
     if (status === 'read') return '<span class="wa-ticks read">✓✓</span>';
     if (status === 'delivered') return '<span class="wa-ticks">✓✓</span>';
     return '<span class="wa-ticks">✓</span>';
-  }
-
-  function getPinableStatusOptions() {
-    if (!statusFilterSelect) return [];
-    return Array.from(statusFilterSelect.options).filter((option) =>
-      option.value !== 'all' && (IS_SUPPORT_PAGE || option.value !== 'needs_admin')
-    );
-  }
-
-  function savePinnedStatusFilters() {
-    if (!pinnedStatusFiltersStorageKey) return false;
-    try {
-      localStorage.setItem(pinnedStatusFiltersStorageKey, JSON.stringify(pinnedStatusFilters));
-      return true;
-    } catch (error) {
-      console.error('Could not save quick status filters:', error);
-      window.alert('Quick filters could not be saved in this browser.');
-      return false;
-    }
-  }
-
-  function renderPinnedStatusFilters() {
-    if (!pinnedStatusFiltersWrap || !quickFilterAddSelect || !statusFilterSelect) return;
-    const options = new Map(getPinableStatusOptions().map((option) => [option.value, option]));
-    pinnedStatusFilters = pinnedStatusFilters.filter((value) => options.has(value));
-    pinnedStatusFiltersWrap.replaceChildren();
-
-    pinnedStatusFilters.forEach((value) => {
-      const option = options.get(value);
-      const chip = document.createElement('span');
-      chip.className = 'wa-pinned-status-filter';
-
-      const filterButton = document.createElement('button');
-      filterButton.type = 'button';
-      filterButton.className = `wa-chip${statusFilterSelect.value === value ? ' active' : ''}`;
-      filterButton.textContent = option.textContent;
-      filterButton.addEventListener('click', () => {
-        statusFilterSelect.value = value;
-        statusFilterSelect.dispatchEvent(new Event('change'));
-      });
-
-      const removeButton = document.createElement('button');
-      removeButton.type = 'button';
-      removeButton.className = 'wa-chip-remove';
-      removeButton.textContent = '×';
-      removeButton.title = `Remove ${option.textContent} from quick filters`;
-      removeButton.setAttribute('aria-label', `Remove ${option.textContent} from quick filters`);
-      removeButton.addEventListener('click', () => unpinStatusFilter(value));
-
-      chip.append(filterButton, removeButton);
-      pinnedStatusFiltersWrap.appendChild(chip);
-    });
-    document.getElementById('pinnedStatusFilterDivider')
-      ?.classList.toggle('wa-hidden', pinnedStatusFilters.length === 0);
-
-    const availableOptions = Array.from(options.values())
-      .filter((option) => !pinnedStatusFilters.includes(option.value));
-    const addPlaceholder = document.createElement('option');
-    addPlaceholder.value = '';
-    addPlaceholder.textContent = availableOptions.length ? '+ Add Filter' : 'All Filters Pinned';
-    addPlaceholder.disabled = availableOptions.length === 0;
-    quickFilterAddSelect.replaceChildren(addPlaceholder);
-    availableOptions.forEach((option) => {
-      const addOption = document.createElement('option');
-      addOption.value = option.value;
-      addOption.textContent = `Pin ${option.textContent}`;
-      quickFilterAddSelect.appendChild(addOption);
-    });
-    quickFilterAddSelect.value = '';
-    quickFilterAddSelect.disabled = availableOptions.length === 0;
-  }
-
-  function loadPinnedStatusFilters(adminInfo) {
-    const role = IS_SUPPORT_PAGE ? 'support' : 'admin';
-    const account = String(adminInfo.email || adminInfo.name || 'account').trim().toLowerCase();
-    pinnedStatusFiltersStorageKey = `wa_pinned_status_filters:${role}:${account}`;
-    try {
-      const saved = JSON.parse(localStorage.getItem(pinnedStatusFiltersStorageKey) || '[]');
-      const validValues = new Set(getPinableStatusOptions().map((option) => option.value));
-      pinnedStatusFilters = Array.isArray(saved)
-        ? [...new Set(saved.filter((value) => typeof value === 'string' && validValues.has(value)))]
-        : [];
-    } catch (error) {
-      console.error('Could not load quick status filters:', error);
-      pinnedStatusFilters = [];
-    }
-    renderPinnedStatusFilters();
-  }
-
-  function unpinStatusFilter(value) {
-    const previousFilters = pinnedStatusFilters;
-    const wasActive = statusFilterSelect.value === value;
-    pinnedStatusFilters = pinnedStatusFilters.filter((filter) => filter !== value);
-    if (wasActive) statusFilterSelect.value = 'all';
-    if (!savePinnedStatusFilters()) {
-      pinnedStatusFilters = previousFilters;
-      if (wasActive) statusFilterSelect.value = value;
-    }
-    renderPinnedStatusFilters();
-    renderConversations();
-  }
-
-  function pinStatusFilter(value) {
-    const canPin = getPinableStatusOptions().some((option) => option.value === value);
-    if (!canPin || pinnedStatusFilters.includes(value)) return;
-    pinnedStatusFilters = [...pinnedStatusFilters, value];
-    if (!savePinnedStatusFilters()) {
-      pinnedStatusFilters = pinnedStatusFilters.filter((filter) => filter !== value);
-      return;
-    }
-    renderPinnedStatusFilters();
   }
 
   function renderConversations() {
@@ -1236,7 +1121,6 @@
   function applyAdminIdentity(adminInfo) {
     if (!adminInfo) return;
     currentAdmin = adminInfo;
-    loadPinnedStatusFilters(adminInfo);
     if (adminTitleText) {
       adminTitleText.textContent = IS_SUPPORT_PAGE ? 'Support Team' : 'Master Admin • CEO Dashboard';
     }
@@ -1339,11 +1223,6 @@
     token = savedToken;
     adminLoginView.classList.add('wa-hidden');
     adminApp.classList.remove('wa-hidden');
-    if (statusFilterSelect) statusFilterSelect.value = 'all';
-    quickFilter = 'all';
-    document.querySelectorAll('[data-quick-filter]').forEach((chip) => {
-      chip.classList.toggle('active', chip.dataset.quickFilter === 'all');
-    });
     applyAdminIdentity(adminInfo);
     await loadTeamMembers();
     await loadConversations();
@@ -1452,17 +1331,7 @@
       railMemberFilterMenu.classList.add('wa-hidden');
     });
   }
-  if (statusFilterSelect) {
-    statusFilterSelect.addEventListener('change', () => {
-      renderPinnedStatusFilters();
-      renderConversations();
-    });
-  }
-  if (quickFilterAddSelect) {
-    quickFilterAddSelect.addEventListener('change', () => {
-      pinStatusFilter(quickFilterAddSelect.value);
-    });
-  }
+  if (statusFilterSelect) statusFilterSelect.addEventListener('change', renderConversations);
 
   document.querySelectorAll('[data-quick-filter]').forEach((chip) => {
     chip.addEventListener('click', () => {
