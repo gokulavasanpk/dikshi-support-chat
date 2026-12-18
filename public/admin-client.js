@@ -1185,7 +1185,7 @@
       emptyState.style.padding = '24px';
       const adminWelcomeCard = emptyState.querySelector('.rb-spotlight');
       if (adminWelcomeCard) {
-        adminWelcomeCard.style.maxWidth = '820px';
+        adminWelcomeCard.style.maxWidth = '570px';
         adminWelcomeCard.style.alignSelf = 'center';
       }
       const adminCardsGrid = document.querySelector('.portal-cards-grid');
