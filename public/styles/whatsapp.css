@@ -889,6 +889,14 @@ html, body {
   animation: rbFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.wa-empty-card.wa-welcome-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 570px;
+  min-height: 312px;
+  margin-inline: auto;
+}
+
 .wa-empty-card img {
   animation: rbFloat 3.6s ease-in-out infinite;
 }
