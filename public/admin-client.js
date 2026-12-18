@@ -49,14 +49,6 @@
   const railMemberFilterMenu = document.getElementById('railMemberFilterMenu');
   let selectedMemberFilter = 'all';
   const statusFilterSelect = document.getElementById('statusFilterSelect');
-  const customChatListOptions = document.getElementById('customChatListOptions');
-  const customChatListModal = document.getElementById('customChatListModal');
-  const customChatListForm = document.getElementById('customChatListForm');
-  const customChatListName = document.getElementById('customChatListName');
-  const customChatListConversations = document.getElementById('customChatListConversations');
-  const customChatListError = document.getElementById('customChatListError');
-  const customChatListModalTitle = document.getElementById('customChatListModalTitle');
-  const saveCustomChatListBtn = document.getElementById('saveCustomChatListBtn');
   const allFilterChip = document.getElementById('allFilterChip');
   const unreadFilterChip = document.getElementById('unreadFilterChip');
   const statusChatSelect = document.getElementById('statusChatSelect');
@@ -145,9 +137,6 @@
   let currentAdmin = null;
   let conversations = [];
   let teamMembers = [];
-  let customChatLists = [];
-  let selectedStatusFilter = 'all';
-  let editingCustomChatListId = null;
   let quickFilter = 'all';
   let activeUserId = null;
   let renderedMsgIds = new Set();
@@ -213,9 +202,6 @@
     const q = searchInput.value.trim().toLowerCase();
     const filterAssignee = selectedMemberFilter;
     const filterStatus = statusFilterSelect ? statusFilterSelect.value : 'all';
-    const activeCustomList = filterStatus.startsWith('list:')
-      ? customChatLists.find((list) => list.id === Number(filterStatus.slice(5)))
-      : null;
 
     const filtered = conversations.filter((c) => {
       if (IS_SUPPORT_PAGE && currentAdmin && c.assigned_to && c.assigned_to !== currentAdmin.name) {
@@ -223,9 +209,6 @@
       }
       if (quickFilter === 'unread' && !(c.unread_count > 0)) return false;
       if (quickFilter === 'needs_admin' && Number(c.escalated_to_admin) !== 1) return false;
-      if (filterStatus.startsWith('list:') && (!activeCustomList || !activeCustomList.userIds.includes(Number(c.user_id)))) {
-        return false;
-      }
       if (filterStatus === 'unassigned' && c.assigned_to) return false;
       if (filterStatus === 'open' && (c.chat_status || 'open') !== 'open') return false;
       if (filterStatus === 'pending' && c.chat_status !== 'pending') return false;
@@ -248,8 +231,7 @@
 
     convList.innerHTML = '';
     if (filtered.length === 0) {
-      const emptyText = filterStatus.startsWith('list:') ? 'No conversations in this list.' : 'No customer chats yet.';
-      convList.innerHTML = `<div style="padding:20px;text-align:center;color:#667781;font-size:13px;">${emptyText}</div>`;
+      convList.innerHTML = '<div style="padding:20px;text-align:center;color:#667781;font-size:13px;">No customer chats yet.</div>';
       return;
     }
 
@@ -705,163 +687,6 @@
     conversations = data.conversations || [];
     renderConversations();
   }
-
-  async function customChatListRequest(url, options = {}) {
-    const res = await fetch(url, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || `Request failed (${res.status}).`);
-    return data;
-  }
-
-  function renderCustomChatListOptions() {
-    if (!customChatListOptions || !statusFilterSelect) return;
-    const currentValue = statusFilterSelect.value || selectedStatusFilter;
-    customChatListOptions.replaceChildren();
-    customChatListOptions.hidden = customChatLists.length === 0;
-    customChatLists.forEach((list) => {
-      const option = document.createElement('option');
-      option.value = `list:${list.id}`;
-      option.textContent = list.name;
-      customChatListOptions.appendChild(option);
-    });
-    const hasCurrentOption = Array.from(statusFilterSelect.options)
-      .some((option) => option.value === currentValue);
-    statusFilterSelect.value = hasCurrentOption ? currentValue : 'all';
-    selectedStatusFilter = statusFilterSelect.value;
-  }
-
-  async function loadCustomChatLists() {
-    const data = await customChatListRequest('/api/admin/custom-lists');
-    customChatLists = Array.isArray(data.lists) ? data.lists : [];
-    renderCustomChatListOptions();
-    renderConversations();
-  }
-
-  function renderCustomChatListChoices(selectedUserIds = []) {
-    const selectedIds = new Set(selectedUserIds.map(Number));
-    customChatListConversations.replaceChildren();
-    if (conversations.length === 0) {
-      const empty = document.createElement('div');
-      empty.textContent = 'No conversations available.';
-      empty.style.cssText = 'padding:12px 4px;color:var(--wa-muted);font-size:13px;';
-      customChatListConversations.appendChild(empty);
-      return;
-    }
-
-    conversations.forEach((conversation) => {
-      const label = document.createElement('label');
-      label.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--wa-border);cursor:pointer;font-size:13px;';
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.value = String(conversation.user_id);
-      checkbox.checked = selectedIds.has(Number(conversation.user_id));
-      const details = document.createElement('span');
-      details.textContent = conversation.shop_name
-        ? `${conversation.name || 'Customer'} — ${conversation.shop_name}`
-        : (conversation.name || 'Customer');
-      label.append(checkbox, details);
-      customChatListConversations.appendChild(label);
-    });
-  }
-
-  function openCustomChatListEditor(list = null) {
-    editingCustomChatListId = list ? list.id : null;
-    customChatListModalTitle.textContent = list ? 'Edit Chat List' : 'Add Chat List';
-    customChatListName.value = list ? list.name : '';
-    customChatListError.textContent = '';
-    customChatListError.classList.add('wa-hidden');
-    saveCustomChatListBtn.disabled = false;
-    renderCustomChatListChoices(list ? list.userIds : []);
-    customChatListModal.classList.remove('wa-hidden');
-    customChatListName.focus();
-  }
-
-  function closeCustomChatListEditor() {
-    customChatListModal.classList.add('wa-hidden');
-    editingCustomChatListId = null;
-  }
-
-  async function handleStatusFilterChange() {
-    const value = statusFilterSelect.value;
-    if (value === 'action:create') {
-      statusFilterSelect.value = selectedStatusFilter;
-      openCustomChatListEditor();
-      return;
-    }
-    if (value === 'action:edit' || value === 'action:delete') {
-      statusFilterSelect.value = selectedStatusFilter;
-      const selectedList = selectedStatusFilter.startsWith('list:')
-        ? customChatLists.find((list) => list.id === Number(selectedStatusFilter.slice(5)))
-        : null;
-      if (!selectedList) {
-        window.alert('Select one of your custom lists first.');
-        return;
-      }
-      if (value === 'action:edit') {
-        openCustomChatListEditor(selectedList);
-        return;
-      }
-      if (!window.confirm(`Delete "${selectedList.name}"? Its conversations will remain available under All Status.`)) {
-        return;
-      }
-      try {
-        await customChatListRequest(`/api/admin/custom-lists/${selectedList.id}`, { method: 'DELETE' });
-        customChatLists = customChatLists.filter((list) => list.id !== selectedList.id);
-        statusFilterSelect.value = 'all';
-        selectedStatusFilter = 'all';
-        renderCustomChatListOptions();
-        renderConversations();
-      } catch (error) {
-        window.alert(`Could not delete the list: ${error.message}`);
-      }
-      return;
-    }
-    selectedStatusFilter = value;
-    renderConversations();
-  }
-
-  customChatListForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const name = customChatListName.value.trim();
-    const userIds = Array.from(customChatListConversations.querySelectorAll('input[type="checkbox"]:checked'))
-      .map((checkbox) => Number(checkbox.value));
-    const listId = editingCustomChatListId;
-    const url = listId
-      ? `/api/admin/custom-lists/${listId}`
-      : '/api/admin/custom-lists';
-    const method = listId ? 'PUT' : 'POST';
-    saveCustomChatListBtn.disabled = true;
-    customChatListError.textContent = '';
-    customChatListError.classList.add('wa-hidden');
-    try {
-      const data = await customChatListRequest(url, {
-        method,
-        body: JSON.stringify({ name, userIds }),
-      });
-      if (listId) {
-        customChatLists = customChatLists.map((list) => list.id === listId ? data.list : list);
-      } else {
-        customChatLists = [...customChatLists, data.list];
-      }
-      renderCustomChatListOptions();
-      statusFilterSelect.value = `list:${data.list.id}`;
-      selectedStatusFilter = statusFilterSelect.value;
-      closeCustomChatListEditor();
-      renderConversations();
-    } catch (error) {
-      customChatListError.textContent = error.message || 'Could not save the list.';
-      customChatListError.classList.remove('wa-hidden');
-    } finally {
-      saveCustomChatListBtn.disabled = false;
-    }
-  });
 
   async function syncAdminState() {
     if (!token || adminApp.classList.contains('wa-hidden')) return;
@@ -1399,13 +1224,6 @@
     applyAdminIdentity(adminInfo);
     await loadTeamMembers();
     await loadConversations();
-    if (!token) return;
-    try {
-      await loadCustomChatLists();
-    } catch (error) {
-      console.error('Could not load custom chat lists:', error);
-      window.alert(`Custom chat lists could not be loaded: ${error.message}`);
-    }
     connectSocket();
     window.subscribeToWebPush?.(token);
   }
@@ -1413,10 +1231,6 @@
   function logout() {
     localStorage.removeItem(ADMIN_TOKEN_KEY);
     token = null;
-    customChatLists = [];
-    selectedStatusFilter = 'all';
-    if (statusFilterSelect) statusFilterSelect.value = 'all';
-    renderCustomChatListOptions();
     if (socket) {
       socket.disconnect();
       socket = null;
@@ -1515,12 +1329,7 @@
       railMemberFilterMenu.classList.add('wa-hidden');
     });
   }
-  if (statusFilterSelect) statusFilterSelect.addEventListener('change', handleStatusFilterChange);
-  document.getElementById('closeCustomChatListModal').addEventListener('click', closeCustomChatListEditor);
-  document.getElementById('cancelCustomChatListBtn').addEventListener('click', closeCustomChatListEditor);
-  customChatListModal.addEventListener('click', (event) => {
-    if (event.target === customChatListModal) closeCustomChatListEditor();
-  });
+  if (statusFilterSelect) statusFilterSelect.addEventListener('change', renderConversations);
 
   document.querySelectorAll('[data-quick-filter]').forEach((chip) => {
     chip.addEventListener('click', () => {
