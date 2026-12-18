@@ -236,8 +236,9 @@
 
     const sidebar = app.querySelector('#adminSidebar, #devSidebar, #hwSidebar');
     const sidebarWidth = sidebar?.getBoundingClientRect().width || 350;
-    const rail = app.querySelector('.wa-rail');
-    const railWidth = rail && getComputedStyle(rail).display !== 'none'
+    const rail = app.querySelector('.wa-rail, .dev-rail, .hw-rail');
+    const railStyle = rail ? getComputedStyle(rail) : null;
+    const railWidth = rail && railStyle.display !== 'none' && railStyle.position !== 'fixed'
       ? rail.getBoundingClientRect().width
       : 0;
     document.documentElement.style.setProperty('--wa-workspace-page-width', `${Math.round(sidebarWidth)}px`);
