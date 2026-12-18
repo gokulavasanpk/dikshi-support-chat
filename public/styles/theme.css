@@ -19,6 +19,10 @@ textarea {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+input[type="search"]::placeholder {
+  font-size: 11px;
+}
+
 button,
 a,
 input,
