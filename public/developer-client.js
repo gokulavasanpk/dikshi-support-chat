@@ -72,8 +72,9 @@
   let timelineLogs = [];
   let activeUserId = null;
   let renderedIds = new Set();
+  let developerActivityLogs = [];
 
-  function updateDeveloperWelcomeStats(logs = []) {
+  function updateDeveloperWelcomeStats(logs = developerActivityLogs) {
     const today = new Date();
     const resolvedToday = logs.filter((log) => {
       if (log.event_type !== 'escalated' || !String(log.details || '').startsWith('Developer completed')) return false;
@@ -94,7 +95,8 @@
 
   async function loadDeveloperWelcomeStats() {
     const data = await api('/api/developer/activity?limit=300');
-    updateDeveloperWelcomeStats(data.logs || []);
+    developerActivityLogs = data.logs || [];
+    updateDeveloperWelcomeStats();
   }
 
   function initials(name) {
@@ -129,6 +131,8 @@
   }
 
   function renderConversations() {
+
+    updateDeveloperWelcomeStats();
 
     const totalUnread = conversations.reduce((s, c) => s + Number(c.unread_count || 0), 0);
     const devUnreadChip = document.getElementById('devUnreadChip');
@@ -572,6 +576,7 @@
 
     socket.on('dev:chat_removed', ({ userId }) => {
       conversations = conversations.filter((c) => c.user_id !== userId);
+      loadDeveloperWelcomeStats().catch(() => updateDeveloperWelcomeStats());
       if (activeUserId === userId) {
         activeUserId = null;
         devApp.classList.remove('chat-open');
@@ -628,6 +633,7 @@
       if (activeUserId === userId && devAssignSelect) devAssignSelect.value = assignedDev || '';
       renderDevFilterPopover();
       renderConversations();
+      updateDeveloperWelcomeStats();
     });
 
     socket.on('user:presence', ({ userId, online }) => {

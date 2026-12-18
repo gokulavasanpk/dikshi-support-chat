@@ -65,8 +65,9 @@
   let activeUserId = null;
   let pendingSelfAssignUserId = null;
   let renderedIds = new Set();
+  let hardwareActivityLogs = [];
 
-  function updateHardwareWelcomeStats(logs = []) {
+  function updateHardwareWelcomeStats(logs = hardwareActivityLogs) {
     const today = new Date();
     const resolvedToday = logs.filter((log) => log.event_type === 'hardware'
       && String(log.details || '').startsWith('Field Service completed'))
@@ -88,7 +89,8 @@
 
   async function loadHardwareWelcomeStats() {
     const data = await api('/api/hardware/activity?limit=300');
-    updateHardwareWelcomeStats(data.logs || []);
+    hardwareActivityLogs = data.logs || [];
+    updateHardwareWelcomeStats();
   }
 
   function initials(name) {
@@ -152,6 +154,8 @@
   }
 
   function renderConversations() {
+
+    updateHardwareWelcomeStats();
 
     const totalUnread = conversations.reduce((s, c) => s + Number(c.unread_count || 0), 0);
     const hwUnreadChip = document.getElementById('hwUnreadChip');
@@ -387,6 +391,7 @@
 
     socket.on('hw:chat_removed', ({ userId }) => {
       conversations = conversations.filter((c) => c.user_id !== userId);
+      loadHardwareWelcomeStats().catch(() => updateHardwareWelcomeStats());
       if (activeUserId === userId) {
         activeUserId = null;
         hwApp.classList.remove('chat-open');
@@ -395,6 +400,7 @@
       }
       renderFilterPopover();
       renderConversations();
+      updateHardwareWelcomeStats();
     });
 
     socket.on('hw:chat_assigned', ({ userId, assignedHw }) => {
