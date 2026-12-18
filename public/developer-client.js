@@ -46,6 +46,7 @@
   const devFilterBtn = document.getElementById('devFilterBtn');
   const devFilterPopover = document.getElementById('devFilterPopover');
   const devFilterPopoverList = document.getElementById('devFilterPopoverList');
+  const devUnassignedChip = document.getElementById('devUnassignedChip');
   const devAssignSelect = document.getElementById('devAssignSelect');
   const devMembersModal = document.getElementById('devMembersModal');
   const closeDevMembersBtn = document.getElementById('closeDevMembersBtn');
@@ -358,7 +359,7 @@
       : developerMembers;
     const options = [
       { key: 'all', label: `All (${conversations.length})` },
-      { key: 'unassigned', label: `Open (${conversations.filter((c) => !c.assigned_dev).length})` },
+      { key: 'unassigned', label: `Unassigned (${conversations.filter((c) => !c.assigned_dev).length})` },
       ...visibleDevs.map((m) => ({
         key: m.name,
         label: `${m.name} (${conversations.filter((c) => c.assigned_dev === m.name).length})`,
@@ -370,15 +371,22 @@
       btn.textContent = opt.label;
       btn.style.cssText = `text-align:left;padding:7px 10px;border-radius:8px;border:none;font-size:12.5px;cursor:pointer;font-weight:${selectedDevFilter === opt.key ? '700' : '500'};background:${selectedDevFilter === opt.key ? '#eff6ff' : 'transparent'};color:${selectedDevFilter === opt.key ? '#1d4ed8' : 'var(--wa-text)'};`;
       btn.addEventListener('click', () => {
-        selectedDevFilter = opt.key;
-        devFilterPopover.classList.add('wa-hidden');
-        devFilterBtn.style.color = selectedDevFilter === 'all' ? '#475569' : '#2563eb';
-        devFilterBtn.style.borderColor = selectedDevFilter === 'all' ? '#e2e8f0' : '#93c5fd';
-        renderDevFilterPopover();
-        renderConversations();
+        setDevAssignmentFilter(opt.key);
       });
       devFilterPopoverList.appendChild(btn);
     });
+  }
+
+  function setDevAssignmentFilter(filter) {
+    selectedDevFilter = filter;
+    devUnassignedChip?.classList.toggle('active', filter === 'unassigned');
+    devFilterPopover?.classList.add('wa-hidden');
+    if (devFilterBtn) {
+      devFilterBtn.style.color = filter === 'all' ? '#475569' : '#2563eb';
+      devFilterBtn.style.borderColor = filter === 'all' ? '#e2e8f0' : '#93c5fd';
+    }
+    renderDevFilterPopover();
+    renderConversations();
   }
 
   function renderDevMembersModal() {
@@ -842,6 +850,9 @@
       renderConversations();
     });
   });
+  devUnassignedChip?.addEventListener('click', () => {
+    setDevAssignmentFilter(selectedDevFilter === 'unassigned' ? 'all' : 'unassigned');
+  });
 
   const devSidebar = document.getElementById('devSidebar');
   const devToggleSidebarBtn = document.getElementById('devToggleSidebarBtn');
@@ -860,6 +871,7 @@
   if (devOpenIssuesBtn) {
     devOpenIssuesBtn.addEventListener('click', () => {
       selectedDevFilter = 'all';
+      devUnassignedChip?.classList.remove('active');
       if (devSearchInput) devSearchInput.value = '';
       setDevQuickFilter('all');
       devFilterPopover?.classList.add('wa-hidden');

@@ -19,6 +19,7 @@
   const hwFilterBtn = document.getElementById('hwFilterBtn');
   const hwFilterPopover = document.getElementById('hwFilterPopover');
   const hwFilterPopoverList = document.getElementById('hwFilterPopoverList');
+  const hwUnassignedChip = document.getElementById('hwUnassignedChip');
   const hwSearchInput = document.getElementById('hwSearchInput');
   const hwConvList = document.getElementById('hwConvList');
   const hwEmptyState = document.getElementById('hwEmptyState');
@@ -111,13 +112,18 @@
       btn.textContent = opt.label;
       btn.style.cssText = `text-align:left;padding:7px 10px;border-radius:8px;border:none;font-size:12.5px;cursor:pointer;font-weight:${selectedFilter === opt.key ? '700' : '500'};background:${selectedFilter === opt.key ? '#eff6ff' : 'transparent'};color:${selectedFilter === opt.key ? '#1d4ed8' : 'var(--wa-text)'};`;
       btn.addEventListener('click', () => {
-        selectedFilter = opt.key;
-        hwFilterPopover.classList.add('wa-hidden');
-        renderFilterPopover();
-        renderConversations();
+        setHardwareAssignmentFilter(opt.key);
       });
       hwFilterPopoverList.appendChild(btn);
     });
+  }
+
+  function setHardwareAssignmentFilter(filter) {
+    selectedFilter = filter;
+    hwUnassignedChip?.classList.toggle('active', filter === 'unassigned');
+    hwFilterPopover?.classList.add('wa-hidden');
+    renderFilterPopover();
+    renderConversations();
   }
 
   function renderConversations() {
@@ -495,6 +501,9 @@
       renderConversations();
     });
   });
+  hwUnassignedChip?.addEventListener('click', () => {
+    setHardwareAssignmentFilter(selectedFilter === 'unassigned' ? 'all' : 'unassigned');
+  });
 
   const hwSidebar = document.getElementById('hwSidebar');
   const hwToggleSidebarBtn = document.getElementById('hwToggleSidebarBtn');
@@ -513,6 +522,7 @@
   if (hwOpenRequestsBtn) {
     hwOpenRequestsBtn.addEventListener('click', () => {
       selectedFilter = 'all';
+      hwUnassignedChip?.classList.remove('active');
       if (hwSearchInput) hwSearchInput.value = '';
       setHwQuickFilter('all');
       hwFilterPopover?.classList.add('wa-hidden');
