@@ -50,7 +50,7 @@
   let selectedMemberFilter = 'all';
   const statusFilterSelect = document.getElementById('statusFilterSelect');
   const pinnedStatusFiltersWrap = document.getElementById('pinnedStatusFilters');
-  const pinStatusFilterBtn = document.getElementById('pinStatusFilterBtn');
+  const quickFilterAddSelect = document.getElementById('quickFilterAddSelect');
   const allFilterChip = document.getElementById('allFilterChip');
   const unreadFilterChip = document.getElementById('unreadFilterChip');
   const statusChatSelect = document.getElementById('statusChatSelect');
@@ -188,7 +188,7 @@
   }
 
   function renderPinnedStatusFilters() {
-    if (!pinnedStatusFiltersWrap || !statusFilterSelect) return;
+    if (!pinnedStatusFiltersWrap || !quickFilterAddSelect || !statusFilterSelect) return;
     const options = new Map(getPinableStatusOptions().map((option) => [option.value, option]));
     pinnedStatusFilters = pinnedStatusFilters.filter((value) => options.has(value));
     pinnedStatusFiltersWrap.replaceChildren();
@@ -219,9 +219,21 @@
       pinnedStatusFiltersWrap.appendChild(chip);
     });
 
-    const selectedValue = statusFilterSelect.value;
-    const canPinSelected = options.has(selectedValue) && !pinnedStatusFilters.includes(selectedValue);
-    pinStatusFilterBtn?.classList.toggle('wa-hidden', !canPinSelected);
+    const availableOptions = Array.from(options.values())
+      .filter((option) => !pinnedStatusFilters.includes(option.value));
+    const addPlaceholder = document.createElement('option');
+    addPlaceholder.value = '';
+    addPlaceholder.textContent = availableOptions.length ? '+ Add Filter' : 'All Filters Pinned';
+    addPlaceholder.disabled = availableOptions.length === 0;
+    quickFilterAddSelect.replaceChildren(addPlaceholder);
+    availableOptions.forEach((option) => {
+      const addOption = document.createElement('option');
+      addOption.value = option.value;
+      addOption.textContent = `Pin ${option.textContent}`;
+      quickFilterAddSelect.appendChild(addOption);
+    });
+    quickFilterAddSelect.value = '';
+    quickFilterAddSelect.disabled = availableOptions.length === 0;
   }
 
   function loadPinnedStatusFilters(adminInfo) {
@@ -254,8 +266,7 @@
     renderConversations();
   }
 
-  function pinSelectedStatusFilter() {
-    const value = statusFilterSelect?.value;
+  function pinStatusFilter(value) {
     const canPin = getPinableStatusOptions().some((option) => option.value === value);
     if (!canPin || pinnedStatusFilters.includes(value)) return;
     pinnedStatusFilters = [...pinnedStatusFilters, value];
@@ -1443,7 +1454,11 @@
       renderConversations();
     });
   }
-  if (pinStatusFilterBtn) pinStatusFilterBtn.addEventListener('click', pinSelectedStatusFilter);
+  if (quickFilterAddSelect) {
+    quickFilterAddSelect.addEventListener('change', () => {
+      pinStatusFilter(quickFilterAddSelect.value);
+    });
+  }
 
   document.querySelectorAll('[data-quick-filter]').forEach((chip) => {
     chip.addEventListener('click', () => {
