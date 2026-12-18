@@ -1442,3 +1442,43 @@ select.wa-input,
 #userProfileModal.wa-workspace-page .wa-workspace-back-btn:hover {
   background: var(--wa-panel) !important;
 }
+
+/* Consistent left settings drawer on every workspace page */
+#adminSettingsModal.wa-workspace-page .wa-camera-card,
+#devSettingsModal.wa-workspace-page .wa-camera-card,
+#hwSettingsModal.wa-workspace-page .wa-camera-card,
+#userSettingsModal.wa-workspace-page .wa-camera-card {
+  width: var(--wa-workspace-page-width, 350px) !important;
+  background: var(--wa-surface) !important;
+}
+
+#adminSettingsModal.wa-workspace-page .wa-camera-header,
+#devSettingsModal.wa-workspace-page .wa-camera-header,
+#hwSettingsModal.wa-workspace-page .wa-camera-header,
+#userSettingsModal.wa-workspace-page .wa-camera-header {
+  min-height: 58px;
+  box-sizing: border-box;
+  padding: 11px 16px !important;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+#adminSettingsModal.wa-workspace-page .wa-camera-card > div:last-child,
+#devSettingsModal.wa-workspace-page .wa-camera-card > div:last-child,
+#hwSettingsModal.wa-workspace-page .wa-camera-card > div:last-child,
+#userSettingsModal.wa-workspace-page .wa-camera-card > div:last-child {
+  padding: 14px 18px 16px !important;
+  gap: 10px !important;
+  background: var(--wa-surface) !important;
+}
+
+#adminSettingsModal.wa-workspace-page .wa-camera-card > div:last-child > div:not(:last-child),
+#devSettingsModal.wa-workspace-page .wa-camera-card > div:last-child > div:not(:last-child),
+#hwSettingsModal.wa-workspace-page .wa-camera-card > div:last-child > div:not(:last-child),
+#userSettingsModal.wa-workspace-page .wa-camera-card > div:last-child > div:not(:last-child) {
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--wa-surface);
+  box-sizing: border-box;
+}

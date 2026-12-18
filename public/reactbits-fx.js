@@ -254,14 +254,7 @@
       app.querySelector('.chat-header')?.classList.add('wa-hidden');
       app.dataset.waWorkspaceHiddenView = customerView.id;
       customerView.classList.add('wa-hidden');
-      const workspaceEmptyState = app.querySelector('#userWorkspaceEmptyState');
-      const workspaceImage = workspaceEmptyState?.querySelector('img');
-      if (workspaceImage) {
-        workspaceImage.src = modal.id === 'userSettingsModal'
-          ? '/images/settings-workspace.png?v=1'
-          : '/images/customer-support-workspace.png?v=2';
-      }
-      workspaceEmptyState?.classList.remove('wa-hidden');
+      app.querySelector('#userWorkspaceEmptyState')?.classList.remove('wa-hidden');
     } else {
       const activeChat = app.querySelector('#activeChatWrap, #devActiveChat, #hwActiveChat');
       const emptyState = app.querySelector('#emptyState, #devEmptyState, #hwEmptyState');
