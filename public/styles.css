@@ -207,8 +207,16 @@
       gap: 6px;
       margin-top: 10px;
       padding-bottom: 2px;
-      flex-wrap: wrap;
-      overflow: visible;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      touch-action: pan-x;
+    }
+
+    .wa-filter-chips::-webkit-scrollbar {
+      display: none;
     }
 
     .wa-filter-chips > * {

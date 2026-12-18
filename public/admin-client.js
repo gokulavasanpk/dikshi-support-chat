@@ -1137,13 +1137,19 @@
       railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
     }
     const pendingFilterChip = document.getElementById('pendingFilterChip');
+    const pendingFilterDivider = document.getElementById('pendingFilterDivider');
     if (pendingFilterChip) {
       pendingFilterChip.classList.toggle('wa-hidden', adminInfo.isMasterAdmin !== false);
+    }
+    if (pendingFilterDivider) {
+      pendingFilterDivider.classList.toggle('wa-hidden', adminInfo.isMasterAdmin !== false);
     }
     const adminReqChip = document.getElementById('adminReqFilterChip');
     if (adminReqChip) {
       adminReqChip.classList.toggle('wa-hidden', adminInfo.isMasterAdmin === false);
     }
+    document.getElementById('adminReqFilterDivider')
+      ?.classList.toggle('wa-hidden', adminInfo.isMasterAdmin === false);
     if (adminEditProfileBtn) {
       adminEditProfileBtn.style.display = '';
       adminEditProfileBtn.title = IS_SUPPORT_PAGE

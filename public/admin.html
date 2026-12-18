@@ -213,8 +213,16 @@
       background: #f1f5f9;
       border: none;
       border-radius: 10px;
-      flex-wrap: wrap;
-      overflow: visible;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      touch-action: pan-x;
+    }
+
+    .wa-filter-chips::-webkit-scrollbar {
+      display: none;
     }
 
     .wa-filter-chips > * {
@@ -263,14 +271,6 @@
       cursor: pointer;
       max-width: 100%;
       field-sizing: content;
-    }
-    .wa-status-filter-control {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding-left: 6px;
-      border-left: 1px solid #cbd5e1;
-      flex-shrink: 0;
     }
     @media (max-width: 1024px) {
       #desktopCustomerInfoPanel {
@@ -895,19 +895,21 @@
         </div>
         <div class="wa-filter-chips">
           <button id="allFilterChip" type="button" class="wa-chip active" data-quick-filter="all">All</button>
+          <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="unreadFilterChip" type="button" class="wa-chip" data-quick-filter="unread">Unread</button>
+          <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="pendingFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="pending">Pending</button>
+          <span id="pendingFilterDivider" class="wa-hidden" style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="adminReqFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="needs_admin">Admin</button>
-          <div class="wa-status-filter-control">
-            <select id="statusFilterSelect" class="wa-chip-select" title="Filter by status">
-              <option value="all">All Status</option>
-              <option value="unassigned">Unassigned</option>
-              <option value="open">Open</option>
-              <option value="pending">Pending</option>
-              <option value="needs_admin">Needs Admin</option>
-              <option value="resolved">Resolved</option>
-            </select>
-          </div>
+          <span id="adminReqFilterDivider" style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
+          <select id="statusFilterSelect" class="wa-chip-select" title="Filter by status">
+            <option value="all">All Status</option>
+            <option value="unassigned">Unassigned</option>
+            <option value="open">Open</option>
+            <option value="pending">Pending</option>
+            <option value="needs_admin">Needs Admin</option>
+            <option value="resolved">Resolved</option>
+          </select>
         </div>
       </div>
       <div id="convList" class="wa-conv-list"></div>
@@ -1592,7 +1594,8 @@
   <script src="/reactbits-fx.js?v=55"></script>
   <script src="/chat-media.js?v=74"></script>
   <script src="/reminders.js?v=2"></script>
-  <script src="/admin-client.js?v=123"></script>
+  <script src="/filter-scroll.js?v=1"></script>
+  <script src="/admin-client.js?v=124"></script>
   <script>
     (function () {
       const moreBtn = document.getElementById('sidebarMoreBtn');
