@@ -280,6 +280,18 @@ textarea:focus-visible {
   padding: 22px 24px 80px;
 }
 
+#emptyState {
+  justify-content: center !important;
+  align-items: center;
+}
+
+#emptyState > div:first-child {
+  width: 100%;
+  max-width: 570px;
+}
+
+#emptyState .portal-cards-grid { display: none !important; }
+
 .wa-composer.has-reply {
   flex-wrap: wrap;
 }
