@@ -263,11 +263,32 @@
     }
 
     .login-layout {
-      width: 100%;
+      width: min(100%, 1160px);
       min-height: 100%;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: clamp(28px, 4vw, 56px);
+    }
+
+    .login-illustration {
+      order: 0;
+      flex: 1 1 760px;
+      width: 760px;
+      max-width: min(62vw, 760px);
+      min-width: 0;
+      display: flex;
+      align-items: center;
       justify-content: center;
+    }
+
+    .login-illustration img {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      height: min(72vh, 650px);
+      object-fit: contain;
+      mix-blend-mode: multiply;
     }
 
     .login-support-badge {
@@ -291,6 +312,7 @@
     }
 
     .login-card {
+      order: 1;
       width: 100%;
       max-width: 320px;
       background: #fff;
@@ -380,6 +402,23 @@
     .login-card .wa-input { height: 36px; padding: 7px 10px; font-size: 13px; }
     .login-card #requestOtpBtn,
     .login-card #verifyOtpBtn { min-height: 36px; padding: 8px 12px; }
+
+    @media (max-width: 760px) {
+      .login-view {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 14px;
+      }
+
+      .login-layout {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .login-illustration {
+        display: none;
+      }
+    }
 
     .form-group {
       margin-bottom: 12px;
@@ -560,6 +599,7 @@
           </button>
         </form>
       </div>
+      <div class="login-illustration"><img src="/images/chat-login-illustration.png?v=6" alt="Dikshi Technologies login illustration" /></div>
       </div>
     </main>
 
