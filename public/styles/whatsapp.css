@@ -1378,8 +1378,51 @@ select.wa-input,
 #devProfileModal.wa-workspace-page .wa-camera-header,
 #hwProfileModal.wa-workspace-page .wa-camera-header,
 #userProfileModal.wa-workspace-page .wa-camera-header {
+  display: flex;
+  justify-content: flex-start !important;
+  align-items: center;
+  gap: 12px;
+  background: var(--wa-surface) !important;
+  color: var(--wa-text) !important;
+  border-bottom: 1px solid var(--wa-border);
   position: sticky;
   top: 0;
   z-index: 1;
   flex-shrink: 0;
+}
+
+#adminSettingsModal.wa-workspace-page .wa-workspace-back-btn,
+#devSettingsModal.wa-workspace-page .wa-workspace-back-btn,
+#hwSettingsModal.wa-workspace-page .wa-workspace-back-btn,
+#userSettingsModal.wa-workspace-page .wa-workspace-back-btn,
+#adminProfileModal.wa-workspace-page .wa-workspace-back-btn,
+#supportMyProfileModal.wa-workspace-page .wa-workspace-back-btn,
+#devProfileModal.wa-workspace-page .wa-workspace-back-btn,
+#hwProfileModal.wa-workspace-page .wa-workspace-back-btn,
+#userProfileModal.wa-workspace-page .wa-workspace-back-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50%;
+  background: transparent !important;
+  color: #54656f !important;
+  box-shadow: none !important;
+}
+
+#adminSettingsModal.wa-workspace-page .wa-workspace-back-btn:hover,
+#devSettingsModal.wa-workspace-page .wa-workspace-back-btn:hover,
+#hwSettingsModal.wa-workspace-page .wa-workspace-back-btn:hover,
+#userSettingsModal.wa-workspace-page .wa-workspace-back-btn:hover,
+#adminProfileModal.wa-workspace-page .wa-workspace-back-btn:hover,
+#supportMyProfileModal.wa-workspace-page .wa-workspace-back-btn:hover,
+#devProfileModal.wa-workspace-page .wa-workspace-back-btn:hover,
+#hwProfileModal.wa-workspace-page .wa-workspace-back-btn:hover,
+#userProfileModal.wa-workspace-page .wa-workspace-back-btn:hover {
+  background: var(--wa-panel) !important;
 }

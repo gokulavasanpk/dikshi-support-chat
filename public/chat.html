@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=54" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=55" />
   <link rel="stylesheet" href="/styles/theme.css?v=4" />
   <style>
     .chat-app-wrap {
@@ -538,8 +538,10 @@
   <div id="userProfileModal" class="wa-camera-modal wa-hidden" data-workspace-page-modal>
     <div class="wa-camera-card" style="max-width:400px;">
       <div class="wa-camera-header">
+        <button id="closeUserProfileBtn" type="button" class="wa-btn wa-btn-ghost wa-workspace-back-btn" aria-label="Back" title="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
         <span>Edit Your Profile</span>
-        <button id="closeUserProfileBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
       </div>
       <form id="userProfileForm" style="padding:18px;">
         <div id="userProfileAlert" class="wa-alert wa-alert-error wa-hidden"></div>
@@ -630,8 +632,10 @@
   <div id="userSettingsModal" class="wa-camera-modal wa-hidden" data-workspace-page-modal>
     <div class="wa-camera-card" style="max-width:360px;">
       <div class="wa-camera-header">
+        <button type="button" class="wa-btn wa-btn-ghost wa-workspace-back-btn" data-close-settings="userSettingsModal" aria-label="Back" title="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
         <span>Settings</span>
-        <button type="button" class="wa-btn wa-btn-ghost" data-close-settings="userSettingsModal" style="color:#fff;padding:2px 8px;">✕</button>
       </div>
       <div style="padding:18px;display:flex;flex-direction:column;gap:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">

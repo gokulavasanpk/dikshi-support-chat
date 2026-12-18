@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=54" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=55" />
   <link rel="stylesheet" href="/styles.css?v=50" />
   <link rel="stylesheet" href="/styles/theme.css?v=4" />
   <style>
@@ -481,9 +481,11 @@
   <!-- Field Service Profile Modal -->
   <div id="hwProfileModal" class="wa-camera-modal wa-hidden" data-workspace-page-modal>
     <div class="wa-camera-card" style="max-width:360px;">
-      <div class="wa-camera-header" style="background:#1e40af;">
+      <div class="wa-camera-header">
+        <button id="closeHwProfileBtn" type="button" class="wa-btn wa-btn-ghost wa-workspace-back-btn" aria-label="Back" title="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
         <span>Field Service Profile</span>
-        <button id="closeHwProfileBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
       </div>
       <div style="padding:20px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;">
         <div style="display:flex;align-items:center;gap:12px;">
@@ -527,9 +529,11 @@
   <!-- Settings Modal -->
   <div id="hwSettingsModal" class="wa-camera-modal wa-hidden" data-workspace-page-modal>
     <div class="wa-camera-card" style="max-width:380px;">
-      <div class="wa-camera-header" style="background:#1e40af;">
+      <div class="wa-camera-header">
+        <button type="button" class="wa-btn wa-btn-ghost wa-workspace-back-btn" data-close-settings="hwSettingsModal" aria-label="Back" title="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
         <span>Settings</span>
-        <button type="button" class="wa-btn wa-btn-ghost" data-close-settings="hwSettingsModal" style="color:#fff;padding:2px 8px;">✕</button>
       </div>
       <div style="padding:18px;display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
