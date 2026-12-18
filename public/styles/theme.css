@@ -310,6 +310,7 @@ textarea:focus-visible {
 .wa-welcome-panel h3 { margin: 0 0 8px !important; }
 .wa-welcome-panel p { margin: 0 auto 12px !important; }
 .wa-welcome-panel > button { margin: 4px 0 14px !important; }
+.wa-welcome-panel > button.wa-btn-primary { box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26); }
 .wa-welcome-panel .dev-welcome-stats { width: 100%; margin-top: 0; padding-top: 12px; }
 .wa-welcome-panel #emptyStatTotal,
 .wa-welcome-panel #emptyStatResolved,
