@@ -15,20 +15,123 @@
   <style>
     .hw-login-shell {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at 80% 25%, #0d2b73 0%, #071a4a 50%, #040d21 100%);
+      padding: 24px;
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at 76% 8%, rgba(226, 241, 252, 0.9) 0%, rgba(226, 241, 252, 0) 38%),
+        linear-gradient(135deg, #f8fbff 0%, #f1f6fc 100%);
+    }
+    .hw-login-layout {
+      width: min(100%, 1160px);
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(28px, 4vw, 56px);
+    }
+    .hw-login-illustration {
+      order: 0;
+      flex: 1 1 760px;
+      width: 760px;
+      max-width: min(62vw, 760px);
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hw-login-illustration img {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      height: min(72vh, 650px);
+      object-fit: contain;
+      mix-blend-mode: multiply;
     }
     .hw-login-card {
+      order: 1;
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: var(--wa-surface, #fff);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 16px 38px rgba(31, 54, 82, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+    }
+    .hw-login-badge {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .hw-login-badge .rb-live-pill {
+      padding: 4px 11px;
+      font-size: 10px;
+      letter-spacing: 0.25px;
+    }
+    .hw-login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .hw-login-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: contain;
+    }
+    .hw-login-brand h2 {
+      margin: 0;
+      color: #172554;
+      font-size: 18px;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .hw-login-card > p {
+      margin: 0 0 15px;
+      color: var(--wa-muted);
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .hw-login-card .form-group {
+      margin-bottom: 10px;
+    }
+    .hw-login-card .form-group label {
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .hw-login-card .wa-input {
+      height: 40px;
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+    .hw-login-card button[type="submit"] {
+      min-height: 38px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .hw-login-note {
+      margin: 12px 0 0 !important;
+      font-size: 12px !important;
+    }
+    @media (max-width: 760px) {
+      .hw-login-shell {
+        align-items: flex-start;
+        padding: 14px;
+      }
+      .hw-login-layout {
+        width: 100%;
+        justify-content: center;
+      }
+      .hw-login-illustration {
+        display: none;
+      }
     }
     .hw-app {
       display: flex;
@@ -229,15 +332,16 @@
 </head>
 <body>
   <div id="hwLoginView" class="hw-login-shell">
+    <div class="hw-login-layout">
     <div class="hw-login-card rb-spotlight">
-      <div style="margin-bottom:10px;">
+      <div class="hw-login-badge">
         <span class="rb-live-pill" style="color:#059669;background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);">Printers • Billing Machines • Field Visits</span>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-        <img src="/images/welcome-logo.png?v=1" alt="Dikshi" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
-        <h2 style="margin:0;color:#0f172a;font-size:20px;">Hardware &amp; Field Service</h2>
+      <div class="hw-login-brand">
+        <img src="/images/app-icon.png?v=4" alt="Dikshi Technologies" />
+        <h2>Hardware &amp; Field Service</h2>
       </div>
-      <p style="margin:0 0 14px;font-size:13px;color:var(--wa-muted);">Sign in or create your technician profile to handle hardware issues and customer visits.</p>
+      <p>Sign in or create your technician profile to handle hardware issues and customer visits.</p>
       <div id="hwLoginAlert" class="wa-alert wa-alert-error wa-hidden"></div>
       <form id="hwLoginForm">
         <div class="form-group">
@@ -252,7 +356,9 @@
           Sign in to Hardware Desk
         </button>
       </form>
-      <p style="margin:12px 0 0;font-size:12px;color:var(--wa-muted);text-align:center;">Technician accounts are created by Master Admin in the Admin Team Manager.</p>
+      <p class="hw-login-note">Technician accounts are created by Master Admin in the Admin Team Manager.</p>
+    </div>
+    <div class="hw-login-illustration"><img src="/images/hardware-login-illustration.png?v=1" alt="Hardware technicians servicing equipment" /></div>
     </div>
   </div>
 
