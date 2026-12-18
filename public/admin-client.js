@@ -49,6 +49,8 @@
   const railMemberFilterMenu = document.getElementById('railMemberFilterMenu');
   let selectedMemberFilter = 'all';
   const statusFilterSelect = document.getElementById('statusFilterSelect');
+  const pinnedStatusFiltersEl = document.getElementById('pinnedStatusFilters');
+  const pinStatusFilterBtn = document.getElementById('pinStatusFilterBtn');
   const allFilterChip = document.getElementById('allFilterChip');
   const unreadFilterChip = document.getElementById('unreadFilterChip');
   const statusChatSelect = document.getElementById('statusChatSelect');
@@ -138,6 +140,20 @@
   let conversations = [];
   let teamMembers = [];
   let quickFilter = 'all';
+  const pinnedStatusFilterKey = `wa_support_pinned_status_filters_${IS_SUPPORT_PAGE ? 'support' : 'admin'}`;
+  const pinnedStatusFilterLabels = {
+    unassigned: 'Unassigned',
+    open: 'Open',
+    pending: 'Pending',
+    needs_admin: 'Needs Admin',
+    resolved: 'Resolved',
+  };
+  const builtInStatusQuickFilter = IS_SUPPORT_PAGE ? 'pending' : 'needs_admin';
+  let pinnedStatusFilters = [...new Set(
+    (localStorage.getItem(pinnedStatusFilterKey) || '')
+      .split(',')
+      .filter((status) => Object.prototype.hasOwnProperty.call(pinnedStatusFilterLabels, status))
+  )];
   let activeUserId = null;
   let renderedMsgIds = new Set();
   let typingTimer = null;
@@ -1340,7 +1356,91 @@
       railMemberFilterMenu.classList.add('wa-hidden');
     });
   }
-  if (statusFilterSelect) statusFilterSelect.addEventListener('change', renderConversations);
+  function canPinStatusFilter(status) {
+    return Object.prototype.hasOwnProperty.call(pinnedStatusFilterLabels, status) &&
+      status !== builtInStatusQuickFilter &&
+      !pinnedStatusFilters.includes(status);
+  }
+
+  function updatePinStatusFilterButton() {
+    if (!pinStatusFilterBtn) return;
+    const status = statusFilterSelect?.value || 'all';
+    const canPin = canPinStatusFilter(status);
+    pinStatusFilterBtn.disabled = !canPin;
+    pinStatusFilterBtn.title = status === 'all'
+      ? 'Select a status to pin'
+      : status === builtInStatusQuickFilter
+        ? 'This status already has a quick filter'
+        : canPin
+          ? 'Pin selected status'
+          : 'This status is already pinned';
+    pinStatusFilterBtn.setAttribute('aria-label', pinStatusFilterBtn.title);
+    pinStatusFilterBtn.style.color = canPin ? '#2563eb' : '#94a3b8';
+    pinStatusFilterBtn.style.cursor = canPin ? 'pointer' : 'not-allowed';
+  }
+
+  function renderPinnedStatusFilters() {
+    if (!pinnedStatusFiltersEl) return;
+    pinnedStatusFiltersEl.innerHTML = '';
+    pinnedStatusFilters.forEach((status) => {
+      const label = pinnedStatusFilterLabels[status];
+      if (!label) return;
+
+      const divider = document.createElement('span');
+      divider.style.cssText = 'width:1px;height:14px;background:#cbd5e1;flex-shrink:0;';
+      pinnedStatusFiltersEl.appendChild(divider);
+
+      const group = document.createElement('span');
+      group.style.cssText = 'display:inline-flex;align-items:center;gap:1px;flex-shrink:0;';
+
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'wa-chip';
+      chip.textContent = label;
+      chip.classList.toggle('active', statusFilterSelect?.value === status);
+      chip.setAttribute('aria-pressed', String(statusFilterSelect?.value === status));
+      chip.title = `Filter by ${label}`;
+      chip.addEventListener('click', () => {
+        if (!statusFilterSelect) return;
+        statusFilterSelect.value = status;
+        renderPinnedStatusFilters();
+        renderConversations();
+      });
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.title = `Unpin ${label}`;
+      removeBtn.setAttribute('aria-label', `Unpin ${label} filter`);
+      removeBtn.style.cssText = 'width:20px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:#64748b;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;';
+      removeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      removeBtn.addEventListener('click', () => {
+        pinnedStatusFilters = pinnedStatusFilters.filter((pinnedStatus) => pinnedStatus !== status);
+        localStorage.setItem(pinnedStatusFilterKey, pinnedStatusFilters.join(','));
+        renderPinnedStatusFilters();
+      });
+
+      group.append(chip, removeBtn);
+      pinnedStatusFiltersEl.appendChild(group);
+    });
+    updatePinStatusFilterButton();
+  }
+
+  if (statusFilterSelect) {
+    statusFilterSelect.addEventListener('change', () => {
+      renderPinnedStatusFilters();
+      renderConversations();
+    });
+  }
+  if (pinStatusFilterBtn) {
+    pinStatusFilterBtn.addEventListener('click', () => {
+      const status = statusFilterSelect?.value || 'all';
+      if (!canPinStatusFilter(status)) return;
+      pinnedStatusFilters.push(status);
+      localStorage.setItem(pinnedStatusFilterKey, pinnedStatusFilters.join(','));
+      renderPinnedStatusFilters();
+    });
+  }
+  renderPinnedStatusFilters();
 
   document.querySelectorAll('[data-quick-filter]').forEach((chip) => {
     chip.addEventListener('click', () => {

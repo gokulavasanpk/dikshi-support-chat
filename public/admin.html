@@ -900,6 +900,7 @@
           <span id="pendingFilterDivider" class="wa-hidden" style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="adminReqFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="needs_admin">Admin</button>
           <span id="adminReqFilterDivider" style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
+          <div id="pinnedStatusFilters" style="display:flex;align-items:center;gap:2px;flex-shrink:0;"></div>
           <select id="statusFilterSelect" class="wa-chip-select" title="Filter by status">
             <option value="all">All Status</option>
             <option value="unassigned">Unassigned</option>
@@ -908,6 +909,11 @@
             <option value="needs_admin">Needs Admin</option>
             <option value="resolved">Resolved</option>
           </select>
+          <button id="pinStatusFilterBtn" type="button" class="wa-icon-btn" title="Select a status to pin" aria-label="Pin selected status" disabled style="width:28px;height:28px;min-width:28px;border:none;border-radius:8px;background:transparent;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;cursor:not-allowed;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
         </div>
       </div>
       <div id="convList" class="wa-conv-list"></div>
@@ -1592,7 +1598,7 @@
   <script src="/reactbits-fx.js?v=55"></script>
   <script src="/chat-media.js?v=74"></script>
   <script src="/reminders.js?v=2"></script>
-  <script src="/admin-client.js?v=120"></script>
+  <script src="/admin-client.js?v=121"></script>
   <script>
     (function () {
       const moreBtn = document.getElementById('sidebarMoreBtn');
