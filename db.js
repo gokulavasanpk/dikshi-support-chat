@@ -631,7 +631,7 @@ async function getMessagesForUser(userId) {
   await initDb();
   const rows = await queryAll(
     `
-    SELECT id, user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, deleted_for_everyone, created_at
+    SELECT id, user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, reply_to_id, reply_to_sender, reply_to_body, deleted_for_everyone, created_at
     FROM messages
     WHERE user_id = ?
     ORDER BY id ASC
