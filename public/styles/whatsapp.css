@@ -892,9 +892,9 @@ html, body {
 .wa-empty-card.wa-welcome-panel {
   box-sizing: border-box;
   width: 100%;
-  max-width: 520px;
+  max-width: 440px;
   min-height: 290px;
-  padding: 20px 24px;
+  padding: 16px 20px;
   margin-inline: auto;
 }
 
