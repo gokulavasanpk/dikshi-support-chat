@@ -64,6 +64,50 @@
       transform: translateX(calc(var(--wa-workspace-page-width, 350px) / 2));
     }
 
+    #customerChatApp:has(#userSettingsModal.wa-workspace-page) .user-workspace-empty-state {
+      padding: 14px 34px 28px;
+      background: #ffffff;
+    }
+
+    #customerChatApp:has(#userSettingsModal.wa-workspace-page) .user-workspace-empty-state img {
+      width: min(calc(100vw - var(--wa-workspace-page-left, 58px) - var(--wa-workspace-page-width, 350px) - 68px), 890px);
+      height: auto;
+      max-height: calc(100vh - 86px);
+      margin: 0 auto;
+      transform: translateX(calc(var(--wa-workspace-page-width, 350px) / 2));
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      background: #fff;
+    }
+
+    #userSettingsModal.wa-workspace-page .wa-camera-card {
+      width: 350px !important;
+    }
+
+    #userSettingsModal.wa-workspace-page .wa-camera-card > div:last-child {
+      padding: 14px 18px 16px !important;
+      gap: 10px !important;
+      background: #fff;
+    }
+
+    #userSettingsModal.wa-workspace-page .wa-camera-card > div:last-child > div:not(:last-child) {
+      border: 1px solid #dbe3ef;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    #userSettingsModal.wa-workspace-page .wa-camera-header {
+      min-height: 58px;
+      box-sizing: border-box;
+      padding: 11px 16px !important;
+      font-weight: 700;
+      font-size: 17px;
+    }
+
     body.embedded .wa-rail {
       display: none;
     }
@@ -567,7 +611,7 @@
       </form>
     </section>
     <main id="userWorkspaceEmptyState" class="user-workspace-empty-state wa-hidden">
-      <img src="/images/customer-support-workspace.png?v=1" alt="Dikshi Technologies customer support chat illustration" />
+      <img src="/images/customer-support-workspace.png?v=2" alt="Dikshi Technologies customer support chat illustration" />
     </main>
   </div>
   </div>
