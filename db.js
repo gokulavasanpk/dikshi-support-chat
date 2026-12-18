@@ -88,6 +88,23 @@ async function initDb() {
           last_seen TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
         );
 
+        CREATE TABLE IF NOT EXISTS custom_chat_lists (
+          id SERIAL PRIMARY KEY,
+          owner_role TEXT NOT NULL CHECK (owner_role IN ('admin', 'support')),
+          owner_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
+
+        CREATE TABLE IF NOT EXISTS custom_chat_list_items (
+          list_id INTEGER NOT NULL REFERENCES custom_chat_lists(id) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          PRIMARY KEY (list_id, user_id)
+        );
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_custom_chat_lists_owner_name
+          ON custom_chat_lists(owner_role, owner_id, LOWER(name));
+
         CREATE TABLE IF NOT EXISTS otp_codes (
           email TEXT PRIMARY KEY,
           name TEXT NOT NULL,
@@ -235,6 +252,25 @@ async function initDb() {
           last_seen TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
+        CREATE TABLE IF NOT EXISTS custom_chat_lists (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          owner_role TEXT NOT NULL CHECK (owner_role IN ('admin', 'support')),
+          owner_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE TABLE IF NOT EXISTS custom_chat_list_items (
+          list_id INTEGER NOT NULL,
+          user_id INTEGER NOT NULL,
+          PRIMARY KEY (list_id, user_id),
+          FOREIGN KEY (list_id) REFERENCES custom_chat_lists(id) ON DELETE CASCADE,
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_custom_chat_lists_owner_name
+          ON custom_chat_lists(owner_role, owner_id, LOWER(name));
+
         CREATE TABLE IF NOT EXISTS otp_codes (
           email TEXT PRIMARY KEY,
           name TEXT NOT NULL,
@@ -336,26 +372,6 @@ async function initDb() {
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_dev TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_by TEXT NOT NULL DEFAULT '';
-        ALTER TABLE team_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
-        ALTER TABLE team_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
-        ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
-        ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_hw INTEGER NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_hw TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_escalated_by TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_query TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS dev_done_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_done_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_admin INTEGER NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_escalated_by TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_done_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS history_note TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -781,6 +797,85 @@ async function ensureAdminProfile(email, password, name) {
 async function getAdminProfile() {
   await initDb();
   return queryOne('SELECT * FROM admin_profile WHERE id = 1');
+}
+
+async function getCustomChatLists(ownerRole, ownerId) {
+  await initDb();
+  const lists = await queryAll(
+    'SELECT id, name FROM custom_chat_lists WHERE owner_role = ? AND owner_id = ? ORDER BY id ASC',
+    [ownerRole, ownerId]
+  );
+  return Promise.all(lists.map(async (list) => {
+    const members = await queryAll(
+      'SELECT user_id FROM custom_chat_list_items WHERE list_id = ? ORDER BY user_id ASC',
+      [list.id]
+    );
+    return {
+      id: Number(list.id),
+      name: list.name,
+      userIds: members.map((member) => Number(member.user_id)),
+    };
+  }));
+}
+
+async function hasCustomChatListName(ownerRole, ownerId, name, excludeId = null) {
+  await initDb();
+  const query = excludeId === null
+    ? 'SELECT id FROM custom_chat_lists WHERE owner_role = ? AND owner_id = ? AND LOWER(name) = LOWER(?)'
+    : 'SELECT id FROM custom_chat_lists WHERE owner_role = ? AND owner_id = ? AND LOWER(name) = LOWER(?) AND id != ?';
+  const params = excludeId === null
+    ? [ownerRole, ownerId, name]
+    : [ownerRole, ownerId, name, excludeId];
+  return Boolean(await queryOne(query, params));
+}
+
+async function createCustomChatList(ownerRole, ownerId, name, userIds) {
+  await initDb();
+  const insertSql = isPg
+    ? 'INSERT INTO custom_chat_lists (owner_role, owner_id, name) VALUES (?, ?, ?) RETURNING id'
+    : 'INSERT INTO custom_chat_lists (owner_role, owner_id, name) VALUES (?, ?, ?)';
+  const result = await execute(insertSql, [ownerRole, ownerId, name]);
+  const listId = Number(result.lastInsertRowid);
+  for (const userId of userIds) {
+    await execute(
+      'INSERT INTO custom_chat_list_items (list_id, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING',
+      [listId, userId]
+    );
+  }
+  const lists = await getCustomChatLists(ownerRole, ownerId);
+  return lists.find((list) => list.id === listId);
+}
+
+async function updateCustomChatList(ownerRole, ownerId, listId, name, userIds) {
+  await initDb();
+  const existing = await queryOne(
+    'SELECT id FROM custom_chat_lists WHERE id = ? AND owner_role = ? AND owner_id = ?',
+    [listId, ownerRole, ownerId]
+  );
+  if (!existing) return null;
+
+  await execute(
+    'UPDATE custom_chat_lists SET name = ? WHERE id = ? AND owner_role = ? AND owner_id = ?',
+    [name, listId, ownerRole, ownerId]
+  );
+  await execute('DELETE FROM custom_chat_list_items WHERE list_id = ?', [listId]);
+  for (const userId of userIds) {
+    await execute(
+      'INSERT INTO custom_chat_list_items (list_id, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING',
+      [listId, userId]
+    );
+  }
+  const lists = await getCustomChatLists(ownerRole, ownerId);
+  return lists.find((list) => list.id === Number(listId));
+}
+
+async function deleteCustomChatList(ownerRole, ownerId, listId) {
+  await initDb();
+  const result = await execute(
+    'DELETE FROM custom_chat_lists WHERE id = ? AND owner_role = ? AND owner_id = ?',
+    [listId, ownerRole, ownerId]
+  );
+  return result.changes > 0;
 }
 
 async function updateAdminProfile({ name, email, password, avatarUrl }) {
@@ -1847,6 +1942,11 @@ module.exports = {
   updateUserProfile,
   ensureAdminProfile,
   getAdminProfile,
+  getCustomChatLists,
+  hasCustomChatListName,
+  createCustomChatList,
+  updateCustomChatList,
+  deleteCustomChatList,
   updateAdminProfile,
   saveOtp,
   verifyOtp,

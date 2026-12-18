@@ -904,6 +904,12 @@
             <option value="pending">Pending</option>
             <option value="needs_admin">Needs Admin</option>
             <option value="resolved">Resolved</option>
+            <optgroup id="customChatListOptions" label="My Lists"></optgroup>
+            <optgroup label="Manage Lists">
+              <option value="action:create">+ Add List</option>
+              <option value="action:edit">Edit Selected List</option>
+              <option value="action:delete">Delete Selected List</option>
+            </optgroup>
           </select>
         </div>
       </div>
@@ -1228,6 +1234,30 @@
         </div>
       </div>
     </main>
+  </div>
+
+  <div id="customChatListModal" class="wa-camera-modal wa-hidden">
+    <div class="wa-camera-card" style="max-width:520px;max-height:85vh;overflow:auto;">
+      <div class="wa-camera-header">
+        <button id="closeCustomChatListModal" type="button" class="wa-btn wa-btn-ghost wa-workspace-back-btn" aria-label="Back" title="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <span id="customChatListModalTitle">Add Chat List</span>
+      </div>
+      <form id="customChatListForm" style="padding:18px;">
+        <div id="customChatListError" class="wa-alert wa-alert-error wa-hidden" role="alert"></div>
+        <div class="form-group">
+          <label for="customChatListName">List name</label>
+          <input id="customChatListName" class="wa-input" type="text" maxlength="40" required placeholder="e.g. Follow up today" />
+        </div>
+        <div style="font-size:13px;font-weight:700;margin:14px 0 8px;">Choose conversations</div>
+        <div id="customChatListConversations" style="max-height:42vh;overflow:auto;border:1px solid var(--wa-border);border-radius:10px;padding:4px 10px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+          <button id="cancelCustomChatListBtn" type="button" class="wa-btn" style="background:#e2e8f0;color:#0f172a;">Cancel</button>
+          <button id="saveCustomChatListBtn" type="submit" class="wa-btn wa-btn-primary">Save List</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Admin Profile Edit Modal -->
@@ -1589,7 +1619,7 @@
   <script src="/reactbits-fx.js?v=55"></script>
   <script src="/chat-media.js?v=74"></script>
   <script src="/reminders.js?v=2"></script>
-  <script src="/admin-client.js?v=115"></script>
+  <script src="/admin-client.js?v=116"></script>
   <script>
     (function () {
       const moreBtn = document.getElementById('sidebarMoreBtn');
