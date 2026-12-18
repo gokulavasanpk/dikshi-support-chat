@@ -270,15 +270,16 @@
 
     .login-illustration {
       order: 0;
-      flex: 1 1 600px;
-      max-width: 680px;
+      flex: 0 1 620px;
+      width: 620px;
+      max-width: min(52vw, 680px);
       min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .login-illustration img { display: block; width: 100%; max-width: 680px; max-height: 590px; object-fit: contain; }
+    .login-illustration img { display: block; width: 100%; max-width: 680px; height: min(62vh, 590px); object-fit: contain; }
 
     .login-card { order: 1; }
 
@@ -489,7 +490,7 @@
           </button>
         </form>
       </div>
-      <div class="login-illustration"><img src="/images/chat-login-illustration.png?v=2" alt="Dikshi Technologies login illustration" /></div>
+      <div class="login-illustration"><img src="/images/chat-login-illustration.png?v=3" alt="Dikshi Technologies login illustration" /></div>
       </div>
     </main>
 
