@@ -444,17 +444,25 @@
   const hwProfileModal = document.getElementById('hwProfileModal');
   const closeHwProfileBtn = document.getElementById('closeHwProfileBtn');
   const doneHwProfileBtn = document.getElementById('doneHwProfileBtn');
+  document.addEventListener('wa:workspace-page-open', () => {
+    activeUserId = null;
+    hwApp.classList.remove('chat-open');
+    hwActiveChat.classList.add('wa-hidden');
+    hwEmptyState.classList.remove('wa-hidden');
+    renderConversations();
+  });
+
   if (hwProfileBtn && hwProfileModal) {
     hwProfileBtn.addEventListener('click', () => {
       const hpName = document.getElementById('hpName');
       const hpEmail = document.getElementById('hpEmail');
       if (hpName) hpName.textContent = currentTech?.name || 'Field Technician';
       if (hpEmail) hpEmail.textContent = currentTech?.email || '—';
-      hwProfileModal.classList.remove('wa-hidden');
+      window.openWaWorkspacePage(hwProfileModal);
     });
   }
-  if (closeHwProfileBtn) closeHwProfileBtn.addEventListener('click', () => hwProfileModal?.classList.add('wa-hidden'));
-  if (doneHwProfileBtn) doneHwProfileBtn.addEventListener('click', () => hwProfileModal?.classList.add('wa-hidden'));
+  if (closeHwProfileBtn) closeHwProfileBtn.addEventListener('click', () => window.closeWaWorkspacePage(hwProfileModal));
+  if (doneHwProfileBtn) doneHwProfileBtn.addEventListener('click', () => window.closeWaWorkspacePage(hwProfileModal));
 
   hwLogoutBtn.addEventListener('click', () => {
     localStorage.removeItem(HW_TOKEN_KEY);

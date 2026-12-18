@@ -1302,3 +1302,59 @@ select.wa-input,
     padding-bottom: 56px;
   }
 }
+
+#adminSettingsModal.wa-workspace-page,
+#devSettingsModal.wa-workspace-page,
+#hwSettingsModal.wa-workspace-page,
+#userSettingsModal.wa-workspace-page,
+#adminProfileModal.wa-workspace-page,
+#supportMyProfileModal.wa-workspace-page,
+#devProfileModal.wa-workspace-page,
+#hwProfileModal.wa-workspace-page,
+#userProfileModal.wa-workspace-page {
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  background: transparent !important;
+  pointer-events: none;
+}
+
+#adminSettingsModal.wa-workspace-page .wa-camera-card,
+#devSettingsModal.wa-workspace-page .wa-camera-card,
+#hwSettingsModal.wa-workspace-page .wa-camera-card,
+#userSettingsModal.wa-workspace-page .wa-camera-card,
+#adminProfileModal.wa-workspace-page .wa-camera-card,
+#supportMyProfileModal.wa-workspace-page .wa-camera-card,
+#devProfileModal.wa-workspace-page .wa-camera-card,
+#hwProfileModal.wa-workspace-page .wa-camera-card,
+#userProfileModal.wa-workspace-page .wa-camera-card {
+  margin: 0 0 0 var(--wa-workspace-page-left, 58px) !important;
+  width: var(--wa-workspace-page-width, 350px) !important;
+  max-width: calc(100vw - var(--wa-workspace-page-left, 58px)) !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  border-radius: 0 !important;
+  border-right: 1px solid var(--wa-border, #e2e8f0);
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  overflow: auto !important;
+  animation: none !important;
+  pointer-events: auto;
+}
+
+#adminSettingsModal.wa-workspace-page .wa-camera-header,
+#devSettingsModal.wa-workspace-page .wa-camera-header,
+#hwSettingsModal.wa-workspace-page .wa-camera-header,
+#userSettingsModal.wa-workspace-page .wa-camera-header,
+#adminProfileModal.wa-workspace-page .wa-camera-header,
+#supportMyProfileModal.wa-workspace-page .wa-camera-header,
+#devProfileModal.wa-workspace-page .wa-camera-header,
+#hwProfileModal.wa-workspace-page .wa-camera-header,
+#userProfileModal.wa-workspace-page .wa-camera-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-shrink: 0;
+}

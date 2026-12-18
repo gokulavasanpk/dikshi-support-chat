@@ -225,6 +225,66 @@
     });
   }
 
+  window.openWaWorkspacePage = function openWaWorkspacePage(modal) {
+    if (!modal) return;
+
+    const app = document.querySelector('#adminApp:not(.wa-hidden), #devApp:not(.wa-hidden), #hwApp:not(.wa-hidden), #customerChatApp');
+    if (!app) {
+      modal.classList.remove('wa-hidden');
+      return;
+    }
+
+    const sidebar = app.querySelector('#adminSidebar, #devSidebar, #hwSidebar');
+    const sidebarWidth = sidebar?.getBoundingClientRect().width || 350;
+    const rail = app.querySelector('.wa-rail');
+    const railWidth = rail && getComputedStyle(rail).display !== 'none'
+      ? rail.getBoundingClientRect().width
+      : 0;
+    document.documentElement.style.setProperty('--wa-workspace-page-width', `${Math.round(sidebarWidth)}px`);
+    document.documentElement.style.setProperty('--wa-workspace-page-left', `${Math.round(railWidth)}px`);
+
+    if (app.id === 'customerChatApp') {
+      const customerView = app.querySelector('#chatView:not(.wa-hidden), #loginView:not(.wa-hidden)');
+      if (!customerView) {
+        modal.classList.remove('wa-hidden');
+        return;
+      }
+      app.querySelector('#userChatDropdown')?.classList.add('wa-hidden');
+      app.querySelector('.chat-header')?.classList.add('wa-hidden');
+      app.dataset.waWorkspaceHiddenView = customerView.id;
+      customerView.classList.add('wa-hidden');
+      app.querySelector('#userWorkspaceEmptyState')?.classList.remove('wa-hidden');
+    } else {
+      const activeChat = app.querySelector('#activeChatWrap, #devActiveChat, #hwActiveChat');
+      const emptyState = app.querySelector('#emptyState, #devEmptyState, #hwEmptyState');
+      activeChat?.classList.add('wa-hidden');
+      emptyState?.classList.remove('wa-hidden');
+    }
+    app.classList.add('wa-workspace-page-open');
+    modal.classList.add('wa-workspace-page');
+    modal.classList.remove('wa-hidden');
+
+    document.dispatchEvent(new CustomEvent('wa:workspace-page-open'));
+  };
+
+  window.closeWaWorkspacePage = function closeWaWorkspacePage(modal) {
+    if (!modal) return;
+
+    modal.classList.add('wa-hidden');
+    modal.classList.remove('wa-workspace-page');
+    const app = document.querySelector('.wa-workspace-page-open');
+    if (app?.id === 'customerChatApp') {
+      const hiddenViewId = app.dataset.waWorkspaceHiddenView;
+      if (hiddenViewId === 'chatView' || hiddenViewId === 'loginView') {
+        app.querySelector(`#${hiddenViewId}`)?.classList.remove('wa-hidden');
+      }
+      app.querySelector('.chat-header')?.classList.remove('wa-hidden');
+      app.querySelector('#userWorkspaceEmptyState')?.classList.add('wa-hidden');
+      delete app.dataset.waWorkspaceHiddenView;
+    }
+    app?.classList.remove('wa-workspace-page-open');
+  };
+
   const savedTheme = localStorage.getItem(THEME_KEY)
     || (THEME_SCOPE === 'admin' ? localStorage.getItem('wa_theme') : null)
     || 'light';
@@ -250,12 +310,22 @@
     const closeSettings = e.target.closest('[data-close-settings]');
     if (openSettings) {
       const targetId = openSettings.getAttribute('data-open-settings');
-      document.getElementById(targetId)?.classList.remove('wa-hidden');
+      const modal = document.getElementById(targetId);
+      if (modal?.hasAttribute('data-workspace-page-modal')) {
+        window.openWaWorkspacePage(modal);
+      } else {
+        modal?.classList.remove('wa-hidden');
+      }
       return;
     }
     if (closeSettings) {
       const targetId = closeSettings.getAttribute('data-close-settings');
-      document.getElementById(targetId)?.classList.add('wa-hidden');
+      const modal = document.getElementById(targetId);
+      if (modal?.hasAttribute('data-workspace-page-modal')) {
+        window.closeWaWorkspacePage(modal);
+      } else {
+        modal?.classList.add('wa-hidden');
+      }
       return;
     }
 

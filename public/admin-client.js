@@ -624,6 +624,11 @@
     }
   }
 
+  document.addEventListener('wa:workspace-page-open', () => {
+    activeUserId = null;
+    showMainWorkspace('chats');
+  });
+
   async function openConversation(userId) {
     activeUserId = userId;
     adminApp.classList.add('chat-open');
@@ -1918,7 +1923,7 @@
     editAdminPassword.value = '';
     pendingAdminAvatarUrl = currentAdmin?.avatar_url || '';
     editAdminAvatarPreview.src = pendingAdminAvatarUrl || '/images/support-avatar.jpg';
-    adminProfileModal.classList.remove('wa-hidden');
+    window.openWaWorkspacePage(adminProfileModal);
   }
 
   chooseAdminAvatarBtn.addEventListener('click', () => editAdminAvatarFile.click());
@@ -1946,7 +1951,7 @@
   });
 
   function closeAdminProfileModal() {
-    adminProfileModal.classList.add('wa-hidden');
+    window.closeWaWorkspacePage(adminProfileModal);
   }
 
   adminEditProfileBtn.addEventListener('click', () => {
@@ -1958,15 +1963,15 @@
       if (spAvatar) spAvatar.textContent = initials(currentAdmin?.name || 'S');
       if (spName) spName.textContent = currentAdmin?.name || 'Support Member';
       if (spEmail) spEmail.textContent = currentAdmin?.email || '—';
-      spModal?.classList.remove('wa-hidden');
+      if (spModal) window.openWaWorkspacePage(spModal);
       return;
     }
     openAdminProfileModal();
   });
   const closeSupportProfileBtn = document.getElementById('closeSupportProfileBtn');
   const doneSupportProfileBtn = document.getElementById('doneSupportProfileBtn');
-  if (closeSupportProfileBtn) closeSupportProfileBtn.addEventListener('click', () => document.getElementById('supportMyProfileModal')?.classList.add('wa-hidden'));
-  if (doneSupportProfileBtn) doneSupportProfileBtn.addEventListener('click', () => document.getElementById('supportMyProfileModal')?.classList.add('wa-hidden'));
+  if (closeSupportProfileBtn) closeSupportProfileBtn.addEventListener('click', () => window.closeWaWorkspacePage(document.getElementById('supportMyProfileModal')));
+  if (doneSupportProfileBtn) doneSupportProfileBtn.addEventListener('click', () => window.closeWaWorkspacePage(document.getElementById('supportMyProfileModal')));
   closeAdminProfileBtn.addEventListener('click', closeAdminProfileModal);
   cancelAdminProfileBtn.addEventListener('click', closeAdminProfileModal);
 

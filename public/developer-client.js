@@ -786,17 +786,25 @@
   const devProfileModal = document.getElementById('devProfileModal');
   const closeDevProfileBtn = document.getElementById('closeDevProfileBtn');
   const doneDevProfileBtn = document.getElementById('doneDevProfileBtn');
+  document.addEventListener('wa:workspace-page-open', () => {
+    activeUserId = null;
+    devApp.classList.remove('chat-open');
+    devActiveChat.classList.add('wa-hidden');
+    devEmptyState.classList.remove('wa-hidden');
+    renderConversations();
+  });
+
   if (devProfileBtn && devProfileModal) {
     devProfileBtn.addEventListener('click', () => {
       const dpName = document.getElementById('dpName');
       const dpEmail = document.getElementById('dpEmail');
       if (dpName) dpName.textContent = currentDevInfo?.name || 'Developer';
       if (dpEmail) dpEmail.textContent = currentDevInfo?.email || '—';
-      devProfileModal.classList.remove('wa-hidden');
+      window.openWaWorkspacePage(devProfileModal);
     });
   }
-  if (closeDevProfileBtn) closeDevProfileBtn.addEventListener('click', () => devProfileModal?.classList.add('wa-hidden'));
-  if (doneDevProfileBtn) doneDevProfileBtn.addEventListener('click', () => devProfileModal?.classList.add('wa-hidden'));
+  if (closeDevProfileBtn) closeDevProfileBtn.addEventListener('click', () => window.closeWaWorkspacePage(devProfileModal));
+  if (doneDevProfileBtn) doneDevProfileBtn.addEventListener('click', () => window.closeWaWorkspacePage(devProfileModal));
 
   devLogoutBtn.addEventListener('click', () => {
     localStorage.removeItem(DEV_TOKEN_KEY);

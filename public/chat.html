@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=51" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=52" />
   <link rel="stylesheet" href="/styles/theme.css?v=3" />
   <style>
     .chat-app-wrap {
@@ -32,6 +32,39 @@
       margin: 0;
       background: #fff;
       box-shadow: none;
+    }
+
+    .user-workspace-empty-state {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      background: var(--wa-bg);
+      color: var(--wa-muted);
+    }
+
+    .user-workspace-empty-state img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+    }
+
+    .user-workspace-empty-state h2 {
+      margin: 0;
+      color: var(--wa-text);
+      font-size: 20px;
+    }
+
+    .user-workspace-empty-state p {
+      max-width: 380px;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
     }
 
     body.embedded .wa-rail {
@@ -299,7 +332,7 @@
   </style>
 </head>
 <body>
-  <div class="chat-app-wrap">
+  <div id="customerChatApp" class="chat-app-wrap">
     <!-- Left Icon Rail (matches Admin WhatsApp Web rail) -->
     <nav class="wa-rail" aria-label="Chat Navigation">
       <div class="wa-rail-group">
@@ -493,11 +526,16 @@
         </button>
       </form>
     </section>
+    <main id="userWorkspaceEmptyState" class="user-workspace-empty-state wa-hidden">
+      <img src="/images/app-icon.png?v=4" alt="Dikshi Technologies" />
+      <h2>Dikshi Technologies Support</h2>
+      <p>Your private support conversation will appear here.</p>
+    </main>
   </div>
   </div>
 
   <!-- Customer Profile Edit Modal -->
-  <div id="userProfileModal" class="wa-camera-modal wa-hidden">
+  <div id="userProfileModal" class="wa-camera-modal wa-hidden" data-workspace-page-modal>
     <div class="wa-camera-card" style="max-width:400px;">
       <div class="wa-camera-header">
         <span>Edit Your Profile</span>
@@ -589,7 +627,7 @@
   </div>
 
   <!-- Customer Settings Modal -->
-  <div id="userSettingsModal" class="wa-camera-modal wa-hidden">
+  <div id="userSettingsModal" class="wa-camera-modal wa-hidden" data-workspace-page-modal>
     <div class="wa-camera-card" style="max-width:360px;">
       <div class="wa-camera-header">
         <span>Settings</span>
@@ -669,7 +707,7 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/reactbits-fx.js?v=53"></script>
+  <script src="/reactbits-fx.js?v=54"></script>
   <script src="/chat-media.js?v=74"></script>
   <script src="/chat-client.js?v=59"></script>
 </body>

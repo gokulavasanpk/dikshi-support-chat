@@ -643,7 +643,7 @@
     if (editUserLocation) editUserLocation.value = currentUser.location || '';
     pendingUserAvatarUrl = currentUser.avatar_url || '';
     renderAvatarBox(editUserAvatarPreviewBox, pendingUserAvatarUrl, currentUser.name);
-    userProfileModal.classList.remove('wa-hidden');
+    window.openWaWorkspacePage(userProfileModal);
   }
 
   chooseUserAvatarBtn.addEventListener('click', () => editUserAvatarFile.click());
@@ -672,7 +672,7 @@
   });
 
   function closeUserProfileModal() {
-    userProfileModal.classList.add('wa-hidden');
+    window.closeWaWorkspacePage(userProfileModal);
   }
 
   editProfileBtn.addEventListener('click', openUserProfileModal);
