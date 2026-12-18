@@ -14,6 +14,7 @@
   const regHwPassword = document.getElementById('regHwPassword');
   const hwLoginAlert = document.getElementById('hwLoginAlert');
   const hwLogoutBtn = document.getElementById('hwLogoutBtn');
+  const hwOpenRequestsBtn = document.getElementById('hwOpenRequestsBtn');
   const hwIdentityLabel = document.getElementById('hwIdentityLabel');
   const hwFilterBtn = document.getElementById('hwFilterBtn');
   const hwFilterPopover = document.getElementById('hwFilterPopover');
@@ -504,6 +505,20 @@
   if (hwRailQueueBtn && hwSidebar) {
     hwRailQueueBtn.addEventListener('click', () => {
       hwSidebar.classList.remove('collapsed');
+    });
+  }
+  if (hwOpenRequestsBtn) {
+    hwOpenRequestsBtn.addEventListener('click', () => {
+      quickFilter = 'all';
+      selectedFilter = 'all';
+      if (hwSearchInput) hwSearchInput.value = '';
+      hwAllChip?.classList.add('active');
+      hwUnreadChipEl?.classList.remove('active');
+      hwFilterPopover?.classList.add('wa-hidden');
+      hwSidebar?.classList.remove('collapsed');
+      renderFilterPopover();
+      renderConversations();
+      hwConvList.scrollTop = 0;
     });
   }
   if (hwSidebarResizer && hwSidebar) {

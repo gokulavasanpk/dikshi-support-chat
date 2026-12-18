@@ -8,6 +8,7 @@
   const devPassword = document.getElementById('devPassword');
   const devLoginAlert = document.getElementById('devLoginAlert');
   const devLogoutBtn = document.getElementById('devLogoutBtn');
+  const devOpenIssuesBtn = document.getElementById('devOpenIssuesBtn');
   const devSearchInput = document.getElementById('devSearchInput');
   const devConvList = document.getElementById('devConvList');
   const devEmptyState = document.getElementById('devEmptyState');
@@ -851,6 +852,22 @@
   if (devRailQueueBtn && devSidebar) {
     devRailQueueBtn.addEventListener('click', () => {
       devSidebar.classList.remove('collapsed');
+    });
+  }
+  if (devOpenIssuesBtn) {
+    devOpenIssuesBtn.addEventListener('click', () => {
+      quickFilter = 'all';
+      selectedDevFilter = 'all';
+      if (devSearchInput) devSearchInput.value = '';
+      devAllChip?.classList.add('active');
+      devUnreadChipEl?.classList.remove('active');
+      devFilterPopover?.classList.add('wa-hidden');
+      devFilterBtn.style.color = '#475569';
+      devFilterBtn.style.borderColor = '#e2e8f0';
+      devSidebar?.classList.remove('collapsed');
+      renderDevFilterPopover();
+      renderConversations();
+      devConvList.scrollTop = 0;
     });
   }
   if (devSidebarResizer && devSidebar) {
