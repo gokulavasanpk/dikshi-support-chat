@@ -256,6 +256,45 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
 
+    .wa-pinned-status-filters {
+      display: contents;
+    }
+
+    .wa-pinned-status-filter {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .wa-pinned-status-filter .wa-chip {
+      border-radius: 8px 0 0 8px;
+    }
+
+    .wa-chip-remove {
+      width: 21px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 0 8px 8px 0;
+      background: transparent;
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .wa-chip-remove:hover {
+      color: #b91c1c;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .wa-chip-add-filter {
+      border: 1px dashed #94a3b8;
+      padding: 0 8px;
+    }
+
     .wa-chip-select {
       border: none;
       border-radius: 8px;
@@ -592,6 +631,15 @@
       background: #202c33;
       color: #cbd5e1;
     }
+    [data-theme="dark"] .wa-pinned-status-filter {
+      background: #202c33;
+    }
+    [data-theme="dark"] .wa-chip-remove {
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .wa-chip-add-filter {
+      border-color: #64748b;
+    }
     [data-theme="dark"] .wa-search-pill input {
       color: #e9edef;
     }
@@ -897,6 +945,7 @@
           <button id="unreadFilterChip" type="button" class="wa-chip" data-quick-filter="unread">Unread</button>
           <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="adminReqFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="needs_admin">Admin</button>
+          <div id="pinnedStatusFilters" class="wa-pinned-status-filters"></div>
           <select id="statusFilterSelect" class="wa-chip-select" title="Filter by status">
             <option value="all">All Status</option>
             <option value="unassigned">Unassigned</option>
@@ -905,6 +954,7 @@
             <option value="needs_admin">Needs Admin</option>
             <option value="resolved">Resolved</option>
           </select>
+          <button id="pinStatusFilterBtn" type="button" class="wa-chip wa-chip-add-filter wa-hidden" title="Pin the selected status for quick access">+ Add Filter</button>
         </div>
       </div>
       <div id="convList" class="wa-conv-list"></div>
@@ -1589,7 +1639,7 @@
   <script src="/reactbits-fx.js?v=55"></script>
   <script src="/chat-media.js?v=74"></script>
   <script src="/reminders.js?v=2"></script>
-  <script src="/admin-client.js?v=115"></script>
+  <script src="/admin-client.js?v=116"></script>
   <script>
     (function () {
       const moreBtn = document.getElementById('sidebarMoreBtn');
