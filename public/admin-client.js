@@ -183,10 +183,6 @@
     }
     window.updateAppBadge?.(totalUnread);
 
-    const livePill = document.getElementById('emptyLiveActivity');
-    if (livePill) {
-      livePill.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:#0ea5e9;display:inline-block;"></span>Live Activity: ${totalUnread} unread ${totalUnread === 1 ? 'message' : 'messages'} awaiting response`;
-    }
     const emptyUnreadText = document.getElementById('emptyUnreadBtnText');
     if (emptyUnreadText) emptyUnreadText.textContent = totalUnread > 0 ? `View Unread Chats (${totalUnread})` : 'View Unread Chats';
     const statTotal = document.getElementById('emptyStatTotal');
