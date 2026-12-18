@@ -963,6 +963,16 @@ window.ChatMedia = (() => {
     return palette[hashString(key) % palette.length];
   }
 
+  function getCustomerHue(identity) {
+    let hash = 2166136261;
+    const key = String(identity || 'customer').trim().toLowerCase();
+    for (let i = 0; i < key.length; i += 1) {
+      hash ^= key.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return 48 + (hash % 83);
+  }
+
   function createExternalAvatar(label, customAvatarUrl = '') {
     const clean = String(label || 'Support Team').trim();
     const avatar = document.createElement('span');
@@ -1021,18 +1031,28 @@ window.ChatMedia = (() => {
     return avatar;
   }
 
-  function createSenderTag(label) {
+  function createSenderTagWithHue(label, hue) {
     const clean = String(label || 'Support Team').trim();
     const tag = document.createElement('div');
     tag.className = 'wa-sender-tag';
-    tag.style.setProperty('--wa-sender-hue', String(getRoleHue(clean)));
+    tag.style.setProperty('--wa-sender-hue', String(hue));
     tag.textContent = clean;
     return tag;
+  }
+
+  function createSenderTag(label) {
+    return createSenderTagWithHue(label, getRoleHue(label));
+  }
+
+  function createCustomerSenderTag(label, customerId) {
+    const identity = customerId === null || customerId === undefined ? label : `customer:${customerId}`;
+    return createSenderTagWithHue(label || 'Customer', getCustomerHue(identity));
   }
 
   return {
     createExternalAvatar,
     createSenderTag,
+    createCustomerSenderTag,
     renderMessageContent,
     uploadChatFile,
     setupVoiceRecorder,

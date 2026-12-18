@@ -230,6 +230,9 @@
 
     const bubble = document.createElement('div');
     bubble.className = 'wa-bubble';
+    if (msg.sender_role === 'user') {
+      bubble.appendChild(window.ChatMedia.createCustomerSenderTag(activeConv?.name || 'Customer', activeConv?.user_id));
+    }
 
     let extLabel = null;
     let avatarRole = null;

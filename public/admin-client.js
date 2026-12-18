@@ -518,6 +518,10 @@
 
     const bubble = document.createElement('div');
     bubble.className = 'wa-bubble';
+    const activeConv = conversations.find((c) => c.user_id === activeUserId);
+    if (msg.sender_role === 'user') {
+      bubble.appendChild(window.ChatMedia.createCustomerSenderTag(activeConv?.name || 'Customer', activeConv?.user_id));
+    }
 
     let extLabel = null;
     let avatarRole = null;
@@ -558,7 +562,6 @@
     }
 
     if (!isOut && msg.sender_role === 'user') {
-      const activeConv = conversations.find((c) => c.user_id === activeUserId);
       const custName = activeConv?.name || 'Customer';
       row.classList.add('has-ext-avatar');
       row.appendChild(window.ChatMedia.createExternalAvatar(custName, activeConv?.avatar_url || ''));
