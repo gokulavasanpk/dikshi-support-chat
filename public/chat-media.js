@@ -932,15 +932,41 @@ window.ChatMedia = (() => {
     }
   }
 
-  function getRoleColor() {
-    return '#2563eb';
+  const TEAM_PALETTES = {
+    developer: [270, 262, 244, 280],
+    field: [20, 32, 24, 0],
+    support: [174, 142, 204, 224],
+  };
+
+  function hashString(value) {
+    let hash = 0;
+    const name = String(value || '').toLowerCase();
+    for (let i = 0; i < name.length; i += 1) {
+      hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash);
+  }
+
+  function getRoleHue(label) {
+    const key = String(label || '').trim();
+    if (key === 'Admin') return 333;
+    if (key === 'Auto Greeting') return 199;
+    if (key === 'Developer' || key.startsWith('Developer •')) {
+      const palette = TEAM_PALETTES.developer;
+      return palette[hashString(key) % palette.length];
+    }
+    if (key === 'Field Service' || key.startsWith('Field •')) {
+      const palette = TEAM_PALETTES.field;
+      return palette[hashString(key) % palette.length];
+    }
+    const palette = TEAM_PALETTES.support;
+    return palette[hashString(key) % palette.length];
   }
 
   function createExternalAvatar(label, customAvatarUrl = '') {
     const clean = String(label || 'Support Team').trim();
     const avatar = document.createElement('span');
     avatar.className = 'wa-msg-ext-avatar';
-    const color = getRoleColor(clean);
 
     if (customAvatarUrl) {
       avatar.style.background = '#e0ecff';
@@ -999,7 +1025,7 @@ window.ChatMedia = (() => {
     const clean = String(label || 'Support Team').trim();
     const tag = document.createElement('div');
     tag.className = 'wa-sender-tag';
-    tag.style.color = getRoleColor(clean);
+    tag.style.setProperty('--wa-sender-hue', String(getRoleHue(clean)));
     tag.textContent = clean;
     return tag;
   }

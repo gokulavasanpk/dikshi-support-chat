@@ -288,7 +288,7 @@ html, body {
   gap: 6px;
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--wa-teal);
+  color: hsl(var(--wa-sender-hue, 215), 72%, 34%);
   margin-bottom: 4px;
   line-height: 1.2;
 }
@@ -952,7 +952,7 @@ html, body {
 }
 
 [data-theme="dark"] .wa-sender-tag {
-  color: #60a5fa;
+  color: hsl(var(--wa-sender-hue, 215), 78%, 70%);
 }
 
 [data-theme="dark"] .wa-quick-bar {
