@@ -1242,6 +1242,10 @@
   }
 
   function logout() {
+    const activeWorkspaceModal = document.querySelector('.wa-workspace-page');
+    if (activeWorkspaceModal) {
+      window.closeWaWorkspacePage(activeWorkspaceModal);
+    }
     localStorage.removeItem(ADMIN_TOKEN_KEY);
     token = null;
     if (socket) {

@@ -505,6 +505,10 @@
   if (doneHwProfileBtn) doneHwProfileBtn.addEventListener('click', () => window.closeWaWorkspacePage(hwProfileModal));
 
   hwLogoutBtn.addEventListener('click', () => {
+    const activeWorkspaceModal = document.querySelector('.wa-workspace-page');
+    if (activeWorkspaceModal) {
+      window.closeWaWorkspacePage(activeWorkspaceModal);
+    }
     localStorage.removeItem(HW_TOKEN_KEY);
     token = null;
     if (socket) socket.disconnect();

@@ -337,6 +337,10 @@
   }
 
   function showLogin() {
+    const activeWorkspaceModal = document.querySelector('.wa-workspace-page');
+    if (activeWorkspaceModal) {
+      window.closeWaWorkspacePage(activeWorkspaceModal);
+    }
     if (socket) {
       socket.disconnect();
       socket = null;
@@ -545,10 +549,6 @@
   });
 
   logoutBtn.addEventListener('click', () => {
-    const activeWorkspaceModal = document.querySelector('.wa-workspace-page');
-    if (activeWorkspaceModal) {
-      window.closeWaWorkspacePage(activeWorkspaceModal);
-    }
     localStorage.removeItem(TOKEN_KEY);
     otpStepForm.classList.add('wa-hidden');
     emailStepForm.classList.remove('wa-hidden');

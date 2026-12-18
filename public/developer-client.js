@@ -848,6 +848,10 @@
   if (doneDevProfileBtn) doneDevProfileBtn.addEventListener('click', () => window.closeWaWorkspacePage(devProfileModal));
 
   devLogoutBtn.addEventListener('click', () => {
+    const activeWorkspaceModal = document.querySelector('.wa-workspace-page');
+    if (activeWorkspaceModal) {
+      window.closeWaWorkspacePage(activeWorkspaceModal);
+    }
     localStorage.removeItem(DEV_TOKEN_KEY);
     if (socket) socket.disconnect();
     token = null;
