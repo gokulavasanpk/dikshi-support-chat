@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles/whatsapp.css?v=60" />
   <link rel="stylesheet" href="/styles.css?v=52" />
-  <link rel="stylesheet" href="/styles/theme.css?v=5" />
+  <link rel="stylesheet" href="/styles/theme.css?v=6" />
   <style>
     .hw-login-shell {
       min-height: 100vh;
@@ -339,6 +339,10 @@
           <p>Select a customer request on the left, assign it to yourself, and resolve it via chat or physical site visit.</p>
           <button id="hwOpenRequestsBtn" type="button" class="wa-btn wa-btn-primary" style="margin-top:8px;background:#2563eb;">View Open Requests</button>
         </div>
+        <div class="welcome-quick-actions" aria-label="Hardware quick actions">
+          <button type="button" class="welcome-quick-action" data-open-settings="hwSettingsModal" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></button>
+          <a class="welcome-quick-action" href="/history" aria-label="History and analytics" title="History &amp; Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M4 14h16M9 9v11m6-11v11"/></svg></a>
+        </div>
       </div>
 
       <div id="hwActiveChat" class="wa-wallpaper wa-hidden" style="display:flex;flex-direction:column;height:100%;">
@@ -603,6 +607,6 @@
   <script src="/chat-media.js?v=74"></script>
   <script src="/reminders.js?v=2"></script>
   <script src="/filter-scroll.js?v=1"></script>
-  <script src="/hardware-client.js?v=33"></script>
+  <script src="/hardware-client.js?v=34"></script>
 </body>
 </html>

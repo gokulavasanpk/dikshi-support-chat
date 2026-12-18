@@ -1157,6 +1157,8 @@
         : 'Edit Master Admin Profile';
     }
     if (IS_SUPPORT_PAGE) {
+      const supportWelcomeActions = document.getElementById('supportWelcomeActions');
+      if (supportWelcomeActions) supportWelcomeActions.hidden = false;
       const emptyTitle = document.getElementById('emptyDeskTitle');
       const emptyDesc = document.getElementById('emptyDeskDesc');
       if (emptyTitle) emptyTitle.textContent = 'Support Desk';
