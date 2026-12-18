@@ -1153,19 +1153,13 @@
       railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
     }
     const pendingFilterChip = document.getElementById('pendingFilterChip');
-    const pendingFilterDivider = document.getElementById('pendingFilterDivider');
     if (pendingFilterChip) {
       pendingFilterChip.classList.toggle('wa-hidden', adminInfo.isMasterAdmin !== false);
-    }
-    if (pendingFilterDivider) {
-      pendingFilterDivider.classList.toggle('wa-hidden', adminInfo.isMasterAdmin !== false);
     }
     const adminReqChip = document.getElementById('adminReqFilterChip');
     if (adminReqChip) {
       adminReqChip.classList.toggle('wa-hidden', adminInfo.isMasterAdmin === false);
     }
-    document.getElementById('adminReqFilterDivider')
-      ?.classList.toggle('wa-hidden', adminInfo.isMasterAdmin === false);
     if (adminEditProfileBtn) {
       adminEditProfileBtn.style.display = '';
       adminEditProfileBtn.title = IS_SUPPORT_PAGE
@@ -1385,10 +1379,6 @@
     pinnedStatusFilters.forEach((status) => {
       const label = pinnedStatusFilterLabels[status];
       if (!label) return;
-
-      const divider = document.createElement('span');
-      divider.style.cssText = 'width:1px;height:14px;background:#cbd5e1;flex-shrink:0;';
-      pinnedStatusFiltersEl.appendChild(divider);
 
       const group = document.createElement('span');
       group.style.cssText = 'display:inline-flex;align-items:center;gap:1px;flex-shrink:0;';
@@ -2767,34 +2757,6 @@
 
     document.addEventListener('click', () => {
       quickRepliesMenu.classList.add('wa-hidden');
-    });
-  }
-
-  // Smooth horizontal wheel & drag scrolling for filter chips on desktop when sidebar is shrunk
-  const filterChipsBar = document.querySelector('.wa-filter-chips');
-  if (filterChipsBar) {
-    filterChipsBar.addEventListener('wheel', (e) => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        filterChipsBar.scrollLeft += e.deltaY;
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    let isChipDragging = false;
-    let chipStartX = 0;
-    let chipStartScroll = 0;
-    filterChipsBar.addEventListener('mousedown', (e) => {
-      if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') return;
-      isChipDragging = true;
-      chipStartX = e.pageX;
-      chipStartScroll = filterChipsBar.scrollLeft;
-    });
-    window.addEventListener('mousemove', (e) => {
-      if (!isChipDragging) return;
-      filterChipsBar.scrollLeft = chipStartScroll - (e.pageX - chipStartX);
-    });
-    window.addEventListener('mouseup', () => {
-      isChipDragging = false;
     });
   }
 

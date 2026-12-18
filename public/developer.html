@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles/whatsapp.css?v=60" />
-  <link rel="stylesheet" href="/styles.css?v=50" />
+  <link rel="stylesheet" href="/styles.css?v=51" />
   <link rel="stylesheet" href="/styles/theme.css?v=4" />
   <style>
     .dev-login-wrap {
@@ -102,13 +102,15 @@
     .dev-sidebar .wa-filter-chips {
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 4px;
       padding: 3px;
       background: #f1f5f9;
       border-radius: 10px;
+      flex-wrap: wrap;
+      overflow: visible;
     }
     .dev-sidebar .wa-chip {
-      flex: 1;
+      flex: 0 0 auto;
       border: none;
       border-radius: 8px;
       height: 28px;
@@ -339,11 +341,8 @@
         </div>
         <div class="wa-filter-chips" style="margin-top:10px;">
           <button id="devAllChip" type="button" class="wa-chip active">All</button>
-          <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="devUnreadChip" type="button" class="wa-chip">Unread</button>
-          <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="devUnresolvedChip" type="button" class="wa-chip">Unresolved</button>
-          <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="devUnassignedChip" type="button" class="wa-chip">Unassigned</button>
         </div>
       </div>
