@@ -218,6 +218,8 @@
       chip.append(filterButton, removeButton);
       pinnedStatusFiltersWrap.appendChild(chip);
     });
+    document.getElementById('pinnedStatusFilterDivider')
+      ?.classList.toggle('wa-hidden', pinnedStatusFilters.length === 0);
 
     const availableOptions = Array.from(options.values())
       .filter((option) => !pinnedStatusFilters.includes(option.value));
@@ -1253,6 +1255,8 @@
     if (adminReqChip) {
       adminReqChip.classList.toggle('wa-hidden', adminInfo.isMasterAdmin === false);
     }
+    document.getElementById('adminReqFilterDivider')
+      ?.classList.toggle('wa-hidden', adminInfo.isMasterAdmin === false);
     if (adminEditProfileBtn) {
       adminEditProfileBtn.style.display = '';
       adminEditProfileBtn.title = IS_SUPPORT_PAGE
