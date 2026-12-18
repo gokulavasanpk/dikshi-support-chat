@@ -197,8 +197,13 @@
     renderedIds.add(msg.id);
     window.ChatMedia.maybeAppendDateDivider(devMessagesList, msg.created_at);
 
+    const activeConv = conversations.find((c) => c.user_id === activeUserId);
+    const senderName = String(msg.sender_name || '');
+    const isOut = msg.sender_role === 'admin' && (
+      senderName === currentDevInfo?.name ||
+      (currentDevInfo?.isMasterDev && (senderName === activeConv?.assigned_dev || senderName === 'Developer'))
+    );
     const row = document.createElement('div');
-    const isOut = msg.sender_role === 'admin' || msg.sender_role === 'bot';
     row.className = `wa-msg-row ${isOut ? 'out' : 'in'} ${msg.sender_role === 'bot' ? 'bot' : ''}`;
     row.dataset.msgId = msg.id;
 
@@ -211,7 +216,7 @@
       extLabel = 'Auto Greeting';
       avatarRole = 'Auto Greeting';
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
-    } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
+    } else if (msg.sender_role === 'admin') {
       const rawName = msg.sender_name || 'Support Team';
       const isDev = msg.sender_team === 'Developer' || rawName === 'Developer' || developerMembers.some((d) => d.name === rawName);
       const isHw = msg.sender_team === 'Field';
@@ -220,30 +225,33 @@
         ? rawName
         : `${teamPrefix} • ${rawName}`;
       avatarRole = rawName === 'Admin' ? 'Admin' : (isDev ? 'Developer' : (isHw ? 'Field Service' : 'Support Team'));
-      bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
+      if (!msg.deleted_for_everyone) bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 
     window.ChatMedia.renderMessageContent(bubble, msg);
 
     const meta = document.createElement('span');
     meta.className = 'wa-msg-meta';
-    meta.innerHTML = `<span data-raw-time="${msg.created_at || ''}">${formatTime(msg.created_at)}</span>${msg.sender_role === 'admin' && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
+    meta.innerHTML = `<span data-raw-time="${msg.created_at || ''}">${formatTime(msg.created_at)}</span>${isOut && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
     bubble.appendChild(meta);
 
     if (!msg.deleted_for_everyone) {
       window.ChatMedia.attachBubbleMenu(bubble, { message: msg });
     }
 
-    if (!isOut) {
-      const conv = conversations.find((c) => c.user_id === activeUserId);
+    if (!isOut && msg.sender_role === 'user') {
       row.classList.add('has-ext-avatar');
-      row.appendChild(window.ChatMedia.createExternalAvatar(conv?.name || 'Customer', conv?.avatar_url || ''));
+      row.appendChild(window.ChatMedia.createExternalAvatar(activeConv?.name || 'Customer', activeConv?.avatar_url || ''));
       row.appendChild(bubble);
     } else {
-      row.appendChild(bubble);
-      if (extLabel) {
+      if (!isOut && avatarRole) {
         row.classList.add('has-ext-avatar');
-        row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole || extLabel));
+        row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole));
+      }
+      row.appendChild(bubble);
+      if (isOut && avatarRole) {
+        row.classList.add('has-ext-avatar');
+        row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole));
       }
     }
     devMessagesList.appendChild(row);

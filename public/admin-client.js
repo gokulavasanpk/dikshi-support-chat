@@ -511,7 +511,8 @@
   }
 
   function renderMessageBubble(row, msg) {
-    const isOut = msg.sender_role === 'admin' || msg.sender_role === 'bot';
+    const ownSenderName = IS_SUPPORT_PAGE ? currentAdmin?.name : 'Admin';
+    const isOut = msg.sender_role === 'admin' && Boolean(ownSenderName) && msg.sender_name === ownSenderName;
     row.className = `wa-msg-row ${isOut ? 'out' : 'in'} ${msg.sender_role === 'bot' ? 'bot' : ''}`;
     row.innerHTML = '';
 
@@ -519,29 +520,28 @@
     bubble.className = 'wa-bubble';
 
     let extLabel = null;
+    let avatarRole = null;
     if (msg.sender_role === 'bot') {
       extLabel = 'Auto Greeting';
+      avatarRole = 'Auto Greeting';
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
-    } else if (
-      msg.sender_role === 'admin' &&
-      msg.sender_name &&
-      msg.sender_name !== 'Support Team' &&
-      !msg.deleted_for_everyone
-    ) {
+    } else if (msg.sender_role === 'admin') {
+      const senderName = msg.sender_name || 'Support Team';
       const team = msg.sender_team || '';
-      extLabel = msg.sender_name === 'Admin'
+      extLabel = senderName === 'Admin'
         ? 'Admin'
-        : (team && team !== msg.sender_name ? `${team} • ${msg.sender_name}` : msg.sender_name);
-      bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
-    } else if (msg.sender_role === 'admin' && !msg.deleted_for_everyone) {
-      extLabel = 'Support Team';
+        : (team && team !== senderName ? `${team} • ${senderName}` : senderName);
+      avatarRole = extLabel === 'Admin'
+        ? 'Admin'
+        : (extLabel.startsWith('Developer •') ? 'Developer' : (extLabel.startsWith('Field •') ? 'Field Service' : 'Support Team'));
+      if (!msg.deleted_for_everyone) bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 
     window.ChatMedia.renderMessageContent(bubble, msg);
 
     const meta = document.createElement('span');
     meta.className = 'wa-msg-meta';
-    meta.innerHTML = `<span data-raw-time="${msg.created_at || ''}">${formatTime(msg.created_at)}</span>${msg.sender_role === 'admin' && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
+    meta.innerHTML = `<span data-raw-time="${msg.created_at || ''}">${formatTime(msg.created_at)}</span>${isOut && !msg.deleted_for_everyone ? renderTicks(msg.status) : ''}`;
 
     bubble.appendChild(meta);
 
@@ -557,19 +557,19 @@
       });
     }
 
-    if (!isOut) {
+    if (!isOut && msg.sender_role === 'user') {
       const activeConv = conversations.find((c) => c.user_id === activeUserId);
       const custName = activeConv?.name || 'Customer';
       row.classList.add('has-ext-avatar');
       row.appendChild(window.ChatMedia.createExternalAvatar(custName, activeConv?.avatar_url || ''));
       row.appendChild(bubble);
     } else {
+      if (!isOut && avatarRole) {
+        row.classList.add('has-ext-avatar');
+        row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole));
+      }
       row.appendChild(bubble);
-      if (extLabel) {
-        let avatarRole = 'Support Team';
-        if (extLabel === 'Auto Greeting' || extLabel === 'Admin') avatarRole = extLabel;
-        else if (extLabel.startsWith('Developer •')) avatarRole = 'Developer';
-        else if (extLabel.startsWith('Field •')) avatarRole = 'Field Service';
+      if (isOut && avatarRole) {
         row.classList.add('has-ext-avatar');
         row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole));
       }
