@@ -208,6 +208,7 @@
         return false;
       }
       if (quickFilter === 'unread' && !(c.unread_count > 0)) return false;
+      if (quickFilter === 'pending' && c.chat_status !== 'pending') return false;
       if (quickFilter === 'needs_admin' && Number(c.escalated_to_admin) !== 1) return false;
       if (filterStatus === 'unassigned' && c.assigned_to) return false;
       if (filterStatus === 'open' && (c.chat_status || 'open') !== 'open') return false;
@@ -1134,6 +1135,14 @@
     }
     if (railTeamBtn) {
       railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
+    }
+    const pendingFilterChip = document.getElementById('pendingFilterChip');
+    const pendingFilterDivider = document.getElementById('pendingFilterDivider');
+    if (pendingFilterChip) {
+      pendingFilterChip.classList.toggle('wa-hidden', adminInfo.isMasterAdmin !== false);
+    }
+    if (pendingFilterDivider) {
+      pendingFilterDivider.classList.toggle('wa-hidden', adminInfo.isMasterAdmin !== false);
     }
     const adminReqChip = document.getElementById('adminReqFilterChip');
     if (adminReqChip) {

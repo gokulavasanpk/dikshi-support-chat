@@ -896,6 +896,8 @@
           <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="unreadFilterChip" type="button" class="wa-chip" data-quick-filter="unread">Unread</button>
           <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
+          <button id="pendingFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="pending">Pending</button>
+          <span id="pendingFilterDivider" class="wa-hidden" style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="adminReqFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="needs_admin">Admin</button>
           <span id="adminReqFilterDivider" style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <select id="statusFilterSelect" class="wa-chip-select" title="Filter by status">
@@ -1590,7 +1592,7 @@
   <script src="/reactbits-fx.js?v=55"></script>
   <script src="/chat-media.js?v=74"></script>
   <script src="/reminders.js?v=2"></script>
-  <script src="/admin-client.js?v=119"></script>
+  <script src="/admin-client.js?v=120"></script>
   <script>
     (function () {
       const moreBtn = document.getElementById('sidebarMoreBtn');
