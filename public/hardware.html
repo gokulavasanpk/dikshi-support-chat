@@ -338,6 +338,11 @@
           <h3 style="color:#0f172a;">Hardware &amp; Field Service Queue</h3>
           <p>Select a customer request on the left, assign it to yourself, and resolve it via chat or physical site visit.</p>
           <button id="hwOpenRequestsBtn" type="button" class="wa-btn wa-btn-primary" style="margin-top:8px;background:#2563eb;">View Open Requests</button>
+          <div class="dev-welcome-stats" aria-label="Hardware request statistics">
+            <span><i class="dev-stat-dot unresolved"></i><span id="hwStatUnresolved">0 Unresolved</span></span>
+            <span><b class="dev-stat-check">✓</b><span id="hwStatResolvedToday">0 Resolved Today</span></span>
+            <span><i class="dev-stat-dot unassigned"></i><span id="hwStatUnassigned">0 Unassigned</span></span>
+          </div>
         </div>
         <div class="welcome-quick-actions" aria-label="Hardware quick actions">
           <button type="button" class="welcome-quick-action" data-open-settings="hwSettingsModal" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></button>
@@ -607,6 +612,6 @@
   <script src="/chat-media.js?v=74"></script>
   <script src="/reminders.js?v=2"></script>
   <script src="/filter-scroll.js?v=1"></script>
-  <script src="/hardware-client.js?v=35"></script>
+  <script src="/hardware-client.js?v=36"></script>
 </body>
 </html>

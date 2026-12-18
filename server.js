@@ -1138,6 +1138,13 @@ app.get('/api/hardware/conversations', authMiddleware('hardware'), async (req, r
   return res.json({ conversations });
 });
 
+app.get('/api/hardware/activity', authMiddleware('hardware'), async (req, res) => {
+  const userId = req.query.userId ? Number(req.query.userId) : null;
+  const limit = req.query.limit ? Number(req.query.limit) : 200;
+  const logs = await db.getActivityLogs({ userId, limit });
+  return res.json({ logs });
+});
+
 app.get('/api/hardware/conversations/:userId/messages', authMiddleware('hardware'), async (req, res) => {
   const userId = Number(req.params.userId);
   const user = await db.getUserById(userId);

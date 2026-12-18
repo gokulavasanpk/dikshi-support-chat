@@ -66,6 +66,31 @@
   let pendingSelfAssignUserId = null;
   let renderedIds = new Set();
 
+  function updateHardwareWelcomeStats(logs = []) {
+    const today = new Date();
+    const resolvedToday = logs.filter((log) => log.event_type === 'hardware'
+      && String(log.details || '').startsWith('Field Service completed'))
+      .filter((log) => {
+        const rawDate = String(log.created_at || '');
+        const parsed = new Date(rawDate.includes('T') ? rawDate : `${rawDate.replace(' ', 'T')}Z`);
+        return !Number.isNaN(parsed.getTime()) && parsed.getFullYear() === today.getFullYear()
+          && parsed.getMonth() === today.getMonth() && parsed.getDate() === today.getDate();
+      }).length;
+    const unresolved = conversations.length;
+    const unassigned = conversations.filter((conversation) => !conversation.assigned_hw).length;
+    const unresolvedEl = document.getElementById('hwStatUnresolved');
+    const resolvedEl = document.getElementById('hwStatResolvedToday');
+    const unassignedEl = document.getElementById('hwStatUnassigned');
+    if (unresolvedEl) unresolvedEl.textContent = `${unresolved} Unresolved`;
+    if (resolvedEl) resolvedEl.textContent = `${resolvedToday} Resolved Today`;
+    if (unassignedEl) unassignedEl.textContent = `${unassigned} Unassigned`;
+  }
+
+  async function loadHardwareWelcomeStats() {
+    const data = await api('/api/hardware/activity?limit=300');
+    updateHardwareWelcomeStats(data.logs || []);
+  }
+
   function initials(name) {
     const parts = String(name || 'U').trim().split(/\s+/);
     return (parts[0]?.[0] || 'U').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
@@ -330,6 +355,7 @@
     conversations = data.conversations || [];
     renderFilterPopover();
     renderConversations();
+    loadHardwareWelcomeStats().catch(() => updateHardwareWelcomeStats());
   }
 
   function connectSocket() {
