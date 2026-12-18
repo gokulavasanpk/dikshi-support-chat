@@ -32,12 +32,13 @@
     .hist-nav-rail {
       width: 58px;
       flex-shrink: 0;
-      background: #0b162c;
+      background: #f0f2f5;
+      border-right: 1px solid #e9edef;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 0;
+      padding: 12px 0;
       position: fixed;
       top: 0;
       left: 0;
@@ -56,10 +57,10 @@
     .hist-nav-btn {
       width: 40px;
       height: 40px;
-      border-radius: 10px;
+      border-radius: 50%;
       border: none;
       background: transparent;
-      color: #94a3b8;
+      color: #54656f;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -69,12 +70,12 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
     .hist-nav-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
+      background: #dbeafe;
+      color: #1d6ce0;
     }
     .hist-nav-btn.active {
-      background: rgba(59, 130, 246, 0.18);
-      color: #60a5fa;
+      background: #dbeafe;
+      color: #1d6ce0;
     }
     .hist-nav-btn.active::before {
       content: '';
@@ -84,7 +85,11 @@
       bottom: 8px;
       width: 3px;
       border-radius: 0 4px 4px 0;
-      background: #3b82f6;
+      background: #1d6ce0;
+    }
+    .hist-nav-btn svg {
+      width: 20px;
+      height: 20px;
     }
     .hist-main-col {
       flex: 1;
@@ -427,11 +432,14 @@
   <div id="histApp" class="hist-shell wa-hidden">
     <nav class="hist-nav-rail" aria-label="Analytics Navigation">
       <div class="hist-nav-group">
-        <a href="/admin" title="Dikshi Support Portal" style="width:36px;height:36px;border-radius:10px;background:#2563eb;display:flex;align-items:center;justify-content:center;margin-bottom:8px;box-shadow:0 2px 8px rgba(37,99,235,0.4);text-decoration:none;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff">
-            <path d="M12 3C7.03 3 3 6.58 3 11c0 2.13.94 4.06 2.47 5.49L4.5 20l3.87-1.55C9.49 18.81 10.72 19 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8z"/>
-          </svg>
-        </a>
+        <div style="position:relative;margin-bottom:6px;display:flex;align-items:center;justify-content:center;padding-bottom:10px;border-bottom:1px solid #f1f5f9;">
+          <a href="/admin" title="Dikshi Support Portal" style="width:36px;height:36px;border-radius:10px;background:#2563eb;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(37,99,235,0.28);text-decoration:none;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff">
+              <path d="M12 3C7.03 3 3 6.58 3 11c0 2.13.94 4.06 2.47 5.49L4.5 20l3.87-1.55C9.49 18.81 10.72 19 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8z"/>
+            </svg>
+          </a>
+          <span style="position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#f97316;border:2px solid #ffffff;"></span>
+        </div>
         <a href="/support" class="hist-nav-btn" title="Support Desk">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         </a>
