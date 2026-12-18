@@ -228,6 +228,11 @@
   window.openWaWorkspacePage = function openWaWorkspacePage(modal) {
     if (!modal) return;
 
+    const activeWorkspaceModal = document.querySelector('.wa-workspace-page');
+    if (activeWorkspaceModal && activeWorkspaceModal !== modal) {
+      window.closeWaWorkspacePage(activeWorkspaceModal);
+    }
+
     const app = document.querySelector('#adminApp:not(.wa-hidden), #devApp:not(.wa-hidden), #hwApp:not(.wa-hidden), #customerChatApp');
     if (!app) {
       modal.classList.remove('wa-hidden');
