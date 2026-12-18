@@ -290,7 +290,6 @@ textarea:focus-visible {
   max-width: 570px;
 }
 
-#emptyState .portal-cards-grid { display: none !important; }
 
 .wa-composer.has-reply {
   flex-wrap: wrap;
