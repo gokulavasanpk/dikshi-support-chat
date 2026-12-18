@@ -114,6 +114,7 @@
     const q = (devSearchInput?.value || '').trim().toLowerCase();
     const list = conversations.filter((c) => {
       if (quickFilter === 'unread' && !(Number(c.unread_count || 0) > 0)) return false;
+      if (quickFilter === 'unresolved' && Number(c.escalated_to_dev) !== 1) return false;
       if (selectedDevFilter === 'unassigned' && c.assigned_dev) return false;
       if (selectedDevFilter !== 'all' && selectedDevFilter !== 'unassigned' && c.assigned_dev !== selectedDevFilter) {
         return false;
@@ -825,20 +826,22 @@
 
   const devAllChip = document.getElementById('devAllChip');
   const devUnreadChipEl = document.getElementById('devUnreadChip');
-  if (devAllChip && devUnreadChipEl) {
-    devAllChip.addEventListener('click', () => {
-      quickFilter = 'all';
-      devAllChip.classList.add('active');
-      devUnreadChipEl.classList.remove('active');
+  const devUnresolvedChipEl = document.getElementById('devUnresolvedChip');
+  const devQuickFilterChips = [
+    ['all', devAllChip],
+    ['unread', devUnreadChipEl],
+    ['unresolved', devUnresolvedChipEl],
+  ];
+  const setDevQuickFilter = (filter) => {
+    quickFilter = filter;
+    devQuickFilterChips.forEach(([key, chip]) => chip?.classList.toggle('active', key === filter));
+  };
+  devQuickFilterChips.forEach(([filter, chip]) => {
+    chip?.addEventListener('click', () => {
+      setDevQuickFilter(filter);
       renderConversations();
     });
-    devUnreadChipEl.addEventListener('click', () => {
-      quickFilter = 'unread';
-      devUnreadChipEl.classList.add('active');
-      devAllChip.classList.remove('active');
-      renderConversations();
-    });
-  }
+  });
 
   const devSidebar = document.getElementById('devSidebar');
   const devToggleSidebarBtn = document.getElementById('devToggleSidebarBtn');
@@ -856,11 +859,9 @@
   }
   if (devOpenIssuesBtn) {
     devOpenIssuesBtn.addEventListener('click', () => {
-      quickFilter = 'all';
       selectedDevFilter = 'all';
       if (devSearchInput) devSearchInput.value = '';
-      devAllChip?.classList.add('active');
-      devUnreadChipEl?.classList.remove('active');
+      setDevQuickFilter('all');
       devFilterPopover?.classList.add('wa-hidden');
       devFilterBtn.style.color = '#475569';
       devFilterBtn.style.borderColor = '#e2e8f0';

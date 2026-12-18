@@ -132,6 +132,7 @@
     const myName = currentTech?.name || '';
     const list = conversations.filter((c) => {
       if (quickFilter === 'unread' && !(Number(c.unread_count || 0) > 0)) return false;
+      if (quickFilter === 'unresolved' && Number(c.escalated_to_hw) !== 1) return false;
       if (selectedFilter === 'unassigned' && c.assigned_hw) return false;
       if (selectedFilter === 'mine' && c.assigned_hw !== myName) return false;
       if (!q) return true;
@@ -478,20 +479,22 @@
 
   const hwAllChip = document.getElementById('hwAllChip');
   const hwUnreadChipEl = document.getElementById('hwUnreadChip');
-  if (hwAllChip && hwUnreadChipEl) {
-    hwAllChip.addEventListener('click', () => {
-      quickFilter = 'all';
-      hwAllChip.classList.add('active');
-      hwUnreadChipEl.classList.remove('active');
+  const hwUnresolvedChipEl = document.getElementById('hwUnresolvedChip');
+  const hwQuickFilterChips = [
+    ['all', hwAllChip],
+    ['unread', hwUnreadChipEl],
+    ['unresolved', hwUnresolvedChipEl],
+  ];
+  const setHwQuickFilter = (filter) => {
+    quickFilter = filter;
+    hwQuickFilterChips.forEach(([key, chip]) => chip?.classList.toggle('active', key === filter));
+  };
+  hwQuickFilterChips.forEach(([filter, chip]) => {
+    chip?.addEventListener('click', () => {
+      setHwQuickFilter(filter);
       renderConversations();
     });
-    hwUnreadChipEl.addEventListener('click', () => {
-      quickFilter = 'unread';
-      hwUnreadChipEl.classList.add('active');
-      hwAllChip.classList.remove('active');
-      renderConversations();
-    });
-  }
+  });
 
   const hwSidebar = document.getElementById('hwSidebar');
   const hwToggleSidebarBtn = document.getElementById('hwToggleSidebarBtn');
@@ -509,11 +512,9 @@
   }
   if (hwOpenRequestsBtn) {
     hwOpenRequestsBtn.addEventListener('click', () => {
-      quickFilter = 'all';
       selectedFilter = 'all';
       if (hwSearchInput) hwSearchInput.value = '';
-      hwAllChip?.classList.add('active');
-      hwUnreadChipEl?.classList.remove('active');
+      setHwQuickFilter('all');
       hwFilterPopover?.classList.add('wa-hidden');
       hwSidebar?.classList.remove('collapsed');
       renderFilterPopover();
