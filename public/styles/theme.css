@@ -194,6 +194,20 @@ textarea:focus-visible {
   color: #b45309;
 }
 
+/* Desk welcome panels use one shared width and centered position. */
+#devEmptyState .wa-empty-card,
+#hwEmptyState .wa-empty-card {
+  width: 100%;
+  max-width: 570px !important;
+}
+
+#devEmptyState,
+#hwEmptyState {
+  justify-content: center;
+  align-items: center;
+  padding: 22px 24px 80px;
+}
+
 .wa-composer.has-reply {
   flex-wrap: wrap;
 }
