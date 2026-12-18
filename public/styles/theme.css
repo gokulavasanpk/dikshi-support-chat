@@ -243,6 +243,29 @@ textarea:focus-visible {
 
 [data-theme="dark"] .welcome-quick-action { background: #182229; border-color: #2a3942; color: #60a5fa; }
 
+.dev-welcome-stats {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: 100%;
+  margin: 14px auto 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--dikshi-border);
+  color: var(--dikshi-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dev-welcome-stats > span { display: inline-flex; align-items: center; gap: 6px; }
+.dev-stat-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #f59e0b; }
+.dev-stat-dot.unassigned { background: #ef4444; }
+.dev-stat-check { color: #16a34a; font-size: 14px; }
+
+[data-theme="dark"] .dev-welcome-stats { color: #e9edef; border-color: #2a3942; }
+
 /* Desk welcome panels use one shared width and centered position. */
 #devEmptyState .wa-empty-card,
 #hwEmptyState .wa-empty-card {

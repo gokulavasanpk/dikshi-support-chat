@@ -73,6 +73,30 @@
   let activeUserId = null;
   let renderedIds = new Set();
 
+  function updateDeveloperWelcomeStats(logs = []) {
+    const today = new Date();
+    const resolvedToday = logs.filter((log) => {
+      if (log.event_type !== 'escalated' || !String(log.details || '').startsWith('Developer completed')) return false;
+      const rawDate = String(log.created_at || '');
+      const parsed = new Date(rawDate.includes('T') ? rawDate : `${rawDate.replace(' ', 'T')}Z`);
+      return !Number.isNaN(parsed.getTime()) && parsed.getFullYear() === today.getFullYear()
+        && parsed.getMonth() === today.getMonth() && parsed.getDate() === today.getDate();
+    }).length;
+    const unresolved = conversations.length;
+    const unassigned = conversations.filter((conversation) => !conversation.assigned_dev).length;
+    const unresolvedEl = document.getElementById('devStatUnresolved');
+    const resolvedEl = document.getElementById('devStatResolvedToday');
+    const unassignedEl = document.getElementById('devStatUnassigned');
+    if (unresolvedEl) unresolvedEl.textContent = `${unresolved} Unresolved`;
+    if (resolvedEl) resolvedEl.textContent = `${resolvedToday} Resolved Today`;
+    if (unassignedEl) unassignedEl.textContent = `${unassigned} Unassigned`;
+  }
+
+  async function loadDeveloperWelcomeStats() {
+    const data = await api('/api/developer/activity?limit=300');
+    updateDeveloperWelcomeStats(data.logs || []);
+  }
+
   function initials(name) {
     const parts = String(name || 'U').trim().split(/\s+/);
     return (parts[0]?.[0] || 'U').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
@@ -328,6 +352,7 @@
     const data = await api('/api/developer/conversations');
     conversations = data.conversations || [];
     renderConversations();
+    loadDeveloperWelcomeStats().catch(() => updateDeveloperWelcomeStats());
   }
 
   function renderDevAssignOptions() {
