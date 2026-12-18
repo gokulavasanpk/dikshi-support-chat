@@ -896,7 +896,7 @@
           <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
           <button id="unreadFilterChip" type="button" class="wa-chip" data-quick-filter="unread">Unread</button>
           <span style="width:1px;height:14px;background:#cbd5e1;flex-shrink:0;"></span>
-          <button id="adminReqFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="needs_admin" style="color:#be185d;">Admin</button>
+          <button id="adminReqFilterChip" type="button" class="wa-chip wa-hidden" data-quick-filter="needs_admin">Admin</button>
           <select id="statusFilterSelect" class="wa-chip-select" title="Filter by status">
             <option value="all">All Status</option>
             <option value="unassigned">Unassigned</option>
@@ -1059,7 +1059,7 @@
           <button id="editQueryBtn" type="button" class="wa-btn" style="height:29px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:600;background:#ffffff;border:1px solid #e2e8f0;color:#0f172a;" title="Enter / Edit Customer Query Summary">Query ✎</button>
           <button id="escalateDevBtn" type="button" class="wa-btn" style="height:29px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:600;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;" title="Send unresolved chat to Developer">Send to Dev</button>
           <button id="escalateHwBtn" type="button" class="wa-btn" style="height:29px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:600;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;" title="Send to Field Service (Printers, Billing Machine, Rolls)">Send to Field</button>
-          <button id="escalateAdminBtn" type="button" class="wa-btn" style="height:29px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:600;background:#fdf2f8;border:1px solid #fbcfe8;color:#be185d;" title="Request Master Admin to handle this issue">Send to Admin</button>
+          <button id="escalateAdminBtn" type="button" class="wa-btn" style="height:29px;padding:0 11px;border-radius:8px;font-size:12px;font-weight:600;background:#e0ecff;border:1px solid #bfdbfe;color:#0f3a85;" title="Request Master Admin to handle this issue">Send to Admin</button>
         </div>
 
         <div id="adminChatSearchBar" class="wa-chat-search-bar wa-hidden">
@@ -1415,7 +1415,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button id="cancelQueryNoteBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#0369a1;">Save Query</button>
+          <button type="submit" class="wa-btn wa-btn-primary">Save Query</button>
         </div>
       </form>
     </div>
@@ -1461,7 +1461,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button id="cancelEscalateDevBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Assign &amp; Send to Developer</button>
+          <button type="submit" class="wa-btn wa-btn-primary">Assign &amp; Send to Developer</button>
         </div>
       </form>
     </div>
@@ -1506,7 +1506,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button id="cancelEscalateHwBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#c2410c;">Send to Field Team</button>
+          <button type="submit" class="wa-btn wa-btn-primary">Send to Field Team</button>
         </div>
       </form>
     </div>
@@ -1526,7 +1526,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button id="cancelEscalateAdminBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#be185d;">Send to Admin</button>
+          <button type="submit" class="wa-btn wa-btn-primary">Send to Admin</button>
         </div>
       </form>
     </div>
@@ -1535,7 +1535,7 @@
   <!-- Master Admin Done Modal -->
   <div id="adminDoneModal" class="wa-camera-modal wa-hidden">
     <div class="wa-camera-card" style="max-width:420px;">
-      <div class="wa-camera-header" style="background:#059669;">
+      <div class="wa-camera-header">
         <span>Admin Handled — Notify Support</span>
         <button id="closeAdminDoneBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
       </div>
@@ -1546,7 +1546,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button id="cancelAdminDoneBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#059669;">Mark Done &amp; Notify Support</button>
+          <button type="submit" class="wa-btn wa-btn-primary">Mark Done &amp; Notify Support</button>
         </div>
       </form>
     </div>
@@ -1580,9 +1580,9 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=52"></script>
-  <script src="/chat-media.js?v=71"></script>
+  <script src="/chat-media.js?v=72"></script>
   <script src="/reminders.js?v=2"></script>
-  <script src="/admin-client.js?v=111"></script>
+  <script src="/admin-client.js?v=112"></script>
   <script>
     (function () {
       const moreBtn = document.getElementById('sidebarMoreBtn');

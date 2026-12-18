@@ -171,7 +171,7 @@
         const badge = r.dev_done
           ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.dev_done_note || '')}">Solved ✓</span>`
           : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-        return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;"><span style="font-weight:600;color:#4c1d95;white-space:nowrap;">${escHtml(r.developer_name)}</span>${badge}</div>`;
+        return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;"><span style="font-weight:600;color:#0f3a85;white-space:nowrap;">${escHtml(r.developer_name)}</span>${badge}</div>`;
       }
       if (r.connected_to_dev) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
@@ -184,17 +184,17 @@
         const badge = r.hw_done
           ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.hw_done_note || '')}">Solved ✓</span>`
           : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-        return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;"><span style="font-weight:600;color:#c2410c;white-space:nowrap;">${escHtml(r.hardware_tech)}</span>${badge}</div>`;
+        return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;"><span style="font-weight:600;color:#0f3a85;white-space:nowrap;">${escHtml(r.hardware_tech)}</span>${badge}</div>`;
       }
       if (r.connected_to_hw) {
-        return '<span class="pill" style="background:#ffedd5;color:#c2410c;">Open (Not Assigned)</span>';
+        return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
       }
       return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need Field</span>';
     };
 
     const formatAdminCell = (r) => {
       if (r.admin_status === 'requested') {
-        return '<span class="pill" style="background:#fce7f3;color:#be185d;">Admin Requested</span>';
+        return '<span class="pill" style="background:#e0ecff;color:#0f3a85;">Admin Requested</span>';
       }
       if (r.admin_status === 'solved') {
         return `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.admin_done_note || '')}">Admin Solved</span>`;
@@ -285,7 +285,7 @@
       type: 'bar',
       data: {
         labels: Object.keys(devCounts).length ? Object.keys(devCounts) : ['None'],
-        datasets: [{ label: 'Escalated', data: Object.keys(devCounts).length ? Object.values(devCounts) : [0], backgroundColor: '#8b5cf6', borderRadius: 8 }],
+        datasets: [{ label: 'Escalated', data: Object.keys(devCounts).length ? Object.values(devCounts) : [0], backgroundColor: '#2563eb', borderRadius: 8 }],
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
     });

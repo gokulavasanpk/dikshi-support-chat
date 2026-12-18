@@ -139,7 +139,7 @@
       item.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:4px;border:1px solid transparent;';
       if (c.user_id === activeUserId) {
         item.style.background = '#eff6ff';
-        item.style.borderColor = '#ddd6fe';
+        item.style.borderColor = '#bfdbfe';
       }
       item.addEventListener('click', () => handleDevConvClick(c));
 
@@ -384,7 +384,7 @@
       if (m.in_use) {
         const badge = document.createElement('span');
         badge.textContent = 'Active';
-        badge.style.cssText = 'font-size:10.5px;padding:2px 7px;border-radius:999px;background:#ede9fe;color:#4c1d95;font-weight:700;';
+        badge.style.cssText = 'font-size:10.5px;padding:2px 7px;border-radius:999px;background:#e0ecff;color:#0f3a85;font-weight:700;';
         left.appendChild(badge);
       }
       const delBtn = document.createElement('button');
@@ -454,7 +454,7 @@
     }
 
     const stageStyles = {
-      escalated: { bg: '#ede9fe', color: '#5b21b6', label: 'Escalated' },
+      escalated: { bg: '#e0ecff', color: '#0f3a85', label: 'Escalated' },
       assigned: { bg: '#dbeafe', color: '#1d4ed8', label: 'Assigned' },
       resolved: { bg: '#dcfce7', color: '#15803d', label: 'Fixed / Solved' },
       reopened: { bg: '#fef3c7', color: '#b45309', label: 'Reopened' },
@@ -471,7 +471,7 @@
           <div style="font-weight:600;color:var(--wa-text);">${l.customer_name || 'Customer'}</div>
           <div style="font-size:11.5px;color:var(--wa-muted);">${l.shop_name || ''}</div>
         </td>
-        <td style="padding:10px 12px;font-weight:600;color:#4c1d95;">${l.actor_name || 'System'}</td>
+        <td style="padding:10px 12px;font-weight:600;color:#0f3a85;">${l.actor_name || 'System'}</td>
         <td style="padding:10px 12px;"><span style="padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${st.bg};color:${st.color};">${st.label}</span></td>
         <td style="padding:10px 12px;color:var(--wa-text);">${l.details || ''}</td>
       `;
@@ -698,7 +698,7 @@
       devLoginForm.classList.remove('wa-hidden');
       devRegisterForm.classList.add('wa-hidden');
       devTabLoginBtn.className = 'wa-btn wa-btn-primary';
-      devTabLoginBtn.style.background = '#5b21b6';
+      devTabLoginBtn.style.background = '#2563eb';
       devTabLoginBtn.style.color = '#fff';
       devTabRegisterBtn.className = 'wa-btn';
       devTabRegisterBtn.style.background = '#f1f5f9';
@@ -709,7 +709,7 @@
       devLoginForm.classList.add('wa-hidden');
       devRegisterForm.classList.remove('wa-hidden');
       devTabRegisterBtn.className = 'wa-btn wa-btn-primary';
-      devTabRegisterBtn.style.background = '#5b21b6';
+      devTabRegisterBtn.style.background = '#2563eb';
       devTabRegisterBtn.style.color = '#fff';
       devTabLoginBtn.className = 'wa-btn';
       devTabLoginBtn.style.background = '#f1f5f9';
@@ -1127,7 +1127,7 @@
   if (devTimelineKeyBtn && devTimelineAllBtn) {
     devTimelineKeyBtn.addEventListener('click', () => {
       timelineMode = 'key';
-      devTimelineKeyBtn.style.background = '#5b21b6';
+      devTimelineKeyBtn.style.background = '#2563eb';
       devTimelineKeyBtn.style.color = '#fff';
       devTimelineAllBtn.style.background = '#f1f5f9';
       devTimelineAllBtn.style.color = '#475569';
@@ -1135,7 +1135,7 @@
     });
     devTimelineAllBtn.addEventListener('click', () => {
       timelineMode = 'all';
-      devTimelineAllBtn.style.background = '#5b21b6';
+      devTimelineAllBtn.style.background = '#2563eb';
       devTimelineAllBtn.style.color = '#fff';
       devTimelineKeyBtn.style.background = '#f1f5f9';
       devTimelineKeyBtn.style.color = '#475569';

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d6ce0" />
   <title>Dikshi Technologies — Developer Desk</title>
   <link rel="icon" href="/images/app-icon.png?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -192,9 +193,9 @@
       background: #0b141a;
     }
     [data-theme="dark"] .dev-escalation-banner {
-      background: #2e1065;
-      border-color: #4c1d95;
-      color: #ede9fe;
+      background: #172a4a;
+      border-color: #1e40af;
+      color: #bfdbfe;
     }
 
     @media (max-width: 768px) and (min-width: 601px) {
@@ -360,7 +361,7 @@
           <div class="dev-chat-topbar-left">
             <button id="devMobileBackBtn" class="wa-back-btn" type="button">←</button>
             <div id="devContactTrigger" style="display:flex;align-items:center;gap:11px;cursor:pointer;min-width:0;" title="Click to view customer contact info">
-              <div class="wa-avatar" style="background:#ede9fe;color:#4c1d95;">
+              <div class="wa-avatar" style="background:#dbeafe;color:#1e40af;">
                 <span id="devAvatarText">U</span>
                 <span id="devOnlineDot" class="wa-dot"></span>
               </div>
@@ -457,7 +458,7 @@
   <!-- Customer Contact Info Modal -->
   <div id="devInfoModal" class="wa-camera-modal wa-hidden">
     <div class="wa-camera-card" style="max-width:380px;border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 20px 50px rgba(15,23,42,0.16);">
-      <div class="wa-camera-header" style="background:#ffffff;color:#0f172a;border-bottom:1px solid #e2e8f0;padding:14px 16px;">
+      <div class="wa-camera-header">
         <span style="font-size:14.5px;font-weight:700;">Customer Info</span>
         <button id="closeDevInfoBtn" type="button" class="wa-icon-btn" style="width:28px;height:28px;color:#64748b;" title="Close">✕</button>
       </div>
@@ -553,7 +554,7 @@
         </p>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button id="cancelDevSelfAssignBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button id="confirmDevSelfAssignBtn" type="button" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Assign to Me &amp; Open</button>
+          <button id="confirmDevSelfAssignBtn" type="button" class="wa-btn wa-btn-primary">Assign to Me &amp; Open</button>
         </div>
       </div>
     </div>
@@ -562,7 +563,7 @@
   <!-- Mark Fixed Modal -->
   <div id="devResolveModal" class="wa-camera-modal wa-hidden">
     <div class="wa-camera-card" style="max-width:420px;">
-      <div class="wa-camera-header" style="background:#059669;">
+      <div class="wa-camera-header">
         <span>Mark Technical Issue Fixed</span>
         <button id="closeDevResolveBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
       </div>
@@ -573,7 +574,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button id="cancelDevResolveBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#059669;">Save &amp; Resolve</button>
+          <button type="submit" class="wa-btn wa-btn-primary">Save &amp; Resolve</button>
         </div>
       </form>
     </div>
@@ -591,7 +592,7 @@
         <form id="devAddMemberForm" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
           <div style="display:flex;gap:8px;">
             <input id="devNewMemberInput" class="wa-input" type="text" placeholder="Developer name (e.g. Karthik)" required style="flex:1;" />
-            <button type="submit" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Add</button>
+            <button type="submit" class="wa-btn wa-btn-primary">Add</button>
           </div>
           <div style="display:flex;gap:8px;">
             <input id="devNewEmailInput" class="wa-input" type="email" placeholder="Login email (optional)" style="flex:1;font-size:12px;height:34px;" />
@@ -616,10 +617,10 @@
             <select id="devTimelineFilterSelect" class="wa-select" style="height:34px;border-radius:8px;padding:0 10px;font-size:12.5px;">
               <option value="">All Developers &amp; Members</option>
             </select>
-            <button id="devTimelineKeyBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;border-radius:999px;background:#5b21b6;color:#fff;">Key Events</button>
+            <button id="devTimelineKeyBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;border-radius:999px;background:#2563eb;color:#fff;">Key Events</button>
             <button id="devTimelineAllBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;border-radius:999px;background:#f1f5f9;color:#475569;">All Activity</button>
           </div>
-          <button id="devTimelineRefreshBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;background:#ede9fe;color:#4c1d95;">Refresh</button>
+          <button id="devTimelineRefreshBtn" type="button" class="wa-btn" style="height:32px;padding:0 12px;font-size:12px;background:#e0ecff;color:#0f3a85;">Refresh</button>
         </div>
         <div style="max-height:420px;overflow:auto;border:1px solid var(--wa-border);border-radius:10px;">
           <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;">
@@ -648,15 +649,15 @@
       </div>
       <div style="padding:20px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;">
         <div style="display:flex;align-items:center;gap:12px;">
-          <img src="/images/developer-avatar.jpg" alt="Developer" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #5b21b6;" />
+          <img src="/images/developer-avatar.jpg" alt="Developer" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #2563eb;" />
           <div>
             <div id="dpName" style="font-weight:700;font-size:16px;">Developer</div>
-            <div style="font-size:12px;color:#5b21b6;font-weight:600;">Developer Escalation Team</div>
+            <div style="font-size:12px;color:#1e40af;font-weight:600;">Developer Escalation Team</div>
           </div>
         </div>
         <div><span style="font-size:11px;font-weight:700;color:var(--wa-muted);text-transform:uppercase;">Email</span><div id="dpEmail" style="font-weight:600;margin-top:2px;word-break:break-all;">—</div></div>
         <div style="display:flex;justify-content:flex-end;margin-top:4px;">
-          <button id="doneDevProfileBtn" type="button" class="wa-btn wa-btn-primary" style="background:#5b21b6;">Close</button>
+          <button id="doneDevProfileBtn" type="button" class="wa-btn wa-btn-primary">Close</button>
         </div>
       </div>
     </div>
@@ -679,7 +680,7 @@
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button id="cancelDevReassignBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-          <button type="submit" class="wa-btn wa-btn-primary" style="background:#b45309;">Confirm &amp; Notify Support</button>
+          <button type="submit" class="wa-btn wa-btn-primary">Confirm &amp; Notify Support</button>
         </div>
       </form>
     </div>
@@ -687,8 +688,8 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/reactbits-fx.js?v=52"></script>
-  <script src="/chat-media.js?v=71"></script>
+  <script src="/chat-media.js?v=72"></script>
   <script src="/reminders.js?v=2"></script>
-  <script src="/developer-client.js?v=31"></script>
+  <script src="/developer-client.js?v=32"></script>
 </body>
 </html>

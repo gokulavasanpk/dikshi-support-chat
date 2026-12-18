@@ -932,35 +932,8 @@ window.ChatMedia = (() => {
     }
   }
 
-  const TEAM_PALETTES = {
-    developer: ['#6d28d9', '#7c3aed', '#4338ca', '#9333ea'],
-    field: ['#c2410c', '#b45309', '#ea580c', '#b91c1c'],
-    support: ['#0f766e', '#15803d', '#0369a1', '#1d4ed8'],
-  };
-
-  function hashString(str) {
-    let hash = 0;
-    const lower = String(str || '').toLowerCase();
-    for (let i = 0; i < lower.length; i += 1) {
-      hash = ((hash << 5) - hash + lower.charCodeAt(i)) | 0;
-    }
-    return Math.abs(hash);
-  }
-
-  function getRoleColor(clean) {
-    const key = String(clean || '').trim();
-    if (key === 'Admin') return '#be185d';
-    if (key === 'Auto Greeting') return '#0284c7';
-    if (key === 'Developer' || key.startsWith('Developer •')) {
-      const p = TEAM_PALETTES.developer;
-      return p[hashString(key) % p.length];
-    }
-    if (key === 'Field Service' || key.startsWith('Field •')) {
-      const p = TEAM_PALETTES.field;
-      return p[hashString(key) % p.length];
-    }
-    const p = TEAM_PALETTES.support;
-    return p[hashString(key) % p.length];
+  function getRoleColor() {
+    return '#2563eb';
   }
 
   function createExternalAvatar(label, customAvatarUrl = '') {
@@ -998,14 +971,14 @@ window.ChatMedia = (() => {
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
     } else if (clean === 'Developer') {
-      avatar.style.background = '#ede9fe';
+      avatar.style.background = '#e0ecff';
       const img = document.createElement('img');
       img.src = '/images/developer-avatar.jpg';
       img.alt = clean;
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
     } else if (clean === 'Field Service') {
-      avatar.style.background = '#ffedd5';
+      avatar.style.background = '#e0ecff';
       const img = document.createElement('img');
       img.src = '/images/field-service-avatar.jpg';
       img.alt = clean;

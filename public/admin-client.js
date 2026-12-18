@@ -949,7 +949,7 @@
         showSupportToast(
           `Field Service Done (${actorName || 'Technician'}) — ${conv.name}`,
           `${note} • Ready for Support to mark Resolved`,
-          '#c2410c'
+          '#2563eb'
         );
         window.ChatMedia.notifyIncoming(
           `Field Service Done (${actorName || 'Technician'}) — ${conv.name}`,
@@ -1008,7 +1008,7 @@
         showSupportToast(
           `Admin Requested • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
           `${escalatedBy || 'Support'}: ${note || 'Needs Master Admin attention'}`,
-          '#be185d'
+          '#2563eb'
         );
       }
     });
@@ -1018,7 +1018,7 @@
       showSupportToast(
         `Developer Busy • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
         `${developerName || 'Developer'} is busy${reason ? ` (${reason})` : ''} — please reassign another developer.`,
-        '#b45309'
+        '#2563eb'
       );
     });
 
@@ -1027,7 +1027,7 @@
       showSupportToast(
         `Field Tech Busy • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
         `${techName || 'Field Technician'} is busy${reason ? ` (${reason})` : ''} — please reassign another technician.`,
-        '#c2410c'
+        '#2563eb'
       );
     });
 
@@ -1393,8 +1393,8 @@
       assigned: '#2563eb',
       status: '#d97706',
       replied: '#64748b',
-      new_chat: '#7c3aed',
-      escalated: '#5b21b6',
+      new_chat: '#2563eb',
+      escalated: '#2563eb',
     };
     const labelMap = {
       assigned: 'Assigned',
@@ -2386,13 +2386,13 @@
       escalateAdminBtn.title = isMaster
         ? `Requested by ${conv?.admin_escalated_by || 'Support'}: ${conv?.admin_note || ''} (Click to mark Solved & notify Support)`
         : `Requested Master Admin: ${conv?.admin_note || ''} (Click to recall)`;
-      escalateAdminBtn.style.background = isMaster ? '#059669' : '#be185d';
+      escalateAdminBtn.style.background = isMaster ? '#059669' : '#2563eb';
       escalateAdminBtn.style.color = '#ffffff';
     } else {
       escalateAdminBtn.textContent = 'Send to Admin';
       escalateAdminBtn.title = 'Request Master Admin to handle this issue';
-      escalateAdminBtn.style.background = '#fce7f3';
-      escalateAdminBtn.style.color = '#be185d';
+      escalateAdminBtn.style.background = '#e0ecff';
+      escalateAdminBtn.style.color = '#0f3a85';
     }
   }
 
