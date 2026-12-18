@@ -309,8 +309,8 @@ textarea:focus-visible {
 .wa-welcome-panel > img { margin: 0 0 10px !important; }
 .wa-welcome-panel h3 { margin: 0 0 8px !important; }
 .wa-welcome-panel p { margin: 0 auto 12px !important; }
-.wa-welcome-panel > button { margin-top: 4px !important; }
-.wa-welcome-panel .dev-welcome-stats { width: 100%; margin-top: auto; padding-top: 12px; }
+.wa-welcome-panel > button { margin: 4px 0 14px !important; }
+.wa-welcome-panel .dev-welcome-stats { width: 100%; margin-top: 0; padding-top: 12px; }
 .wa-welcome-panel #emptyStatTotal,
 .wa-welcome-panel #emptyStatResolved,
 .wa-welcome-panel #emptyStatPending,
