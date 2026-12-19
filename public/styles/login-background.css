@@ -133,3 +133,109 @@ html.admin-login-page #adminLoginView {
   .bg-decor .dot-grid { opacity: .55; }
   .bg-decor .wave-top-left { width: 280px; }
 }
+
+/* Fluid login composition. The illustration, form card and typography grow
+   with the viewport but stay inside the available width on compact screens. */
+.login-bg-page .login-view,
+.login-bg-page .admin-login-wrap,
+.login-bg-page .dev-login-wrap,
+.login-bg-page .hw-login-shell {
+  padding: clamp(14px, 2.2vw, 42px) !important;
+}
+
+.login-bg-page .login-layout,
+.login-bg-page .dev-login-layout,
+.login-bg-page .hw-login-layout {
+  width: min(100%, clamp(720px, 86vw, 1560px)) !important;
+  gap: clamp(22px, 4vw, 80px) !important;
+}
+
+.login-bg-page .login-card,
+.login-bg-page .admin-login-card,
+.login-bg-page .dev-login-card,
+.login-bg-page .hw-login-card {
+  max-width: clamp(340px, 27vw, 560px) !important;
+  padding: clamp(18px, 2vw, 40px) !important;
+  border-radius: clamp(14px, 1.2vw, 24px) !important;
+}
+
+.login-bg-page .login-illustration,
+.login-bg-page .admin-login-illustration,
+.login-bg-page .support-login-illustration,
+.login-bg-page .dev-login-illustration,
+.login-bg-page .hw-login-illustration {
+  width: min(62vw, clamp(420px, 50vw, 980px)) !important;
+  max-width: min(62vw, clamp(420px, 50vw, 980px)) !important;
+}
+
+.login-bg-page .login-illustration img,
+.login-bg-page .admin-login-illustration img,
+.login-bg-page .support-login-illustration img,
+.login-bg-page .dev-login-illustration img,
+.login-bg-page .hw-login-illustration img {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: min(74vh, clamp(360px, 55vh, 820px)) !important;
+}
+
+.login-bg-page .login-card h2,
+.login-bg-page .admin-login-card h2,
+.login-bg-page .dev-login-card h2,
+.login-bg-page .hw-login-card h2 {
+  font-size: clamp(18px, 1.35vw, 30px) !important;
+}
+
+.login-bg-page .login-card p,
+.login-bg-page .admin-login-card p,
+.login-bg-page .dev-login-card > p,
+.login-bg-page .hw-login-card > p {
+  font-size: clamp(12px, 0.85vw, 17px) !important;
+}
+
+.login-bg-page .login-card .wa-input,
+.login-bg-page .admin-login-card .wa-input,
+.login-bg-page .dev-login-card .wa-input,
+.login-bg-page .hw-login-card .wa-input {
+  height: clamp(36px, 3vw, 52px) !important;
+  font-size: clamp(13px, 0.85vw, 17px) !important;
+}
+
+.login-bg-page .login-card button,
+.login-bg-page .admin-login-card button,
+.login-bg-page .dev-login-card button,
+.login-bg-page .hw-login-card button {
+  font-size: clamp(13px, 0.85vw, 17px) !important;
+}
+
+@media (max-width: 760px) {
+  .login-bg-page .login-layout,
+  .login-bg-page .dev-login-layout,
+  .login-bg-page .hw-login-layout {
+    width: 100% !important;
+  }
+
+  .login-bg-page .login-illustration,
+  .login-bg-page .admin-login-illustration,
+  .login-bg-page .support-login-illustration,
+  .login-bg-page .dev-login-illustration,
+  .login-bg-page .hw-login-illustration {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .login-bg-page .login-illustration img,
+  .login-bg-page .admin-login-illustration img,
+  .login-bg-page .support-login-illustration img,
+  .login-bg-page .dev-login-illustration img,
+  .login-bg-page .hw-login-illustration img {
+    height: auto !important;
+    max-height: 44vh !important;
+  }
+
+  .login-bg-page .login-card,
+  .login-bg-page .admin-login-card,
+  .login-bg-page .dev-login-card,
+  .login-bg-page .hw-login-card {
+    max-width: 100% !important;
+  }
+}

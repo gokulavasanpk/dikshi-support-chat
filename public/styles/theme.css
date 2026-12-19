@@ -534,3 +534,194 @@ table.excel-table tbody td.hist-long-text-cell {
     overflow-y: auto;
   }
 }
+
+/* Fluid workspace sizing: scale content smoothly between phone, desktop and
+   large monitors while retaining readable minimums and safe maximums. */
+:root {
+  --ui-space-1: clamp(4px, 0.35vw, 8px);
+  --ui-space-2: clamp(6px, 0.55vw, 12px);
+  --ui-space-3: clamp(8px, 0.8vw, 16px);
+  --ui-space-4: clamp(10px, 1vw, 20px);
+  --ui-text-xs: clamp(10px, 0.62vw, 13px);
+  --ui-text-sm: clamp(11px, 0.72vw, 15px);
+  --ui-text-md: clamp(13px, 0.86vw, 18px);
+  --ui-text-lg: clamp(18px, 1.35vw, 30px);
+  --ui-control-h: clamp(32px, 2.5vw, 44px);
+}
+
+.wa-sidebar-header {
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-2) !important;
+}
+
+.wa-sidebar-title {
+  font-size: clamp(17px, 1.25vw, 25px) !important;
+}
+
+.wa-sidebar-sub,
+.wa-conv-email,
+.wa-conv-preview,
+.wa-conv-time,
+.wa-search-pill input {
+  font-size: var(--ui-text-sm) !important;
+}
+
+.wa-conv-item {
+  padding: var(--ui-space-3) var(--ui-space-4) !important;
+  gap: var(--ui-space-3) !important;
+}
+
+.wa-conv-name {
+  font-size: clamp(13px, 0.9vw, 18px) !important;
+}
+
+.wa-avatar {
+  width: clamp(38px, 3vw, 58px) !important;
+  height: clamp(38px, 3vw, 58px) !important;
+  font-size: clamp(14px, 1vw, 19px) !important;
+}
+
+.wa-chat-topbar {
+  padding: var(--ui-space-3) var(--ui-space-4) !important;
+  min-height: clamp(58px, 5vw, 86px);
+}
+
+.wa-chat-topbar #activeUserName {
+  font-size: clamp(14px, 1vw, 19px) !important;
+}
+
+.wa-chat-topbar #activeUserSub,
+.wa-msg-meta {
+  font-size: var(--ui-text-xs) !important;
+}
+
+.wa-messages {
+  padding: clamp(12px, 1.2vw, 26px) clamp(12px, 1.6vw, 32px) clamp(10px, 1vw, 22px) !important;
+  gap: clamp(4px, 0.45vw, 10px) !important;
+}
+
+.wa-bubble {
+  padding: clamp(6px, 0.55vw, 12px) clamp(8px, 0.7vw, 15px) !important;
+  font-size: clamp(12px, 0.88vw, 18px) !important;
+  line-height: 1.45;
+}
+
+.wa-bubble .wa-media-img {
+  max-width: min(100%, clamp(220px, 32vw, 720px));
+  max-height: min(60vh, 720px);
+}
+
+.wa-composer {
+  padding: var(--ui-space-2) var(--ui-space-3) !important;
+  gap: var(--ui-space-1) !important;
+}
+
+.wa-composer input,
+.wa-composer textarea,
+.wa-input,
+.wa-btn,
+.wa-send-btn,
+.wa-quick-btn {
+  font-size: var(--ui-text-md) !important;
+}
+
+.wa-empty-card.wa-welcome-panel,
+.wa-welcome-panel {
+  width: min(100%, clamp(320px, 39vw, 760px)) !important;
+  max-width: 760px !important;
+  min-height: clamp(250px, 25vw, 430px) !important;
+  padding: clamp(16px, 1.8vw, 34px) !important;
+}
+
+.wa-empty-card h3,
+.wa-welcome-panel h3 {
+  font-size: clamp(19px, 1.55vw, 32px) !important;
+}
+
+.wa-empty-card p,
+.wa-welcome-panel p {
+  font-size: var(--ui-text-md) !important;
+  max-width: 60ch;
+}
+
+.welcome-quick-action {
+  width: clamp(54px, 4.5vw, 82px) !important;
+  height: clamp(54px, 4.5vw, 82px) !important;
+}
+
+.welcome-quick-action svg {
+  width: clamp(26px, 2.2vw, 42px) !important;
+  height: clamp(26px, 2.2vw, 42px) !important;
+}
+
+.dev-welcome-stats {
+  font-size: var(--ui-text-sm) !important;
+  gap: var(--ui-space-3) !important;
+}
+
+.hist-main-col {
+  padding: clamp(8px, 1.2vw, 24px) clamp(8px, 1.4vw, 28px) !important;
+  gap: clamp(10px, 1vw, 20px) !important;
+}
+
+.hist-topbar,
+.hist-filters,
+.hist-chart-card,
+.hist-kpi {
+  padding: clamp(10px, 1vw, 20px) !important;
+}
+
+.hist-kpi-label,
+.hist-chart-title {
+  font-size: var(--ui-text-xs) !important;
+}
+
+.hist-kpi-val {
+  font-size: clamp(22px, 1.7vw, 36px) !important;
+}
+
+.hist-title-wrap > div:first-child,
+.hist-topbar .hist-title-wrap > div > div:first-child {
+  font-size: clamp(17px, 1.25vw, 26px) !important;
+}
+
+.hist-subtitle,
+.hist-topbar button,
+.hist-topbar input,
+.hist-topbar select,
+.hist-table-toolbar button {
+  font-size: var(--ui-text-sm) !important;
+}
+
+@media (min-width: 1600px) {
+  .wa-sidebar {
+    width: clamp(380px, 25vw, 520px);
+  }
+
+  .wa-empty-card.wa-welcome-panel,
+  .wa-welcome-panel {
+    width: min(100%, 820px) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .wa-sidebar-header,
+  .wa-chat-topbar {
+    padding: 8px 10px !important;
+  }
+
+  .wa-avatar {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .wa-bubble .wa-media-img {
+    max-width: 100%;
+    max-height: 45vh;
+  }
+
+  .wa-empty-card.wa-welcome-panel,
+  .wa-welcome-panel {
+    width: 100% !important;
+    min-height: 0 !important;
+  }
+}
