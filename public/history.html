@@ -272,11 +272,33 @@
     }
     .hist-sheet-wrap {
       flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
       background: #fff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
-      overflow: auto;
+      overflow: hidden;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .hist-table-toolbar {
+      flex: 0 0 auto;
+    }
+    .hist-export-row {
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+    .hist-export-row .wa-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .hist-table-scroll {
+      flex: 1 1 auto;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
     }
     table.excel-table {
       width: 100%;
@@ -351,14 +373,17 @@
       white-space: nowrap;
     }
     table.excel-table.hist-less-view col:nth-child(2),
-    table.excel-table.hist-less-view col:nth-child(5),
-    table.excel-table.hist-less-view col:nth-child(11),
+    table.excel-table.hist-less-view col:nth-child(3),
+    table.excel-table.hist-less-view col:nth-child(6),
+    table.excel-table.hist-less-view col:nth-child(12),
     table.excel-table.hist-less-view thead th:nth-child(2),
-    table.excel-table.hist-less-view thead th:nth-child(5),
-    table.excel-table.hist-less-view thead th:nth-child(11),
+    table.excel-table.hist-less-view thead th:nth-child(3),
+    table.excel-table.hist-less-view thead th:nth-child(6),
+    table.excel-table.hist-less-view thead th:nth-child(12),
     table.excel-table.hist-less-view tbody td:nth-child(2),
-    table.excel-table.hist-less-view tbody td:nth-child(5),
-    table.excel-table.hist-less-view tbody td:nth-child(11) {
+    table.excel-table.hist-less-view tbody td:nth-child(3),
+    table.excel-table.hist-less-view tbody td:nth-child(6),
+    table.excel-table.hist-less-view tbody td:nth-child(12) {
       display: none !important;
     }
     table.excel-table tbody tr:nth-child(even) {
@@ -576,10 +601,10 @@
           </a>
         </div>
         <div class="hist-export-row" style="display:flex;gap:8px;align-items:center;">
-          <button id="histExportCsvBtn" type="button" class="wa-btn wa-btn-primary rb-magnet" style="font-size:12.5px;padding:7px 14px;">
+          <button id="histExportCsvBtn" type="button" class="wa-btn wa-btn-primary" style="font-size:12.5px;padding:7px 14px;">
             Download Excel (.xlsx)
           </button>
-          <button id="histSyncSheetBtn" type="button" class="wa-btn wa-btn-primary rb-magnet" style="font-size:12.5px;padding:7px 14px;">
+          <button id="histSyncSheetBtn" type="button" class="wa-btn wa-btn-primary" style="font-size:12.5px;padding:7px 14px;">
             Update Google Sheet
           </button>
         </div>
@@ -705,7 +730,7 @@
     </section>
 
     <div id="histTableSection" class="hist-sheet-wrap">
-      <div style="padding:12px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div class="hist-table-toolbar" style="padding:12px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
         <div>
           <div style="font-size:14px;font-weight:700;color:#0f172a;">Ticket History</div>
           <div style="font-size:11.5px;color:#64748b;">Recent Customer Tickets</div>
@@ -719,11 +744,13 @@
           </button>
         </div>
       </div>
+      <div class="hist-table-scroll">
       <table class="excel-table">
         <thead>
           <tr>
             <th style="text-align:center;">S.No</th>
-            <th>Date &amp; Time</th>
+            <th>Date</th>
+            <th>Time</th>
             <th>Customer Name</th>
             <th>Shop Name</th>
             <th>Phone</th>
@@ -739,6 +766,7 @@
         </thead>
         <tbody id="histTableBody"></tbody>
       </table>
+      </div>
     </div>
     </div>
   </div>

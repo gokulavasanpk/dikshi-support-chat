@@ -51,7 +51,7 @@
     const resetColumnsBtn = document.getElementById('histResetColumnsBtn');
     const lessViewBtn = document.getElementById('histLessViewBtn');
     const lessViewStorageKey = 'wa_history_less_view_v1';
-    const hiddenColumnIndices = new Set([1, 4, 10]);
+    const hiddenColumnIndices = new Set([1, 2, 5, 11]);
     let isLessView = localStorage.getItem(lessViewStorageKey) === 'true';
     const minWidth = 48;
     const maxWidth = 900;
@@ -145,7 +145,7 @@
         };
 
         const probesByColumn = headerCells.map((header, index) => {
-          if (index === 5 || index === 10) return 240;
+          if (index === 6 || index === 11) return 240;
           const probes = [createMeasureProbe(header.textContent.trim(), header, false)];
           rows.forEach((row) => {
             probes.push(createMeasureProbe(row.cells[index].innerHTML, row.cells[index], true));
@@ -243,15 +243,24 @@
     return params.toString();
   }
 
-  function formatDateTime(isoOrSqlite) {
+  function parseHistoryDate(isoOrSqlite) {
     if (!isoOrSqlite) return '';
     const norm = isoOrSqlite.includes('T') ? isoOrSqlite : isoOrSqlite.replace(' ', 'T') + 'Z';
     const d = new Date(norm);
-    if (Number.isNaN(d.getTime())) return '';
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function formatHistoryDate(isoOrSqlite) {
+    const d = parseHistoryDate(isoOrSqlite);
+    if (!d) return '';
+    return d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function formatHistoryTime(isoOrSqlite) {
+    const d = parseHistoryDate(isoOrSqlite);
+    if (!d) return '';
     const use24 = localStorage.getItem(TIME_FORMAT_KEY) === '24h';
-    const datePart = d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
-    const timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !use24 });
-    return `${datePart}, ${timePart}`;
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !use24 });
   }
 
   function escHtml(str) {
@@ -326,7 +335,7 @@
     histTableBody.innerHTML = '';
     if (filteredRows.length === 0) {
       histTableBody.innerHTML =
-        '<tr><td colspan="13" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
+        '<tr><td colspan="14" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
       return;
     }
 
@@ -335,7 +344,7 @@
         const badge = r.dev_done
           ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.dev_done_note || '')}">Solved ✓</span>`
           : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-        return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;"><span style="font-weight:600;color:#0f3a85;white-space:nowrap;">${escHtml(r.developer_name)}</span>${badge}</div>`;
+        return `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span style="font-weight:600;color:#0f3a85;">${escHtml(r.developer_name)}</span>${badge}</div>`;
       }
       if (r.connected_to_dev) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
@@ -348,7 +357,7 @@
         const badge = r.hw_done
           ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.hw_done_note || '')}">Solved ✓</span>`
           : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-        return `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;"><span style="font-weight:600;color:#0f3a85;white-space:nowrap;">${escHtml(r.hardware_tech)}</span>${badge}</div>`;
+        return `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span style="font-weight:600;color:#0f3a85;">${escHtml(r.hardware_tech)}</span>${badge}</div>`;
       }
       if (r.connected_to_hw) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
@@ -374,7 +383,8 @@
       const notes = r.problem_solved || '—';
       tr.innerHTML = `
         <td style="text-align:center;color:#64748b;font-weight:600;">${idx + 1}</td>
-        <td style="white-space:nowrap;">${escHtml(formatDateTime(r.last_message_at))}</td>
+        <td style="white-space:nowrap;">${escHtml(formatHistoryDate(r.last_message_at))}</td>
+        <td style="white-space:nowrap;">${escHtml(formatHistoryTime(r.last_message_at))}</td>
         <td style="font-weight:600;">${escHtml(r.name)}</td>
         <td>${escHtml(r.shop_name || '—')}</td>
         <td style="white-space:nowrap;">${escHtml(r.phone || '—')}</td>
@@ -460,7 +470,7 @@
   async function loadHistory() {
     const qs = localDateRangeToIso(histFromDate.value, histToDate.value);
     const url = qs ? `/api/history?${qs}` : '/api/history';
-    histTableBody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;color:#64748b;">Loading history...</td></tr>';
+    histTableBody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:24px;color:#64748b;">Loading history...</td></tr>';
     try {
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       if (res.status === 401 || res.status === 403) {
@@ -472,14 +482,15 @@
       allRows = data.rows || [];
       applyClientFilters();
     } catch (err) {
-      histTableBody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:24px;color:#b91c1c;">Failed to load history: ${escHtml(err.message)}</td></tr>`;
+      histTableBody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:24px;color:#b91c1c;">Failed to load history: ${escHtml(err.message)}</td></tr>`;
     }
   }
 
-  function buildHistoryMatrix() {
+  function buildHistoryMatrix(sourceRows = filteredRows) {
     const headers = [
       'S.No',
-      'Date & Time',
+      'Date',
+      'Time',
       'Customer Name',
       'Shop Name',
       'Phone',
@@ -491,9 +502,10 @@
       'Problem Solved / Notes',
       'Status',
     ];
-    const dataRows = filteredRows.map((r, i) => [
+    const dataRows = sourceRows.map((r, i) => [
       i + 1,
-      formatDateTime(r.last_message_at),
+      formatHistoryDate(r.last_message_at),
+      formatHistoryTime(r.last_message_at),
       r.name,
       r.shop_name || '',
       r.phone || '',
@@ -515,7 +527,8 @@
       const ws = window.XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
       ws['!cols'] = [
         { wch: 6 },
-        { wch: 20 },
+        { wch: 14 },
+        { wch: 12 },
         { wch: 18 },
         { wch: 20 },
         { wch: 14 },
@@ -552,13 +565,18 @@
   const saveHistSheetWebhookBtn = document.getElementById('saveHistSheetWebhookBtn');
 
   async function syncToGoogleSheet(explicitUrl = '') {
-    const { headers, dataRows } = buildHistoryMatrix();
     const webhookUrl = explicitUrl || localStorage.getItem(SHEET_WEBHOOK_KEY) || '';
     if (histSyncSheetBtn) {
       histSyncSheetBtn.disabled = true;
       histSyncSheetBtn.textContent = 'Updating...';
     }
     try {
+      // Google Sheet sync always represents the complete history, independent
+      // of the date currently selected in the dashboard filters.
+      const allHistoryRes = await fetch('/api/history', { headers: { Authorization: `Bearer ${token}` } });
+      if (!allHistoryRes.ok) throw new Error('Could not load overall history');
+      const allHistoryData = await allHistoryRes.json();
+      const { headers, dataRows } = buildHistoryMatrix(allHistoryData.rows || []);
       const res = await fetch('/api/history/sync-sheet', {
         method: 'POST',
         headers: {
