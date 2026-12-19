@@ -535,7 +535,7 @@
       avatarRole = extLabel === 'Admin'
         ? 'Admin'
         : (extLabel.startsWith('Developer •') ? 'Developer' : (extLabel.startsWith('Field •') ? 'Field Service' : 'Support Team'));
-      if (!msg.deleted_for_everyone) bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
+      if (!isOut && !msg.deleted_for_everyone) bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 
     window.ChatMedia.renderMessageContent(bubble, msg);
@@ -569,10 +569,6 @@
         row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole));
       }
       row.appendChild(bubble);
-      if (isOut && avatarRole) {
-        row.classList.add('has-ext-avatar');
-        row.appendChild(window.ChatMedia.createExternalAvatar(avatarRole));
-      }
     }
   }
 
