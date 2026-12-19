@@ -58,6 +58,6 @@ INSTANT_EMAIL_LOGIN=true
 - `db.js` — SQLite persistence (`node:sqlite`) stored in `data/chat.db`
 - `mailer.js` — Nodemailer helper for Email OTP & offline reply notifications
 - `public/widget.js` — Floating WhatsApp-style chat bubble for any existing website
-- `public/chat.html` & `public/chat-client.js` — User WhatsApp-style chat UI
-- `public/admin.html` & `public/admin-client.js` — Admin Service Team WhatsApp Web-style inbox
+- `public/chat.html` & `public/scripts/chat-client.js` — User WhatsApp-style chat UI
+- `public/admin.html` & `public/scripts/admin-client.js` — Admin Service Team WhatsApp Web-style inbox
 - `public/index.html` — Demo existing website showing the widget in action
