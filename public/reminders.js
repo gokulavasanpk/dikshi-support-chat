@@ -17,6 +17,16 @@
   const snoozedUntil = new Map();
   const alarmedIds = new Set();
   let activeReminderUserId = null;
+  let alarmAudioContext = null;
+
+  function unlockAlarmAudio() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!alarmAudioContext) alarmAudioContext = new Ctx();
+      if (alarmAudioContext.state === 'suspended') alarmAudioContext.resume().catch(() => {});
+    } catch {}
+  }
 
   function toLocalInputValue(date) {
     const d = new Date(date);
@@ -40,21 +50,27 @@
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      const ctx = new Ctx();
+      if (!alarmAudioContext) alarmAudioContext = new Ctx();
+      const ctx = alarmAudioContext;
       const volPref = Number(localStorage.getItem('wa_sound_volume') ?? 85) / 100;
       const gainVal = Math.max(0.05, Math.min(0.45, volPref * 0.35));
-      [0, 0.24, 0.48].forEach((offset, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1046.5, ctx.currentTime + offset);
-        gain.gain.setValueAtTime(gainVal, ctx.currentTime + offset);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + offset);
-        osc.stop(ctx.currentTime + offset + 0.19);
-      });
+      const ring = () => {
+        if (ctx.state !== 'running') return;
+        [0, 0.24, 0.48].forEach((offset, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1046.5, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(gainVal, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.19);
+        });
+      };
+      if (ctx.state === 'suspended') ctx.resume().then(ring).catch(() => {});
+      else ring();
     } catch {}
   }
 
@@ -186,6 +202,10 @@
       <span id="staffRemindersBadge" class="wa-rail-badge wa-hidden" style="background:#dc2626;">0</span>
     `;
     btn.addEventListener('click', () => {
+      unlockAlarmAudio();
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
       ensureModals();
       renderRemindersModal();
       document.getElementById('staffRemindersListModal').classList.remove('wa-hidden');
@@ -343,6 +363,9 @@
 
   ensureModals();
   injectRailBell();
+  ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+    document.addEventListener(eventName, unlockAlarmAudio, { passive: true });
+  });
   loadReminders();
   setInterval(loadReminders, 30000);
   setInterval(checkDueAlarms, 10000);
