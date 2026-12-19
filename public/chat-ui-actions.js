@@ -24,6 +24,26 @@
     setTimeout(() => showChatModal(document.getElementById('userProfileModal')), 0);
   };
 
+  function wireChatRailButtons() {
+    const settingsButton = document.getElementById('userRailSettingsBtn');
+    const profileButton = document.getElementById('userRailProfileBtn');
+    const notificationButton = document.getElementById('teamNotificationBellBtn');
+
+    if (settingsButton) settingsButton.onclick = window.chatOpenSettings;
+    if (profileButton) profileButton.onclick = window.chatOpenProfile;
+    if (notificationButton) {
+      notificationButton.onclick = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        window.openTeamNotifications?.();
+      };
+    }
+  }
+
+  wireChatRailButtons();
+  window.addEventListener('load', wireChatRailButtons);
+  setTimeout(wireChatRailButtons, 250);
+
   document.addEventListener('click', (event) => {
     const notificationButton = event.target.closest?.('#teamNotificationBellBtn');
     if (notificationButton) {
