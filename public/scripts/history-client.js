@@ -835,6 +835,41 @@
   histRefreshBtn.addEventListener('click', loadHistory);
   histExportCsvBtn.addEventListener('click', exportCsv);
 
+  let historySyncInFlight = false;
+  let historyRefreshTimer = null;
+  function scheduleHistoryRefresh() {
+    clearTimeout(historyRefreshTimer);
+    historyRefreshTimer = setTimeout(() => {
+      if (!document.hidden && !historySyncInFlight) {
+        historySyncInFlight = true;
+        Promise.all([loadHistory(), loadDashboardStats()]).finally(() => {
+          historySyncInFlight = false;
+        });
+      }
+    }, 250);
+  }
+
+  // History has no active chat socket of its own, so subscribe to the same
+  // workspace events and refresh only after data-changing events.
+  if (typeof window.io === 'function') {
+    const historySocket = window.io({ auth: { token }, reconnection: true, reconnectionDelay: 1000 });
+    [
+      'admin:new_user_message', 'admin:message_sent', 'admin:conversation_status',
+      'admin:conversation_assigned', 'admin:conversation_escalated',
+      'admin:conversation_hardware', 'admin:conversation_admin',
+      'admin:dev_completed', 'admin:hw_completed', 'admin:conversation_query',
+      'dev:chat_escalated', 'dev:chat_removed', 'dev:chat_assigned',
+      'hw:chat_escalated', 'hw:chat_removed', 'hw:chat_assigned',
+      'reminders:updated',
+    ].forEach((eventName) => historySocket.on(eventName, scheduleHistoryRefresh));
+    historySocket.on('connect', scheduleHistoryRefresh);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) scheduleHistoryRefresh();
+    });
+  }
+
+  window.setInterval(scheduleHistoryRefresh, 8000);
+
   setPreset('today');
   loadHistory();
 })();

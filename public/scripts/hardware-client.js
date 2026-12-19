@@ -445,6 +445,26 @@
     });
   }
 
+  let hwSyncInFlight = false;
+  async function reconcileHardwareState() {
+    if (hwSyncInFlight || document.hidden || !token || hwApp.classList.contains('wa-hidden')) return;
+    hwSyncInFlight = true;
+    try {
+      await loadConversations();
+      if (activeUserId) {
+        const data = await api(`/api/hardware/conversations/${activeUserId}/messages`);
+        data.messages.forEach((msg) => {
+          if (!renderedIds.has(msg.id)) appendMessage(msg);
+        });
+      }
+    } catch {}
+    finally {
+      hwSyncInFlight = false;
+    }
+  }
+
+  window.setInterval(reconcileHardwareState, 5000);
+
   async function enterDashboard(hwToken, techInfo) {
     token = hwToken;
     currentTech = techInfo || null;

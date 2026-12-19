@@ -724,6 +724,21 @@
     }
   });
 
+  let adminSyncInFlight = false;
+  async function reconcileAdminState() {
+    if (adminSyncInFlight || document.hidden || !token || adminApp.classList.contains('wa-hidden')) return;
+    adminSyncInFlight = true;
+    try {
+      await syncAdminState();
+    } finally {
+      adminSyncInFlight = false;
+    }
+  }
+
+  // Socket events provide instant updates. This small fallback repairs state after
+  // reconnects, sleeping tabs, or an event missed by the browser.
+  window.setInterval(reconcileAdminState, 5000);
+
   function connectSocket() {
     if (socket) socket.disconnect();
     let hasConnectedOnce = false;

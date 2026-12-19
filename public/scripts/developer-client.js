@@ -650,6 +650,26 @@
     });
   }
 
+  let devSyncInFlight = false;
+  async function reconcileDeveloperState() {
+    if (devSyncInFlight || document.hidden || !token || devApp.classList.contains('wa-hidden')) return;
+    devSyncInFlight = true;
+    try {
+      await loadConversations();
+      if (activeUserId) {
+        const data = await api(`/api/developer/conversations/${activeUserId}/messages`);
+        data.messages.forEach((msg) => {
+          if (!renderedIds.has(msg.id)) appendMessage(msg);
+        });
+      }
+    } catch {}
+    finally {
+      devSyncInFlight = false;
+    }
+  }
+
+  window.setInterval(reconcileDeveloperState, 5000);
+
   let currentDevInfo = null;
   let pendingDevSelfAssignUserId = null;
   const devSelfAssignModal = document.getElementById('devSelfAssignModal');

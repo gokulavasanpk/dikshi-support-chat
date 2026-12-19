@@ -390,6 +390,20 @@
     } catch {}
   }
 
+  let userSyncInFlight = false;
+  async function reconcileUserChat() {
+    if (userSyncInFlight || document.hidden) return;
+    userSyncInFlight = true;
+    try {
+      await syncUserMessages();
+    } finally {
+      userSyncInFlight = false;
+    }
+  }
+
+  // Keep the customer chat current even if a socket packet is delayed or lost.
+  window.setInterval(reconcileUserChat, 5000);
+
   let hiddenUnreadCount = 0;
 
   document.addEventListener('visibilitychange', () => {
