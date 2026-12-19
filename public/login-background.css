@@ -6,9 +6,16 @@
   background: #f6f9fc !important;
 }
 
-.login-bg-page #adminLoginView,
+.login-bg-page html #adminLoginView,
+.login-bg-page html.support-login-page #adminLoginView,
+.login-bg-page html.admin-login-page #adminLoginView,
 .login-bg-page .dev-login-wrap,
 .login-bg-page .hw-login-shell {
+  background: transparent !important;
+}
+
+html.support-login-page #adminLoginView,
+html.admin-login-page #adminLoginView {
   background: transparent !important;
 }
 
