@@ -151,7 +151,7 @@
         #teamNotificationModal .tn-input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
         #teamNotificationModal textarea.tn-input { min-height:76px; resize:vertical; }
         #teamNotificationModal .tn-file { padding:8px 10px; color:#475569; font-size:12px; }
-        #teamNotificationModal .tn-form-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+        #teamNotificationModal .tn-form-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
         #teamNotificationModal .tn-hint { color:#64748b; font-size:11px; }
         #teamNotificationModal .tn-send { border:0; border-radius:9px; padding:10px 15px; color:#fff; background:#2563eb; box-shadow:0 5px 12px rgba(37,99,235,.2); font-weight:800; cursor:pointer; }
         #teamNotificationModal .tn-send:hover { background:#1d4ed8; }
@@ -170,6 +170,16 @@
         .tn-toast-title { margin-bottom:5px; font-size:14px; font-weight:800; }
         .tn-toast-message { line-height:1.45; white-space:pre-wrap; }
         .tn-toast-sender { margin-top:8px; color:#dbeafe; font-size:11px; }
+        @media (max-width:600px) {
+          #teamNotificationModal .tn-card { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:14px; }
+          #teamNotificationModal .tn-header,
+          #teamNotificationModal .tn-compose { padding-left:14px; padding-right:14px; }
+          #teamNotificationModal .tn-form-footer { align-items:stretch; }
+          #teamNotificationModal .tn-hint { flex:1 1 100%; }
+          #teamNotificationModal .tn-send { width:100%; }
+          #teamNotificationModal .tn-receive-note,
+          #teamNotificationModal .tn-list { padding-left:14px; padding-right:14px; }
+        }
       `;
       document.head.appendChild(style);
     }
