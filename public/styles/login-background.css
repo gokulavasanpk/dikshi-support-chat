@@ -168,14 +168,27 @@ html.admin-login-page #adminLoginView {
   max-width: min(62vw, clamp(420px, 50vw, 980px)) !important;
 }
 
-.login-bg-page .login-illustration img,
-.login-bg-page .admin-login-illustration img,
-.login-bg-page .support-login-illustration img,
-.login-bg-page .dev-login-illustration img,
-.login-bg-page .hw-login-illustration img {
+.login-bg-page .login-illustration > img,
+.login-bg-page .admin-login-illustration > img,
+.login-bg-page .support-login-illustration > img,
+.login-bg-page .dev-login-illustration > img,
+.login-bg-page .hw-login-illustration > img {
   width: 100% !important;
   max-width: 100% !important;
   height: min(74vh, clamp(360px, 55vh, 820px)) !important;
+}
+
+/* The small brand mark sits above the mobile illustration. Keep it separate
+   from the responsive illustration image sizing above. */
+.login-bg-page .login-mobile-brand img,
+.login-bg-page .admin-login-mobile-brand img,
+.login-bg-page .support-login-mobile-brand img,
+.login-bg-page .dev-login-mobile-brand img,
+.login-bg-page .hw-login-mobile-brand img {
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+  object-fit: contain !important;
 }
 
 .login-bg-page .login-card h2,
@@ -223,11 +236,11 @@ html.admin-login-page #adminLoginView {
     max-width: 100% !important;
   }
 
-  .login-bg-page .login-illustration img,
-  .login-bg-page .admin-login-illustration img,
-  .login-bg-page .support-login-illustration img,
-  .login-bg-page .dev-login-illustration img,
-  .login-bg-page .hw-login-illustration img {
+  .login-bg-page .login-illustration > img,
+  .login-bg-page .admin-login-illustration > img,
+  .login-bg-page .support-login-illustration > img,
+  .login-bg-page .dev-login-illustration > img,
+  .login-bg-page .hw-login-illustration > img {
     height: auto !important;
     max-height: 44vh !important;
   }
