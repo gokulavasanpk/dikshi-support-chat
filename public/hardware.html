@@ -120,17 +120,118 @@
       margin: 12px 0 0 !important;
       font-size: 12px !important;
     }
+    .hw-login-mobile-brand {
+      display: none;
+    }
     @media (max-width: 760px) {
       .hw-login-shell {
-        align-items: flex-start;
-        padding: 14px;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
       }
       .hw-login-layout {
         width: 100%;
-        justify-content: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        align-items: stretch;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 0;
       }
       .hw-login-illustration {
+        display: flex;
+        order: 0;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        min-width: 0;
+        padding: max(24px, env(safe-area-inset-top)) 16px 0;
+        overflow: hidden;
+      }
+      .hw-login-mobile-brand {
+        display: flex;
+        align-self: stretch;
+        flex: 0 0 48px;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: clamp(16px, 5vw, 32px);
+      }
+      .hw-login-mobile-brand img {
+        display: block;
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+      .hw-login-illustration > img {
+        width: min(100%, 560px);
+        max-width: 560px;
+        height: auto;
+        max-height: 250px;
+        object-fit: contain;
+      }
+      .hw-login-card {
+        order: 1;
+        flex: 1 0 auto;
+        width: 100%;
+        max-width: none;
+        margin-top: -8px;
+        padding: 22px 20px max(24px, env(safe-area-inset-bottom));
+        border: 0;
+        border-radius: 24px 24px 0 0;
+        position: relative;
+        z-index: 1;
+      }
+      .hw-login-badge {
+        margin-bottom: 16px;
+      }
+      .hw-login-badge .rb-live-pill {
+        max-width: 100%;
+        padding: 8px 14px;
+        font-size: 12px;
+        text-align: center;
+      }
+      .hw-login-brand {
+        margin-bottom: 12px;
+      }
+      .hw-login-brand img {
         display: none;
+      }
+      .hw-login-brand h2 {
+        font-size: 24px;
+      }
+      .hw-login-card > p:not(.hw-login-note) {
+        margin-bottom: 20px;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .hw-login-card .form-group {
+        margin-bottom: 14px;
+      }
+      .hw-login-card .form-group label {
+        margin-bottom: 7px;
+        font-size: 15px;
+      }
+      .hw-login-card .wa-input {
+        height: 52px;
+        padding: 12px;
+        font-size: 16px;
+      }
+      .hw-login-card button[type="submit"] {
+        min-height: 58px;
+        border-radius: 12px;
+        font-size: 17px;
+      }
+      .hw-login-note {
+        margin: 16px 0 0 !important;
+        font-size: 14px !important;
+        line-height: 1.5;
       }
     }
     .hw-app {
@@ -341,7 +442,7 @@
         <img src="/images/app-icon.png?v=4" alt="Dikshi Technologies" />
         <h2>Hardware &amp; Field Service</h2>
       </div>
-      <p>Sign in or create your technician profile to handle hardware issues and customer visits.</p>
+      <p>Sign in to handle hardware issues and customer visits.</p>
       <div id="hwLoginAlert" class="wa-alert wa-alert-error wa-hidden"></div>
       <form id="hwLoginForm">
         <div class="form-group">
@@ -358,7 +459,12 @@
       </form>
       <p class="hw-login-note">Technician accounts are created by Master Admin in the Admin Team Manager.</p>
     </div>
-    <div class="hw-login-illustration"><img src="/images/hardware-login-illustration.png?v=3" alt="Hardware technician managing service tasks and alerts" /></div>
+    <div class="hw-login-illustration">
+      <div class="hw-login-mobile-brand" aria-hidden="true">
+        <img src="/images/app-icon.png?v=4" alt="" />
+      </div>
+      <img src="/images/hardware-login-illustration.png?v=4" alt="Hardware technicians servicing point-of-sale and printer equipment" />
+    </div>
     </div>
   </div>
 
