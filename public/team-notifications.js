@@ -40,6 +40,14 @@
     return new Date(value).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
+  function attachmentHtml(item) {
+    if (!item.fileUrl) return '';
+    if (String(item.fileMime || '').startsWith('image/')) {
+      return `<a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(item.fileUrl)}" alt="${escapeHtml(item.fileName || 'Attached image')}" style="display:block;max-width:220px;max-height:150px;object-fit:contain;border-radius:8px;margin-top:8px;border:1px solid #dbeafe;" /></a>`;
+    }
+    return `<a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(item.fileName || 'download')}" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 9px;border-radius:7px;background:#eff6ff;color:#1d4ed8;font-size:11.5px;font-weight:700;text-decoration:none;">📎 ${escapeHtml(item.fileName || 'Attached file')}</a>`;
+  }
+
   function saveNotifications() {
     localStorage.setItem(storageKey, JSON.stringify(notifications.slice(0, 30)));
   }
@@ -64,6 +72,7 @@
           <span style="font-size:10.5px;color:#64748b;white-space:nowrap;">${escapeHtml(formatTime(item.createdAt))}</span>
         </div>
         <div style="font-size:12.5px;color:#334155;line-height:1.4;margin-top:4px;">${escapeHtml(item.message)}</div>
+        ${attachmentHtml(item)}
         <div style="font-size:10.5px;color:#2563eb;margin-top:5px;">${escapeHtml(item.senderName || 'Team')}</div>
       </div>
     `).join('');
@@ -72,7 +81,7 @@
   function showToast(item) {
     const toast = document.createElement('div');
     toast.style.cssText = 'position:fixed;right:18px;top:18px;z-index:2600;width:min(340px,calc(100vw - 36px));padding:14px 16px;border-radius:12px;background:#1e40af;color:#fff;box-shadow:0 14px 32px rgba(15,23,42,.28);font-size:13px;';
-    toast.innerHTML = `<div style="font-weight:800;font-size:14px;margin-bottom:4px;">${escapeHtml(item.title)}</div><div style="line-height:1.4;">${escapeHtml(item.message)}</div><div style="font-size:11px;opacity:.8;margin-top:6px;">From ${escapeHtml(item.senderName || 'Team')}</div>`;
+    toast.innerHTML = `<div style="font-weight:800;font-size:14px;margin-bottom:4px;">${escapeHtml(item.title)}</div><div style="line-height:1.4;">${escapeHtml(item.message)}</div>${attachmentHtml(item)}<div style="font-size:11px;opacity:.8;margin-top:6px;">From ${escapeHtml(item.senderName || 'Team')}</div>`;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 6500);
   }
@@ -119,6 +128,7 @@
         ${canSend ? `<form id="teamNotificationForm" style="padding:14px 16px 0;display:flex;flex-direction:column;gap:8px;">
           <input id="teamNotificationTitle" class="wa-input" maxlength="80" placeholder="Notification title" required style="padding:9px 10px;" />
           <textarea id="teamNotificationMessage" class="wa-input" maxlength="400" placeholder="Write a message for everyone" required style="min-height:70px;padding:9px 10px;resize:vertical;"></textarea>
+          <input id="teamNotificationFile" class="wa-input" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" style="padding:7px 9px;font-size:12px;" />
           <div style="display:flex;justify-content:flex-end;"><button type="submit" class="wa-btn wa-btn-primary" style="padding:7px 12px;">Send to Everyone</button></div>
         </form>` : '<div style="padding:14px 16px 0;color:#64748b;font-size:12.5px;">Notifications from the team will appear here.</div>'}
         <div id="teamNotificationList" style="padding:14px 16px;max-height:330px;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>
@@ -127,15 +137,38 @@
     modal.querySelector('#closeTeamNotificationBtn').addEventListener('click', closeModal);
     modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
     if (canSend) {
-      modal.querySelector('#teamNotificationForm').addEventListener('submit', (event) => {
+      modal.querySelector('#teamNotificationForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         const title = modal.querySelector('#teamNotificationTitle').value.trim();
         const message = modal.querySelector('#teamNotificationMessage').value.trim();
         if (!title || !message || !socket?.connected) return;
-        socket.emit('team:notification:create', { title, message }, (ack) => {
+        const sendBtn = modal.querySelector('#teamNotificationForm button[type="submit"]');
+        const file = modal.querySelector('#teamNotificationFile').files[0];
+        let attachment = {};
+        try {
+          if (file) {
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Uploading...';
+            const formData = new FormData();
+            formData.append('file', file);
+            const uploadRes = await fetch('/api/upload?preserve=1', { method: 'POST', headers: { Authorization: `Bearer ${currentToken}` }, body: formData });
+            const uploadData = await uploadRes.json().catch(() => ({}));
+            if (!uploadRes.ok) throw new Error(uploadData.error || 'File upload failed');
+            attachment = { file_url: uploadData.file_url, file_name: uploadData.file_name, file_mime: uploadData.file_mime };
+          }
+        } catch (error) {
+          alert(error.message || 'File upload failed');
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send to Everyone';
+          return;
+        }
+        socket.emit('team:notification:create', { title, message, ...attachment }, (ack) => {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send to Everyone';
           if (!ack?.ok) return alert(ack?.error || 'Could not send notification');
           modal.querySelector('#teamNotificationTitle').value = '';
           modal.querySelector('#teamNotificationMessage').value = '';
+          modal.querySelector('#teamNotificationFile').value = '';
         });
       });
     }
@@ -147,9 +180,9 @@
     bell.type = 'button';
     bell.id = 'teamNotificationBellBtn';
     bell.className = 'wa-rail-btn';
-    bell.title = canSend ? 'Team Notifications — Send to Everyone' : 'Team Notifications';
+    bell.title = canSend ? 'Team Announcements — Send to Everyone' : 'Team Announcements';
     bell.style.position = 'relative';
-    bell.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="wa-rail-badge wa-hidden" style="background:#dc2626;">0</span>';
+    bell.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l8 4V5l-8 4H5a2 2 0 0 0-2 2Z"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M19 7a8 8 0 0 1 0 10"/></svg><span class="wa-rail-badge wa-hidden" style="background:#dc2626;">0</span>';
     badge = bell.querySelector('.wa-rail-badge');
     bell.addEventListener('click', () => {
       buildModal();

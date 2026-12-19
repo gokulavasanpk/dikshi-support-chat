@@ -223,7 +223,7 @@ app.post('/api/upload', authMiddleware(), upload.single('file'), (req, res) => {
   else if (mime.startsWith('audio/')) msgType = 'audio';
 
   let fileUrl = `/uploads/${req.file.filename}`;
-  if (msgType === 'image') {
+  if (msgType === 'image' && req.query.preserve !== '1') {
     const imageData = fs.readFileSync(req.file.path).toString('base64');
     fileUrl = `data:${mime};base64,${imageData}`;
     fs.unlink(req.file.path, () => {});
@@ -1305,6 +1305,9 @@ io.on('connection', async (socket) => {
     }
     const title = String(payload?.title || '').trim().slice(0, 80);
     const message = String(payload?.message || '').trim().slice(0, 400);
+    const fileUrl = String(payload?.file_url || '').trim();
+    const fileName = String(payload?.file_name || '').trim().slice(0, 180);
+    const fileMime = String(payload?.file_mime || '').trim().slice(0, 120);
     if (!title || !message) {
       ack?.({ ok: false, error: 'Notification title and message are required.' });
       return;
@@ -1316,6 +1319,9 @@ io.on('connection', async (socket) => {
       senderName: socket.auth.name || (role === 'admin' ? 'Admin' : 'Team'),
       senderRole: role,
       createdAt: new Date().toISOString(),
+      fileUrl: fileUrl || '',
+      fileName: fileUrl ? (fileName || 'Attached file') : '',
+      fileMime: fileUrl ? fileMime : '',
     };
     io.to('team:notifications').emit('team:notification', notification);
     ack?.({ ok: true, notification });
