@@ -173,6 +173,7 @@ async function initDb() {
           shop_name TEXT NOT NULL DEFAULT '',
           phone TEXT NOT NULL DEFAULT '',
           created_by TEXT NOT NULL DEFAULT '',
+          owner_key TEXT NOT NULL DEFAULT '',
           role TEXT NOT NULL DEFAULT 'support',
           remind_at TEXT NOT NULL,
           note TEXT NOT NULL DEFAULT '',
@@ -216,6 +217,7 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_escalated_by TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_done_note TEXT NOT NULL DEFAULT '';
         ALTER TABLE users ADD COLUMN IF NOT EXISTS history_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE reminders ADD COLUMN IF NOT EXISTS owner_key TEXT NOT NULL DEFAULT '';
         ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_id INTEGER;
         ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_sender TEXT NOT NULL DEFAULT '';
         ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_body TEXT NOT NULL DEFAULT '';
@@ -311,6 +313,7 @@ async function initDb() {
           shop_name TEXT NOT NULL DEFAULT '',
           phone TEXT NOT NULL DEFAULT '',
           created_by TEXT NOT NULL DEFAULT '',
+          owner_key TEXT NOT NULL DEFAULT '',
           role TEXT NOT NULL DEFAULT 'support',
           remind_at TEXT NOT NULL,
           note TEXT NOT NULL DEFAULT '',
@@ -336,26 +339,6 @@ async function initDb() {
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_dev TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_by TEXT NOT NULL DEFAULT '';
-        ALTER TABLE team_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
-        ALTER TABLE team_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
-        ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
-        ALTER TABLE developer_members ADD COLUMN IF NOT EXISTS password TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_hw INTEGER NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_hw TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_escalated_by TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS customer_query TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS dev_done_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS hw_done_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_admin INTEGER NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_escalated_by TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_done_note TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS history_note TEXT NOT NULL DEFAULT '';
       `);
 
       const row = sqliteDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'team_members'").get();
@@ -397,6 +380,8 @@ async function initDb() {
       ensureSqliteColumn('users', 'admin_escalated_by', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'admin_done_note', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('users', 'history_note', "TEXT NOT NULL DEFAULT ''");
+      ensureSqliteColumn('reminders', 'owner_key', "TEXT NOT NULL DEFAULT ''");
+      await execute("UPDATE reminders SET owner_key = lower(role) || ':' || lower(created_by) WHERE owner_key = ''");
       ensureSqliteColumn('admin_profile', 'avatar_url', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'phone', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('otp_codes', 'shop_name', "TEXT NOT NULL DEFAULT ''");
@@ -410,6 +395,10 @@ async function initDb() {
       ensureSqliteColumn('messages', 'reply_to_body', "TEXT NOT NULL DEFAULT ''");
       ensureSqliteColumn('messages', 'deleted_for_everyone', 'INTEGER NOT NULL DEFAULT 0');
       ensureSqliteColumn('messages', 'sender_name', "TEXT NOT NULL DEFAULT ''");
+    }
+
+    if (isPg) {
+      await execute("UPDATE reminders SET owner_key = lower(role) || ':' || lower(created_by) WHERE owner_key = ''");
     }
 
     const countRow = await queryOne('SELECT COUNT(*) AS c FROM team_members');
@@ -1633,7 +1622,7 @@ async function updateCustomerQuery(userId, queryText, actorName = '') {
   return { ok: true, userId: id, customerQuery: cleanQuery };
 }
 
-async function createReminder({ userId, remindAt, note, createdBy = 'Support Team', role = 'support' }) {
+async function createReminder({ userId, remindAt, note, createdBy = 'Support Team', role = 'support', ownerKey = '' }) {
   await initDb();
   const id = Number(userId);
   const existing = await getUserById(id);
@@ -1642,16 +1631,17 @@ async function createReminder({ userId, remindAt, note, createdBy = 'Support Tea
   const cleanRemindAt = String(remindAt || '').trim();
   if (!cleanRemindAt) return { ok: false, reason: 'Reminder date/time is required' };
   const insertSql = isPg
-    ? `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, role, remind_at, note, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending') RETURNING id`
-    : `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, role, remind_at, note, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')`;
+    ? `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, owner_key, role, remind_at, note, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending') RETURNING id`
+    : `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, owner_key, role, remind_at, note, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`;
   const info = await execute(insertSql, [
     id,
     existing.name || 'Customer',
     existing.shop_name || '',
     existing.phone || '',
     String(createdBy || 'Support Team').trim(),
+    String(ownerKey || '').trim(),
     String(role || 'support').trim(),
     cleanRemindAt,
     cleanNote,
@@ -1668,14 +1658,14 @@ async function createReminder({ userId, remindAt, note, createdBy = 'Support Tea
   return { ok: true, reminder };
 }
 
-async function getReminders() {
+async function getReminders(ownerKey = '') {
   await initDb();
-  return queryAll("SELECT * FROM reminders ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, remind_at ASC, id DESC LIMIT 200");
+  return queryAll("SELECT * FROM reminders WHERE owner_key = ? ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, remind_at ASC, id DESC LIMIT 200", [String(ownerKey || '').trim()]);
 }
 
-async function markReminderDone(id) {
+async function markReminderDone(id, ownerKey = '') {
   await initDb();
-  await execute("UPDATE reminders SET status = 'done' WHERE id = ?", [Number(id)]);
+  await execute("UPDATE reminders SET status = 'done' WHERE id = ? AND owner_key = ?", [Number(id), String(ownerKey || '').trim()]);
   return { ok: true, id: Number(id) };
 }
 
@@ -1689,9 +1679,9 @@ async function updateStaffMemberPassword(tableName, memberId, newPassword) {
   return { ok: true };
 }
 
-async function deleteReminder(id) {
+async function deleteReminder(id, ownerKey = '') {
   await initDb();
-  await execute('DELETE FROM reminders WHERE id = ?', [Number(id)]);
+  await execute('DELETE FROM reminders WHERE id = ? AND owner_key = ?', [Number(id), String(ownerKey || '').trim()]);
   return { ok: true, id: Number(id) };
 }
 

@@ -1061,8 +1061,9 @@ app.put('/api/history/:userId', authMiddleware(['admin', 'support']), async (req
 });
 
 // --- Follow-up Reminders / Alarm API ---
-app.get('/api/reminders', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (_req, res) => {
-  const reminders = await db.getReminders();
+app.get('/api/reminders', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
+  const ownerKey = `${req.auth?.role || 'support'}:${String(req.auth?.name || '').trim().toLowerCase()}`;
+  const reminders = await db.getReminders(ownerKey);
   return res.json({ reminders });
 });
 
@@ -1072,7 +1073,8 @@ app.post('/api/reminders', authMiddleware(['admin', 'support', 'developer', 'har
   const note = String(req.body?.note || '').trim();
   const role = req.auth?.role || 'support';
   const createdBy = req.auth?.name || (role === 'admin' ? 'Admin' : 'Support Team');
-  const result = await db.createReminder({ userId, remindAt, note, createdBy, role });
+  const ownerKey = `${role}:${String(createdBy).trim().toLowerCase()}`;
+  const result = await db.createReminder({ userId, remindAt, note, createdBy, role, ownerKey });
   if (!result.ok) {
     return res.status(400).json({ error: result.reason });
   }
@@ -1081,13 +1083,15 @@ app.post('/api/reminders', authMiddleware(['admin', 'support', 'developer', 'har
 });
 
 app.put('/api/reminders/:id/done', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
-  const result = await db.markReminderDone(Number(req.params.id));
+  const ownerKey = `${req.auth?.role || 'support'}:${String(req.auth?.name || '').trim().toLowerCase()}`;
+  const result = await db.markReminderDone(Number(req.params.id), ownerKey);
   io.to('admins').to('developers').to('hardware').emit('reminders:updated', { id: result.id });
   return res.json(result);
 });
 
 app.delete('/api/reminders/:id', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
-  const result = await db.deleteReminder(Number(req.params.id));
+  const ownerKey = `${req.auth?.role || 'support'}:${String(req.auth?.name || '').trim().toLowerCase()}`;
+  const result = await db.deleteReminder(Number(req.params.id), ownerKey);
   io.to('admins').to('developers').to('hardware').emit('reminders:updated', { id: result.id });
   return res.json(result);
 });
@@ -1292,6 +1296,30 @@ function parseReplyTo(payload) {
 
 io.on('connection', async (socket) => {
   const { role } = socket.auth;
+  socket.join('team:notifications');
+
+  socket.on('team:notification:create', (payload, ack) => {
+    if (role === 'user') {
+      ack?.({ ok: false, error: 'Customer accounts can only receive notifications.' });
+      return;
+    }
+    const title = String(payload?.title || '').trim().slice(0, 80);
+    const message = String(payload?.message || '').trim().slice(0, 400);
+    if (!title || !message) {
+      ack?.({ ok: false, error: 'Notification title and message are required.' });
+      return;
+    }
+    const notification = {
+      id: crypto.randomUUID(),
+      title,
+      message,
+      senderName: socket.auth.name || (role === 'admin' ? 'Admin' : 'Team'),
+      senderRole: role,
+      createdAt: new Date().toISOString(),
+    };
+    io.to('team:notifications').emit('team:notification', notification);
+    ack?.({ ok: true, notification });
+  });
 
   if (role === 'user') {
     const userId = socket.auth.userId;
