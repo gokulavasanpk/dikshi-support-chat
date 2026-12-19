@@ -32,6 +32,15 @@ html.admin-login-page #adminLoginView {
   z-index: 1;
 }
 
+/* Modals must stay viewport-fixed; the page-content stacking rule above must
+   never move them into the document flow. */
+.login-bg-page > .wa-camera-modal,
+.login-bg-page > #teamNotificationModal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000 !important;
+}
+
 .bg-decor .glow {
   position: absolute;
   border-radius: 50%;
