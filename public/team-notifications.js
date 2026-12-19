@@ -135,7 +135,8 @@
     updateBadge();
     renderList();
     modal.classList.remove('wa-hidden');
-    modal.style.display = 'flex';
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('z-index', '10000', 'important');
   }
 
   function buildModal() {

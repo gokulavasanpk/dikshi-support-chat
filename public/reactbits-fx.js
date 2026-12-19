@@ -228,6 +228,14 @@
   window.openWaWorkspacePage = function openWaWorkspacePage(modal) {
     if (!modal) return;
 
+    // Settings and profile are overlays. Keep the active workspace visible while
+    // opening them so every role (Admin, Support, Developer, Hardware, and Chat)
+    // gets a reliable panel instead of an empty workspace transition state.
+    modal.classList.remove('wa-hidden', 'wa-workspace-page');
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('z-index', '10000', 'important');
+    return;
+
     const activeWorkspaceModal = document.querySelector('.wa-workspace-page');
     if (activeWorkspaceModal && activeWorkspaceModal !== modal) {
       window.closeWaWorkspacePage(activeWorkspaceModal);
