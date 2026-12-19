@@ -122,7 +122,9 @@
   }
 
   function closeModal() {
-    modal?.classList.add('wa-hidden');
+    if (!modal) return;
+    modal.classList.add('wa-hidden');
+    modal.style.display = 'none';
   }
 
   function openModal() {
@@ -133,6 +135,7 @@
     updateBadge();
     renderList();
     modal.classList.remove('wa-hidden');
+    modal.style.display = 'flex';
   }
 
   function buildModal() {
@@ -246,7 +249,11 @@
     bell.style.position = 'relative';
     bell.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l8 4V5l-8 4H5a2 2 0 0 0-2 2Z"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M19 7a8 8 0 0 1 0 10"/></svg><span class="wa-rail-badge wa-hidden" style="background:#dc2626;">0</span>';
     badge = bell.querySelector('.wa-rail-badge');
-    bell.addEventListener('click', () => {
+    bell.style.cursor = 'pointer';
+    bell.style.zIndex = '20';
+    bell.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
       buildModal();
       openModal();
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
