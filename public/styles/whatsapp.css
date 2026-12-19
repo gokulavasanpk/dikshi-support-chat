@@ -1482,3 +1482,40 @@ select.wa-input,
   background: var(--wa-surface);
   box-sizing: border-box;
 }
+
+@media (max-width: 600px) {
+  #adminSettingsModal.wa-workspace-page,
+  #devSettingsModal.wa-workspace-page,
+  #hwSettingsModal.wa-workspace-page,
+  #userSettingsModal.wa-workspace-page,
+  #adminProfileModal.wa-workspace-page,
+  #supportMyProfileModal.wa-workspace-page,
+  #devProfileModal.wa-workspace-page,
+  #hwProfileModal.wa-workspace-page,
+  #userProfileModal.wa-workspace-page {
+    inset: 0 !important;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 100vw;
+    overflow: hidden;
+  }
+
+  #adminSettingsModal.wa-workspace-page .wa-camera-card,
+  #devSettingsModal.wa-workspace-page .wa-camera-card,
+  #hwSettingsModal.wa-workspace-page .wa-camera-card,
+  #userSettingsModal.wa-workspace-page .wa-camera-card,
+  #adminProfileModal.wa-workspace-page .wa-camera-card,
+  #supportMyProfileModal.wa-workspace-page .wa-camera-card,
+  #devProfileModal.wa-workspace-page .wa-camera-card,
+  #hwProfileModal.wa-workspace-page .wa-camera-card,
+  #userProfileModal.wa-workspace-page .wa-camera-card {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border: 0;
+  }
+}
