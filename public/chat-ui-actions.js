@@ -14,14 +14,22 @@
   window.chatOpenSettings = (event) => {
     event?.preventDefault();
     event?.stopPropagation();
-    showChatModal(document.getElementById('userSettingsModal'));
+    const modal = document.getElementById('userSettingsModal');
+    if (typeof window.openWaWorkspacePage === 'function') window.openWaWorkspacePage(modal);
+    else showChatModal(modal);
   };
 
   window.chatOpenProfile = (event) => {
     event?.preventDefault();
     event?.stopPropagation();
     document.getElementById('editProfileBtn')?.click();
-    setTimeout(() => showChatModal(document.getElementById('userProfileModal')), 0);
+    setTimeout(() => {
+      const modal = document.getElementById('userProfileModal');
+      if (modal?.classList.contains('wa-hidden')) {
+        if (typeof window.openWaWorkspacePage === 'function') window.openWaWorkspacePage(modal);
+        else showChatModal(modal);
+      }
+    }, 0);
   };
 
   function wireChatRailButtons() {
