@@ -349,7 +349,7 @@
       if (r.connected_to_dev) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
       }
-      return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need Developer</span>';
+      return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need</span>';
     };
 
     const formatFieldCell = (r) => {
@@ -362,7 +362,7 @@
       if (r.connected_to_hw) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
       }
-      return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need Field</span>';
+      return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need</span>';
     };
 
     const formatAdminCell = (r) => {
@@ -370,9 +370,9 @@
         return '<span class="pill" style="background:#e0ecff;color:#0f3a85;">Admin Requested</span>';
       }
       if (r.admin_status === 'solved') {
-        return `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.admin_done_note || '')}">Admin Solved</span>`;
+        return `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.admin_done_note || '')}">Solved</span>`;
       }
-      return '<span style="color:#94a3b8;font-size:12px;">No Need Admin</span>';
+      return '<span style="color:#94a3b8;font-size:12px;">No Need</span>';
     };
 
     filteredRows.forEach((r, idx) => {
@@ -511,9 +511,9 @@
       r.phone || '',
       r.query || '',
       r.support_member || 'Unassigned',
-      r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need Developer'),
-      r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need Field'),
-      r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Admin Solved' : 'No Need Admin'),
+      r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need'),
+      r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need'),
+      r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Solved' : 'No Need'),
       r.problem_solved || '',
       (r.chat_status || 'open').toUpperCase(),
     ]);
@@ -647,8 +647,8 @@
     }
     if (histEditQuery) histEditQuery.value = row.query || '';
     fillSelect(histEditSupport, 'Unassigned', memberPools.supportMembers, row.support_member);
-    fillSelect(histEditDev, 'No Need Developer', memberPools.developerMembers, row.developer_name);
-    fillSelect(histEditHw, 'No Need Field', memberPools.hardwareMembers, row.hardware_tech);
+    fillSelect(histEditDev, 'No Need', memberPools.developerMembers, row.developer_name);
+    fillSelect(histEditHw, 'No Need', memberPools.hardwareMembers, row.hardware_tech);
     if (histEditStatus) histEditStatus.value = (row.chat_status || 'open').toLowerCase();
     if (histEditNote) histEditNote.value = row.problem_solved || '';
     histEditModal?.classList.remove('wa-hidden');
