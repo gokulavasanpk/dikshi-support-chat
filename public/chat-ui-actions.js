@@ -1,22 +1,9 @@
 (() => {
-  function showChatModal(modal) {
-    if (!modal) return;
-    const app = document.getElementById('customerChatApp');
-    app?.classList.remove('wa-workspace-page-open');
-    app?.querySelector('#chatView')?.classList.remove('wa-hidden');
-    app?.querySelector('#userWorkspaceEmptyState')?.classList.add('wa-hidden');
-    app?.querySelector('.chat-header')?.classList.remove('wa-hidden');
-    modal.classList.remove('wa-hidden', 'wa-workspace-page');
-    modal.style.setProperty('display', 'flex', 'important');
-    modal.style.setProperty('z-index', '10000', 'important');
-  }
-
   window.chatOpenSettings = (event) => {
     event?.preventDefault();
     event?.stopPropagation();
     const modal = document.getElementById('userSettingsModal');
-    if (typeof window.openWaWorkspacePage === 'function') window.openWaWorkspacePage(modal);
-    else showChatModal(modal);
+    window.openWaWorkspacePage?.(modal);
   };
 
   window.chatOpenProfile = (event) => {
@@ -26,8 +13,7 @@
     setTimeout(() => {
       const modal = document.getElementById('userProfileModal');
       if (modal?.classList.contains('wa-hidden')) {
-        if (typeof window.openWaWorkspacePage === 'function') window.openWaWorkspacePage(modal);
-        else showChatModal(modal);
+        window.openWaWorkspacePage?.(modal);
       }
     }, 0);
   };
