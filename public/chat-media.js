@@ -995,7 +995,7 @@ window.ChatMedia = (() => {
     } else if (clean === 'Support Team') {
       avatar.style.background = '#e0ecff';
       const img = document.createElement('img');
-      img.src = '/images/support-avatar.jpg';
+      img.src = '/images/support-avatar.png';
       img.alt = clean;
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
       avatar.appendChild(img);
@@ -1009,14 +1009,14 @@ window.ChatMedia = (() => {
     } else if (clean === 'Developer') {
       avatar.style.background = '#e0ecff';
       const img = document.createElement('img');
-      img.src = '/images/developer-avatar.jpg';
+      img.src = '/images/developer-avatar.png';
       img.alt = clean;
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
     } else if (clean === 'Field Service') {
       avatar.style.background = '#e0ecff';
       const img = document.createElement('img');
-      img.src = '/images/field-service-avatar.jpg';
+      img.src = '/images/field-service-avatar.png';
       img.alt = clean;
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
