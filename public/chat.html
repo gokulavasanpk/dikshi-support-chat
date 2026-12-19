@@ -657,10 +657,10 @@
         </button>
       </div>
       <div class="wa-rail-group">
-        <button type="button" class="wa-rail-btn" data-open-settings="userSettingsModal" title="Settings">
+        <button id="userRailSettingsBtn" type="button" class="wa-rail-btn" data-open-settings="userSettingsModal" onclick="window.chatOpenSettings?.(event)" title="Settings">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-        <button id="userRailProfileBtn" type="button" class="wa-rail-btn wa-hidden" title="Edit Profile" style="padding:3px;">
+        <button id="userRailProfileBtn" type="button" class="wa-rail-btn wa-hidden" onclick="window.chatOpenProfile?.(event)" title="Edit Profile" style="padding:3px;">
           <div id="userRailAvatarBox" style="width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#123472;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;overflow:hidden;border:1px solid #cbd5e1;">U</div>
         </button>
         <button id="userRailLogoutBtn" type="button" class="wa-rail-btn wa-hidden" title="Switch Email / Sign out">
@@ -1029,10 +1029,10 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/team-notifications.js?v=6"></script>
+  <script src="/team-notifications.js?v=7"></script>
   <script src="/reactbits-fx.js?v=57"></script>
   <script src="/chat-media.js?v=75"></script>
   <script src="/chat-client.js?v=61"></script>
-  <script src="/chat-ui-actions.js?v=4"></script>
+  <script src="/chat-ui-actions.js?v=5"></script>
 </body>
 </html>

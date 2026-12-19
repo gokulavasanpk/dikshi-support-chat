@@ -10,6 +10,19 @@
     modal.style.display = 'flex';
   }
 
+  window.chatOpenSettings = (event) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    showChatModal(document.getElementById('userSettingsModal'));
+  };
+
+  window.chatOpenProfile = (event) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    document.getElementById('editProfileBtn')?.click();
+    setTimeout(() => showChatModal(document.getElementById('userProfileModal')), 0);
+  };
+
   document.addEventListener('click', (event) => {
     const notificationButton = event.target.closest?.('#teamNotificationBellBtn');
     if (notificationButton) {
@@ -21,18 +34,13 @@
 
     const settingsButton = event.target.closest?.('.wa-rail [data-open-settings="userSettingsModal"]');
     if (settingsButton) {
-      event.preventDefault();
-      event.stopPropagation();
-      showChatModal(document.getElementById('userSettingsModal'));
+      window.chatOpenSettings(event);
       return;
     }
 
     const profileButton = event.target.closest?.('#userRailProfileBtn');
     if (profileButton) {
-      event.preventDefault();
-      event.stopPropagation();
-      document.getElementById('editProfileBtn')?.click();
-      setTimeout(() => showChatModal(document.getElementById('userProfileModal')), 0);
+      window.chatOpenProfile(event);
     }
   }, true);
 })();
