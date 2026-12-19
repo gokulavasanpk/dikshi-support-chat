@@ -46,6 +46,11 @@
       display: none;
     }
 
+    .support-login-mobile-brand,
+    .support-login-note {
+      display: none;
+    }
+
     html.support-login-page #adminLoginView {
       gap: clamp(28px, 4vw, 56px);
       padding: 24px;
@@ -148,7 +153,138 @@
       }
 
       html.support-login-page .support-login-illustration {
-        display: none;
+        display: flex;
+        order: 0;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        min-width: 0;
+        padding: max(24px, env(safe-area-inset-top)) 16px 0;
+        overflow: hidden;
+      }
+
+      html.support-login-page #adminLoginView {
+        align-items: stretch;
+        justify-content: flex-start;
+        flex-direction: column;
+        gap: 0;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background:
+          radial-gradient(ellipse at 76% 8%, rgba(226, 241, 252, 0.9) 0%, rgba(226, 241, 252, 0) 38%),
+          linear-gradient(135deg, #f8fbff 0%, #f1f6fc 100%) !important;
+      }
+
+      html.support-login-page .support-login-mobile-brand {
+        display: flex;
+        align-self: stretch;
+        flex: 0 0 48px;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: clamp(16px, 5vw, 32px);
+      }
+
+      html.support-login-page .support-login-mobile-brand img {
+        display: block;
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+
+      html.support-login-page .support-login-illustration > img {
+        width: min(100%, 560px);
+        max-width: 560px;
+        height: auto;
+        max-height: 250px;
+        object-fit: contain;
+      }
+
+      html.support-login-page .admin-login-card {
+        order: 1;
+        flex: 1 0 auto;
+        width: 100%;
+        max-width: none;
+        margin-top: -8px;
+        padding: 22px 20px max(24px, env(safe-area-inset-bottom));
+        border: 0;
+        border-radius: 24px 24px 0 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      html.support-login-page .admin-login-badge {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 16px !important;
+      }
+
+      html.support-login-page .admin-login-brand {
+        display: block !important;
+        margin: 0 0 12px !important;
+        text-align: center;
+      }
+
+      html.support-login-page .admin-login-brand-icon {
+        display: none !important;
+      }
+
+      html.support-login-page .admin-login-brand h2 {
+        margin: 0 !important;
+        color: #172554 !important;
+        font-size: 24px;
+        line-height: 1.2;
+        text-align: center;
+      }
+
+      html.support-login-page .admin-login-card > p:not(.support-login-note) {
+        margin-bottom: 20px;
+        font-size: 16px;
+        line-height: 1.45;
+        text-align: center;
+      }
+
+      html.support-login-page .admin-login-card .form-group {
+        margin-bottom: 14px;
+      }
+
+      html.support-login-page .admin-login-card .form-group label {
+        margin-bottom: 7px;
+        font-size: 15px;
+      }
+
+      html.support-login-page .admin-login-card .wa-input {
+        height: 52px;
+        padding: 12px;
+        border: 1px solid #c5d2f2;
+        border-radius: 12px;
+        background: #eef4ff;
+        font-size: 16px;
+      }
+
+      html.support-login-page #adminLoginBtn {
+        min-height: 58px;
+        border-radius: 12px;
+        background: linear-gradient(110deg, #2563eb, #1d4ed8);
+        font-size: 17px;
+      }
+
+      html.support-login-page .support-login-note {
+        display: block;
+        margin: auto 0 0 !important;
+        padding-top: 20px;
+        color: #7887a5;
+        font-size: 14px;
+        line-height: 1.5;
+        text-align: center;
       }
 
       html.admin-login-page #adminLoginView {
@@ -1039,6 +1175,7 @@
         </button>
       </form>
       <p class="admin-login-note">Admin credentials and accounts are managed by Dikshi Security.</p>
+      <p class="support-login-note">Support Team portal &bull; Dikshi Technologies</p>
     </div>
     <div class="admin-login-illustration">
       <div class="admin-login-mobile-brand" aria-hidden="true">
@@ -1046,7 +1183,12 @@
       </div>
       <img src="/images/admin-login-illustration.png?v=2" alt="Administrator reviewing support tasks" />
     </div>
-    <div class="support-login-illustration"><img src="/images/support-login-illustration.png?v=1" alt="Dikshi support team helping customers" /></div>
+    <div class="support-login-illustration">
+      <div class="support-login-mobile-brand" aria-hidden="true">
+        <img src="/images/app-icon.png?v=4" alt="" />
+      </div>
+      <img src="/images/support-login-illustration.png?v=1" alt="Dikshi support team helping customers" />
+    </div>
   </div>
 
   <!-- WhatsApp Web-style Admin App -->
