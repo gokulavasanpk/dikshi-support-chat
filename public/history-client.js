@@ -695,7 +695,7 @@
   const histViewBtns = Array.from(document.querySelectorAll('.hist-view-btn'));
 
   function applyHistView(mode) {
-    const valid = mode === 'table' || mode === 'graphs' ? mode : 'both';
+    const valid = mode === 'graphs' ? 'graphs' : 'table';
     localStorage.setItem(HIST_VIEW_KEY, valid);
     if (histChartsSection) histChartsSection.classList.toggle('wa-hidden', valid === 'table');
     if (histTableSection) histTableSection.classList.toggle('wa-hidden', valid === 'graphs');

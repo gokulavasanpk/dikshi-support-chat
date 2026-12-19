@@ -459,7 +459,7 @@
       }
       .hist-view-toggle {
         display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         width: 100%;
         box-sizing: border-box;
       }
@@ -604,9 +604,8 @@
       </div>
       <div class="hist-topbar-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #f1f5f9;">
         <div class="hist-view-toggle" style="display:inline-flex;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:2px;gap:2px;" role="group" aria-label="View toggle">
-          <button type="button" class="wa-btn hist-view-btn" data-hist-view="both" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Both</button>
-          <button type="button" class="wa-btn hist-view-btn active" data-hist-view="table" style="padding:5px 10px;font-size:12px;border-radius:6px;background:#2563eb;color:#fff;">Table Only</button>
-          <button type="button" class="wa-btn hist-view-btn" data-hist-view="graphs" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Graphs Only</button>
+          <button type="button" class="wa-btn hist-view-btn active" data-hist-view="table" style="padding:5px 10px;font-size:12px;border-radius:6px;background:#2563eb;color:#fff;">Table View</button>
+          <button type="button" class="wa-btn hist-view-btn" data-hist-view="graphs" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Charts View</button>
         </div>
         <div class="hist-sheet-link" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <a href="https://docs.google.com/spreadsheets/d/17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="wa-btn" style="text-decoration:none;font-size:12.5px;padding:7px 12px;">
