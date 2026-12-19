@@ -7,7 +7,8 @@
     app?.querySelector('#userWorkspaceEmptyState')?.classList.add('wa-hidden');
     app?.querySelector('.chat-header')?.classList.remove('wa-hidden');
     modal.classList.remove('wa-hidden', 'wa-workspace-page');
-    modal.style.display = 'flex';
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('z-index', '10000', 'important');
   }
 
   window.chatOpenSettings = (event) => {
@@ -32,7 +33,7 @@
       return;
     }
 
-    const settingsButton = event.target.closest?.('.wa-rail [data-open-settings="userSettingsModal"]');
+    const settingsButton = event.target.closest?.('#userRailSettingsBtn, .wa-rail [data-open-settings="userSettingsModal"]');
     if (settingsButton) {
       window.chatOpenSettings(event);
       return;
