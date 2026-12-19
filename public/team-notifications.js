@@ -9,6 +9,7 @@
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const tokenKey = STAFF_KEYS[path];
   if (!tokenKey) return;
+  const isChatPage = path === '/chat';
 
   let socket = null;
   let currentToken = '';
@@ -66,22 +67,22 @@
       return;
     }
     list.innerHTML = notifications.map((item) => `
-      <div style="padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:${item.read ? '#fff' : '#eff6ff'};">
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-          <strong style="font-size:13px;color:#0f172a;">${escapeHtml(item.title)}</strong>
-          <span style="font-size:10.5px;color:#64748b;white-space:nowrap;">${escapeHtml(formatTime(item.createdAt))}</span>
+      <div class="tn-item ${item.read ? '' : 'tn-item-unread'}">
+        <div class="tn-item-top">
+          <strong class="tn-item-title">${escapeHtml(item.title)}</strong>
+          <span class="tn-item-time">${escapeHtml(formatTime(item.createdAt))}</span>
         </div>
-        <div style="font-size:12.5px;color:#334155;line-height:1.4;margin-top:4px;">${escapeHtml(item.message)}</div>
+        <div class="tn-item-message">${escapeHtml(item.message)}</div>
         ${attachmentHtml(item)}
-        <div style="font-size:10.5px;color:#2563eb;margin-top:5px;">${escapeHtml(item.senderName || 'Team')}</div>
+        ${isChatPage ? '' : `<div class="tn-item-sender">${escapeHtml(item.senderName || 'Team')}</div>`}
       </div>
     `).join('');
   }
 
   function showToast(item) {
     const toast = document.createElement('div');
-    toast.style.cssText = 'position:fixed;right:18px;top:18px;z-index:2600;width:min(340px,calc(100vw - 36px));padding:14px 16px;border-radius:12px;background:#1e40af;color:#fff;box-shadow:0 14px 32px rgba(15,23,42,.28);font-size:13px;';
-    toast.innerHTML = `<div style="font-weight:800;font-size:14px;margin-bottom:4px;">${escapeHtml(item.title)}</div><div style="line-height:1.4;">${escapeHtml(item.message)}</div>${attachmentHtml(item)}<div style="font-size:11px;opacity:.8;margin-top:6px;">From ${escapeHtml(item.senderName || 'Team')}</div>`;
+    toast.className = 'tn-toast';
+    toast.innerHTML = `<div class="tn-toast-title">${escapeHtml(item.title)}</div><div class="tn-toast-message">${escapeHtml(item.message)}</div>${attachmentHtml(item)}${isChatPage ? '' : `<div class="tn-toast-sender">From ${escapeHtml(item.senderName || 'Team')}</div>`}`;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 6500);
   }
@@ -136,22 +137,62 @@
 
   function buildModal() {
     if (modal) return;
+    if (!document.getElementById('teamNotificationStyles')) {
+      const style = document.createElement('style');
+      style.id = 'teamNotificationStyles';
+      style.textContent = `
+        #teamNotificationModal { background:rgba(15,23,42,.58); backdrop-filter:blur(3px); }
+        #teamNotificationModal .tn-card { width:min(560px,calc(100vw - 28px)); max-height:min(700px,calc(100vh - 34px)); overflow:hidden; border:1px solid #dbe5f1; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.28); }
+        #teamNotificationModal .tn-header { display:flex; align-items:center; justify-content:space-between; padding:17px 20px; color:#fff; background:linear-gradient(135deg,#1d4ed8,#2563eb); }
+        #teamNotificationModal .tn-heading { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:800; }
+        #teamNotificationModal .tn-heading-icon { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.16); font-weight:900; }
+        #teamNotificationModal .tn-close { width:30px; height:30px; border:1px solid rgba(255,255,255,.35); border-radius:8px; color:#fff; background:transparent; font-size:18px; cursor:pointer; }
+        #teamNotificationModal .tn-close:hover { background:rgba(255,255,255,.14); }
+        #teamNotificationModal .tn-compose { padding:17px 20px 15px; border-bottom:1px solid #e8eef6; background:#f8fbff; }
+        #teamNotificationModal .tn-compose-label { margin-bottom:10px; color:#0f172a; font-size:12px; font-weight:800; }
+        #teamNotificationModal .tn-form { display:flex; flex-direction:column; gap:9px; }
+        #teamNotificationModal .tn-input { box-sizing:border-box; width:100%; padding:10px 12px; border:1px solid #cbd8e8; border-radius:9px; outline:none; background:#fff; color:#0f172a; font:inherit; font-size:13px; }
+        #teamNotificationModal .tn-input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+        #teamNotificationModal textarea.tn-input { min-height:76px; resize:vertical; }
+        #teamNotificationModal .tn-file { padding:8px 10px; color:#475569; font-size:12px; }
+        #teamNotificationModal .tn-form-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+        #teamNotificationModal .tn-hint { color:#64748b; font-size:11px; }
+        #teamNotificationModal .tn-send { border:0; border-radius:9px; padding:10px 15px; color:#fff; background:#2563eb; box-shadow:0 5px 12px rgba(37,99,235,.2); font-weight:800; cursor:pointer; }
+        #teamNotificationModal .tn-send:hover { background:#1d4ed8; }
+        #teamNotificationModal .tn-send:disabled { opacity:.65; cursor:wait; }
+        #teamNotificationModal .tn-receive-note { padding:14px 20px 0; color:#64748b; font-size:12.5px; }
+        #teamNotificationModal .tn-list { display:flex; flex-direction:column; gap:9px; padding:16px 20px 20px; max-height:350px; overflow:auto; }
+        #teamNotificationModal .tn-list-empty { padding:30px 16px; text-align:center; color:#64748b; font-size:13px; }
+        #teamNotificationModal .tn-item { padding:13px 14px; border:1px solid #e2e8f0; border-radius:11px; background:#fff; }
+        #teamNotificationModal .tn-item-unread { border-color:#93c5fd; background:#f5f9ff; box-shadow:inset 3px 0 #2563eb; }
+        #teamNotificationModal .tn-item-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+        #teamNotificationModal .tn-item-title { color:#0f172a; font-size:13px; line-height:1.3; }
+        #teamNotificationModal .tn-item-time { color:#64748b; font-size:10.5px; white-space:nowrap; }
+        #teamNotificationModal .tn-item-message { margin-top:6px; color:#334155; font-size:12.5px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+        #teamNotificationModal .tn-item-sender { margin-top:8px; color:#2563eb; font-size:10.5px; font-weight:700; }
+        .tn-toast { position:fixed; right:18px; top:18px; z-index:2600; width:min(350px,calc(100vw - 36px)); padding:15px 17px; border:1px solid rgba(147,197,253,.55); border-radius:13px; color:#fff; background:linear-gradient(135deg,#1d4ed8,#2563eb); box-shadow:0 16px 38px rgba(15,23,42,.28); font-size:13px; }
+        .tn-toast-title { margin-bottom:5px; font-size:14px; font-weight:800; }
+        .tn-toast-message { line-height:1.45; white-space:pre-wrap; }
+        .tn-toast-sender { margin-top:8px; color:#dbeafe; font-size:11px; }
+      `;
+      document.head.appendChild(style);
+    }
     modal = document.createElement('div');
     modal.id = 'teamNotificationModal';
     modal.className = 'wa-camera-modal wa-hidden';
     modal.innerHTML = `
-      <div class="wa-camera-card" style="max-width:520px;width:94vw;">
-        <div class="wa-camera-header" style="background:#1e40af;">
+      <div class="tn-card">
+        <div class="tn-header">
           <span>🔔 Team Notifications</span>
-          <button type="button" id="closeTeamNotificationBtn" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+          <button type="button" id="closeTeamNotificationBtn" class="tn-close" aria-label="Close">&times;</button>
         </div>
-        ${canSend ? `<form id="teamNotificationForm" style="padding:14px 16px 0;display:flex;flex-direction:column;gap:8px;">
-          <input id="teamNotificationTitle" class="wa-input" maxlength="80" placeholder="Notification title" required style="padding:9px 10px;" />
-          <textarea id="teamNotificationMessage" class="wa-input" maxlength="400" placeholder="Write a message for everyone" required style="min-height:70px;padding:9px 10px;resize:vertical;"></textarea>
-          <input id="teamNotificationFile" class="wa-input" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" style="padding:7px 9px;font-size:12px;" />
-          <div style="display:flex;justify-content:flex-end;"><button type="submit" class="wa-btn wa-btn-primary" style="padding:7px 12px;">Send to Everyone</button></div>
-        </form>` : '<div style="padding:14px 16px 0;color:#64748b;font-size:12.5px;">Notifications from the team will appear here.</div>'}
-        <div id="teamNotificationList" style="padding:14px 16px;max-height:330px;overflow:auto;display:flex;flex-direction:column;gap:8px;"></div>
+        ${canSend ? `<div class="tn-compose"><div class="tn-compose-label">Share an update with the whole team</div><form id="teamNotificationForm" class="tn-form">
+          <input id="teamNotificationTitle" class="tn-input" maxlength="80" placeholder="Notification title" required />
+          <textarea id="teamNotificationMessage" class="tn-input" maxlength="400" placeholder="Write your message..." required></textarea>
+          <input id="teamNotificationFile" class="tn-input tn-file" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" />
+          <div class="tn-form-footer"><span class="tn-hint">Images and documents supported</span><button type="submit" class="tn-send">Send to Everyone</button></div>
+        </form></div>` : '<div class="tn-receive-note">Notifications from the team will appear here.</div>'}
+        <div id="teamNotificationList" class="tn-list"></div>
       </div>`;
     document.body.appendChild(modal);
     modal.querySelector('#closeTeamNotificationBtn').addEventListener('click', closeModal);
@@ -195,7 +236,8 @@
   }
 
   function injectBell() {
-    if (bell || !document.querySelector('.wa-rail-group')) return;
+    const railGroup = document.querySelector('.wa-rail-group, .dev-rail-group, .hw-rail-group');
+    if (bell || !railGroup) return;
     bell = document.createElement('button');
     bell.type = 'button';
     bell.id = 'teamNotificationBellBtn';
@@ -209,7 +251,7 @@
       openModal();
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
     });
-    document.querySelector('.wa-rail-group').appendChild(bell);
+    railGroup.appendChild(bell);
   }
 
   function connect() {
