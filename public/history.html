@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles/whatsapp.css?v=60" />
   <link rel="stylesheet" href="/styles/base.css?v=50" />
-  <link rel="stylesheet" href="/styles/theme.css?v=4" />
+  <link rel="stylesheet" href="/styles/theme.css?v=5" />
   <style>
     body {
       margin: 0;
@@ -534,6 +534,27 @@
       #histHwFilter,
       #histStatusFilter {
         width: 100%;
+      }
+
+      .hist-title-wrap {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .hist-topbar-head > div:last-child {
+        order: 0;
+      }
+
+      .hist-table-toolbar {
+        align-items: stretch !important;
+      }
+
+      .hist-table-toolbar > div {
+        width: 100%;
+      }
+
+      .hist-table-toolbar .wa-btn {
+        flex: 1 1 auto;
       }
     }
     .hist-charts {

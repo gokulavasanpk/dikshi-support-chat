@@ -2,7 +2,8 @@
 .login-bg-page {
   position: relative;
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: #f6f9fc !important;
 }
 
@@ -123,6 +124,10 @@ html.admin-login-page #adminLoginView {
 }
 
 @media (max-width: 700px) {
+  .login-bg-page {
+    min-height: 100dvh;
+  }
+
   .bg-decor .glow-left { left: -220px; }
   .bg-decor .glow-right { right: -220px; }
   .bg-decor .dot-grid { opacity: .55; }

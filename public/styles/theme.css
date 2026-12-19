@@ -251,7 +251,7 @@ textarea:focus-visible {
 
 .dev-welcome-stats {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 16px;
@@ -262,7 +262,7 @@ textarea:focus-visible {
   color: var(--dikshi-text);
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .dev-welcome-stats > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -491,12 +491,14 @@ textarea:focus-visible {
 
 @media (max-width: 700px) {
   .wa-chat-topbar-actions {
-    overflow-x: auto;
-    scrollbar-width: none;
+    overflow: visible;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    row-gap: 6px !important;
   }
 
-  .wa-chat-topbar-actions::-webkit-scrollbar {
-    display: none;
+  .wa-chat-topbar-actions > select {
+    max-width: min(150px, 42vw) !important;
   }
 
   .wa-chat-topbar-actions > * {
@@ -505,5 +507,30 @@ textarea:focus-visible {
 
   .wa-composer {
     border-radius: 14px;
+  }
+}
+
+/* Keep long history values readable instead of clipping them with ellipses. */
+table.excel-table tbody td {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+table.excel-table tbody td.hist-long-text-cell {
+  white-space: normal;
+  min-width: 180px;
+}
+
+@media (max-width: 600px) {
+  .wa-camera-modal:not(.wa-workspace-page) {
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: 10px;
+  }
+
+  .wa-camera-modal:not(.wa-workspace-page) .wa-camera-card {
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
   }
 }
