@@ -1,15 +1,34 @@
 (() => {
-  // 1. React Bits SpotlightCard mouse tracker
-  document.addEventListener('mousemove', (e) => {
-    const cards = document.querySelectorAll('.rb-spotlight');
-    cards.forEach((card) => {
+  // 1. Pointer effects: one animation-frame update instead of two full DOM
+  // scans and layout passes for every mouse event.
+  let pointerFrame = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+
+  function updatePointerEffects() {
+    pointerFrame = 0;
+
+    document.querySelectorAll('.rb-spotlight').forEach((card) => {
       const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty('--rb-x', `${x}px`);
-      card.style.setProperty('--rb-y', `${y}px`);
+      card.style.setProperty('--rb-x', `${pointerX - rect.left}px`);
+      card.style.setProperty('--rb-y', `${pointerY - rect.top}px`);
     });
-  });
+
+    document.querySelectorAll('.rb-magnet').forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      const dx = pointerX - (rect.left + rect.width / 2);
+      const dy = pointerY - (rect.top + rect.height / 2);
+      el.style.transform = Math.abs(dx) < rect.width && Math.abs(dy) < rect.height
+        ? `translate(${dx * 0.14}px, ${dy * 0.14}px)`
+        : '';
+    });
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    pointerX = e.clientX;
+    pointerY = e.clientY;
+    if (!pointerFrame) pointerFrame = requestAnimationFrame(updatePointerEffects);
+  }, { passive: true });
 
   // 2. React Bits ClickSpark particle burst on primary actions
   function spawnClickSpark(x, y, color = '#1d6ce0') {
@@ -52,23 +71,7 @@
     }
   });
 
-  // 3. React Bits Magnet subtle cursor pull
-  document.addEventListener('mousemove', (e) => {
-    document.querySelectorAll('.rb-magnet').forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
-      if (Math.abs(dx) < rect.width && Math.abs(dy) < rect.height) {
-        el.style.transform = `translate(${dx * 0.14}px, ${dy * 0.14}px)`;
-      } else {
-        el.style.transform = '';
-      }
-    });
-  });
-
-  // 4. Shared Dark/Light Theme & Font Size (A- / A+) Preferences
+  // 3. Shared Dark/Light Theme & Font Size (A- / A+) Preferences
   const THEME_SCOPE = (() => {
     const path = window.location.pathname.replace(/\/$/, '') || '/';
     if (path === '/support' || path === '/admin' || path === '/developer' || path === '/hardware' || path === '/chat') {
