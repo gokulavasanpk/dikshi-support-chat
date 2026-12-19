@@ -556,6 +556,29 @@
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
+    /* Keep ratings and feedback in the same blue visual language as the rest of the page. */
+    #histAvgRatingBadge {
+      color: #1d4ed8 !important;
+      background: #eff6ff !important;
+      border-color: #bfdbfe !important;
+    }
+    #histChartsSection div:has(> #lbSupportRatingsList) {
+      background: #eff6ff !important;
+      border-color: #bfdbfe !important;
+    }
+    #histChartsSection div:has(> #lbSupportRatingsList) > div:first-child {
+      color: #1d4ed8 !important;
+    }
+    #lbSupportRatingsList strong {
+      color: #2563eb !important;
+    }
+    #histFeedbackList > div {
+      background: #f8fbff !important;
+      border-color: #bfdbfe !important;
+    }
+    #histFeedbackList > div > div:first-child > span {
+      color: #2563eb !important;
+    }
   </style>
 </head>
 <body>
