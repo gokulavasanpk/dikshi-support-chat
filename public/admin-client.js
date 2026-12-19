@@ -1131,7 +1131,7 @@
       adminProfileSub.classList.remove('wa-hidden');
     }
     if (adminRailAvatarImg) {
-      adminRailAvatarImg.src = adminInfo.avatar_url || (IS_SUPPORT_PAGE ? '/images/support-avatar.png' : '/images/admin-avatar.jpg');
+      adminRailAvatarImg.src = adminInfo.avatar_url || (IS_SUPPORT_PAGE ? '/images/support-avatar.png' : '/images/admin-avatar.png');
     }
     if (railTeamBtn) {
       railTeamBtn.style.display = adminInfo.isMasterAdmin === false ? 'none' : '';
@@ -1935,14 +1935,14 @@
     editAdminEmail.value = currentAdmin?.email || adminIdentity?.textContent || '';
     editAdminPassword.value = '';
     pendingAdminAvatarUrl = currentAdmin?.avatar_url || '';
-    editAdminAvatarPreview.src = pendingAdminAvatarUrl || '/images/support-avatar.png';
+    editAdminAvatarPreview.src = pendingAdminAvatarUrl || (IS_SUPPORT_PAGE ? '/images/support-avatar.png' : '/images/admin-avatar.png');
     window.openWaWorkspacePage(adminProfileModal);
   }
 
   chooseAdminAvatarBtn.addEventListener('click', () => editAdminAvatarFile.click());
   removeAdminAvatarBtn.addEventListener('click', () => {
     pendingAdminAvatarUrl = '';
-    editAdminAvatarPreview.src = '/images/support-avatar.png';
+    editAdminAvatarPreview.src = IS_SUPPORT_PAGE ? '/images/support-avatar.png' : '/images/admin-avatar.png';
     editAdminAvatarFile.value = '';
   });
 

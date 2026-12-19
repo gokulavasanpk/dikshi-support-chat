@@ -932,12 +932,6 @@ window.ChatMedia = (() => {
     }
   }
 
-  const TEAM_PALETTES = {
-    developer: [270, 262, 244, 280],
-    field: [20, 32, 24, 0],
-    support: [174, 142, 204, 224],
-  };
-
   function hashString(value) {
     let hash = 0;
     const name = String(value || '').toLowerCase();
@@ -950,17 +944,14 @@ window.ChatMedia = (() => {
   function getRoleHue(label) {
     const key = String(label || '').trim();
     if (key === 'Admin') return 333;
-    if (key === 'Auto Greeting') return 199;
+    if (key === 'Auto Greeting') return 180;
     if (key === 'Developer' || key.startsWith('Developer •')) {
-      const palette = TEAM_PALETTES.developer;
-      return palette[hashString(key) % palette.length];
+      return 260 + (hashString(key) % 36);
     }
     if (key === 'Field Service' || key.startsWith('Field •')) {
-      const palette = TEAM_PALETTES.field;
-      return palette[hashString(key) % palette.length];
+      return 20 + (hashString(key) % 36);
     }
-    const palette = TEAM_PALETTES.support;
-    return palette[hashString(key) % palette.length];
+    return 125 + (hashString(key) % 46);
   }
 
   function getCustomerHue(identity) {
@@ -970,7 +961,7 @@ window.ChatMedia = (() => {
       hash ^= key.charCodeAt(i);
       hash = Math.imul(hash, 16777619) >>> 0;
     }
-    return 48 + (hash % 83);
+    return 200 + (hash % 56);
   }
 
   function createExternalAvatar(label, customAvatarUrl = '') {
@@ -1002,7 +993,7 @@ window.ChatMedia = (() => {
     } else if (clean === 'Admin') {
       avatar.style.background = '#e0ecff';
       const img = document.createElement('img');
-      img.src = '/images/admin-avatar.jpg';
+      img.src = '/images/admin-avatar.png';
       img.alt = clean;
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
@@ -1018,7 +1009,7 @@ window.ChatMedia = (() => {
       const img = document.createElement('img');
       img.src = '/images/field-service-avatar.png';
       img.alt = clean;
-      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
       avatar.appendChild(img);
     } else {
       const parts = clean.split(/\s+/).filter(Boolean);
