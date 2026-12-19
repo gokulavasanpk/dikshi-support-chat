@@ -42,6 +42,116 @@
   }
   histApp.classList.remove('wa-hidden');
 
+  function setupHistoryColumnResizing() {
+    const table = document.querySelector('.excel-table');
+    const headerCells = Array.from(table?.querySelectorAll('thead th') || []);
+    if (!table || !headerCells.length) return;
+
+    const storageKey = 'wa_history_column_widths_v1';
+    const minWidth = 48;
+    const maxWidth = 900;
+    const clampWidth = (width) => Math.round(Math.max(minWidth, Math.min(maxWidth, width)));
+    let columnWidths;
+    const savedWidths = localStorage.getItem(storageKey);
+
+    if (savedWidths) {
+      try {
+        const parsedWidths = JSON.parse(savedWidths);
+        if (
+          Array.isArray(parsedWidths) &&
+          parsedWidths.length === headerCells.length &&
+          parsedWidths.every((width) => Number.isFinite(Number(width)) && Number(width) > 0)
+        ) {
+          columnWidths = parsedWidths.map((width) => clampWidth(Number(width)));
+        } else {
+          console.warn('Ignoring invalid saved History table column widths.');
+        }
+      } catch (error) {
+        console.warn('Could not parse saved History table column widths.', error);
+      }
+    }
+
+    if (!columnWidths) {
+      columnWidths = headerCells.map((cell) => clampWidth(cell.getBoundingClientRect().width));
+    }
+
+    const colgroup = document.createElement('colgroup');
+    const columns = columnWidths.map((width) => {
+      const column = document.createElement('col');
+      column.style.width = `${width}px`;
+      colgroup.appendChild(column);
+      return column;
+    });
+    table.insertBefore(colgroup, table.firstChild);
+    table.style.tableLayout = 'fixed';
+    table.style.minWidth = '0';
+
+    const updateTableWidth = () => {
+      table.style.width = `${columnWidths.reduce((total, width) => total + width, 0)}px`;
+    };
+    const saveColumnWidths = () => {
+      localStorage.setItem(storageKey, JSON.stringify(columnWidths));
+    };
+    const updateColumnWidth = (index, width) => {
+      columnWidths[index] = clampWidth(width);
+      columns[index].style.width = `${columnWidths[index]}px`;
+      updateTableWidth();
+      headerCells[index].querySelector('.hist-column-resizer')
+        ?.setAttribute('aria-valuenow', String(columnWidths[index]));
+    };
+
+    updateTableWidth();
+
+    headerCells.forEach((header, index) => {
+      const label = header.textContent.trim();
+      const handle = document.createElement('span');
+      handle.className = 'hist-column-resizer';
+      handle.setAttribute('role', 'separator');
+      handle.setAttribute('tabindex', '0');
+      handle.setAttribute('aria-orientation', 'vertical');
+      handle.setAttribute('aria-label', `Resize ${label} column`);
+      handle.setAttribute('aria-valuemin', String(minWidth));
+      handle.setAttribute('aria-valuemax', String(maxWidth));
+      handle.setAttribute('aria-valuenow', String(columnWidths[index]));
+      handle.title = 'Drag to resize; use the left and right arrow keys';
+
+      handle.addEventListener('pointerdown', (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        event.preventDefault();
+        const startX = event.clientX;
+        const startWidth = columnWidths[index];
+        document.body.classList.add('hist-column-resizing');
+
+        const resize = (moveEvent) => {
+          updateColumnWidth(index, startWidth + moveEvent.clientX - startX);
+        };
+        const finish = () => {
+          document.removeEventListener('pointermove', resize);
+          document.removeEventListener('pointerup', finish);
+          document.removeEventListener('pointercancel', finish);
+          document.body.classList.remove('hist-column-resizing');
+          saveColumnWidths();
+        };
+
+        document.addEventListener('pointermove', resize);
+        document.addEventListener('pointerup', finish);
+        document.addEventListener('pointercancel', finish);
+      });
+
+      handle.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const direction = event.key === 'ArrowRight' ? 1 : -1;
+        updateColumnWidth(index, columnWidths[index] + direction * (event.shiftKey ? 40 : 12));
+        saveColumnWidths();
+      });
+
+      header.appendChild(handle);
+    });
+  }
+
+  setupHistoryColumnResizing();
+
   function toLocalYmd(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, '0');
