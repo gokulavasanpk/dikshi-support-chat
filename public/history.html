@@ -342,6 +342,25 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    table.excel-table thead th:not(:last-child),
+    table.excel-table tbody td:not(:last-child) {
+      border-right: 1px solid #e2e8f0;
+    }
+    table.excel-table tbody td.hist-long-text-cell {
+      cursor: help;
+      white-space: nowrap;
+    }
+    table.excel-table.hist-less-view col:nth-child(2),
+    table.excel-table.hist-less-view col:nth-child(5),
+    table.excel-table.hist-less-view col:nth-child(11),
+    table.excel-table.hist-less-view thead th:nth-child(2),
+    table.excel-table.hist-less-view thead th:nth-child(5),
+    table.excel-table.hist-less-view thead th:nth-child(11),
+    table.excel-table.hist-less-view tbody td:nth-child(2),
+    table.excel-table.hist-less-view tbody td:nth-child(5),
+    table.excel-table.hist-less-view tbody td:nth-child(11) {
+      display: none !important;
+    }
     table.excel-table tbody tr:nth-child(even) {
       background: #ffffff;
     }
@@ -691,6 +710,14 @@
           <div style="font-size:14px;font-weight:700;color:#0f172a;">Ticket History</div>
           <div style="font-size:11.5px;color:#64748b;">Recent Customer Tickets</div>
         </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="histLessViewBtn" type="button" class="wa-btn" aria-pressed="false" title="Hide date and time, phone, and problem notes" style="font-size:12px;padding:6px 10px;">
+            Less View
+          </button>
+          <button id="histResetColumnsBtn" type="button" class="wa-btn" title="Fit columns to their content and restore long-text columns" style="font-size:12px;padding:6px 10px;">
+            Reset Columns
+          </button>
+        </div>
       </div>
       <table class="excel-table">
         <thead>
@@ -799,6 +826,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="/reactbits-fx.js?v=55"></script>
-  <script src="/history-client.js?v=20"></script>
+  <script src="/history-client.js?v=22"></script>
 </body>
 </html>

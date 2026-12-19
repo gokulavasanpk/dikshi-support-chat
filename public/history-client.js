@@ -48,6 +48,11 @@
     if (!table || !headerCells.length) return;
 
     const storageKey = 'wa_history_column_widths_v1';
+    const resetColumnsBtn = document.getElementById('histResetColumnsBtn');
+    const lessViewBtn = document.getElementById('histLessViewBtn');
+    const lessViewStorageKey = 'wa_history_less_view_v1';
+    const hiddenColumnIndices = new Set([1, 4, 10]);
+    let isLessView = localStorage.getItem(lessViewStorageKey) === 'true';
     const minWidth = 48;
     const maxWidth = 900;
     const clampWidth = (width) => Math.round(Math.max(minWidth, Math.min(maxWidth, width)));
@@ -85,9 +90,14 @@
     table.insertBefore(colgroup, table.firstChild);
     table.style.tableLayout = 'fixed';
     table.style.minWidth = '0';
+    table.classList.toggle('hist-less-view', isLessView);
 
     const updateTableWidth = () => {
-      table.style.width = `${columnWidths.reduce((total, width) => total + width, 0)}px`;
+      const visibleWidth = columnWidths.reduce(
+        (total, width, index) => total + (isLessView && hiddenColumnIndices.has(index) ? 0 : width),
+        0
+      );
+      table.style.width = `${visibleWidth}px`;
     };
     const saveColumnWidths = () => {
       localStorage.setItem(storageKey, JSON.stringify(columnWidths));
@@ -101,6 +111,65 @@
     };
 
     updateTableWidth();
+
+    if (lessViewBtn) {
+      const updateLessViewButton = () => {
+        lessViewBtn.textContent = isLessView ? 'Full View' : 'Less View';
+        lessViewBtn.setAttribute('aria-pressed', String(isLessView));
+      };
+      updateLessViewButton();
+      lessViewBtn.addEventListener('click', () => {
+        isLessView = !isLessView;
+        table.classList.toggle('hist-less-view', isLessView);
+        updateLessViewButton();
+        updateTableWidth();
+        localStorage.setItem(lessViewStorageKey, String(isLessView));
+      });
+    }
+
+    if (resetColumnsBtn) {
+      resetColumnsBtn.addEventListener('click', () => {
+        const rows = Array.from(table.tBodies[0]?.rows || [])
+          .filter((row) => row.cells.length === headerCells.length);
+        const measureLayer = document.createElement('div');
+        measureLayer.style.cssText = 'position:fixed;left:-10000px;top:0;white-space:nowrap;visibility:hidden;pointer-events:none;';
+
+        const createMeasureProbe = (content, referenceCell, useHtml) => {
+          const probe = document.createElement('div');
+          const style = window.getComputedStyle(referenceCell);
+          probe.style.cssText = `display:inline-block;width:max-content;max-width:none;white-space:nowrap;box-sizing:content-box;font:${style.font};line-height:${style.lineHeight};padding-left:${style.paddingLeft};padding-right:${style.paddingRight};`;
+          if (useHtml) probe.innerHTML = content;
+          else probe.textContent = content;
+          measureLayer.appendChild(probe);
+          return probe;
+        };
+
+        const probesByColumn = headerCells.map((header, index) => {
+          if (index === 5 || index === 10) return 240;
+          const probes = [createMeasureProbe(header.textContent.trim(), header, false)];
+          rows.forEach((row) => {
+            probes.push(createMeasureProbe(row.cells[index].innerHTML, row.cells[index], true));
+          });
+          return probes;
+        });
+
+        document.body.appendChild(measureLayer);
+        const resetWidths = probesByColumn.map((probes) => {
+          if (typeof probes === 'number') return probes;
+          const widestContent = probes.reduce(
+            (widest, probe) => Math.max(widest, probe.getBoundingClientRect().width),
+            0
+          );
+          return clampWidth(Math.ceil(widestContent + 8));
+        });
+        measureLayer.remove();
+
+        resetWidths.forEach((width, index) => {
+          updateColumnWidth(index, width);
+        });
+        saveColumnWidths();
+      });
+    }
 
     headerCells.forEach((header, index) => {
       const label = header.textContent.trim();
@@ -301,18 +370,20 @@
       const tr = document.createElement('tr');
       const status = (r.chat_status || 'open').toLowerCase();
       const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+      const query = r.query || '—';
+      const notes = r.problem_solved || '—';
       tr.innerHTML = `
         <td style="text-align:center;color:#64748b;font-weight:600;">${idx + 1}</td>
         <td style="white-space:nowrap;">${escHtml(formatDateTime(r.last_message_at))}</td>
         <td style="font-weight:600;">${escHtml(r.name)}</td>
         <td>${escHtml(r.shop_name || '—')}</td>
         <td style="white-space:nowrap;">${escHtml(r.phone || '—')}</td>
-        <td>${escHtml(r.query || '—')}</td>
+        <td class="hist-long-text-cell" title="${escHtml(query)}">${escHtml(query)}</td>
         <td style="font-weight:600;color:#0f3a85;">${escHtml(r.support_member || 'Unassigned')}</td>
         <td>${formatDevCell(r)}</td>
         <td>${formatFieldCell(r)}</td>
         <td>${formatAdminCell(r)}</td>
-        <td>${escHtml(r.problem_solved || '—')}</td>
+        <td class="hist-long-text-cell" title="${escHtml(notes)}">${escHtml(notes)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
         <td style="text-align:center;"><button type="button" class="wa-btn hist-edit-row-btn" data-user-id="${r.user_id}" style="background:#e0ecff;color:#0f3a85;padding:4px 10px;font-size:11.5px;border-radius:6px;">Edit</button></td>
       `;
