@@ -51,7 +51,7 @@
     const resetColumnsBtn = document.getElementById('histResetColumnsBtn');
     const lessViewBtn = document.getElementById('histLessViewBtn');
     const lessViewStorageKey = 'wa_history_less_view_v1';
-    const hiddenColumnIndices = new Set([1, 2, 5, 11]);
+    const hiddenColumnIndices = new Set([2, 5, 11]);
     let isLessView = localStorage.getItem(lessViewStorageKey) === 'true';
     const minWidth = 48;
     const maxWidth = 900;

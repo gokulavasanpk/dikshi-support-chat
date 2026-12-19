@@ -137,6 +137,15 @@
       gap: 12px;
       flex-wrap: nowrap;
     }
+    .hist-topbar-head > div:last-child {
+      order: -1;
+    }
+    .hist-back-control {
+      flex: 0 0 auto;
+    }
+    .hist-sheet-link {
+      margin-left: auto;
+    }
     .hist-kpis {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -372,15 +381,12 @@
       cursor: help;
       white-space: nowrap;
     }
-    table.excel-table.hist-less-view col:nth-child(2),
     table.excel-table.hist-less-view col:nth-child(3),
     table.excel-table.hist-less-view col:nth-child(6),
     table.excel-table.hist-less-view col:nth-child(12),
-    table.excel-table.hist-less-view thead th:nth-child(2),
     table.excel-table.hist-less-view thead th:nth-child(3),
     table.excel-table.hist-less-view thead th:nth-child(6),
     table.excel-table.hist-less-view thead th:nth-child(12),
-    table.excel-table.hist-less-view tbody td:nth-child(2),
     table.excel-table.hist-less-view tbody td:nth-child(3),
     table.excel-table.hist-less-view tbody td:nth-child(6),
     table.excel-table.hist-less-view tbody td:nth-child(12) {
@@ -434,6 +440,7 @@
       }
       .hist-sheet-link {
         width: 100%;
+        margin-left: 0;
       }
       .hist-sheet-link a {
         justify-content: center;
@@ -627,7 +634,7 @@
           <input id="histToDate" type="date" class="wa-input" />
         </div>
       </div>
-      <input id="histSearchInput" type="search" class="wa-input" placeholder="Search customer, shop, phone, query, member, dev..." style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1 1 150px;" />
+      <input id="histSearchInput" type="search" class="wa-input" placeholder="Search" style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1 1 150px;" />
       <div class="hist-selects-row">
         <select id="histDevFilter" class="wa-select" style="padding:0 10px;">
           <option value="all">Dev: All</option>
@@ -736,7 +743,7 @@
           <div style="font-size:11.5px;color:#64748b;">Recent Customer Tickets</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button id="histLessViewBtn" type="button" class="wa-btn" aria-pressed="false" title="Hide date and time, phone, and problem notes" style="font-size:12px;padding:6px 10px;">
+          <button id="histLessViewBtn" type="button" class="wa-btn" aria-pressed="false" title="Hide time, phone, and problem notes" style="font-size:12px;padding:6px 10px;">
             Less View
           </button>
           <button id="histResetColumnsBtn" type="button" class="wa-btn" title="Fit columns to their content and restore long-text columns" style="font-size:12px;padding:6px 10px;">
