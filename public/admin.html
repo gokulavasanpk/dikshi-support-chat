@@ -89,6 +89,15 @@
       display: none;
     }
 
+    .admin-login-mobile-brand {
+      display: none;
+    }
+
+    .admin-login-mobile-arrow,
+    .admin-login-note {
+      display: none;
+    }
+
     html.admin-login-page #adminLoginView {
       gap: clamp(28px, 4vw, 56px);
       padding: 24px;
@@ -143,16 +152,143 @@
       }
 
       html.admin-login-page #adminLoginView {
-        align-items: flex-start;
-        padding: 14px;
+        align-items: stretch;
+        justify-content: flex-start;
+        flex-direction: column;
+        gap: 0;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background:
+          radial-gradient(ellipse at 76% 8%, rgba(226, 241, 252, 0.9) 0%, rgba(226, 241, 252, 0) 38%),
+          linear-gradient(135deg, #f8fbff 0%, #f1f6fc 100%) !important;
       }
 
       html.admin-login-page .admin-login-card {
-        flex-basis: 400px;
+        order: 1;
+        flex: 1 0 auto;
+        width: 100%;
+        max-width: none;
+        margin-top: -8px;
+        padding: 22px 20px max(24px, env(safe-area-inset-bottom));
+        border: 0;
+        border-radius: 24px 24px 0 0;
+        position: relative;
+        z-index: 1;
       }
 
       html.admin-login-page .admin-login-illustration {
-        display: none;
+        display: flex;
+        order: 0;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        min-width: 0;
+        padding: max(24px, env(safe-area-inset-top)) 16px 0;
+        overflow: hidden;
+      }
+
+      html.admin-login-page .admin-login-mobile-brand {
+        display: flex;
+        align-self: stretch;
+        flex: 0 0 48px;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: clamp(16px, 5vw, 32px);
+      }
+
+      html.admin-login-page .admin-login-mobile-brand img {
+        display: block;
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+
+      html.admin-login-page .admin-login-illustration > img {
+        width: min(100%, 560px);
+        max-width: 560px;
+        height: auto;
+        max-height: 250px;
+        object-fit: contain;
+      }
+
+      html.admin-login-page .admin-login-badge {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 16px !important;
+      }
+
+      html.admin-login-page .admin-login-brand {
+        display: block !important;
+        margin: 0 0 12px !important;
+        text-align: center;
+      }
+
+      html.admin-login-page .admin-login-brand-icon {
+        display: none !important;
+      }
+
+      html.admin-login-page .admin-login-brand h2 {
+        margin: 0 !important;
+        color: #172554 !important;
+        font-size: 24px;
+        line-height: 1.2;
+        text-align: center;
+      }
+
+      html.admin-login-page .admin-login-card > p:not(.admin-login-note) {
+        margin-bottom: 20px;
+        font-size: 16px;
+        line-height: 1.45;
+        text-align: center;
+      }
+
+      html.admin-login-page .admin-login-card .form-group {
+        margin-bottom: 14px;
+      }
+
+      html.admin-login-page .admin-login-card .form-group label {
+        margin-bottom: 7px;
+        font-size: 15px;
+      }
+
+      html.admin-login-page .admin-login-card .wa-input {
+        height: 52px;
+        padding: 12px;
+        font-size: 16px;
+      }
+
+      html.admin-login-page #adminLoginBtn {
+        min-height: 58px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 17px;
+      }
+
+      html.admin-login-page .admin-login-mobile-arrow {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+      }
+
+      html.admin-login-page .admin-login-note {
+        display: block;
+        margin: 16px 0 0 !important;
+        color: var(--wa-muted);
+        font-size: 14px;
+        line-height: 1.5;
+        text-align: center;
       }
     }
 
@@ -879,11 +1015,11 @@
   <!-- Admin Login -->
   <div id="adminLoginView" class="admin-login-wrap" style="background:radial-gradient(circle at 80% 25%, #0d2b73 0%, #071a4a 50%, #040d21 100%);">
     <div class="admin-login-card rb-spotlight" style="box-shadow:0 20px 50px rgba(0,0,0,0.35);">
-      <div style="margin-bottom:10px;">
+      <div class="admin-login-badge" style="margin-bottom:10px;">
         <span class="rb-live-pill" style="color:#059669;background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.3);">Dikshi Support Desk</span>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-        <img src="/images/app-icon.png" alt="Dikshi Technologies" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
+      <div class="admin-login-brand" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <img class="admin-login-brand-icon" src="/images/app-icon.png" alt="Dikshi Technologies" style="width:38px;height:38px;border-radius:10px;object-fit:cover;" />
         <h2 class="rb-blur-text" style="margin:0;">Dikshi Service Team Login</h2>
       </div>
       <p>Sign in to reply 1-on-1 to customer support chats.</p>
@@ -899,10 +1035,17 @@
         </div>
         <button id="adminLoginBtn" class="wa-btn wa-btn-primary" style="width: 100%;" type="submit">
           Sign in to Inbox
+          <svg class="admin-login-mobile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
       </form>
+      <p class="admin-login-note">Admin credentials and accounts are managed by Dikshi Security.</p>
     </div>
-    <div class="admin-login-illustration"><img src="/images/admin-login-illustration.png?v=2" alt="Administrator reviewing support tasks" /></div>
+    <div class="admin-login-illustration">
+      <div class="admin-login-mobile-brand" aria-hidden="true">
+        <img src="/images/app-icon.png?v=4" alt="" />
+      </div>
+      <img src="/images/admin-login-illustration.png?v=2" alt="Administrator reviewing support tasks" />
+    </div>
     <div class="support-login-illustration"><img src="/images/support-login-illustration.png?v=1" alt="Dikshi support team helping customers" /></div>
   </div>
 
