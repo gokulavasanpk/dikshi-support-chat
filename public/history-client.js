@@ -96,21 +96,6 @@
       const ymd = toLocalYmd(y);
       histFromDate.value = ymd;
       histToDate.value = ymd;
-    } else if (range === 'week') {
-      const start = new Date(now);
-      start.setDate(start.getDate() - 6);
-      histFromDate.value = toLocalYmd(start);
-      histToDate.value = toLocalYmd(now);
-    } else if (range === '15days') {
-      const start = new Date(now);
-      start.setDate(start.getDate() - 14);
-      histFromDate.value = toLocalYmd(start);
-      histToDate.value = toLocalYmd(now);
-    } else if (range === '30days') {
-      const start = new Date(now);
-      start.setDate(start.getDate() - 29);
-      histFromDate.value = toLocalYmd(start);
-      histToDate.value = toLocalYmd(now);
     } else {
       histFromDate.value = '';
       histToDate.value = '';
@@ -505,7 +490,7 @@
     });
   }
 
-  const HIST_VIEW_KEY = 'wa_hist_view';
+  const HIST_VIEW_KEY = 'wa_hist_view_v2';
   const histChartsSection = document.getElementById('histChartsSection');
   const histTableSection = document.getElementById('histTableSection');
   const histViewBtns = Array.from(document.querySelectorAll('.hist-view-btn'));
@@ -525,7 +510,7 @@
   histViewBtns.forEach((btn) => {
     btn.addEventListener('click', () => applyHistView(btn.dataset.histView));
   });
-  applyHistView(localStorage.getItem(HIST_VIEW_KEY) || 'both');
+  applyHistView(localStorage.getItem(HIST_VIEW_KEY) || 'table');
 
   let currentLbPeriod = 'overall';
   const lbPeriodBtns = Array.from(document.querySelectorAll('.lb-period-btn'));

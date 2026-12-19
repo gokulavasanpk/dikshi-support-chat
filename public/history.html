@@ -155,9 +155,10 @@
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      overflow-x: auto;
     }
     .hist-preset-row {
       display: flex;
@@ -169,6 +170,7 @@
       -ms-overflow-style: none;
       max-width: 100%;
       padding-bottom: 2px;
+      flex-shrink: 0;
     }
     .hist-preset-row::-webkit-scrollbar {
       display: none;
@@ -182,6 +184,7 @@
       gap: 8px;
       font-size: 12px;
       color: #475569;
+      flex-shrink: 0;
     }
     .hist-date-field {
       display: flex;
@@ -198,21 +201,41 @@
       height: 32px;
       padding: 0 8px;
       font-size: 12px;
-      width: auto;
+      width: 118px;
       max-width: 100%;
       min-width: 0;
+      box-sizing: border-box;
     }
     .hist-selects-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
     .hist-selects-row .wa-select,
     .hist-selects-row .wa-btn {
       height: 32px;
       font-size: 12.5px;
       border-radius: 8px;
+    }
+    #histDevFilter {
+      width: 118px;
+    }
+    #histHwFilter {
+      width: 132px;
+    }
+    #histStatusFilter {
+      width: 104px;
+    }
+    #histRefreshBtn {
+      flex-shrink: 0;
+    }
+    #histTableSection {
+      order: 1;
+    }
+    #histChartsSection {
+      order: 2;
     }
     .hist-preset-btn {
       height: 32px;
@@ -360,6 +383,7 @@
         align-items: stretch;
         gap: 10px;
         padding: 12px;
+        overflow-x: visible;
       }
       .hist-preset-row {
         width: 100%;
@@ -395,6 +419,11 @@
         width: 100%;
         min-width: 0;
         box-sizing: border-box;
+      }
+      #histDevFilter,
+      #histHwFilter,
+      #histStatusFilter {
+        width: 100%;
       }
     }
     .hist-charts {
@@ -456,8 +485,7 @@
         <div class="hist-title-wrap" style="min-width:0;">
           <img src="/images/app-icon.png?v=4" alt="Dikshi" style="width:32px;height:32px;object-fit:contain;flex-shrink:0;" />
           <div style="min-width:0;">
-            <div style="font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;">Support Analytics &amp; History</div>
-            <div class="hist-subtitle" style="font-size:12px;color:#64748b;">Customer queries, Support Team member, Developer escalation, status &amp; resolution details</div>
+            <div style="font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;white-space:nowrap;">Support Analytics &amp; History</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -466,8 +494,8 @@
       </div>
       <div class="hist-topbar-controls" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #f1f5f9;">
         <div class="hist-view-toggle" style="display:inline-flex;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:2px;gap:2px;" role="group" aria-label="View toggle">
-          <button type="button" class="wa-btn hist-view-btn active" data-hist-view="both" style="padding:5px 10px;font-size:12px;border-radius:6px;background:#2563eb;color:#fff;">Both</button>
-          <button type="button" class="wa-btn hist-view-btn" data-hist-view="table" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Table Only</button>
+          <button type="button" class="wa-btn hist-view-btn" data-hist-view="both" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Both</button>
+          <button type="button" class="wa-btn hist-view-btn active" data-hist-view="table" style="padding:5px 10px;font-size:12px;border-radius:6px;background:#2563eb;color:#fff;">Table Only</button>
           <button type="button" class="wa-btn hist-view-btn" data-hist-view="graphs" style="padding:5px 10px;font-size:12px;border-radius:6px;background:transparent;color:#334155;">Graphs Only</button>
         </div>
         <div class="hist-sheet-link" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -490,9 +518,6 @@
       <div class="hist-preset-row">
         <button type="button" class="hist-preset-btn active" data-range="today">Today</button>
         <button type="button" class="hist-preset-btn" data-range="yesterday">Yesterday</button>
-        <button type="button" class="hist-preset-btn" data-range="week">Last 7 Days</button>
-        <button type="button" class="hist-preset-btn" data-range="15days">Last 15 Days</button>
-        <button type="button" class="hist-preset-btn" data-range="30days">Last 30 Days</button>
         <button type="button" class="hist-preset-btn" data-range="all">All Dates</button>
       </div>
       <div class="hist-date-range">
@@ -505,17 +530,17 @@
           <input id="histToDate" type="date" class="wa-input" />
         </div>
       </div>
-      <input id="histSearchInput" type="search" class="wa-input" placeholder="Search customer, shop, phone, query, member, dev..." style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1;" />
+      <input id="histSearchInput" type="search" class="wa-input" placeholder="Search customer, shop, phone, query, member, dev..." style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1 1 150px;" />
       <div class="hist-selects-row">
         <select id="histDevFilter" class="wa-select" style="padding:0 10px;">
           <option value="all">Dev: All</option>
-          <option value="yes">Connected to Dev: Yes</option>
-          <option value="no">Connected to Dev: No</option>
+          <option value="yes">Dev: Yes</option>
+          <option value="no">Dev: No</option>
         </select>
         <select id="histHwFilter" class="wa-select" style="padding:0 10px;">
           <option value="all">Hardware: All</option>
-          <option value="yes">Connected to Hardware: Yes</option>
-          <option value="no">Connected to Hardware: No</option>
+          <option value="yes">Hardware: Yes</option>
+          <option value="no">Hardware: No</option>
         </select>
         <select id="histStatusFilter" class="wa-select" style="padding:0 10px;">
           <option value="all">Status: All</option>
