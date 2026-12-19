@@ -254,8 +254,7 @@
     bell.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      buildModal();
-      openModal();
+      window.openTeamNotifications?.();
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
     });
     railGroup.appendChild(bell);
@@ -275,6 +274,10 @@
 
   injectBell();
   connect();
+  window.openTeamNotifications = () => {
+    buildModal();
+    openModal();
+  };
   setInterval(() => {
     injectBell();
     connect();

@@ -10,31 +10,29 @@
     modal.style.display = 'flex';
   }
 
-  function bindChatRailActions() {
-    const settingsButton = document.querySelector('.wa-rail [data-open-settings="userSettingsModal"]');
-    const profileButton = document.getElementById('userRailProfileBtn');
-
-    if (settingsButton && !settingsButton.dataset.chatUiBound) {
-      settingsButton.dataset.chatUiBound = '1';
-      settingsButton.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const modal = document.getElementById('userSettingsModal');
-        showChatModal(modal);
-      }, true);
+  document.addEventListener('click', (event) => {
+    const notificationButton = event.target.closest?.('#teamNotificationBellBtn');
+    if (notificationButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      window.openTeamNotifications?.();
+      return;
     }
 
-    if (profileButton && !profileButton.dataset.chatUiBound) {
-      profileButton.dataset.chatUiBound = '1';
-      profileButton.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        document.getElementById('editProfileBtn')?.click();
-        setTimeout(() => showChatModal(document.getElementById('userProfileModal')), 0);
-      }, true);
+    const settingsButton = event.target.closest?.('.wa-rail [data-open-settings="userSettingsModal"]');
+    if (settingsButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      showChatModal(document.getElementById('userSettingsModal'));
+      return;
     }
-  }
 
-  bindChatRailActions();
-  setTimeout(bindChatRailActions, 500);
+    const profileButton = event.target.closest?.('#userRailProfileBtn');
+    if (profileButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      document.getElementById('editProfileBtn')?.click();
+      setTimeout(() => showChatModal(document.getElementById('userProfileModal')), 0);
+    }
+  }, true);
 })();
