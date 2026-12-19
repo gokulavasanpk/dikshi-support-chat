@@ -181,6 +181,18 @@ async function initDb() {
           created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
         );
 
+        CREATE TABLE IF NOT EXISTS team_notifications (
+          id SERIAL PRIMARY KEY,
+          title TEXT NOT NULL,
+          message TEXT NOT NULL,
+          sender_name TEXT NOT NULL DEFAULT '',
+          sender_role TEXT NOT NULL DEFAULT '',
+          file_url TEXT NOT NULL DEFAULT '',
+          file_name TEXT NOT NULL DEFAULT '',
+          file_mime TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
+
         CREATE TABLE IF NOT EXISTS feedbacks (
           id SERIAL PRIMARY KEY,
           user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -320,6 +332,18 @@ async function initDb() {
           status TEXT NOT NULL DEFAULT 'pending',
           created_at TEXT NOT NULL DEFAULT (datetime('now')),
           FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS team_notifications (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT NOT NULL,
+          message TEXT NOT NULL,
+          sender_name TEXT NOT NULL DEFAULT '',
+          sender_role TEXT NOT NULL DEFAULT '',
+          file_url TEXT NOT NULL DEFAULT '',
+          file_name TEXT NOT NULL DEFAULT '',
+          file_mime TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
         CREATE TABLE IF NOT EXISTS feedbacks (
@@ -1622,6 +1646,25 @@ async function updateCustomerQuery(userId, queryText, actorName = '') {
   return { ok: true, userId: id, customerQuery: cleanQuery };
 }
 
+async function createTeamNotification({ title, message, senderName = '', senderRole = '', fileUrl = '', fileName = '', fileMime = '' }) {
+  await initDb();
+  const sql = isPg
+    ? `INSERT INTO team_notifications (title, message, sender_name, sender_role, file_url, file_name, file_mime)
+       VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *`
+    : `INSERT INTO team_notifications (title, message, sender_name, sender_role, file_url, file_name, file_mime)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`;
+  if (isPg) {
+    return queryOne(sql, [title, message, senderName, senderRole, fileUrl, fileName, fileMime]);
+  }
+  const info = await execute(sql, [title, message, senderName, senderRole, fileUrl, fileName, fileMime]);
+  return queryOne('SELECT * FROM team_notifications WHERE id = ?', [info.lastInsertRowid]);
+}
+
+async function getTeamNotifications() {
+  await initDb();
+  return queryAll('SELECT * FROM team_notifications ORDER BY id DESC LIMIT 100');
+}
+
 async function createReminder({ userId, remindAt, note, createdBy = 'Support Team', role = 'support', ownerKey = '' }) {
   await initDb();
   const id = Number(userId);
@@ -1886,6 +1929,8 @@ module.exports = {
   getReminders,
   markReminderDone,
   deleteReminder,
+  createTeamNotification,
+  getTeamNotifications,
   saveFeedback,
   getDashboardStats,
   updateStaffMemberPassword,

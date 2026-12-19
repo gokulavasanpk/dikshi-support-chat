@@ -8,7 +8,7 @@
   };
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const tokenKey = STAFF_KEYS[path];
-  if (!tokenKey || typeof window.io !== 'function') return;
+  if (!tokenKey) return;
 
   let socket = null;
   let currentToken = '';
@@ -97,6 +97,26 @@
     if ('Notification' in window && Notification.permission === 'granted') {
       try { new Notification(item.title, { body: item.message, icon: '/images/app-icon.png?v=4' }); } catch {}
     }
+    if (modal && !modal.classList.contains('wa-hidden')) renderList();
+  }
+
+  function mergeNotificationHistory(items) {
+    const incoming = (Array.isArray(items) ? items : []).map((item) => ({
+      id: item.id,
+      title: item.title,
+      message: item.message,
+      senderName: item.senderName ?? item.sender_name ?? 'Team',
+      senderRole: item.senderRole ?? item.sender_role ?? '',
+      createdAt: item.createdAt ?? item.created_at ?? new Date().toISOString(),
+      fileUrl: item.fileUrl ?? item.file_url ?? '',
+      fileName: item.fileName ?? item.file_name ?? '',
+      fileMime: item.fileMime ?? item.file_mime ?? '',
+      read: true,
+    }));
+    const localById = new Map(notifications.map((item) => [String(item.id), item]));
+    notifications = incoming.map((item) => ({ ...item, read: localById.get(String(item.id))?.read ?? true }));
+    saveNotifications();
+    updateBadge();
     if (modal && !modal.classList.contains('wa-hidden')) renderList();
   }
 
@@ -194,16 +214,20 @@
 
   function connect() {
     const token = getToken();
-    if (!token || token === currentToken) return;
+    if (!token || token === currentToken || typeof window.io !== 'function') return;
     currentToken = token;
     notifications = JSON.parse(localStorage.getItem(storageKey) || '[]');
     if (socket) socket.disconnect();
     socket = window.io({ auth: { token }, reconnection: true, reconnectionDelay: 1000 });
     socket.on('team:notification', receiveNotification);
+    socket.on('team:notifications:history', mergeNotificationHistory);
     injectBell();
   }
 
   injectBell();
   connect();
-  setInterval(connect, 1000);
+  setInterval(() => {
+    injectBell();
+    connect();
+  }, 1000);
 })();

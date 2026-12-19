@@ -1297,8 +1297,11 @@ function parseReplyTo(payload) {
 io.on('connection', async (socket) => {
   const { role } = socket.auth;
   socket.join('team:notifications');
+  db.getTeamNotifications().then((items) => {
+    socket.emit('team:notifications:history', items);
+  }).catch(() => {});
 
-  socket.on('team:notification:create', (payload, ack) => {
+  socket.on('team:notification:create', async (payload, ack) => {
     if (role === 'user') {
       ack?.({ ok: false, error: 'Customer accounts can only receive notifications.' });
       return;
@@ -1312,16 +1315,26 @@ io.on('connection', async (socket) => {
       ack?.({ ok: false, error: 'Notification title and message are required.' });
       return;
     }
-    const notification = {
-      id: crypto.randomUUID(),
+    const senderName = socket.auth.name || (role === 'admin' ? 'Admin' : 'Team');
+    const saved = await db.createTeamNotification({
       title,
       message,
-      senderName: socket.auth.name || (role === 'admin' ? 'Admin' : 'Team'),
+      senderName,
       senderRole: role,
-      createdAt: new Date().toISOString(),
       fileUrl: fileUrl || '',
       fileName: fileUrl ? (fileName || 'Attached file') : '',
       fileMime: fileUrl ? fileMime : '',
+    });
+    const notification = {
+      id: saved.id,
+      title: saved.title,
+      message: saved.message,
+      senderName: saved.sender_name,
+      senderRole: saved.sender_role,
+      createdAt: saved.created_at,
+      fileUrl: saved.file_url || '',
+      fileName: saved.file_name || '',
+      fileMime: saved.file_mime || '',
     };
     io.to('team:notifications').emit('team:notification', notification);
     ack?.({ ok: true, notification });
