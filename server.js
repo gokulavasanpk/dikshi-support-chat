@@ -640,12 +640,6 @@ app.delete('/api/admin/team-members/:memberId', authMiddleware('admin'), require
   return res.json(result);
 });
 
-app.put('/api/admin/team-members/:memberId/password', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
-  const result = await db.updateStaffMemberPassword('team_members', Number(req.params.memberId), req.body?.password);
-  if (!result.ok) return res.status(400).json({ error: result.reason });
-  return res.json({ ok: true });
-});
-
 app.get('/api/admin/developers', authMiddleware(['admin', 'support']), async (_req, res) => {
   return res.json({ members: await db.getDeveloperMembers() });
 });
@@ -680,12 +674,6 @@ app.delete('/api/admin/developers/:memberId', authMiddleware('admin'), requireMa
   return res.json(result);
 });
 
-app.put('/api/admin/developers/:memberId/password', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
-  const result = await db.updateStaffMemberPassword('developer_members', Number(req.params.memberId), req.body?.password);
-  if (!result.ok) return res.status(400).json({ error: result.reason });
-  return res.json({ ok: true });
-});
-
 app.get('/api/admin/hardware-members', authMiddleware(['admin', 'support']), async (_req, res) => {
   return res.json({ members: await db.getHardwareMembers() });
 });
@@ -718,12 +706,6 @@ app.delete('/api/admin/hardware-members/:memberId', authMiddleware('admin'), req
   }
   io.to('hardware').emit('hw:members_updated', { members: result.members });
   return res.json(result);
-});
-
-app.put('/api/admin/hardware-members/:memberId/password', authMiddleware('admin'), requireMasterAdmin, async (req, res) => {
-  const result = await db.updateStaffMemberPassword('hardware_members', Number(req.params.memberId), req.body?.password);
-  if (!result.ok) return res.status(400).json({ error: result.reason });
-  return res.json({ ok: true });
 });
 
 app.put('/api/admin/conversations/:userId/assign', authMiddleware(['admin', 'support']), async (req, res) => {
