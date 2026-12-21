@@ -1125,7 +1125,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
     const allSenders = hasDateRange
       ? (rangeAdminSendersByUser.get(u.id) || [])
       : (allAdminSendersByUser.get(u.id) || []);
-    const userLastInRange = !hasDateRange || inRange(u.last_seen);
+    const useSnapshot = !hasDateRange;
 
     const firstUserMsg = rangeMsgs.find((m) => m.sender_role === 'user' && !m.deleted_for_everyone);
     const anyMsg = rangeMsgs[rangeMsgs.length - 1];
@@ -1137,6 +1137,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
     const devSenders = allSenders.filter((s) => devNames.has(s));
     const hwSenders = allSenders.filter((s) => hwNames.has(s));
 
+    let logQueryNoted = '';
     let logAssignedSupport = '';
     let logAssignedDev = '';
     let logDevEscalated = false;
@@ -1145,7 +1146,9 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
     let logAdminRequested = false;
     for (const l of userLogs) {
       const det = String(l.details || '');
-      if (l.event_type === 'assigned') {
+      if (l.event_type === 'status' && det.startsWith('Query noted: ')) {
+        logQueryNoted = det.replace(/^Query noted:\s*/, '').trim();
+      } else if (l.event_type === 'assigned') {
         if (det.startsWith('Assigned chat to ')) logAssignedSupport = det.replace(/^Assigned chat to\s*/, '').trim();
         else if (det.startsWith('Assigned to developer ')) logAssignedDev = det.replace(/^Assigned to developer\s*/, '').trim();
         else if (det.startsWith('Hardware/Field assigned to ')) logAssignedHw = det.replace(/^Hardware\/Field assigned to\s*/, '').trim();
@@ -1170,18 +1173,18 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       }
     }
 
-    const supportMember = userLastInRange
+    const supportMember = useSnapshot
       ? (u.assigned_to || logAssignedSupport || supportSenders[supportSenders.length - 1] || (allSenders.includes('Admin') ? 'Admin' : 'Unassigned'))
       : (logAssignedSupport || supportSenders[supportSenders.length - 1] || (allSenders.includes('Admin') ? 'Admin' : (u.assigned_to || 'Unassigned')));
     const wasEscalatedLog = userLogs.some((l) => l.event_type === 'escalated');
     const wasHwLog = userLogs.some((l) => l.event_type === 'hardware');
     const connectedToDev =
-      (userLastInRange && (Number(u.escalated_to_dev) === 1 || Boolean(u.assigned_dev))) ||
+      (useSnapshot && (Number(u.escalated_to_dev) === 1 || Boolean(u.assigned_dev))) ||
       Boolean(logAssignedDev) ||
       wasEscalatedLog ||
       devSenders.length > 0;
     const connectedToHw =
-      (userLastInRange && (Number(u.escalated_to_hw) === 1 || Boolean(u.assigned_hw))) ||
+      (useSnapshot && (Number(u.escalated_to_hw) === 1 || Boolean(u.assigned_hw))) ||
       Boolean(logAssignedHw) ||
       wasHwLog ||
       hwSenders.length > 0;
@@ -1195,20 +1198,20 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
         devCompletedEntries.set(actor.toLowerCase(), { name: actor, done: true, note });
       }
     }
-    const currentDev = userLastInRange
+    const currentDev = useSnapshot
       ? String(u.assigned_dev || '').trim()
       : (logAssignedDev || devSenders[devSenders.length - 1] || '');
-    const isDevCurrentlyPending = userLastInRange ? Number(u.escalated_to_dev) === 1 : logDevEscalated;
+    const isDevCurrentlyPending = useSnapshot ? Number(u.escalated_to_dev) === 1 : logDevEscalated;
     if (isDevCurrentlyPending) {
       if (currentDev) {
         devCompletedEntries.set(currentDev.toLowerCase(), {
           name: currentDev,
           done: false,
-          note: userLastInRange ? (u.escalation_note || '') : '',
+          note: useSnapshot ? (u.escalation_note || '') : '',
         });
       }
     } else if (currentDev && !devCompletedEntries.has(currentDev.toLowerCase())) {
-      const hasDoneNote = userLastInRange && Boolean(u.dev_done_note);
+      const hasDoneNote = useSnapshot && Boolean(u.dev_done_note);
       if (hasDoneNote || devCompletedEntries.size === 0) {
         devCompletedEntries.set(currentDev.toLowerCase(), {
           name: currentDev,
@@ -1223,14 +1226,14 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       (developerEntries.length ? developerEntries[developerEntries.length - 1].name : '') ||
       devSenders[devSenders.length - 1] ||
       '';
-    const hardwareTech = userLastInRange
+    const hardwareTech = useSnapshot
       ? (u.assigned_hw || logAssignedHw || hwSenders[hwSenders.length - 1] || '')
       : (logAssignedHw || hwSenders[hwSenders.length - 1] || '');
 
     const resolvedLog = [...userLogs].reverse().find(
       (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')
     );
-    const problemSolved = userLastInRange
+    const problemSolved = useSnapshot
       ? (u.history_note ||
         (resolvedLog
           ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
@@ -1240,20 +1243,20 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
         : (developerEntries.find((d) => d.done && d.note)?.note || ''));
 
     const wasAdminDone =
-      (userLastInRange && Boolean(u.admin_done_note)) ||
+      (useSnapshot && Boolean(u.admin_done_note)) ||
       userLogs.some((l) => l.event_type === 'admin_done');
-    const adminStatus = (userLastInRange ? Number(u.escalated_to_admin) === 1 : logAdminRequested)
+    const adminStatus = (useSnapshot ? Number(u.escalated_to_admin) === 1 : logAdminRequested)
       ? 'requested'
       : (wasAdminDone ? 'solved' : '');
 
     const devDone =
-      (userLastInRange && Boolean(u.dev_done_note)) ||
+      (useSnapshot && Boolean(u.dev_done_note)) ||
       (!isDevCurrentlyPending && developerEntries.some((d) => d.done));
     const hwDone =
-      (userLastInRange && Boolean(u.hw_done_note)) ||
-      (!(userLastInRange ? Number(u.escalated_to_hw) === 1 : logHwEscalated) &&
+      (useSnapshot && Boolean(u.hw_done_note)) ||
+      (!(useSnapshot ? Number(u.escalated_to_hw) === 1 : logHwEscalated) &&
         userLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed')));
-    const dayChatStatus = userLastInRange
+    const dayChatStatus = useSnapshot
       ? (u.chat_status || 'open')
       : (resolvedLog ? 'resolved' : ((allSenders.length > 0 || userLogs.length > 0) ? 'pending' : 'open'));
 
@@ -1266,19 +1269,19 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       first_message_at: rangeMsgs[0].created_at,
       last_message_at: rangeMsgs[rangeMsgs.length - 1].created_at,
       message_count: rangeMsgs.length,
-      query: hasDateRange ? (queryText || u.customer_query || '') : (u.customer_query || queryText),
+      query: useSnapshot ? (u.customer_query || queryText) : (logQueryNoted || queryText || u.customer_query || ''),
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
       developer_entries: developerEntries,
       dev_done: devDone,
-      dev_done_note: userLastInRange ? (u.dev_done_note || '') : '',
+      dev_done_note: useSnapshot ? (u.dev_done_note || '') : '',
       connected_to_hw: connectedToHw,
       hardware_tech: hardwareTech,
       hw_done: hwDone,
-      hw_done_note: userLastInRange ? (u.hw_done_note || '') : '',
+      hw_done_note: useSnapshot ? (u.hw_done_note || '') : '',
       admin_status: adminStatus,
-      admin_done_note: userLastInRange ? (u.admin_done_note || '') : '',
+      admin_done_note: useSnapshot ? (u.admin_done_note || '') : '',
       chat_status: dayChatStatus,
       problem_solved: problemSolved,
     });
