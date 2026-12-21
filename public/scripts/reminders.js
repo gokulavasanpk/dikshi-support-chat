@@ -76,22 +76,82 @@
 
   function ensureModals() {
     if (document.getElementById('staffReminderSetModal')) return;
+    if (!document.getElementById('staffReminderStyles')) {
+      const style = document.createElement('style');
+      style.id = 'staffReminderStyles';
+      style.textContent = `
+        #staffReminderSetModal, #staffRemindersListModal { background:rgba(15,23,42,.52); backdrop-filter:blur(4px); }
+        #staffReminderSetModal .rem-card, #staffRemindersListModal .rem-card { display:flex; flex-direction:column; overflow:hidden; border:1px solid #e2e8f0; border-radius:16px; background:#ffffff; box-shadow:0 24px 60px rgba(15,23,42,.22); }
+        #staffReminderSetModal .rem-card { width:min(440px,calc(100vw - 28px)); }
+        #staffRemindersListModal .rem-card { width:min(560px,calc(100vw - 28px)); max-height:min(640px,calc(100vh - 34px)); }
+        .rem-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid #e2e8f0; background:#ffffff; color:#0f172a; }
+        .rem-heading { display:flex; align-items:center; gap:12px; min-width:0; }
+        .rem-heading-icon { display:grid; place-items:center; flex-shrink:0; width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#2563eb; border:1px solid #dbeafe; }
+        .rem-heading-text { display:flex; flex-direction:column; min-width:0; }
+        .rem-title { font-size:15.5px; font-weight:700; color:#0f172a; line-height:1.25; }
+        .rem-subtitle { font-size:12px; color:#64748b; margin-top:2px; }
+        .rem-close { display:grid; place-items:center; flex-shrink:0; width:32px; height:32px; border:1px solid #e2e8f0; border-radius:8px; color:#64748b; background:#f8fafc; font-size:18px; line-height:1; cursor:pointer; transition:background .15s, color .15s; }
+        .rem-close:hover { background:#f1f5f9; color:#0f172a; }
+        .rem-body { padding:18px 20px; display:flex; flex-direction:column; gap:14px; background:#ffffff; }
+        .rem-list-body { padding:16px 20px; display:flex; flex-direction:column; gap:14px; background:#ffffff; overflow:hidden; }
+        #remListContainer { max-height:380px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+        .rem-empty { display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 18px; border:1px dashed #cbd5e1; border-radius:12px; background:#f8fafc; }
+        .rem-empty-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:#eff6ff; color:#2563eb; border:1px solid #dbeafe; margin-bottom:10px; }
+        .rem-empty-title { font-size:14px; font-weight:700; color:#0f172a; margin-bottom:4px; }
+        .rem-empty-desc { font-size:12.5px; color:#64748b; line-height:1.5; max-width:360px; }
+        .rem-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; background:#f8fafc; }
+        .rem-item-due { border-color:#fca5a5; background:#fef2f2; }
+        .rem-item-done { opacity:.72; }
+        .rem-item-name { font-size:13.5px; font-weight:700; color:#0f172a; }
+        .rem-item-shop { font-size:12px; color:#64748b; }
+        .rem-item-note { font-size:13px; color:#334155; margin-top:4px; line-height:1.45; }
+        .rem-item-meta { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:11.5px; color:#64748b; margin-top:5px; }
+        .rem-footer { display:flex; justify-content:flex-end; gap:8px; padding-top:12px; border-top:1px solid #e2e8f0; }
+        .rem-btn-primary { border:0; border-radius:10px; padding:9px 18px; background:#2563eb; color:#ffffff; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 2px 6px rgba(37,99,235,.22); transition:background .15s; }
+        .rem-btn-primary:hover { background:#1d4ed8; }
+        .rem-btn-secondary { border:1px solid #e2e8f0; border-radius:10px; padding:9px 16px; background:#f8fafc; color:#475569; font-size:13px; font-weight:600; cursor:pointer; }
+        .rem-btn-secondary:hover { background:#f1f5f9; color:#0f172a; }
+        .rem-preset-btn { border:1px solid #bfdbfe !important; background:#eff6ff !important; color:#1d4ed8 !important; font-size:12px !important; font-weight:600 !important; padding:5px 11px !important; border-radius:999px !important; }
+        .rem-preset-btn:hover { background:#dbeafe !important; }
+        [data-theme="dark"] #staffReminderSetModal .rem-card,
+        [data-theme="dark"] #staffRemindersListModal .rem-card,
+        [data-theme="dark"] .rem-header,
+        [data-theme="dark"] .rem-body,
+        [data-theme="dark"] .rem-list-body { background:#111827; border-color:#1f2937; color:#f8fafc; }
+        [data-theme="dark"] .rem-title, [data-theme="dark"] .rem-empty-title, [data-theme="dark"] .rem-item-name { color:#f8fafc; }
+        [data-theme="dark"] .rem-subtitle, [data-theme="dark"] .rem-empty-desc, [data-theme="dark"] .rem-item-meta, [data-theme="dark"] .rem-item-shop { color:#94a3b8; }
+        [data-theme="dark"] .rem-item-note { color:#cbd5e1; }
+        [data-theme="dark"] .rem-heading-icon, [data-theme="dark"] .rem-empty-icon { background:rgba(37,99,235,.18); border-color:rgba(59,130,246,.35); color:#60a5fa; }
+        [data-theme="dark"] .rem-close, [data-theme="dark"] .rem-btn-secondary { background:#1f2937; border-color:#374151; color:#cbd5e1; }
+        [data-theme="dark"] .rem-empty, [data-theme="dark"] .rem-item { background:#1e293b; border-color:#334155; }
+        [data-theme="dark"] .rem-item-due { background:rgba(220,38,38,.14); border-color:#ef4444; }
+        [data-theme="dark"] .rem-footer { border-top-color:#1f2937; }
+      `;
+      document.head.appendChild(style);
+    }
+    const alarmSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>';
     const wrap = document.createElement('div');
     wrap.innerHTML = `
       <div id="staffReminderSetModal" class="wa-camera-modal wa-hidden">
-        <div class="wa-camera-card" style="max-width:420px;">
-          <div class="wa-camera-header" style="background:#1e40af;">
-            <span>⏰ Set Follow-Up Reminder</span>
-            <button id="closeRemSetBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+        <div class="rem-card">
+          <div class="rem-header">
+            <div class="rem-heading">
+              <span class="rem-heading-icon" aria-hidden="true">${alarmSvg}</span>
+              <div class="rem-heading-text">
+                <span class="rem-title">Set Follow-Up Reminder</span>
+                <span class="rem-subtitle">Schedule a callback alarm</span>
+              </div>
+            </div>
+            <button id="closeRemSetBtn" type="button" class="rem-close" aria-label="Close">&times;</button>
           </div>
-          <form id="staffReminderSetForm" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+          <form id="staffReminderSetForm" class="rem-body">
             <div id="remTargetLabel" style="font-weight:700;font-size:14.5px;color:var(--wa-text);">Customer</div>
             <div>
               <div style="font-size:12px;font-weight:600;color:var(--wa-muted);margin-bottom:6px;">Quick Time (Click one or pick below)</div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <button type="button" class="wa-btn rem-preset-btn" data-preset="1h" style="background:#eff6ff;color:#1d4ed8;font-size:12px;padding:5px 10px;border-radius:999px;">In 1 Hour</button>
-                <button type="button" class="wa-btn rem-preset-btn" data-preset="tom10" style="background:#eff6ff;color:#1d4ed8;font-size:12px;padding:5px 10px;border-radius:999px;">Tomorrow 10:00 AM</button>
-                <button type="button" class="wa-btn rem-preset-btn" data-preset="tom15" style="background:#eff6ff;color:#1d4ed8;font-size:12px;padding:5px 10px;border-radius:999px;">Tomorrow 3:00 PM</button>
+                <button type="button" class="wa-btn rem-preset-btn" data-preset="1h">In 1 Hour</button>
+                <button type="button" class="wa-btn rem-preset-btn" data-preset="tom10">Tomorrow 10:00 AM</button>
+                <button type="button" class="wa-btn rem-preset-btn" data-preset="tom15">Tomorrow 3:00 PM</button>
               </div>
             </div>
             <div class="form-group" style="margin:0;">
@@ -102,24 +162,30 @@
               <label for="remNoteInput">Reminder Message</label>
               <input id="remNoteInput" class="wa-input" type="text" maxlength="180" placeholder="e.g. Call customer tomorrow to solve printer issue" required />
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
-              <button id="cancelRemSetBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#475569;">Cancel</button>
-              <button type="submit" class="wa-btn wa-btn-primary" style="background:#2563eb;">Save Alarm</button>
+            <div class="rem-footer">
+              <button id="cancelRemSetBtn" type="button" class="rem-btn-secondary">Cancel</button>
+              <button type="submit" class="rem-btn-primary">Save Alarm</button>
             </div>
           </form>
         </div>
       </div>
 
       <div id="staffRemindersListModal" class="wa-camera-modal wa-hidden">
-        <div class="wa-camera-card" style="max-width:560px;width:94vw;">
-          <div class="wa-camera-header" style="background:#1e40af;">
-            <span>⏰ Follow-Up Reminders &amp; Alarms</span>
-            <button id="closeRemListBtn" type="button" class="wa-btn wa-btn-ghost" style="color:#fff;padding:2px 8px;">✕</button>
+        <div class="rem-card">
+          <div class="rem-header">
+            <div class="rem-heading">
+              <span class="rem-heading-icon" aria-hidden="true">${alarmSvg}</span>
+              <div class="rem-heading-text">
+                <span class="rem-title">Follow-Up Reminders &amp; Alarms</span>
+                <span class="rem-subtitle">Scheduled customer callbacks &amp; alerts</span>
+              </div>
+            </div>
+            <button id="closeRemListBtn" type="button" class="rem-close" aria-label="Close">&times;</button>
           </div>
-          <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-            <div id="remListContainer" style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
-            <div style="display:flex;justify-content:flex-end;">
-              <button id="doneRemListBtn" type="button" class="wa-btn wa-btn-primary" style="background:#2563eb;">Close</button>
+          <div class="rem-list-body">
+            <div id="remListContainer"></div>
+            <div class="rem-footer">
+              <button id="doneRemListBtn" type="button" class="rem-btn-primary">Close</button>
             </div>
           </div>
         </div>
@@ -127,18 +193,14 @@
     `;
     document.body.appendChild(wrap);
 
-    document.getElementById('closeRemSetBtn').addEventListener('click', () => {
-      document.getElementById('staffReminderSetModal').classList.add('wa-hidden');
-    });
-    document.getElementById('cancelRemSetBtn').addEventListener('click', () => {
-      document.getElementById('staffReminderSetModal').classList.add('wa-hidden');
-    });
-    document.getElementById('closeRemListBtn').addEventListener('click', () => {
-      document.getElementById('staffRemindersListModal').classList.add('wa-hidden');
-    });
-    document.getElementById('doneRemListBtn').addEventListener('click', () => {
-      document.getElementById('staffRemindersListModal').classList.add('wa-hidden');
-    });
+    const setModal = document.getElementById('staffReminderSetModal');
+    const listModal = document.getElementById('staffRemindersListModal');
+    document.getElementById('closeRemSetBtn').addEventListener('click', () => setModal.classList.add('wa-hidden'));
+    document.getElementById('cancelRemSetBtn').addEventListener('click', () => setModal.classList.add('wa-hidden'));
+    document.getElementById('closeRemListBtn').addEventListener('click', () => listModal.classList.add('wa-hidden'));
+    document.getElementById('doneRemListBtn').addEventListener('click', () => listModal.classList.add('wa-hidden'));
+    setModal.addEventListener('click', (e) => { if (e.target === setModal) setModal.classList.add('wa-hidden'); });
+    listModal.addEventListener('click', (e) => { if (e.target === listModal) listModal.classList.add('wa-hidden'); });
 
     document.querySelectorAll('.rem-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -226,7 +288,14 @@
     if (!container) return;
     container.innerHTML = '';
     if (remindersList.length === 0) {
-      container.innerHTML = '<div style="text-align:center;color:var(--wa-muted);padding:24px;font-size:13px;">No reminders set yet. Open any customer chat and click <strong>⏰ Reminder</strong> to schedule a follow-up alarm.</div>';
+      container.innerHTML = `
+        <div class="rem-empty">
+          <span class="rem-empty-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+          </span>
+          <div class="rem-empty-title">No reminders scheduled</div>
+          <div class="rem-empty-desc">Open any customer chat and click the <strong>Reminder</strong> button in the header to schedule a follow-up alarm.</div>
+        </div>`;
       return;
     }
     const nowMs = Date.now();
@@ -234,21 +303,21 @@
       const isDue = r.status === 'pending' && new Date(r.remind_at).getTime() <= nowMs;
       const isDone = r.status === 'done';
       const card = document.createElement('div');
-      card.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid ${isDue ? '#fca5a5' : 'var(--wa-border,#e2e8f0)'};background:${isDue ? '#fef2f2' : (isDone ? '#f8fafc' : '#fff')};opacity:${isDone ? '0.7' : '1'};`;
+      card.className = `rem-item${isDue ? ' rem-item-due' : ''}${isDone ? ' rem-item-done' : ''}`;
       card.innerHTML = `
         <div style="min-width:0;flex:1;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <strong style="font-size:13.5px;">${r.customer_name || 'Customer'}</strong>
-            ${r.shop_name ? `<span style="font-size:11.5px;color:var(--wa-muted);">(${r.shop_name})</span>` : ''}
-            ${isDue ? '<span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dc2626;color:#fff;">DUE NOW</span>' : ''}
-            ${isDone ? '<span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#dcfce7;color:#15803d;">DONE</span>' : ''}
+            <strong class="rem-item-name">${r.customer_name || 'Customer'}</strong>
+            ${r.shop_name ? `<span class="rem-item-shop">(${r.shop_name})</span>` : ''}
+            ${isDue ? '<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#dc2626;color:#fff;">DUE NOW</span>' : ''}
+            ${isDone ? '<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#dcfce7;color:#15803d;">DONE</span>' : ''}
           </div>
-          <div style="font-size:12.5px;color:#1e293b;margin-top:3px;">${r.note || ''}</div>
-          <div style="font-size:11px;color:var(--wa-muted);margin-top:3px;">⏰ ${formatRemindTime(r.remind_at)} • Set by ${r.created_by || 'Staff'}${r.phone ? ` • 📞 ${r.phone}` : ''}</div>
+          <div class="rem-item-note">${r.note || ''}</div>
+          <div class="rem-item-meta">${formatRemindTime(r.remind_at)} • Set by ${r.created_by || 'Staff'}${r.phone ? ` • ${r.phone}` : ''}</div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
-          ${!isDone ? `<button type="button" class="wa-btn rem-done-btn" data-id="${r.id}" style="background:#059669;color:#fff;padding:5px 10px;font-size:11.5px;">Done ✓</button>` : ''}
-          <button type="button" class="wa-btn rem-del-btn" data-id="${r.id}" style="background:#fee2e2;color:#b91c1c;padding:5px 9px;font-size:11.5px;">✕</button>
+          ${!isDone ? `<button type="button" class="wa-btn rem-done-btn" data-id="${r.id}" style="background:#059669;color:#fff;padding:6px 11px;font-size:11.5px;border-radius:8px;font-weight:600;">Done ✓</button>` : ''}
+          <button type="button" class="wa-btn rem-del-btn" data-id="${r.id}" style="background:#fee2e2;color:#b91c1c;padding:6px 10px;font-size:11.5px;border-radius:8px;font-weight:600;">&times;</button>
         </div>
       `;
       container.appendChild(card);
