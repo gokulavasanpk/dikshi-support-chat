@@ -399,14 +399,20 @@
     }
     table.excel-table.hist-less-view col:nth-child(3),
     table.excel-table.hist-less-view col:nth-child(6),
-    table.excel-table.hist-less-view col:nth-child(12),
-    table.excel-table.hist-less-view thead th:nth-child(3),
-    table.excel-table.hist-less-view thead th:nth-child(6),
-    table.excel-table.hist-less-view thead th:nth-child(12),
+    table.excel-table.hist-less-view col:nth-child(14),
+    table.excel-table.hist-less-view thead th.hist-less-col,
     table.excel-table.hist-less-view tbody td:nth-child(3),
     table.excel-table.hist-less-view tbody td:nth-child(6),
-    table.excel-table.hist-less-view tbody td:nth-child(12) {
+    table.excel-table.hist-less-view tbody td:nth-child(14) {
       display: none !important;
+    }
+    table.excel-table thead tr.hist-subhead th {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-top: 1px solid #e2e8f0;
     }
     table.excel-table tbody tr:nth-child(even) {
       background: #ffffff;
@@ -865,20 +871,26 @@
       <table class="excel-table">
         <thead>
           <tr>
-            <th style="text-align:center;">S.No</th>
-            <th>Date</th>
-            <th>Time</th>
-            <th>Customer Name</th>
-            <th>Shop Name</th>
-            <th>Phone</th>
-            <th>Customer Query</th>
-            <th>Support</th>
-            <th>Developer</th>
-            <th>Field Service</th>
-            <th>Admin</th>
-            <th>Problem Solved / Notes</th>
-            <th>Status</th>
-            <th style="text-align:center;">Action</th>
+            <th rowspan="2" data-col-index="0" style="text-align:center;">S.No</th>
+            <th rowspan="2" data-col-index="1">Date</th>
+            <th rowspan="2" data-col-index="2" class="hist-less-col">Time</th>
+            <th rowspan="2" data-col-index="3">Customer Name</th>
+            <th rowspan="2" data-col-index="4">Shop Name</th>
+            <th rowspan="2" data-col-index="5" class="hist-less-col">Phone</th>
+            <th rowspan="2" data-col-index="6">Customer Query</th>
+            <th rowspan="2" data-col-index="7">Support</th>
+            <th colspan="2" style="text-align:center;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">Developer</th>
+            <th colspan="2" style="text-align:center;border-right:1px solid #e2e8f0;">Field Service</th>
+            <th rowspan="2" data-col-index="12">Admin</th>
+            <th rowspan="2" data-col-index="13" class="hist-less-col">Problem Solved / Notes</th>
+            <th rowspan="2" data-col-index="14">Status</th>
+            <th rowspan="2" data-col-index="15" style="text-align:center;">Action</th>
+          </tr>
+          <tr class="hist-subhead">
+            <th data-col-index="8" style="border-left:1px solid #e2e8f0;">Status</th>
+            <th data-col-index="9" style="border-right:1px solid #e2e8f0;">Name</th>
+            <th data-col-index="10">Status</th>
+            <th data-col-index="11" style="border-right:1px solid #e2e8f0;">Name</th>
           </tr>
         </thead>
         <tbody id="histTableBody"></tbody>
@@ -989,6 +1001,6 @@ function doPost(e) {
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="/scripts/reactbits-fx.js?v=60"></script>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/scripts/history-client.js?v=29"></script>
+  <script src="/scripts/history-client.js?v=30"></script>
 </body>
 </html>

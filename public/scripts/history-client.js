@@ -52,14 +52,15 @@
 
   function setupHistoryColumnResizing() {
     const table = document.querySelector('.excel-table');
-    const headerCells = Array.from(table?.querySelectorAll('thead th') || []);
+    const headerCells = Array.from(table?.querySelectorAll('thead th[data-col-index]') || [])
+      .sort((a, b) => Number(a.dataset.colIndex) - Number(b.dataset.colIndex));
     if (!table || !headerCells.length) return;
 
-    const storageKey = 'wa_history_column_widths_v1';
+    const storageKey = 'wa_history_column_widths_v2';
     const resetColumnsBtn = document.getElementById('histResetColumnsBtn');
     const lessViewBtn = document.getElementById('histLessViewBtn');
     const lessViewStorageKey = 'wa_history_less_view_v1';
-    const hiddenColumnIndices = new Set([2, 5, 11]);
+    const hiddenColumnIndices = new Set([2, 5, 13]);
     let isLessView = localStorage.getItem(lessViewStorageKey) === 'true';
     const minWidth = 48;
     const maxWidth = 900;
@@ -153,7 +154,7 @@
         };
 
         const probesByColumn = headerCells.map((header, index) => {
-          if (index === 6 || index === 11) return 240;
+          if (index === 6 || index === 13) return 240;
           const probes = [createMeasureProbe(header.textContent.trim(), header, false)];
           rows.forEach((row) => {
             probes.push(createMeasureProbe(row.cells[index].innerHTML, row.cells[index], true));
@@ -406,46 +407,35 @@
     histTableBody.innerHTML = '';
     if (filteredRows.length === 0) {
       histTableBody.innerHTML =
-        '<tr><td colspan="14" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
+        '<tr><td colspan="16" style="text-align:center;padding:32px;color:#64748b;">No customer chats found for this date/filter. Try clicking <strong>All Dates</strong> above.</td></tr>';
       return;
     }
 
-    const formatDevCell = (r) => {
-      const entries = Array.isArray(r.developer_entries) && r.developer_entries.length
-        ? r.developer_entries
-        : (r.developer_name ? [{ name: r.developer_name, done: Boolean(r.dev_done), note: r.dev_done_note || '' }] : []);
+    const formatRoleSplitCells = (entries, connected, openLabel = 'Pending') => {
       if (entries.length) {
-        const itemsHtml = entries.map((d) => {
-          const badge = d.done
-            ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(d.note || '')}">Solved ✓</span>`
-            : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-          return `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span style="font-weight:600;color:#0f3a85;">${escHtml(d.name)}</span>${badge}</div>`;
-        }).join('');
-        return `<div style="display:flex;flex-direction:column;gap:4px;">${itemsHtml}</div>`;
+        const statusHtml = entries.map((e) => (
+          e.done
+            ? `<div style="min-height:22px;display:flex;align-items:center;"><span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(e.note || '')}">Solved ✓</span></div>`
+            : '<div style="min-height:22px;display:flex;align-items:center;"><span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span></div>'
+        )).join('');
+        const nameHtml = entries.map((e) => (
+          `<div style="min-height:22px;display:flex;align-items:center;white-space:nowrap;font-weight:600;color:#0f3a85;">${escHtml(e.name)}</div>`
+        )).join('');
+        return {
+          statusCell: `<div style="display:flex;flex-direction:column;gap:4px;">${statusHtml}</div>`,
+          nameCell: `<div style="display:flex;flex-direction:column;gap:4px;">${nameHtml}</div>`,
+        };
       }
-      if (r.connected_to_dev) {
-        return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
+      if (connected) {
+        return {
+          statusCell: `<span class="pill" style="background:#fef3c7;color:#b45309;">${escHtml(openLabel)}</span>`,
+          nameCell: '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">Not Assigned</span>',
+        };
       }
-      return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need</span>';
-    };
-
-    const formatFieldCell = (r) => {
-      const entries = Array.isArray(r.hardware_entries) && r.hardware_entries.length
-        ? r.hardware_entries
-        : (r.hardware_tech ? [{ name: r.hardware_tech, done: Boolean(r.hw_done), note: r.hw_done_note || '' }] : []);
-      if (entries.length) {
-        const itemsHtml = entries.map((h) => {
-          const badge = h.done
-            ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(h.note || '')}">Solved ✓</span>`
-            : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-          return `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span style="font-weight:600;color:#0f3a85;">${escHtml(h.name)}</span>${badge}</div>`;
-        }).join('');
-        return `<div style="display:flex;flex-direction:column;gap:4px;">${itemsHtml}</div>`;
-      }
-      if (r.connected_to_hw) {
-        return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
-      }
-      return '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need</span>';
+      return {
+        statusCell: '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">No Need</span>',
+        nameCell: '<span style="color:#94a3b8;font-size:11.5px;white-space:nowrap;">—</span>',
+      };
     };
 
     const formatAdminCell = (r) => {
@@ -464,6 +454,14 @@
       const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
       const query = r.query || '—';
       const notes = r.problem_solved || '—';
+      const devEntries = Array.isArray(r.developer_entries) && r.developer_entries.length
+        ? r.developer_entries
+        : (r.developer_name ? [{ name: r.developer_name, done: Boolean(r.dev_done), note: r.dev_done_note || '' }] : []);
+      const hwEntries = Array.isArray(r.hardware_entries) && r.hardware_entries.length
+        ? r.hardware_entries
+        : (r.hardware_tech ? [{ name: r.hardware_tech, done: Boolean(r.hw_done), note: r.hw_done_note || '' }] : []);
+      const devCells = formatRoleSplitCells(devEntries, r.connected_to_dev, 'Open');
+      const hwCells = formatRoleSplitCells(hwEntries, r.connected_to_hw, 'Open');
       tr.innerHTML = `
         <td style="text-align:center;color:#64748b;font-weight:600;">${idx + 1}</td>
         <td style="white-space:nowrap;">${escHtml(formatHistoryDate(r.last_message_at))}</td>
@@ -473,8 +471,10 @@
         <td style="white-space:nowrap;">${escHtml(r.phone || '—')}</td>
         <td class="hist-long-text-cell" title="${escHtml(query)}">${escHtml(query)}</td>
         <td style="font-weight:600;color:#0f3a85;">${escHtml(r.support_member || 'Unassigned')}</td>
-        <td>${formatDevCell(r)}</td>
-        <td>${formatFieldCell(r)}</td>
+        <td style="border-left:1px solid #e2e8f0;">${devCells.statusCell}</td>
+        <td style="border-right:1px solid #e2e8f0;">${devCells.nameCell}</td>
+        <td>${hwCells.statusCell}</td>
+        <td style="border-right:1px solid #e2e8f0;">${hwCells.nameCell}</td>
         <td>${formatAdminCell(r)}</td>
         <td class="hist-long-text-cell" title="${escHtml(notes)}">${escHtml(notes)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
@@ -560,7 +560,7 @@
     const tzParam = `tzOffset=${encodeURIComponent(String(-new Date().getTimezoneOffset()))}`;
     const url = qs ? `/api/history?${qs}&${tzParam}` : `/api/history?${tzParam}`;
     if (!silent || allRows.length === 0) {
-      histTableBody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:24px;color:#64748b;">Loading history...</td></tr>';
+      histTableBody.innerHTML = '<tr><td colspan="16" style="text-align:center;padding:24px;color:#64748b;">Loading history...</td></tr>';
     }
     try {
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
@@ -577,7 +577,7 @@
       applyClientFilters();
     } catch (err) {
       if (!silent || allRows.length === 0) {
-        histTableBody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:24px;color:#b91c1c;">Failed to load history: ${escHtml(err.message)}</td></tr>`;
+        histTableBody.innerHTML = `<tr><td colspan="16" style="text-align:center;padding:24px;color:#b91c1c;">Failed to load history: ${escHtml(err.message)}</td></tr>`;
       }
     }
   }
