@@ -18,6 +18,8 @@
   const histKpis = document.getElementById('histKpis');
   const histTodayTeamBody = document.getElementById('histTodayTeamBody');
   const histTodayTeamSection = document.getElementById('histTodayTeamSection');
+  const histTodayTeamFilter = document.getElementById('histTodayTeamFilter');
+  let todayTeamBuckets = [];
   const histExportCsvBtn = document.getElementById('histExportCsvBtn');
   const histTableBody = document.getElementById('histTableBody');
   const presetBtns = Array.from(document.querySelectorAll('.hist-preset-btn'));
@@ -549,49 +551,62 @@
       });
 
       const roleOrder = { Support: 1, Developer: 2, Hardware: 3 };
-      const list = Array.from(buckets.values()).sort((a, b) => {
+      todayTeamBuckets = Array.from(buckets.values()).sort((a, b) => {
         if (roleOrder[a.role] !== roleOrder[b.role]) return roleOrder[a.role] - roleOrder[b.role];
         if (a.name === 'Unassigned') return 1;
         if (b.name === 'Unassigned') return -1;
         return b.assigned - a.assigned || a.name.localeCompare(b.name);
       });
-
-      if (list.length === 0) {
-        histTodayTeamBody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">No team members found.</td></tr>';
-        return;
-      }
-
-      const roleBadgeStyle = (role) => {
-        if (role === 'Support') return 'background:#eff6ff;color:#1d4ed8;';
-        if (role === 'Developer') return 'background:#f5f3ff;color:#5b21b6;';
-        return 'background:#f0fdf4;color:#15803d;';
-      };
-
-      histTodayTeamBody.innerHTML = list.map((b) => {
-        const isUnassignedRow = b.name === 'Unassigned';
-        const statusPill = isUnassignedRow
-          ? '<span class="pill" style="background:#fef2f2;color:#dc2626;">Unassigned Ticket</span>'
-          : (b.assigned === 0
-            ? '<span class="pill" style="background:#f1f5f9;color:#64748b;">Unassigned</span>'
-            : (b.pending > 0
-              ? '<span class="pill" style="background:#fef3c7;color:#b45309;">Assigned • Pending</span>'
-              : '<span class="pill" style="background:#dcfce7;color:#15803d;">Assigned • Solved ✓</span>'));
-        const itemsHtml = b.items.length
-          ? b.items.map((it) => `<span class="pill" style="background:${it.isSolved ? '#dcfce7' : '#fef3c7'};color:${it.isSolved ? '#15803d' : '#b45309'};margin:2px 4px 2px 0;display:inline-block;">${escHtml(it.label)} • ${it.isSolved ? 'Solved ✓' : 'Pending'}</span>`).join('')
-          : '<span style="color:#94a3b8;">No tasks today</span>';
-        return `
-          <tr>
-            <td><span class="pill" style="${roleBadgeStyle(b.role)}">${escHtml(b.role)}</span></td>
-            <td style="font-weight:600;color:${isUnassignedRow ? '#dc2626' : '#0f3a85'};">${escHtml(b.name)}</td>
-            <td>${statusPill}</td>
-            <td>${itemsHtml}</td>
-            <td style="text-align:center;font-weight:700;color:#1d4ed8;">${b.assigned}</td>
-            <td style="text-align:center;font-weight:700;color:#15803d;">${b.resolved}</td>
-            <td style="text-align:center;font-weight:700;color:${b.pending > 0 ? '#b45309' : '#64748b'};">${b.pending}</td>
-          </tr>
-        `;
-      }).join('');
+      renderTodayTeamSummary();
     } catch {}
+  }
+
+  function renderTodayTeamSummary() {
+    if (!histTodayTeamBody) return;
+    const teamFilter = histTodayTeamFilter?.value || 'all';
+    const list = teamFilter === 'all'
+      ? todayTeamBuckets
+      : todayTeamBuckets.filter((b) => b.role === teamFilter);
+
+    if (list.length === 0) {
+      histTodayTeamBody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748b;">No team members found.</td></tr>';
+      return;
+    }
+
+    const roleBadgeStyle = (role) => {
+      if (role === 'Support') return 'background:#eff6ff;color:#1d4ed8;';
+      if (role === 'Developer') return 'background:#f5f3ff;color:#5b21b6;';
+      return 'background:#f0fdf4;color:#15803d;';
+    };
+
+    histTodayTeamBody.innerHTML = list.map((b) => {
+      const isUnassignedRow = b.name === 'Unassigned';
+      const statusPill = isUnassignedRow
+        ? '<span class="pill" style="background:#fef2f2;color:#dc2626;">Unassigned Ticket</span>'
+        : (b.assigned === 0
+          ? '<span class="pill" style="background:#f1f5f9;color:#64748b;">Unassigned</span>'
+          : (b.pending > 0
+            ? '<span class="pill" style="background:#fef3c7;color:#b45309;">Assigned • Pending</span>'
+            : '<span class="pill" style="background:#dcfce7;color:#15803d;">Assigned • Solved ✓</span>'));
+      const itemsHtml = b.items.length
+        ? b.items.map((it) => `<span class="pill" style="background:${it.isSolved ? '#dcfce7' : '#fef3c7'};color:${it.isSolved ? '#15803d' : '#b45309'};margin:2px 4px 2px 0;display:inline-block;">${escHtml(it.label)} • ${it.isSolved ? 'Solved ✓' : 'Pending'}</span>`).join('')
+        : '<span style="color:#94a3b8;">No tasks today</span>';
+      return `
+        <tr>
+          <td><span class="pill" style="${roleBadgeStyle(b.role)}">${escHtml(b.role)}</span></td>
+          <td style="font-weight:600;color:${isUnassignedRow ? '#dc2626' : '#0f3a85'};">${escHtml(b.name)}</td>
+          <td>${statusPill}</td>
+          <td>${itemsHtml}</td>
+          <td style="text-align:center;font-weight:700;color:#1d4ed8;">${b.assigned}</td>
+          <td style="text-align:center;font-weight:700;color:#15803d;">${b.resolved}</td>
+          <td style="text-align:center;font-weight:700;color:${b.pending > 0 ? '#b45309' : '#64748b'};">${b.pending}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  if (histTodayTeamFilter) {
+    histTodayTeamFilter.addEventListener('change', renderTodayTeamSummary);
   }
 
   function renderCharts(rows) {
