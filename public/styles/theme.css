@@ -885,23 +885,28 @@ textarea:focus-visible {
 }
 
 /* Consistent WhatsApp-style tails for every incoming and outgoing bubble. */
-.wa-msg-row.in .wa-bubble,
+.wa-msg-row.in .wa-bubble {
+  overflow: visible !important;
+  border-top-left-radius: 0 !important;
+}
+
 .wa-msg-row.out .wa-bubble {
   overflow: visible !important;
+  border-top-right-radius: 0 !important;
 }
 
 .wa-msg-row.in .wa-bubble::before {
   content: "" !important;
   position: absolute !important;
   top: -1px !important;
-  left: -9px !important;
+  left: -8px !important;
   width: 0 !important;
   height: 0 !important;
   background: transparent !important;
-  border-top: 10px solid var(--wa-in-bubble-border) !important;
-  border-right: 10px solid transparent !important;
+  border-top: 9px solid var(--wa-in-bubble-border) !important;
+  border-left: 9px solid transparent !important;
   border-bottom: 0 !important;
-  border-left: 0 !important;
+  border-right: 0 !important;
   clip-path: none !important;
   filter: none !important;
   z-index: 1 !important;
@@ -911,14 +916,14 @@ textarea:focus-visible {
   content: "" !important;
   position: absolute !important;
   top: 0 !important;
-  left: -7px !important;
+  left: -6px !important;
   width: 0 !important;
   height: 0 !important;
   background: transparent !important;
-  border-top: 8px solid var(--wa-in-bubble) !important;
-  border-right: 8px solid transparent !important;
+  border-top: 7px solid var(--wa-in-bubble) !important;
+  border-left: 7px solid transparent !important;
   border-bottom: 0 !important;
-  border-left: 0 !important;
+  border-right: 0 !important;
   clip-path: none !important;
   filter: none !important;
   z-index: 2 !important;
@@ -928,14 +933,14 @@ textarea:focus-visible {
   content: "" !important;
   position: absolute !important;
   top: -1px !important;
-  right: -9px !important;
+  right: -8px !important;
   width: 0 !important;
   height: 0 !important;
   background: transparent !important;
-  border-top: 10px solid var(--wa-out-bubble-border) !important;
-  border-left: 10px solid transparent !important;
+  border-top: 9px solid var(--wa-out-bubble-border) !important;
+  border-right: 9px solid transparent !important;
   border-bottom: 0 !important;
-  border-right: 0 !important;
+  border-left: 0 !important;
   clip-path: none !important;
   filter: none !important;
   z-index: 1 !important;
@@ -945,14 +950,14 @@ textarea:focus-visible {
   content: "" !important;
   position: absolute !important;
   top: 0 !important;
-  right: -7px !important;
+  right: -6px !important;
   width: 0 !important;
   height: 0 !important;
   background: transparent !important;
-  border-top: 8px solid var(--wa-out-bubble) !important;
-  border-left: 8px solid transparent !important;
+  border-top: 7px solid var(--wa-out-bubble) !important;
+  border-right: 7px solid transparent !important;
   border-bottom: 0 !important;
-  border-right: 0 !important;
+  border-left: 0 !important;
   clip-path: none !important;
   filter: none !important;
   z-index: 2 !important;
