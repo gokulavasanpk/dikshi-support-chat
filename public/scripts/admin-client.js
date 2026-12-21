@@ -924,8 +924,9 @@
       if (conv) {
         conv.chat_status = chatStatus;
         renderConversations();
-        if (activeUserId === userId && statusChatSelect) {
-          statusChatSelect.value = chatStatus;
+        if (activeUserId === userId) {
+          if (statusChatSelect) statusChatSelect.value = chatStatus;
+          renderDesktopCustomerInfo(conv);
         }
       }
     });
@@ -936,9 +937,13 @@
         conv.escalated_to_dev = Number(escalatedToDev || 0);
         conv.escalation_note = escalationNote || '';
         if (devDoneNote !== undefined) conv.dev_done_note = devDoneNote;
+        else if (conv.escalated_to_dev === 1) conv.dev_done_note = '';
         if (assignedDev !== undefined) conv.assigned_dev = assignedDev;
         renderConversations();
-        if (activeUserId === userId) updateEscalateButton(conv);
+        if (activeUserId === userId) {
+          updateEscalateButton(conv);
+          renderDesktopCustomerInfo(conv);
+        }
       }
     });
 
@@ -953,9 +958,14 @@
     socket.on('admin:dev_completed', ({ userId, note, actorName }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
+        conv.escalated_to_dev = 0;
         conv.dev_done_note = note || 'Fixed';
         conv.chat_status = 'pending';
         renderConversations();
+        if (activeUserId === userId) {
+          updateEscalateButton(conv);
+          renderDesktopCustomerInfo(conv);
+        }
         showSupportToast(
           `Developer Fixed (${actorName || 'Developer'}) — ${conv.name}`,
           `${note} • Ready for Support to mark Resolved`,
@@ -971,9 +981,14 @@
     socket.on('admin:hw_completed', ({ userId, note, actorName }) => {
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
+        conv.escalated_to_hw = 0;
         conv.hw_done_note = note || 'Completed';
         conv.chat_status = 'pending';
         renderConversations();
+        if (activeUserId === userId) {
+          updateHardwareButton(conv);
+          renderDesktopCustomerInfo(conv);
+        }
         showSupportToast(
           `Field Service Done (${actorName || 'Technician'}) — ${conv.name}`,
           `${note} • Ready for Support to mark Resolved`,
@@ -991,9 +1006,13 @@
       if (conv) {
         conv.escalated_to_hw = Number(escalatedToHw || 0);
         conv.hw_note = hwNote || '';
+        if (conv.escalated_to_hw === 1) conv.hw_done_note = '';
         if (assignedHw !== undefined) conv.assigned_hw = assignedHw;
         renderConversations();
-        if (activeUserId === userId) updateHardwareButton(conv);
+        if (activeUserId === userId) {
+          updateHardwareButton(conv);
+          renderDesktopCustomerInfo(conv);
+        }
       }
     });
 
@@ -1001,7 +1020,10 @@
       const conv = conversations.find((c) => c.user_id === userId);
       if (conv) {
         conv.customer_query = customerQuery || '';
-        if (activeUserId === userId) updateQueryButton(conv);
+        if (activeUserId === userId) {
+          updateQueryButton(conv);
+          renderDesktopCustomerInfo(conv);
+        }
       }
     });
 
@@ -1025,8 +1047,12 @@
         conv.escalated_to_admin = Number(escalatedToAdmin || 0);
         conv.admin_note = adminNote || '';
         if (adminDoneNote !== undefined) conv.admin_done_note = adminDoneNote;
+        else if (conv.escalated_to_admin === 1) conv.admin_done_note = '';
         renderConversations();
-        if (activeUserId === userId) updateAdminEscalateButton(conv);
+        if (activeUserId === userId) {
+          updateAdminEscalateButton(conv);
+          renderDesktopCustomerInfo(conv);
+        }
       }
     });
 
@@ -2335,7 +2361,10 @@
           conv.assigned_hw = escalated ? assignedHw : '';
           if (escalated) conv.hw_done_note = '';
           renderConversations();
-          if (activeUserId === userId) updateHardwareButton(conv);
+          if (activeUserId === userId) {
+            updateHardwareButton(conv);
+            renderDesktopCustomerInfo(conv);
+          }
         }
       }
     } catch {
@@ -2462,7 +2491,10 @@
           conv.admin_note = escalated ? note : '';
           if (escalated) conv.admin_done_note = '';
           renderConversations();
-          if (activeUserId === userId) updateAdminEscalateButton(conv);
+          if (activeUserId === userId) {
+            updateAdminEscalateButton(conv);
+            renderDesktopCustomerInfo(conv);
+          }
         }
       } else {
         const err = await res.json().catch(() => ({}));
@@ -2533,6 +2565,7 @@
             conv.chat_status = 'pending';
             renderConversations();
             updateAdminEscalateButton(conv);
+            renderDesktopCustomerInfo(conv);
           }
           adminDoneModal?.classList.add('wa-hidden');
         } else {
