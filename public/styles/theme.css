@@ -608,6 +608,9 @@ table.excel-table tbody td.hist-long-text-cell {
 .wa-bubble:has(.wa-media-img) {
   /* Keep photo bubbles compact and consistent for incoming/outgoing messages. */
   padding: 4px !important;
+  width: fit-content !important;
+  max-width: min(100%, 288px) !important;
+  box-sizing: border-box;
 }
 
 .wa-bubble .wa-media-img {
