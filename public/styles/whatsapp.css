@@ -261,15 +261,21 @@ html, body {
 }
 
 .wa-msg-row.in .wa-bubble::before {
-  left: -7px;
-  border-top: 8px solid var(--wa-in-bubble);
-  border-right: 8px solid transparent;
+  left: -9px;
+  width: 10px;
+  height: 12px;
+  background: var(--wa-in-bubble);
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+  z-index: 2;
 }
 
 .wa-msg-row.out .wa-bubble::after {
-  right: -7px;
-  border-top: 8px solid var(--wa-out-bubble);
-  border-left: 8px solid transparent;
+  right: -9px;
+  width: 10px;
+  height: 12px;
+  background: var(--wa-out-bubble);
+  clip-path: polygon(0 0, 0 100%, 100% 0);
+  z-index: 2;
 }
 .wa-msg-row.bot .wa-bubble {
   background: var(--wa-bot-bubble);
