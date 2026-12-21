@@ -261,17 +261,15 @@ html, body {
 }
 
 .wa-msg-row.in .wa-bubble::before {
-  left: -8px;
-  border-top: 10px solid var(--wa-in-bubble);
-  border-right: 9px solid transparent;
-  filter: drop-shadow(-1px 0 0 var(--wa-in-bubble-border));
+  left: -7px;
+  border-top: 8px solid var(--wa-in-bubble);
+  border-right: 8px solid transparent;
 }
 
 .wa-msg-row.out .wa-bubble::after {
-  right: -8px;
-  border-top: 10px solid var(--wa-out-bubble);
-  border-left: 9px solid transparent;
-  filter: drop-shadow(1px 0 0 var(--wa-out-bubble-border));
+  right: -7px;
+  border-top: 8px solid var(--wa-out-bubble);
+  border-left: 8px solid transparent;
 }
 .wa-msg-row.bot .wa-bubble {
   background: var(--wa-bot-bubble);
