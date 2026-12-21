@@ -1090,6 +1090,8 @@ app.post('/api/history/sync-sheet', authMiddleware(['admin', 'support', 'develop
   }
   const headers = Array.isArray(req.body?.headers) ? req.body.headers : [];
   const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
+  const mode = String(req.body?.mode || 'upsert_date').trim();
+  const targetDate = String(req.body?.targetDate || '').trim();
   try {
     const resp = await fetch(targetUrl, {
       method: 'POST',
@@ -1098,6 +1100,8 @@ app.post('/api/history/sync-sheet', authMiddleware(['admin', 'support', 'develop
         sheetId: '17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4',
         headers,
         rows,
+        mode,
+        targetDate,
       }),
     });
     if (!resp.ok) {

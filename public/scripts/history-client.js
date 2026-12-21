@@ -670,19 +670,20 @@
       histSyncSheetBtn.textContent = 'Updating...';
     }
     try {
-      // Google Sheet sync always represents the complete history, independent
-      // of the date currently selected in the dashboard filters.
-      const allHistoryRes = await fetch('/api/history', { headers: { Authorization: `Bearer ${token}` } });
-      if (!allHistoryRes.ok) throw new Error('Could not load overall history');
-      const allHistoryData = await allHistoryRes.json();
-      const { headers, dataRows } = buildHistoryMatrix(allHistoryData.rows || []);
+      const todayYmd = toLocalYmd(new Date());
+      const todayQs = localDateRangeToIso(todayYmd, todayYmd);
+      const todayRes = await fetch(`/api/history?${todayQs}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!todayRes.ok) throw new Error('Could not load today history');
+      const todayData = await todayRes.json();
+      const { headers, dataRows } = buildHistoryMatrix(todayData.rows || []);
+      const targetDate = formatHistoryDate(new Date().toISOString());
       const res = await fetch('/api/history/sync-sheet', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ webhookUrl, headers, rows: dataRows }),
+        body: JSON.stringify({ webhookUrl, headers, rows: dataRows, mode: 'upsert_date', targetDate }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 400 && data.needsSetup) {
