@@ -701,7 +701,6 @@ textarea:focus-visible {
   background: #eff6ff !important;
   border-color: #bfdbfe !important;
   color: #1e40af !important;
-  display: flex !important;
   align-items: center !important;
   flex-wrap: nowrap !important;
   white-space: nowrap !important;
@@ -712,6 +711,12 @@ textarea:focus-visible {
   -ms-overflow-style: none;
   max-width: 100%;
   box-sizing: border-box;
+}
+
+.dev-escalation-banner:not(.wa-hidden),
+.hw-banner:not(.wa-hidden),
+.customer-info-bar:not(.wa-hidden) {
+  display: flex !important;
 }
 
 .dev-escalation-banner::-webkit-scrollbar,
