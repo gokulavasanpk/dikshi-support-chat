@@ -289,6 +289,41 @@ window.ChatMedia = (() => {
       return;
     }
 
+    if (msg.msg_type === 'screenshare') {
+      const card = document.createElement('div');
+      card.className = 'wa-request-card';
+      const titleEl = document.createElement('div');
+      titleEl.className = 'wa-request-title';
+      titleEl.textContent = '📺 Live Screen Share';
+      card.appendChild(titleEl);
+      const info = document.createElement('div');
+      info.className = 'wa-request-row';
+      if (window.ScreenShareViewer) {
+        const live = window.ScreenShareViewer.isActive(msg.user_id, msg.id);
+        info.textContent = live
+          ? 'Customer is sharing their screen live.'
+          : 'Screen share session.';
+        card.appendChild(info);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wa-btn ss-chat-view-btn';
+        btn.dataset.ssUserId = String(msg.user_id || '');
+        btn.dataset.ssMsgId = String(msg.id || '');
+        btn.disabled = !live;
+        btn.textContent = live ? 'View Customer Screen' : 'Screen Share Ended';
+        btn.style.cssText = `margin-top:8px;padding:7px 12px;border-radius:8px;border:0;font-size:12px;font-weight:700;background:${live ? '#2563eb' : '#e2e8f0'};color:${live ? '#ffffff' : '#64748b'};cursor:${live ? 'pointer' : 'default'};`;
+        btn.addEventListener('click', () => {
+          window.ScreenShareViewer?.open(msg.user_id, msg.id);
+        });
+        card.appendChild(btn);
+      } else {
+        info.textContent = 'You shared your screen live with the support team.';
+        card.appendChild(info);
+      }
+      bubble.appendChild(card);
+      return;
+    }
+
     if (msg.msg_type === 'location') {
       const card = document.createElement('div');
       card.className = 'wa-request-card';
