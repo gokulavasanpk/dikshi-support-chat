@@ -267,6 +267,7 @@ html, body {
   background: var(--wa-in-bubble);
   clip-path: polygon(100% 0, 100% 100%, 0 0);
   z-index: 2;
+  filter: drop-shadow(-1px 0 0 var(--wa-in-bubble-border));
 }
 
 .wa-msg-row.out .wa-bubble::after {
@@ -276,6 +277,7 @@ html, body {
   background: var(--wa-out-bubble);
   clip-path: polygon(0 0, 0 100%, 100% 0);
   z-index: 2;
+  filter: drop-shadow(1px 0 0 var(--wa-out-bubble-border));
 }
 .wa-msg-row.bot .wa-bubble {
   background: var(--wa-bot-bubble);
