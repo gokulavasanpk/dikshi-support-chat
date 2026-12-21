@@ -546,7 +546,16 @@ textarea:focus-visible {
     background: #25d366 !important;
   }
 
-  html body .wa-composer.wa-mobile-record-hidden .wa-icon-btn[title*="Record voice"] {
+  html body .wa-composer.wa-mobile-record-hidden .wa-icon-btn[title*="Record"],
+  html body .wa-composer.wa-mobile-record-hidden button[aria-label*="Record"] {
+    display: none !important;
+  }
+
+  html body .wa-composer.wa-mobile-record-hidden .wa-composer-divider {
+    display: none !important;
+  }
+
+  html body .wa-composer.wa-has-text .wa-mobile-hide-on-text {
     display: none !important;
   }
 }

@@ -233,10 +233,13 @@
   function setupMobileComposer(form) {
     const input = form.querySelector('input[type="text"], .wa-composer-input');
     const send = form.querySelector('.wa-send-btn');
-    const record = Array.from(form.querySelectorAll('button')).find((btn) => /record voice/i.test(btn.title || ''));
+    const record = Array.from(form.querySelectorAll('button')).find((btn) => /record/i.test(btn.title || ''));
+    const attach = Array.from(form.querySelectorAll('button')).find((btn) => /attach/i.test(btn.title || ''));
+    const camera = Array.from(form.querySelectorAll('button')).find((btn) => /camera|take photo/i.test(btn.title || ''));
     if (!input || !send || send.dataset.mobileComposerReady === '1') return;
 
     const originalIcon = send.innerHTML;
+    const originalPlaceholder = input.placeholder;
     const micIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>';
 
     const sync = () => {
@@ -244,6 +247,9 @@
       const hasText = Boolean(input.value.trim());
       form.classList.toggle('wa-has-text', isMobile && hasText);
       if (record) record.classList.toggle('wa-mobile-record-hidden', isMobile);
+      if (attach) attach.classList.toggle('wa-mobile-hide-on-text', isMobile && hasText);
+      if (camera) camera.classList.toggle('wa-mobile-hide-on-text', isMobile && hasText);
+      input.placeholder = isMobile ? 'Message' : originalPlaceholder;
       send.innerHTML = isMobile && !hasText ? micIcon : originalIcon;
       send.setAttribute('aria-label', isMobile && !hasText ? 'Record voice message' : 'Send message');
     };
