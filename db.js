@@ -1275,13 +1275,8 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')
     );
     const problemSolved = useSnapshot
-      ? (u.history_note ||
-        (resolvedLog
-          ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
-          : (u.dev_done_note || u.hw_done_note || u.admin_done_note || u.escalation_note || '')))
-      : (resolvedLog
-        ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
-        : (developerEntries.find((d) => d.done && d.note)?.note || hardwareEntries.find((h) => h.done && h.note)?.note || ''));
+      ? (u.history_note || (resolvedLog ? String(resolvedLog.details).replace(/^Resolved:\s*/, '') : ''))
+      : (resolvedLog ? String(resolvedLog.details).replace(/^Resolved:\s*/, '') : '');
 
     const wasAdminDone =
       (useSnapshot && Boolean(u.admin_done_note)) ||
