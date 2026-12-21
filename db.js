@@ -573,34 +573,6 @@ async function verifyOtp(email, code) {
   return { ok: true, user };
 }
 
-async function saveStaffOtp(email, code, ttlMs) {
-  await initDb();
-  const key = `staff:${normalizeEmail(email)}`;
-  const expiresAt = Date.now() + ttlMs;
-  await execute(
-    `INSERT INTO otp_codes (email, name, phone, shop_name, location, code, expires_at)
-     VALUES (?, '', '', '', '', ?, ?)
-     ON CONFLICT(email) DO UPDATE SET code = excluded.code, expires_at = excluded.expires_at`,
-    [key, String(code), expiresAt]
-  );
-}
-
-async function verifyStaffOtp(email, code) {
-  await initDb();
-  const key = `staff:${normalizeEmail(email)}`;
-  const row = await queryOne('SELECT * FROM otp_codes WHERE email = ?', [key]);
-  if (!row) return { ok: false, reason: 'Please request a verification code first.' };
-  if (Date.now() > Number(row.expires_at)) {
-    await execute('DELETE FROM otp_codes WHERE email = ?', [key]);
-    return { ok: false, reason: 'Verification code expired. Please request a new one.' };
-  }
-  if (row.code !== String(code || '').trim()) {
-    return { ok: false, reason: 'Invalid 6-digit verification code.' };
-  }
-  await execute('DELETE FROM otp_codes WHERE email = ?', [key]);
-  return { ok: true };
-}
-
 async function addMessage(userId, senderRole, body, status = 'sent', attachment = null, senderName = '', replyTo = null) {
   await initDb();
   const cleanBody = String(body || '').trim();
@@ -2208,8 +2180,6 @@ module.exports = {
   authenticateHardwareMember,
   assignHardwareConversation,
   escalateConversationToHardware,
-  saveStaffOtp,
-  verifyStaffOtp,
   updateCustomerQuery,
   completeDeveloperEscalation,
   completeHardwareEscalation,

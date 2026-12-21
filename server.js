@@ -1308,6 +1308,84 @@ function parseReplyTo(payload) {
 
 const activeScreenShares = new Map();
 
+function emitUserMessageToStaff(latestUser, message) {
+  const userId = latestUser.id;
+  io.to(`user:${userId}`).emit('chat:new_message', message);
+  io.to('admins').emit('admin:new_user_message', {
+    user: {
+      id: latestUser.id,
+      email: latestUser.email,
+      name: latestUser.name,
+      phone: latestUser.phone,
+      shop_name: latestUser.shop_name,
+      assigned_to: latestUser.assigned_to || '',
+      chat_status: latestUser.chat_status || 'open',
+      avatar_url: latestUser.avatar_url || '',
+      location: latestUser.location || '',
+      online: true,
+    },
+    message,
+  });
+  if (Number(latestUser?.escalated_to_dev) === 1) {
+    io.to('developers').emit('dev:new_user_message', { userId, message });
+  }
+  if (Number(latestUser?.escalated_to_hw) === 1) {
+    io.to('hardware').emit('hw:new_user_message', { userId, message });
+  }
+}
+
+async function handleSpecialistReply({ socket, payload, ack, roleType }) {
+  try {
+    const userId = Number(payload?.userId);
+    const body = String(payload?.body || '').trim();
+    const attachment = parseSocketAttachment(payload);
+    const replyTo = parseReplyTo(payload);
+    if (!userId || (!body && !attachment)) {
+      return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });
+    }
+    const targetUser = await db.getUserById(userId);
+    if (!targetUser) {
+      return ack?.({ ok: false, error: 'Target user not found' });
+    }
+    const isDev = roleType === 'developer';
+    const status = onlineUsers.has(userId) ? 'delivered' : 'sent';
+    const senderName = isDev
+      ? (!socket.auth.isMasterDev && socket.auth.name ? socket.auth.name : (targetUser.assigned_dev || DEVELOPER_NAME))
+      : (socket.auth.name || targetUser.assigned_hw || 'Hardware Team');
+    const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName, replyTo);
+
+    io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: isDev ? 'Developer' : 'Field Service' });
+    io.to('admins').emit('admin:message_sent', { userId, message });
+    if (isDev) {
+      io.to('developers').emit('dev:message_sent', { userId, message });
+      if (Number(targetUser.escalated_to_hw) === 1) io.to('hardware').emit('hw:message_sent', { userId, message });
+      io.to('developers').emit('dev:members_updated', { members: await db.getDeveloperMembers() });
+    } else {
+      io.to('hardware').emit('hw:message_sent', { userId, message });
+      if (Number(targetUser.escalated_to_dev) === 1) io.to('developers').emit('dev:message_sent', { userId, message });
+    }
+
+    const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
+    await db.logActivity({
+      userId,
+      customerName: targetUser.name,
+      shopName: targetUser.shop_name,
+      eventType: 'replied',
+      actorName: senderName,
+      details: `${isDev ? 'Replied' : 'Hardware/Field Replied'}: "${preview.slice(0, 70)}${preview.length > 70 ? '...' : ''}"`,
+    });
+    sendWebPush('user', userId, {
+      title: isDev ? 'Dikshi Developer Support' : 'Dikshi Hardware & Field Support',
+      body: preview || (isDev ? 'New reply from Developer' : 'New reply from Hardware & Field Team'),
+      url: '/chat',
+      tag: 'dikshi-support-reply',
+    });
+    ack?.({ ok: true, message });
+  } catch (err) {
+    ack?.({ ok: false, error: err.message });
+  }
+}
+
 io.on('connection', async (socket) => {
   const { role } = socket.auth;
   socket.join('team:notifications');
@@ -1390,32 +1468,10 @@ io.on('connection', async (socket) => {
         const reopenRes = await db.reopenResolvedConversationIfNeeded(userId);
         const latestUser = reopenRes.user || (await db.getUserById(userId)) || user;
 
-        // Emit strictly to this user's private room and to admins (never to other users)
-        io.to(`user:${userId}`).emit('chat:new_message', message);
-        io.to('admins').emit('admin:new_user_message', {
-          user: {
-            id: latestUser.id,
-            email: latestUser.email,
-            name: latestUser.name,
-            phone: latestUser.phone,
-            shop_name: latestUser.shop_name,
-            assigned_to: latestUser.assigned_to || '',
-            chat_status: latestUser.chat_status || 'open',
-            avatar_url: latestUser.avatar_url || '',
-            location: latestUser.location || '',
-            online: true,
-          },
-          message,
-        });
+        emitUserMessageToStaff(latestUser, message);
         if (reopenRes.reopened) {
           io.to('admins').emit('admin:conversation_status', { userId, chatStatus: 'pending' });
           io.to('admins').emit('admin:conversation_assigned', { userId, assignedTo: '' });
-        }
-        if (Number(latestUser?.escalated_to_dev) === 1) {
-          io.to('developers').emit('dev:new_user_message', { userId, message });
-        }
-        if (Number(latestUser?.escalated_to_hw) === 1) {
-          io.to('hardware').emit('hw:new_user_message', { userId, message });
         }
 
         sendWebPush('admin', null, {
@@ -1480,28 +1536,7 @@ io.on('connection', async (socket) => {
           userName: latestUser.name || 'Customer',
           shopName: latestUser.shop_name || '',
         });
-        io.to(`user:${userId}`).emit('chat:new_message', message);
-        io.to('admins').emit('admin:new_user_message', {
-          user: {
-            id: latestUser.id,
-            email: latestUser.email,
-            name: latestUser.name,
-            phone: latestUser.phone,
-            shop_name: latestUser.shop_name,
-            assigned_to: latestUser.assigned_to || '',
-            chat_status: latestUser.chat_status || 'open',
-            avatar_url: latestUser.avatar_url || '',
-            location: latestUser.location || '',
-            online: true,
-          },
-          message,
-        });
-        if (Number(latestUser?.escalated_to_dev) === 1) {
-          io.to('developers').emit('dev:new_user_message', { userId, message });
-        }
-        if (Number(latestUser?.escalated_to_hw) === 1) {
-          io.to('hardware').emit('hw:new_user_message', { userId, message });
-        }
+        emitUserMessageToStaff(latestUser, message);
       } catch {}
     });
 
@@ -1640,103 +1675,14 @@ io.on('connection', async (socket) => {
     });
   } else if (role === 'developer') {
     socket.join('developers');
-    socket.on('dev:send_message', async (payload, ack) => {
-      try {
-        const userId = Number(payload?.userId);
-        const body = String(payload?.body || '').trim();
-        const attachment = parseSocketAttachment(payload);
-        const replyTo = parseReplyTo(payload);
-        if (!userId || (!body && !attachment)) {
-          return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });
-        }
-        const targetUser = await db.getUserById(userId);
-        if (!targetUser) {
-          return ack?.({ ok: false, error: 'Target user not found' });
-        }
-        const userOnline = onlineUsers.has(userId);
-        const status = userOnline ? 'delivered' : 'sent';
-        const senderName = !socket.auth.isMasterDev && socket.auth.name
-          ? socket.auth.name
-          : (targetUser.assigned_dev || DEVELOPER_NAME);
-        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName, replyTo);
-
-        io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: 'Developer' });
-        io.to('admins').emit('admin:message_sent', { userId, message });
-        io.to('developers').emit('dev:message_sent', { userId, message });
-        if (Number(targetUser.escalated_to_hw) === 1) {
-          io.to('hardware').emit('hw:message_sent', { userId, message });
-        }
-        io.to('developers').emit('dev:members_updated', { members: await db.getDeveloperMembers() });
-
-        const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
-        await db.logActivity({
-          userId,
-          customerName: targetUser.name,
-          shopName: targetUser.shop_name,
-          eventType: 'replied',
-          actorName: senderName,
-          details: `Replied: "${preview.slice(0, 70)}${preview.length > 70 ? '...' : ''}"`,
-        });
-        sendWebPush('user', userId, {
-          title: 'Dikshi Developer Support',
-          body: preview || 'New reply from Developer',
-          url: '/chat',
-          tag: 'dikshi-support-reply',
-        });
-
-        ack?.({ ok: true, message });
-      } catch (err) {
-        ack?.({ ok: false, error: err.message });
-      }
-    });
+    socket.on('dev:send_message', (payload, ack) =>
+      handleSpecialistReply({ socket, payload, ack, roleType: 'developer' })
+    );
   } else if (role === 'hardware') {
     socket.join('hardware');
-    socket.on('hw:send_message', async (payload, ack) => {
-      try {
-        const userId = Number(payload?.userId);
-        const body = String(payload?.body || '').trim();
-        const attachment = parseSocketAttachment(payload);
-        const replyTo = parseReplyTo(payload);
-        if (!userId || (!body && !attachment)) {
-          return ack?.({ ok: false, error: 'Target userId and message or attachment are required' });
-        }
-        const targetUser = await db.getUserById(userId);
-        if (!targetUser) {
-          return ack?.({ ok: false, error: 'Target user not found' });
-        }
-        const userOnline = onlineUsers.has(userId);
-        const status = userOnline ? 'delivered' : 'sent';
-        const senderName = socket.auth.name || targetUser.assigned_hw || 'Hardware Team';
-        const message = await db.addMessage(userId, 'admin', body, status, attachment, senderName, replyTo);
-
-        io.to(`user:${userId}`).emit('chat:new_message', { ...message, sender_name: 'Field Service' });
-        io.to('admins').emit('admin:message_sent', { userId, message });
-        io.to('hardware').emit('hw:message_sent', { userId, message });
-        if (Number(targetUser.escalated_to_dev) === 1) {
-          io.to('developers').emit('dev:message_sent', { userId, message });
-        }
-
-        const preview = body || `[${attachment?.msg_type || 'file'}] ${attachment?.file_name || ''}`.trim();
-        await db.logActivity({
-          userId,
-          customerName: targetUser.name,
-          shopName: targetUser.shop_name,
-          eventType: 'replied',
-          actorName: senderName,
-          details: `Hardware/Field Replied: "${preview.slice(0, 70)}${preview.length > 70 ? '...' : ''}"`,
-        });
-        sendWebPush('user', userId, {
-          title: 'Dikshi Hardware & Field Support',
-          body: preview || 'New reply from Hardware & Field Team',
-          url: '/chat',
-          tag: 'dikshi-support-reply',
-        });
-
-        ack?.({ ok: true, message });
-      } catch (err) {
-        ack?.({ ok: false, error: err.message });
-      }
-    });
+    socket.on('hw:send_message', (payload, ack) =>
+      handleSpecialistReply({ socket, payload, ack, roleType: 'hardware' })
+    );
   }
 
   if (role === 'admin' || role === 'support' || role === 'developer' || role === 'hardware') {
