@@ -314,6 +314,51 @@
     histSupportFilter.value = names.includes(prev) ? prev : 'all';
   }
 
+  function populateRoleFilter(selectEl, prefixLabel, entriesKey, fallbackKey) {
+    if (!selectEl) return;
+    const prev = selectEl.value || 'all';
+    const namesSet = new Set();
+    allRows.forEach((r) => {
+      const entries = Array.isArray(r[entriesKey]) && r[entriesKey].length ? r[entriesKey] : [];
+      entries.forEach((e) => {
+        if (e?.name) namesSet.add(String(e.name).trim());
+      });
+      if (r[fallbackKey]) namesSet.add(String(r[fallbackKey]).trim());
+    });
+    const names = Array.from(namesSet).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    selectEl.innerHTML = `
+      <option value="all">${prefixLabel}: All</option>
+      <option value="yes">${prefixLabel}: Yes</option>
+      <option value="no">${prefixLabel}: No</option>
+      <option value="pending">${prefixLabel}: Pending</option>
+      <option value="solved">${prefixLabel}: Solved</option>
+    `;
+    names.forEach((name) => {
+      const opt = document.createElement('option');
+      opt.value = `member:${name}`;
+      opt.textContent = `${prefixLabel}: ${name}`;
+      selectEl.appendChild(opt);
+    });
+    const validVals = new Set(['all', 'yes', 'no', 'pending', 'solved', ...names.map((n) => `member:${n}`)]);
+    selectEl.value = validVals.has(prev) ? prev : 'all';
+  }
+
+  function matchesRoleFilter(row, filterVal, connectedKey, entriesKey, fallbackKey, doneKey) {
+    if (!filterVal || filterVal === 'all') return true;
+    const entries = Array.isArray(row[entriesKey]) && row[entriesKey].length
+      ? row[entriesKey]
+      : (row[fallbackKey] ? [{ name: row[fallbackKey], done: Boolean(row[doneKey]) }] : []);
+    if (filterVal === 'yes') return Boolean(row[connectedKey]);
+    if (filterVal === 'no') return !row[connectedKey];
+    if (filterVal === 'pending') return Boolean(row[connectedKey]) && (entries.length === 0 || entries.some((e) => !e.done));
+    if (filterVal === 'solved') return entries.some((e) => Boolean(e.done));
+    if (filterVal.startsWith('member:')) {
+      const target = filterVal.slice(7).toLowerCase();
+      return entries.some((e) => String(e.name || '').trim().toLowerCase() === target);
+    }
+    return true;
+  }
+
   function applyClientFilters() {
     const q = (histSearchInput.value || '').trim().toLowerCase();
     const supF = histSupportFilter?.value || 'all';
@@ -323,10 +368,8 @@
 
     filteredRows = allRows.filter((r) => {
       if (supF !== 'all' && (r.support_member || 'Unassigned') !== supF) return false;
-      if (devF === 'yes' && !r.connected_to_dev) return false;
-      if (devF === 'no' && r.connected_to_dev) return false;
-      if (hwF === 'yes' && !r.connected_to_hw) return false;
-      if (hwF === 'no' && r.connected_to_hw) return false;
+      if (!matchesRoleFilter(r, devF, 'connected_to_dev', 'developer_entries', 'developer_name', 'dev_done')) return false;
+      if (!matchesRoleFilter(r, hwF, 'connected_to_hw', 'hardware_entries', 'hardware_tech', 'hw_done')) return false;
       if (stF === 'unassigned') {
         if (r.support_member && r.support_member !== 'Unassigned') return false;
       } else if (stF !== 'all' && (r.chat_status || 'open') !== stF) {
@@ -528,6 +571,8 @@
       const data = await res.json();
       allRows = data.rows || [];
       populateSupportFilter();
+      populateRoleFilter(histDevFilter, 'Dev', 'developer_entries', 'developer_name');
+      populateRoleFilter(histHwFilter, 'Hardware', 'hardware_entries', 'hardware_tech');
       applyClientFilters();
     } catch (err) {
       if (!silent || allRows.length === 0) {
