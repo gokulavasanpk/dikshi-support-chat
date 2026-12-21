@@ -713,6 +713,20 @@ textarea:focus-visible {
   border-radius: 10px;
 }
 
+/* Primary staff actions keep their visible blue treatment and border. */
+.dev-chat-topbar-actions #devMarkFixedBtn,
+.hw-chat-topbar-actions #hwMarkFixedBtn {
+  background: #2563eb !important;
+  border: 1px solid #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+.dev-chat-topbar-actions #devMarkFixedBtn:hover,
+.hw-chat-topbar-actions #hwMarkFixedBtn:hover {
+  background: #1d4ed8 !important;
+  border-color: #1e40af !important;
+}
+
 /* Keep the three-dot action consistent wherever a header menu is shown. */
 #userChatMenuBtn,
 #adminChatMenuBtn,
@@ -735,14 +749,32 @@ textarea:focus-visible {
   /* Keep staff action labels readable on two lines instead of clipping them. */
   .dev-chat-topbar-actions .wa-btn,
   .hw-chat-topbar-actions .wa-btn {
+    flex: 0 0 54px !important;
+    width: 54px !important;
     height: auto !important;
     min-height: 64px !important;
-    padding: 6px 8px !important;
+    padding: 6px 4px !important;
+    font-size: 12px !important;
     line-height: 1.12 !important;
     white-space: normal !important;
     text-align: center;
     overflow: visible !important;
     text-overflow: clip !important;
+  }
+
+  .dev-chat-topbar-actions > .wa-icon-btn,
+  .hw-chat-topbar-actions > .wa-icon-btn,
+  .dev-chat-menu-wrap,
+  .hw-chat-menu-wrap {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+  }
+
+  .dev-chat-menu-wrap > .wa-icon-btn,
+  .hw-chat-menu-wrap > .wa-icon-btn {
+    width: 40px !important;
+    height: 40px !important;
   }
 }
 
@@ -775,6 +807,80 @@ textarea:focus-visible {
   background: #202c33 !important;
   border-color: #2a3942 !important;
   color: #e9edef !important;
+}
+
+/* Consistent WhatsApp-style tails for every incoming and outgoing bubble. */
+.wa-msg-row.in .wa-bubble,
+.wa-msg-row.out .wa-bubble {
+  overflow: visible !important;
+}
+
+.wa-msg-row.in .wa-bubble::before {
+  content: "" !important;
+  position: absolute !important;
+  top: -1px !important;
+  left: -9px !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+  border-top: 10px solid var(--wa-in-bubble-border) !important;
+  border-right: 10px solid transparent !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  clip-path: none !important;
+  filter: none !important;
+  z-index: 1 !important;
+}
+
+.wa-msg-row.in .wa-bubble::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: -7px !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+  border-top: 8px solid var(--wa-in-bubble) !important;
+  border-right: 8px solid transparent !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  clip-path: none !important;
+  filter: none !important;
+  z-index: 2 !important;
+}
+
+.wa-msg-row.out .wa-bubble::before {
+  content: "" !important;
+  position: absolute !important;
+  top: -1px !important;
+  right: -9px !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+  border-top: 10px solid var(--wa-out-bubble-border) !important;
+  border-left: 10px solid transparent !important;
+  border-bottom: 0 !important;
+  border-right: 0 !important;
+  clip-path: none !important;
+  filter: none !important;
+  z-index: 1 !important;
+}
+
+.wa-msg-row.out .wa-bubble::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  right: -7px !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+  border-top: 8px solid var(--wa-out-bubble) !important;
+  border-left: 8px solid transparent !important;
+  border-bottom: 0 !important;
+  border-right: 0 !important;
+  clip-path: none !important;
+  filter: none !important;
+  z-index: 2 !important;
 }
 
 /* Keep long history values readable instead of clipping them with ellipses. */
