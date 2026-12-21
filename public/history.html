@@ -912,7 +912,7 @@
           <br />1. Open your Google Sheet → <strong>Extensions → Apps Script</strong>.
           <br />2. Paste this code and click <strong>Deploy → New deployment → Web app (Anyone)</strong>:
         </p>
-        <textarea id="histAppsScriptCode" readonly style="width:100%;height:175px;font-family:monospace;font-size:11.5px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;resize:none;">function normDateKey(val, tz) {
+        <textarea id="histAppsScriptCode" readonly style="width:100%;height:190px;font-family:monospace;font-size:11.5px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;resize:none;">function normDateKey(val, tz) {
   if (!val) return '';
   var d = (val instanceof Date) ? val : new Date(val);
   if (!isNaN(d.getTime())) return Utilities.formatDate(d, tz, 'yyyy-MM-dd');
@@ -924,18 +924,39 @@ function doPost(e) {
   var tz = Session.getScriptTimeZone();
   var targetKey = normDateKey(data.targetDate, tz);
   var existing = sheet.getDataRange().getValues();
+  var cols = (data.headers || []).length;
   var kept = [];
   if (existing.length > 1 &amp;&amp; targetKey) {
     for (var i = 1; i &lt; existing.length; i++) {
-      if (normDateKey(existing[i][1], tz) !== targetKey) kept.push(existing[i]);
+      var row = existing[i];
+      var isBlank = row.every(function(c) { return String(c || '').trim() === ''; });
+      if (isBlank) {
+        if (kept.length > 0 &amp;&amp; !kept[kept.length - 1].__blank) kept.push({ __blank: true });
+        continue;
+      }
+      if (normDateKey(row[1], tz) !== targetKey) kept.push(row);
     }
+    while (kept.length > 0 &amp;&amp; kept[kept.length - 1].__blank) kept.pop();
   }
-  var merged = kept.concat(data.rows || []);
-  for (var j = 0; j &lt; merged.length; j++) merged[j][0] = j + 1;
+  var newRows = data.rows || [];
+  var merged = kept.slice();
+  if (kept.length > 0 &amp;&amp; newRows.length > 0) merged.push({ __blank: true });
+  merged = merged.concat(newRows);
+  var sno = 1;
+  var finalRows = merged.map(function(r) {
+    if (r.__blank) return new Array(cols).fill('');
+    var copy = r.slice(0, cols);
+    while (copy.length &lt; cols) copy.push('');
+    copy[0] = sno++;
+    return copy;
+  });
   sheet.clearContents();
-  var all = [data.headers].concat(merged);
-  if (all.length > 0) sheet.getRange(1, 1, all.length, all[0].length).setValues(all);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: (data.rows || []).length })).setMimeType(ContentService.MimeType.JSON);
+  var all = [data.headers].concat(finalRows);
+  if (all.length > 0) {
+    sheet.getRange(1, 1, all.length, cols).setValues(all);
+    sheet.getRange(1, 1, 1, cols).setBackground('#0f3a85').setFontColor('#ffffff').setFontWeight('bold');
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: newRows.length })).setMimeType(ContentService.MimeType.JSON);
 }</textarea>
         <div>
           <label for="histSheetWebhookInput" style="display:block;font-weight:600;font-size:12px;margin-bottom:4px;">Paste Web App URL (https://script.google.com/macros/s/.../exec)</label>
