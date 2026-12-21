@@ -426,6 +426,7 @@
       }
       .hist-main-col {
         margin-left: 0;
+        width: 100%;
         padding: 8px;
         gap: 10px;
       }
@@ -499,13 +500,15 @@
         gap: 10px;
         padding: 12px;
         overflow-x: visible;
+        width: 100%;
+        box-sizing: border-box;
       }
       .hist-preset-row {
         width: 100%;
       }
       .hist-date-range {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 8px;
         width: 100%;
       }
@@ -521,6 +524,8 @@
       #histSearchInput {
         width: 100% !important;
         min-width: 0 !important;
+        height: 32px !important;
+        flex: 0 0 32px !important;
         box-sizing: border-box;
       }
       .hist-selects-row {
