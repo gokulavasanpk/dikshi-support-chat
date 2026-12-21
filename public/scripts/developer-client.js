@@ -62,6 +62,22 @@
   const devTimelineRefreshBtn = document.getElementById('devTimelineRefreshBtn');
   const devTimelineBody = document.getElementById('devTimelineBody');
 
+  const devChatMenuBtn = document.getElementById('devChatMenuBtn');
+  const devChatDropdown = document.getElementById('devChatDropdown');
+  if (devChatMenuBtn && devChatDropdown) {
+    devChatMenuBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      devChatDropdown.classList.toggle('wa-hidden');
+    });
+    devChatDropdown.addEventListener('click', (event) => {
+      const item = event.target.closest('[data-dev-menu-target]');
+      if (!item) return;
+      document.getElementById(item.dataset.devMenuTarget)?.click();
+      devChatDropdown.classList.add('wa-hidden');
+    });
+    document.addEventListener('click', () => devChatDropdown.classList.add('wa-hidden'));
+  }
+
   let token = null;
   let socket = null;
   let conversations = [];

@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles/whatsapp.css?v=67" />
   <link rel="stylesheet" href="/styles/base.css?v=52" />
-  <link rel="stylesheet" href="/styles/theme.css?v=21" />
+  <link rel="stylesheet" href="/styles/theme.css?v=22" />
   <style>
     .dev-login-wrap {
       height: 100vh;
@@ -634,6 +634,18 @@
             <button id="devExportBtn" type="button" class="wa-icon-btn" style="width:32px;height:32px;border-radius:9px;border:1px solid #e2e8f0;background:#ffffff;color:#334155;" title="Export chat (.txt)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </button>
+             <div class="wa-menu-wrap dev-chat-menu-wrap">
+               <button id="devChatMenuBtn" type="button" class="wa-icon-btn" title="More options" style="width:32px;height:32px;border-radius:9px;border:1px solid #e2e8f0;background:#ffffff;color:#334155;">
+                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+               </button>
+               <div id="devChatDropdown" class="wa-header-dropdown wa-hidden">
+                 <button type="button" class="wa-header-dropdown-item" data-dev-menu-target="devInfoBtn">Customer info</button>
+                 <button type="button" class="wa-header-dropdown-item" data-dev-menu-target="devSearchBtn">Search messages</button>
+                 <button type="button" class="wa-header-dropdown-item" data-dev-menu-target="devSetReminderBtn">Set reminder</button>
+                 <button type="button" class="wa-header-dropdown-item" data-dev-menu-target="devExportBtn">Export chat (.txt)</button>
+                 <button type="button" class="wa-header-dropdown-item" data-open-settings="devSettingsModal">Settings</button>
+               </div>
+             </div>
           </div>
         </div>
 
@@ -948,6 +960,6 @@
   <script src="/scripts/chat-media.js?v=75"></script>
   <script src="/scripts/reminders.js?v=2"></script>
   <script src="/scripts/filter-scroll.js?v=1"></script>
-  <script src="/scripts/developer-client.js?v=45"></script>
+  <script src="/scripts/developer-client.js?v=46"></script>
 </body>
 </html>

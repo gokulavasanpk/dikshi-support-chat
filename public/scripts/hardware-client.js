@@ -56,6 +56,22 @@
   const closeHwResolveBtn = document.getElementById('closeHwResolveBtn');
   const cancelHwResolveBtn = document.getElementById('cancelHwResolveBtn');
 
+  const hwChatMenuBtn = document.getElementById('hwChatMenuBtn');
+  const hwChatDropdown = document.getElementById('hwChatDropdown');
+  if (hwChatMenuBtn && hwChatDropdown) {
+    hwChatMenuBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      hwChatDropdown.classList.toggle('wa-hidden');
+    });
+    hwChatDropdown.addEventListener('click', (event) => {
+      const item = event.target.closest('[data-hw-menu-target]');
+      if (!item) return;
+      document.getElementById(item.dataset.hwMenuTarget)?.click();
+      hwChatDropdown.classList.add('wa-hidden');
+    });
+    document.addEventListener('click', () => hwChatDropdown.classList.add('wa-hidden'));
+  }
+
   let token = null;
   let currentTech = null;
   let socket = null;
