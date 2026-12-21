@@ -521,12 +521,13 @@
       (memberPools.developerMembers || []).forEach((m) => { if (m?.name) ensureBucket('Developer', m.name); });
       (memberPools.hardwareMembers || []).forEach((m) => { if (m?.name) ensureBucket('Hardware', m.name); });
 
-      const addCase = (roleLabel, name, row, isSolved) => {
+      const addCase = (roleLabel, name, row, isSolved, customQuery = '') => {
         const b = ensureBucket(roleLabel, name);
         b.assigned += 1;
         if (isSolved) b.resolved += 1;
         else b.pending += 1;
-        const label = `${row.shop_name || row.name}${row.query ? ` (${row.query})` : ''}`;
+        const qText = customQuery || row.query || '';
+        const label = `${row.shop_name || row.name}${qText ? ` (${qText})` : ''}`;
         b.items.push({ label, isSolved });
       };
 
@@ -539,12 +540,12 @@
         if (r.connected_to_dev) {
           const dEntries = getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done', 'dev_done_note');
           if (dEntries.length === 0) addCase('Developer', 'Unassigned', r, false);
-          else dEntries.forEach((d) => addCase('Developer', d.name, r, Boolean(d.done)));
+          else dEntries.forEach((d) => addCase('Developer', d.name, r, Boolean(d.done), d.assignNote || r.query || ''));
         }
         if (r.connected_to_hw) {
           const hEntries = getRoleEntries(r, 'hardware_entries', 'hardware_tech', 'hw_done', 'hw_done_note');
           if (hEntries.length === 0) addCase('Hardware', 'Unassigned', r, false);
-          else hEntries.forEach((h) => addCase('Hardware', h.name, r, Boolean(h.done)));
+          else hEntries.forEach((h) => addCase('Hardware', h.name, r, Boolean(h.done), h.assignNote || r.query || ''));
         }
       });
 

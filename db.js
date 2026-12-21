@@ -1069,6 +1069,7 @@ function buildRoleHistoryEntries(userLogs, {
   useSnapshot,
   doneNote,
   senders,
+  assignNotesMap,
 }) {
   const entriesMap = new Map();
   const noteRegex = new RegExp(`^${completedPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\((.*?)\\)`);
@@ -1077,7 +1078,12 @@ function buildRoleHistoryEntries(userLogs, {
       const actor = String(l.actor_name || '').trim();
       if (!actor) continue;
       const noteMatch = String(l.details || '').match(noteRegex);
-      entriesMap.set(actor.toLowerCase(), { name: actor, done: true, note: noteMatch ? noteMatch[1] : '' });
+      entriesMap.set(actor.toLowerCase(), {
+        name: actor,
+        done: true,
+        note: noteMatch ? noteMatch[1] : '',
+        assignNote: assignNotesMap?.get(actor.toLowerCase()) || '',
+      });
     }
   }
   if (isPending) {
@@ -1086,6 +1092,7 @@ function buildRoleHistoryEntries(userLogs, {
         name: currentName,
         done: false,
         note: useSnapshot ? (pendingNote || '') : '',
+        assignNote: assignNotesMap?.get(currentName.toLowerCase()) || (useSnapshot ? (pendingNote || '') : ''),
       });
     }
   } else if (currentName && !entriesMap.has(currentName.toLowerCase())) {
@@ -1095,6 +1102,7 @@ function buildRoleHistoryEntries(userLogs, {
         name: currentName,
         done: hasDoneNote,
         note: hasDoneNote ? (doneNote || '') : '',
+        assignNote: assignNotesMap?.get(currentName.toLowerCase()) || '',
       });
     }
   }
@@ -1227,6 +1235,8 @@ async function getOverallHistory({ fromIso = '', toIso = '', tzOffsetMinutes = 3
     let logAssignedHw = '';
     let logHwEscalated = false;
     let logAdminRequested = false;
+    const devAssignNotes = new Map();
+    const hwAssignNotes = new Map();
     for (const l of userLogs) {
       const det = String(l.details || '');
       if (l.event_type === 'status' && det.startsWith('Query noted: ')) {
@@ -1237,17 +1247,29 @@ async function getOverallHistory({ fromIso = '', toIso = '', tzOffsetMinutes = 3
         else if (det.startsWith('Hardware/Field assigned to ')) logAssignedHw = det.replace(/^Hardware\/Field assigned to\s*/, '').trim();
       } else if (l.event_type === 'escalated') {
         if (det.startsWith('Escalated to ')) {
-          const target = det.replace(/^Escalated to\s*/, '').split(':')[0].trim();
+          const rest = det.replace(/^Escalated to\s*/, '');
+          const colonIdx = rest.indexOf(':');
+          const target = (colonIdx >= 0 ? rest.slice(0, colonIdx) : rest).trim();
+          const notePart = colonIdx >= 0 ? rest.slice(colonIdx + 1).trim() : '';
           logDevEscalated = true;
-          if (target && target !== 'Developer' && target !== 'Developer (Open)') logAssignedDev = target;
+          if (target && target !== 'Developer' && target !== 'Developer (Open)') {
+            logAssignedDev = target;
+            if (notePart) devAssignNotes.set(target.toLowerCase(), notePart);
+          }
         } else if (det.startsWith('Returned from Developer') || det.includes('Developer completed')) {
           logDevEscalated = false;
         }
       } else if (l.event_type === 'hardware') {
         if (det.startsWith('Sent to ')) {
-          const target = det.replace(/^Sent to\s*/, '').split(':')[0].trim();
+          const rest = det.replace(/^Sent to\s*/, '');
+          const colonIdx = rest.indexOf(':');
+          const target = (colonIdx >= 0 ? rest.slice(0, colonIdx) : rest).trim();
+          const notePart = colonIdx >= 0 ? rest.slice(colonIdx + 1).trim() : '';
           logHwEscalated = true;
-          if (target && target !== 'Hardware & Field (Open)') logAssignedHw = target;
+          if (target && target !== 'Hardware & Field (Open)') {
+            logAssignedHw = target;
+            if (notePart) hwAssignNotes.set(target.toLowerCase(), notePart);
+          }
         } else if (det.startsWith('Returned from Hardware') || det.includes('Field Service completed')) {
           logHwEscalated = false;
         }
@@ -1286,6 +1308,7 @@ async function getOverallHistory({ fromIso = '', toIso = '', tzOffsetMinutes = 3
       useSnapshot,
       doneNote: u.dev_done_note,
       senders: devSenders,
+      assignNotesMap: devAssignNotes,
     });
 
     const hardwareTech = useSnapshot
@@ -1301,6 +1324,7 @@ async function getOverallHistory({ fromIso = '', toIso = '', tzOffsetMinutes = 3
       useSnapshot,
       doneNote: u.hw_done_note,
       senders: hwSenders,
+      assignNotesMap: hwAssignNotes,
     });
 
     const resolvedLog = [...userLogs].reverse().find(
