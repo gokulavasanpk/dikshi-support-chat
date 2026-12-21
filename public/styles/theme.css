@@ -632,6 +632,10 @@ textarea:focus-visible {
   display: none;
 }
 
+.wa-header-dropdown-item {
+  text-decoration: none !important;
+}
+
 .dev-sidebar,
 .hw-sidebar,
 .dev-main,
@@ -777,7 +781,9 @@ textarea:focus-visible {
   /* Alarm remains available from the three-dot menu on mobile. */
   .dev-chat-topbar-actions #devSetReminderBtn,
   .hw-chat-topbar-actions #hwSetReminderBtn,
-  .hw-chat-topbar-actions #hwAskLocationBtn {
+  .hw-chat-topbar-actions #hwAskLocationBtn,
+  .dev-chat-topbar-actions #devExportBtn,
+  .hw-chat-topbar-actions #hwExportBtn {
     display: none !important;
   }
 
