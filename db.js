@@ -1044,7 +1044,7 @@ async function reopenResolvedConversationIfNeeded(userId) {
     return { reopened: false, user: existing };
   }
   await execute(
-    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '', escalated_to_dev = 0, escalation_note = '', escalated_to_hw = 0, hw_note = '', escalated_to_admin = 0, admin_note = '', dev_done_note = '', hw_done_note = '', admin_done_note = '' WHERE id = ?",
+    "UPDATE users SET chat_status = 'pending', assigned_to = '', assigned_dev = '', assigned_hw = '', escalated_to_dev = 0, escalation_note = '', escalated_to_hw = 0, hw_note = '', escalated_to_admin = 0, admin_note = '', dev_done_note = '', hw_done_note = '', admin_done_note = '', customer_query = '', history_note = '' WHERE id = ?",
     [id]
   );
   await logActivity({
@@ -1275,7 +1275,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')
     );
     const problemSolved = useSnapshot
-      ? (u.history_note || (resolvedLog ? String(resolvedLog.details).replace(/^Resolved:\s*/, '') : ''))
+      ? (u.history_note || (u.chat_status === 'resolved' && resolvedLog ? String(resolvedLog.details).replace(/^Resolved:\s*/, '') : ''))
       : (resolvedLog ? String(resolvedLog.details).replace(/^Resolved:\s*/, '') : '');
 
     const wasAdminDone =
@@ -1304,7 +1304,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       first_message_at: rangeMsgs[0].created_at,
       last_message_at: rangeMsgs[rangeMsgs.length - 1].created_at,
       message_count: rangeMsgs.length,
-      query: useSnapshot ? (u.customer_query || '') : (logQueryNoted || u.customer_query || ''),
+      query: useSnapshot ? (u.customer_query || '') : (logQueryNoted || (inRange(u.last_seen) ? (u.customer_query || '') : '')),
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
