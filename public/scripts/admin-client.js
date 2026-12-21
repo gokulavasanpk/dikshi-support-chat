@@ -434,15 +434,15 @@
     }
     const isResolved = (conv.chat_status || 'open') === 'resolved';
     if (dciDevNote) {
-      const devNote = isResolved ? '' : (conv.dev_done_note || (Number(conv.escalated_to_dev) === 1 ? conv.escalation_note : '') || '');
+      const devNote = (isResolved || Number(conv.escalated_to_dev) === 1) ? '' : (conv.dev_done_note || '');
       dciDevNote.textContent = devNote || '—';
     }
     if (dciHwNote) {
-      const hwNote = isResolved ? '' : (conv.hw_done_note || (Number(conv.escalated_to_hw) === 1 ? conv.hw_note : '') || '');
+      const hwNote = (isResolved || Number(conv.escalated_to_hw) === 1) ? '' : (conv.hw_done_note || '');
       dciHwNote.textContent = hwNote || '—';
     }
     if (dciAdminNote) {
-      const admNote = isResolved ? '' : (conv.admin_done_note || (Number(conv.escalated_to_admin) === 1 ? conv.admin_note : '') || '');
+      const admNote = (isResolved || Number(conv.escalated_to_admin) === 1) ? '' : (conv.admin_done_note || '');
       dciAdminNote.textContent = admNote || '—';
     }
   }

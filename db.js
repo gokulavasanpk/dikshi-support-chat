@@ -1539,7 +1539,7 @@ async function escalateConversationToDev(userId, escalated, note = '', assignedD
   if (escalated) {
     const nextQuery = existing.customer_query || cleanNote;
     await execute(
-      'UPDATE users SET escalated_to_dev = 1, escalation_note = ?, assigned_dev = ?, escalated_by = ?, customer_query = ? WHERE id = ?',
+      "UPDATE users SET escalated_to_dev = 1, escalation_note = ?, assigned_dev = ?, escalated_by = ?, dev_done_note = '', customer_query = ? WHERE id = ?",
       [cleanNote, cleanDev, cleanBy, nextQuery, id]
     );
   } else {
@@ -1663,7 +1663,7 @@ async function escalateConversationToHardware(userId, escalated, note = '', esca
   if (escalated) {
     const nextQuery = existing.customer_query || cleanNote;
     await execute(
-      "UPDATE users SET escalated_to_hw = 1, hw_note = ?, assigned_hw = ?, hw_escalated_by = ?, customer_query = ? WHERE id = ?",
+      "UPDATE users SET escalated_to_hw = 1, hw_note = ?, assigned_hw = ?, hw_escalated_by = ?, hw_done_note = '', customer_query = ? WHERE id = ?",
       [cleanNote, cleanHw, cleanBy, nextQuery, id]
     );
   } else {
