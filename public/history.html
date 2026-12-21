@@ -182,12 +182,17 @@
       background: #fff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 8px;
-      overflow-x: visible;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .hist-filters::-webkit-scrollbar {
+      display: none;
     }
     .hist-preset-row {
       display: flex;
@@ -228,9 +233,9 @@
     }
     .hist-date-field .wa-input {
       height: 32px;
-      padding: 0 8px;
+      padding: 0 6px;
       font-size: 12px;
-      width: 118px;
+      width: 112px;
       max-width: 100%;
       min-width: 0;
       box-sizing: border-box;
@@ -238,25 +243,28 @@
     .hist-selects-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      flex: 1 1 auto;
+      gap: 5px;
+      flex-wrap: nowrap;
+      flex: 0 0 auto;
       min-width: 0;
     }
     .hist-selects-row .wa-select,
     .hist-selects-row .wa-btn {
       height: 32px;
-      font-size: 12.5px;
+      font-size: 12px;
       border-radius: 8px;
     }
+    #histSupportFilter {
+      width: 108px;
+    }
     #histDevFilter {
-      width: 118px;
+      width: 88px;
     }
     #histHwFilter {
-      width: 132px;
+      width: 112px;
     }
     #histStatusFilter {
-      width: 104px;
+      width: 92px;
     }
     #histRefreshBtn {
       flex-shrink: 0;
@@ -561,13 +569,17 @@
         min-width: 0;
         box-sizing: border-box;
       }
+      #histSupportFilter,
       #histDevFilter,
-      #histHwFilter {
+      #histHwFilter,
+      #histStatusFilter {
         width: 100%;
         grid-column: span 3;
       }
-      #histStatusFilter,
-      #histRefreshBtn,
+      #histRefreshBtn {
+        width: 100%;
+        grid-column: span 4;
+      }
       #histKpiToggleBtn {
         width: 100%;
         grid-column: span 2;
@@ -726,7 +738,7 @@
           <input id="histToDate" type="date" class="wa-input" />
         </div>
       </div>
-      <input id="histSearchInput" type="search" class="wa-input" placeholder="Search" style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1 1 150px;" />
+      <input id="histSearchInput" type="search" class="wa-input" placeholder="Search" style="height:32px;padding:0 10px;font-size:12.5px;min-width:110px;max-width:100%;flex:1 1 120px;" />
       <div class="hist-selects-row">
         <select id="histSupportFilter" class="wa-select" style="padding:0 10px;">
           <option value="all">Support: All</option>
