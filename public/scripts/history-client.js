@@ -838,8 +838,12 @@
   histKpiToggleBtn?.addEventListener('click', () => {
     if (!histKpis) return;
     const isHidden = histKpis.classList.toggle('wa-hidden');
-    histKpiToggleBtn.textContent = isHidden ? 'Show Cards' : 'Hide Cards';
+    histKpiToggleBtn.innerHTML = isHidden
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path d="m4 4 16 16"/></svg>';
     histKpiToggleBtn.setAttribute('aria-expanded', String(!isHidden));
+    histKpiToggleBtn.setAttribute('aria-label', isHidden ? 'Show analytics cards' : 'Hide analytics cards');
+    histKpiToggleBtn.title = isHidden ? 'Show analytics cards' : 'Hide analytics cards';
   });
   histExportCsvBtn.addEventListener('click', exportCsv);
 

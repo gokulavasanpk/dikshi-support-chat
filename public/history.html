@@ -135,7 +135,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
     }
     .hist-topbar-head > div:last-child {
       order: -1;
@@ -184,17 +184,17 @@
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      overflow-x: auto;
+      overflow-x: visible;
     }
     .hist-preset-row {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: nowrap;
-      overflow-x: auto;
+      overflow-x: visible;
       scrollbar-width: none;
       -ms-overflow-style: none;
       max-width: 100%;
@@ -239,8 +239,9 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: nowrap;
-      flex-shrink: 0;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .hist-selects-row .wa-select,
     .hist-selects-row .wa-btn {
@@ -712,7 +713,9 @@
           <option value="resolved">Resolved</option>
         </select>
         <button id="histRefreshBtn" type="button" class="wa-btn" style="padding:0 12px;background:#e0ecff;color:#0f3a85;">Refresh</button>
-        <button id="histKpiToggleBtn" type="button" class="wa-btn" style="padding:0 12px;background:#f1f5f9;color:#334155;" aria-controls="histKpis" aria-expanded="true">Hide Cards</button>
+        <button id="histKpiToggleBtn" type="button" class="wa-btn" style="width:32px;padding:0;background:#f1f5f9;color:#334155;" aria-controls="histKpis" aria-expanded="true" aria-label="Hide analytics cards" title="Hide analytics cards">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path d="m4 4 16 16"/></svg>
+        </button>
       </div>
     </section>
 
