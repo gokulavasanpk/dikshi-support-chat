@@ -1285,6 +1285,8 @@ function parseReplyTo(payload) {
   };
 }
 
+const activeScreenShares = new Map();
+
 io.on('connection', async (socket) => {
   const { role } = socket.auth;
   socket.join('team:notifications');
@@ -1432,7 +1434,43 @@ io.on('connection', async (socket) => {
       }
     });
 
+    socket.on('screenshare:start', () => {
+      activeScreenShares.set(userId, {
+        socketId: socket.id,
+        userName: user.name || 'Customer',
+        shopName: user.shop_name || '',
+      });
+      io.to('admins').to('developers').to('hardware').emit('screenshare:started', {
+        userId,
+        userName: user.name || 'Customer',
+        shopName: user.shop_name || '',
+      });
+    });
+
+    socket.on('screenshare:stop', () => {
+      if (activeScreenShares.get(userId)?.socketId === socket.id) {
+        activeScreenShares.delete(userId);
+        io.to('admins').to('developers').to('hardware').emit('screenshare:stopped', { userId });
+      }
+    });
+
+    socket.on('screenshare:offer', ({ viewerSocketId, sdp } = {}) => {
+      if (viewerSocketId && sdp) {
+        io.to(String(viewerSocketId)).emit('screenshare:offer', { userId, sdp });
+      }
+    });
+
+    socket.on('screenshare:ice', ({ targetSocketId, candidate } = {}) => {
+      if (targetSocketId && candidate) {
+        io.to(String(targetSocketId)).emit('screenshare:ice', { userId, candidate });
+      }
+    });
+
     socket.on('disconnect', async () => {
+      if (activeScreenShares.get(userId)?.socketId === socket.id) {
+        activeScreenShares.delete(userId);
+        io.to('admins').to('developers').to('hardware').emit('screenshare:stopped', { userId });
+      }
       const set = onlineUsers.get(userId);
       if (set) {
         set.delete(socket.id);
@@ -1639,6 +1677,41 @@ io.on('connection', async (socket) => {
         ack?.({ ok: true, message });
       } catch (err) {
         ack?.({ ok: false, error: err.message });
+      }
+    });
+  }
+
+  if (role === 'admin' || role === 'support' || role === 'developer' || role === 'hardware') {
+    socket.emit(
+      'screenshare:active_list',
+      Array.from(activeScreenShares.entries()).map(([uid, info]) => ({
+        userId: uid,
+        userName: info.userName,
+        shopName: info.shopName,
+      }))
+    );
+
+    socket.on('screenshare:request', ({ userId: targetUid } = {}) => {
+      const uid = Number(targetUid);
+      if (uid) {
+        io.to(`user:${uid}`).emit('screenshare:request', {
+          viewerSocketId: socket.id,
+          viewerName: socket.auth?.name || role,
+        });
+      }
+    });
+
+    socket.on('screenshare:answer', ({ userId: targetUid, sdp } = {}) => {
+      const uid = Number(targetUid);
+      if (uid && sdp) {
+        io.to(`user:${uid}`).emit('screenshare:answer', { viewerSocketId: socket.id, sdp });
+      }
+    });
+
+    socket.on('screenshare:ice', ({ userId: targetUid, candidate } = {}) => {
+      const uid = Number(targetUid);
+      if (uid && candidate) {
+        io.to(`user:${uid}`).emit('screenshare:ice', { viewerSocketId: socket.id, candidate });
       }
     });
   }
