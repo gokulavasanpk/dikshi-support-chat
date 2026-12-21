@@ -247,7 +247,7 @@
       const hasText = Boolean(input.value.trim());
       form.classList.toggle('wa-has-text', isMobile && hasText);
       if (record) record.classList.toggle('wa-mobile-record-hidden', isMobile);
-      if (attach) attach.classList.toggle('wa-mobile-hide-on-text', isMobile && hasText);
+      if (attach) attach.classList.remove('wa-mobile-hide-on-text');
       if (camera) camera.classList.toggle('wa-mobile-hide-on-text', isMobile && hasText);
       input.placeholder = isMobile ? 'Message' : originalPlaceholder;
       send.innerHTML = isMobile && !hasText ? micIcon : originalIcon;

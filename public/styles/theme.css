@@ -532,18 +532,18 @@ textarea:focus-visible {
   }
 
   html body .wa-composer .wa-send-btn {
-    width: 44px !important;
-    min-width: 44px !important;
-    height: 44px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 36px !important;
     padding: 0 !important;
-    border-radius: 50% !important;
-    flex: 0 0 44px !important;
-    background: #25d366 !important;
+    border-radius: 9px !important;
+    flex: 0 0 40px !important;
+    background: #1e3a8a !important;
     color: #ffffff !important;
   }
 
   html body .wa-composer.wa-has-text .wa-send-btn {
-    background: #25d366 !important;
+    background: #1e3a8a !important;
   }
 
   html body .wa-composer.wa-mobile-record-hidden .wa-icon-btn[title*="Record"],
@@ -584,6 +584,14 @@ textarea:focus-visible {
 
   .wa-composer .wa-send-btn {
     order: 5;
+  }
+
+  html body .wa-composer input,
+  html body .wa-composer input:focus,
+  html body .wa-composer input:focus-visible {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   /* The green main action is the only microphone shown on mobile. */
