@@ -1161,7 +1161,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
           const target = det.replace(/^Escalated to\s*/, '').split(':')[0].trim();
           logDevEscalated = true;
           if (target && target !== 'Developer' && target !== 'Developer (Open)') logAssignedDev = target;
-        } else if (det.startsWith('Returned from Developer')) {
+        } else if (det.startsWith('Returned from Developer') || det.includes('Developer completed')) {
           logDevEscalated = false;
         }
       } else if (l.event_type === 'hardware') {
@@ -1169,11 +1169,13 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
           const target = det.replace(/^Sent to\s*/, '').split(':')[0].trim();
           logHwEscalated = true;
           if (target && target !== 'Hardware & Field (Open)') logAssignedHw = target;
-        } else if (det.startsWith('Returned from Hardware')) {
+        } else if (det.startsWith('Returned from Hardware') || det.includes('Field Service completed')) {
           logHwEscalated = false;
         }
       } else if (l.event_type === 'admin_request') {
         logAdminRequested = true;
+      } else if (l.event_type === 'admin_done') {
+        logAdminRequested = false;
       }
     }
 
