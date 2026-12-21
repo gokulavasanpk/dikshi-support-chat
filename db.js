@@ -1309,7 +1309,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       first_message_at: rangeMsgs[0].created_at,
       last_message_at: rangeMsgs[rangeMsgs.length - 1].created_at,
       message_count: rangeMsgs.length,
-      query: useSnapshot ? (u.customer_query || queryText) : (logQueryNoted || queryText || u.customer_query || ''),
+      query: useSnapshot ? (u.customer_query || '') : (logQueryNoted || u.customer_query || ''),
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
@@ -1371,6 +1371,16 @@ async function updateHistoryRow(userId, {
       ? `Resolved: ${cleanNote || 'Marked resolved in History'}`
       : `History edited (${cleanStatus.toUpperCase()})${cleanNote ? `: ${cleanNote}` : ''}`,
   });
+  if (cleanQuery && cleanQuery !== String(existing.customer_query || '').trim()) {
+    await logActivity({
+      userId: id,
+      customerName: existing.name,
+      shopName: existing.shop_name,
+      eventType: 'status',
+      actorName: String(actorName || 'Admin').trim(),
+      details: `Query noted: ${cleanQuery}`,
+    });
+  }
   if (cleanDev !== String(existing.assigned_dev || '').trim()) {
     await logActivity({
       userId: id,
