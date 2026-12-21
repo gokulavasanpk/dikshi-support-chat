@@ -725,6 +725,27 @@ textarea:focus-visible {
   justify-content: center;
 }
 
+@media (max-width: 600px) {
+  /* Mobile rail actions are available from the outside-chat three-dot menu. */
+  .dev-app:not(.chat-open) .dev-rail,
+  .hw-app:not(.chat-open) .hw-rail {
+    display: none !important;
+  }
+
+  /* Keep staff action labels readable on two lines instead of clipping them. */
+  .dev-chat-topbar-actions .wa-btn,
+  .hw-chat-topbar-actions .wa-btn {
+    height: auto !important;
+    min-height: 64px !important;
+    padding: 6px 8px !important;
+    line-height: 1.12 !important;
+    white-space: normal !important;
+    text-align: center;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}
+
 [data-theme="dark"] .dev-sidebar,
 [data-theme="dark"] .hw-sidebar,
 [data-theme="dark"] .dev-sidebar-header,

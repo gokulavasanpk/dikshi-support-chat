@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=67" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=68" />
   <link rel="stylesheet" href="/styles/base.css?v=52" />
-  <link rel="stylesheet" href="/styles/theme.css?v=22" />
+  <link rel="stylesheet" href="/styles/theme.css?v=23" />
   <style>
     .hw-login-shell {
       min-height: 100vh;
@@ -519,7 +519,11 @@
            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
          </button>
          <div id="hwOutsideDropdown" class="wa-header-dropdown wa-hidden">
+           <button type="button" class="wa-header-dropdown-item" data-rail-target="hwRailQueueBtn">Hardware queue</button>
+           <a href="/history" class="wa-header-dropdown-item">Overall history</a>
            <button type="button" class="wa-header-dropdown-item" data-open-settings="hwSettingsModal">Settings</button>
+           <button type="button" class="wa-header-dropdown-item" data-rail-target="hwProfileBtn">Field service profile</button>
+           <button type="button" class="wa-header-dropdown-item" data-rail-target="hwLogoutBtn">Sign out</button>
          </div>
        </div>
       </div>

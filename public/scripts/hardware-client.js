@@ -79,6 +79,12 @@
       event.stopPropagation();
       hwOutsideDropdown.classList.toggle('wa-hidden');
     });
+    hwOutsideDropdown.addEventListener('click', (event) => {
+      const item = event.target.closest('[data-rail-target]');
+      if (!item) return;
+      document.getElementById(item.dataset.railTarget)?.click();
+      hwOutsideDropdown.classList.add('wa-hidden');
+    });
     document.addEventListener('click', () => hwOutsideDropdown.classList.add('wa-hidden'));
   }
 

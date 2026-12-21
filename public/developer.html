@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=67" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=68" />
   <link rel="stylesheet" href="/styles/base.css?v=52" />
-  <link rel="stylesheet" href="/styles/theme.css?v=22" />
+  <link rel="stylesheet" href="/styles/theme.css?v=23" />
   <style>
     .dev-login-wrap {
       height: 100vh;
@@ -548,7 +548,13 @@
            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
          </button>
          <div id="devOutsideDropdown" class="wa-header-dropdown wa-hidden">
+           <button type="button" class="wa-header-dropdown-item" data-rail-target="devRailQueueBtn">Escalated queue</button>
+           <button type="button" class="wa-header-dropdown-item" data-rail-target="devManageMembersBtn">Manage developers</button>
+           <button type="button" class="wa-header-dropdown-item" data-rail-target="devTimelineBtn">Developer timeline</button>
+           <a href="/history" class="wa-header-dropdown-item">Overall history</a>
            <button type="button" class="wa-header-dropdown-item" data-open-settings="devSettingsModal">Settings</button>
+           <button type="button" class="wa-header-dropdown-item" data-rail-target="devProfileBtn">Developer profile</button>
+           <button type="button" class="wa-header-dropdown-item" data-rail-target="devLogoutBtn">Sign out</button>
          </div>
        </div>
       </div>
@@ -625,7 +631,7 @@
           </div>
           <div class="dev-chat-topbar-actions">
             <button id="devReassignBtn" type="button" class="wa-btn" style="background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;height:32px;padding:0 11px;font-size:12px;font-weight:600;border-radius:9px;" title="Busy? Ask Support to reassign another developer">
-              Busy / Reassign Dev
+               Busy / Reassign
             </button>
             <button id="devMarkFixedBtn" type="button" class="wa-btn" style="background:#2563eb;color:#ffffff;border:none;height:32px;padding:0 12px;font-size:12px;font-weight:600;border-radius:9px;">
               Mark Fixed &amp; Notify Support
