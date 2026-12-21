@@ -510,6 +510,26 @@ textarea:focus-visible {
   }
 }
 
+@media (max-width: 600px) {
+  /* Keep the first action row full-width on every staff chat page. */
+  .dev-chat-topbar-actions,
+  .hw-chat-topbar-actions {
+    width: 100% !important;
+    justify-content: stretch !important;
+  }
+
+  .dev-chat-topbar-actions > *,
+  .hw-chat-topbar-actions > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .dev-chat-topbar-actions .wa-btn,
+  .hw-chat-topbar-actions .wa-btn {
+    width: 100%;
+  }
+}
+
 /* Keep long history values readable instead of clipping them with ellipses. */
 table.excel-table tbody td {
   overflow: visible;

@@ -1100,9 +1100,23 @@
       }
       .wa-chat-topbar-actions {
         width: 100%;
-        justify-content: space-between;
+        justify-content: stretch;
         flex-wrap: nowrap !important;
         gap: 4px !important;
+      }
+      .wa-chat-topbar-actions #assignPillWrap,
+      .wa-chat-topbar-actions #statusPillWrap {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .wa-chat-topbar-actions #assignPillBtn,
+      .wa-chat-topbar-actions #statusPillBtn {
+        width: 100%;
+        justify-content: center;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .wa-chat-topbar-actions select {
         height: 30px !important;
@@ -1114,6 +1128,19 @@
         width: 32px;
         height: 32px;
         flex-shrink: 0;
+      }
+      .wa-chat-topbar + .wa-filter-chips {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        box-sizing: border-box;
+        overflow: visible;
+        touch-action: auto;
+      }
+      .wa-chat-topbar + .wa-filter-chips > * {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
       }
       .wa-composer {
         width: calc(100% - 16px) !important;
