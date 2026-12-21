@@ -605,9 +605,16 @@ table.excel-table tbody td.hist-long-text-cell {
   line-height: 1.45;
 }
 
+.wa-bubble:has(.wa-media-img) {
+  /* Keep photo bubbles compact and consistent for incoming/outgoing messages. */
+  padding: 4px !important;
+}
+
 .wa-bubble .wa-media-img {
-  max-width: min(100%, clamp(220px, 32vw, 720px));
-  max-height: min(60vh, 720px);
+  width: auto;
+  max-width: min(100%, 280px);
+  max-height: 280px;
+  object-fit: contain;
 }
 
 .wa-composer {
