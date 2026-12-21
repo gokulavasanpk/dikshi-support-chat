@@ -829,12 +829,27 @@ textarea:focus-visible {
     flex: 0 0 40px !important;
     width: 40px !important;
     min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
   }
 
+  .dev-chat-topbar-actions > .wa-icon-btn,
+  .hw-chat-topbar-actions > .wa-icon-btn,
   .dev-chat-menu-wrap > .wa-icon-btn,
   .hw-chat-menu-wrap > .wa-icon-btn {
     width: 40px !important;
     height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
+  }
+
+  .wa-chat-topbar-actions .wa-icon-btn,
+  .wa-chat-topbar-actions #viewContactInfoBtn,
+  .chat-header-actions .wa-icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    border-radius: 9px !important;
   }
 }
 
