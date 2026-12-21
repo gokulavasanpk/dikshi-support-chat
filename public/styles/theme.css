@@ -754,21 +754,31 @@ textarea:focus-visible {
     display: none !important;
   }
 
-  /* Keep staff action labels readable on two lines instead of clipping them. */
+  .dev-chat-topbar-actions,
+  .hw-chat-topbar-actions {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  /* Keep staff action labels on a crisp single line across full available width. */
   .dev-chat-topbar-actions .wa-btn,
   .hw-chat-topbar-actions .wa-btn {
-    flex: 0 0 58px !important;
-    width: 58px !important;
-    height: auto !important;
-    min-height: 64px !important;
-    padding: 4px 1px !important;
-    font-size: 11px !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+    font-size: 12.5px !important;
     letter-spacing: -0.1px;
-    line-height: 1.12 !important;
-    white-space: normal !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
     text-align: center;
-    overflow: visible !important;
-    text-overflow: clip !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
 
   .staff-action-label-desktop {
