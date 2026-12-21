@@ -369,13 +369,59 @@ window.ChatMedia = (() => {
       audio.className = 'wa-media-audio';
       bubble.appendChild(audio);
     } else if (msg.msg_type === 'file' && msg.file_url) {
+      const DL_STORE_KEY = 'wa_downloaded_files_v1';
+      const fileKey = String(msg.file_url || msg.id || '');
+      const getDownloadedSet = () => {
+        try {
+          return new Set(JSON.parse(localStorage.getItem(DL_STORE_KEY) || '[]'));
+        } catch {
+          return new Set();
+        }
+      };
+      const markDownloaded = (key) => {
+        const set = getDownloadedSet();
+        set.add(key);
+        localStorage.setItem(DL_STORE_KEY, JSON.stringify(Array.from(set).slice(-300)));
+      };
+
+      let downloaded = getDownloadedSet().has(fileKey);
       const fileCard = document.createElement('a');
       fileCard.href = msg.file_url;
-      fileCard.download = msg.file_name || 'download';
       fileCard.target = '_blank';
       fileCard.rel = 'noopener noreferrer';
       fileCard.className = 'wa-media-file';
-      fileCard.textContent = `📄 ${msg.file_name || 'Download file'}`;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'wa-media-file-name';
+      nameSpan.textContent = `📄 ${msg.file_name || 'Document'}`;
+      fileCard.appendChild(nameSpan);
+
+      const dlIcon = document.createElement('span');
+      dlIcon.className = 'wa-media-file-dl';
+      dlIcon.title = 'Download file';
+      dlIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+      if (!downloaded) {
+        fileCard.appendChild(dlIcon);
+      }
+
+      fileCard.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!downloaded) {
+          const tempA = document.createElement('a');
+          tempA.href = msg.file_url;
+          tempA.download = msg.file_name || 'download';
+          document.body.appendChild(tempA);
+          tempA.click();
+          tempA.remove();
+          downloaded = true;
+          markDownloaded(fileKey);
+          if (dlIcon.parentNode) dlIcon.remove();
+        } else {
+          window.open(msg.file_url, '_blank', 'noopener,noreferrer');
+        }
+      });
+
+      bubble.classList.add('wa-bubble-has-file');
       bubble.appendChild(fileCard);
     }
 

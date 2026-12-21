@@ -522,24 +522,52 @@ html, body {
 }
 
 .wa-media-file {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid #cbd5e1;
   color: var(--wa-teal-dark);
   text-decoration: none;
-  padding: 7px 10px;
+  padding: 7px 8px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 4px;
-  word-break: break-all;
+}
+
+.wa-media-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wa-media-file-dl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.wa-bubble-has-file .wa-msg-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-left: 0;
+  margin-top: 2px;
 }
 
 .wa-media-file:hover {
   background: #ffffff;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .wa-deleted-text {
