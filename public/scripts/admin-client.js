@@ -402,7 +402,9 @@
     const dciLocation = document.getElementById('dciLocation');
     const dciQuery = document.getElementById('dciQuery');
     const dciTeam = document.getElementById('dciTeam');
-    const dciNotes = document.getElementById('dciNotes');
+    const dciDevNote = document.getElementById('dciDevNote');
+    const dciHwNote = document.getElementById('dciHwNote');
+    const dciAdminNote = document.getElementById('dciAdminNote');
     if (!dciName) return;
 
     if (dciAvatarBox) {
@@ -430,9 +432,17 @@
       if (Number(conv.escalated_to_admin) === 1) parts.push('Admin Requested');
       dciTeam.textContent = parts.length ? parts.join(' • ') : 'Not assigned yet';
     }
-    if (dciNotes) {
-      const noteText = conv.admin_done_note || conv.dev_done_note || conv.hw_done_note || conv.escalation_note || conv.hw_note || '';
-      dciNotes.textContent = noteText || `Status: ${conv.chat_status || 'open'}`;
+    if (dciDevNote) {
+      const devNote = conv.dev_done_note || (Number(conv.escalated_to_dev) === 1 ? conv.escalation_note : '') || '';
+      dciDevNote.textContent = devNote || '—';
+    }
+    if (dciHwNote) {
+      const hwNote = conv.hw_done_note || (Number(conv.escalated_to_hw) === 1 ? conv.hw_note : '') || '';
+      dciHwNote.textContent = hwNote || '—';
+    }
+    if (dciAdminNote) {
+      const admNote = conv.admin_done_note || (Number(conv.escalated_to_admin) === 1 ? conv.admin_note : '') || '';
+      dciAdminNote.textContent = admNote || '—';
     }
   }
 
