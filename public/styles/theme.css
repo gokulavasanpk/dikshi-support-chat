@@ -155,6 +155,16 @@ textarea:focus-visible {
   overflow-y: auto;
 }
 
+.wa-msg-row.in .wa-bubble-dropdown {
+  left: 0 !important;
+  right: auto !important;
+}
+
+.wa-msg-row.out .wa-bubble-dropdown {
+  right: 0 !important;
+  left: auto !important;
+}
+
 .wa-bubble-dropdown.wa-bubble-dropdown-up {
   top: auto;
   bottom: 26px;
@@ -734,9 +744,16 @@ textarea:focus-visible {
 
 .dev-main,
 .hw-main,
-.chat-body,
-.wa-wallpaper {
+.chat-body {
   background-color: #f3f6fb;
+}
+
+.wa-wallpaper {
+  background-color: color-mix(in srgb, var(--wa-bg, #f3f6fb), var(--wa-wallpaper-tone-color, #000) var(--wa-wallpaper-tone-strength, 0%)) !important;
+}
+
+[data-theme="dark"] .wa-wallpaper {
+  background-color: color-mix(in srgb, var(--wa-bg, #0b141a), var(--wa-wallpaper-tone-color, #000) var(--wa-wallpaper-tone-strength, 0%)) !important;
 }
 
 .dev-chat-topbar-actions .wa-btn,
