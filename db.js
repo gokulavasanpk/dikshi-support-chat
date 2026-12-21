@@ -1066,7 +1066,14 @@ function parseDbTimestampMs(val) {
   return new Date(norm).getTime();
 }
 
-async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
+function toLocalDayKey(val, tzOffsetMinutes = 330) {
+  const ms = parseDbTimestampMs(val);
+  if (!Number.isFinite(ms)) return 'unknown';
+  const shifted = new Date(ms + Number(tzOffsetMinutes || 0) * 60000);
+  return shifted.toISOString().slice(0, 10);
+}
+
+async function getOverallHistory({ fromIso = '', toIso = '', tzOffsetMinutes = 330 } = {}) {
   await initDb();
   const fromMs = fromIso ? new Date(fromIso).getTime() : null;
   const toMs = toIso ? new Date(toIso).getTime() : null;
@@ -1118,14 +1125,52 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
 
   const rows = [];
   for (const u of users) {
-    const rangeMsgs = msgsByUser.get(u.id) || [];
-    if (rangeMsgs.length === 0) continue;
+    const userRangeMsgs = msgsByUser.get(u.id) || [];
+    if (userRangeMsgs.length === 0) continue;
 
-    const userLogs = logsByUser.get(u.id) || [];
-    const allSenders = hasDateRange
-      ? (rangeAdminSendersByUser.get(u.id) || [])
-      : (allAdminSendersByUser.get(u.id) || []);
-    const useSnapshot = !hasDateRange;
+    const allUserLogs = logsByUser.get(u.id) || [];
+    const slices = [];
+    if (hasDateRange) {
+      slices.push({
+        dayKey: null,
+        rangeMsgs: userRangeMsgs,
+        userLogs: allUserLogs,
+        allSenders: rangeAdminSendersByUser.get(u.id) || [],
+        useSnapshot: false,
+      });
+    } else {
+      const msgsByDay = new Map();
+      for (const m of userRangeMsgs) {
+        const dk = toLocalDayKey(m.created_at, tzOffsetMinutes);
+        if (!msgsByDay.has(dk)) msgsByDay.set(dk, []);
+        msgsByDay.get(dk).push(m);
+      }
+      const logsByDay = new Map();
+      for (const l of allUserLogs) {
+        const dk = toLocalDayKey(l.created_at, tzOffsetMinutes);
+        if (!logsByDay.has(dk)) logsByDay.set(dk, []);
+        logsByDay.get(dk).push(l);
+      }
+      const singleDayUser = msgsByDay.size === 1;
+      for (const [dk, dayMsgs] of msgsByDay.entries()) {
+        const daySenders = [];
+        for (const m of dayMsgs) {
+          if (m.sender_role === 'admin' && m.sender_name) {
+            daySenders.push(String(m.sender_name).trim());
+          }
+        }
+        slices.push({
+          dayKey: dk,
+          rangeMsgs: dayMsgs,
+          userLogs: logsByDay.get(dk) || [],
+          allSenders: singleDayUser ? (allAdminSendersByUser.get(u.id) || daySenders) : daySenders,
+          useSnapshot: singleDayUser,
+        });
+      }
+    }
+
+    for (const slice of slices) {
+      const { dayKey, rangeMsgs, userLogs, allSenders, useSnapshot } = slice;
 
     const trivialRe = /^(hi+|hello+|hey+|ok+|okay|thanks?|thank you|gm|good morning|good afternoon|good evening)[!.\s]*$/i;
     const substantiveUserMsg = rangeMsgs.find(
@@ -1304,7 +1349,9 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       first_message_at: rangeMsgs[0].created_at,
       last_message_at: rangeMsgs[rangeMsgs.length - 1].created_at,
       message_count: rangeMsgs.length,
-      query: useSnapshot ? (u.customer_query || '') : (logQueryNoted || (inRange(u.last_seen) ? (u.customer_query || '') : '')),
+      query: useSnapshot
+        ? (u.customer_query || '')
+        : (logQueryNoted || ((hasDateRange ? inRange(u.last_seen) : toLocalDayKey(u.last_seen, tzOffsetMinutes) === dayKey) ? (u.customer_query || '') : '')),
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
@@ -1321,6 +1368,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       chat_status: dayChatStatus,
       problem_solved: problemSolved,
     });
+    }
   }
 
   rows.sort((a, b) => parseDbTimestampMs(b.last_message_at) - parseDbTimestampMs(a.last_message_at));

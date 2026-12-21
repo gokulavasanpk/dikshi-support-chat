@@ -975,7 +975,12 @@ app.get('/api/developer/activity', authMiddleware('developer'), async (req, res)
 app.get('/api/history', authMiddleware(['admin', 'support', 'developer', 'hardware']), async (req, res) => {
   const fromIso = String(req.query.fromIso || '').trim();
   const toIso = String(req.query.toIso || '').trim();
-  const rows = await db.getOverallHistory({ fromIso, toIso });
+  const tzOffsetMinutes = req.query.tzOffset !== undefined ? Number(req.query.tzOffset) : 330;
+  const rows = await db.getOverallHistory({
+    fromIso,
+    toIso,
+    tzOffsetMinutes: Number.isFinite(tzOffsetMinutes) ? tzOffsetMinutes : 330,
+  });
   return res.json({ rows });
 });
 

@@ -478,15 +478,15 @@
         <td>${formatAdminCell(r)}</td>
         <td class="hist-long-text-cell" title="${escHtml(notes)}">${escHtml(notes)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
-        <td style="text-align:center;">${canEditHistory ? `<button type="button" class="wa-btn hist-edit-row-btn" data-user-id="${r.user_id}" style="background:#e0ecff;color:#0f3a85;padding:4px 10px;font-size:11.5px;border-radius:6px;">Edit</button>` : '<span style="color:#94a3b8;font-size:11.5px;">View</span>'}</td>
+        <td style="text-align:center;">${canEditHistory ? `<button type="button" class="wa-btn hist-edit-row-btn" data-row-index="${idx}" style="background:#e0ecff;color:#0f3a85;padding:4px 10px;font-size:11.5px;border-radius:6px;">Edit</button>` : '<span style="color:#94a3b8;font-size:11.5px;">View</span>'}</td>
       `;
       histTableBody.appendChild(tr);
     });
 
     histTableBody.querySelectorAll('.hist-edit-row-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const uid = Number(btn.dataset.userId);
-        const row = filteredRows.find((r) => r.user_id === uid);
+        const rowIdx = Number(btn.dataset.rowIndex);
+        const row = filteredRows[rowIdx];
         if (row) openEditModal(row);
       });
     });
@@ -557,7 +557,8 @@
 
   async function loadHistory({ silent = false } = {}) {
     const qs = localDateRangeToIso(histFromDate.value, histToDate.value);
-    const url = qs ? `/api/history?${qs}` : '/api/history';
+    const tzParam = `tzOffset=${encodeURIComponent(String(-new Date().getTimezoneOffset()))}`;
+    const url = qs ? `/api/history?${qs}&${tzParam}` : `/api/history?${tzParam}`;
     if (!silent || allRows.length === 0) {
       histTableBody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:24px;color:#64748b;">Loading history...</td></tr>';
     }
