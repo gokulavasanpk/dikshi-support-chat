@@ -215,13 +215,6 @@ async function initDb() {
         );
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
-
-        CREATE TABLE IF NOT EXISTS uploaded_files (
-          filename TEXT PRIMARY KEY,
-          mime TEXT NOT NULL DEFAULT 'application/octet-stream',
-          data_base64 TEXT NOT NULL,
-          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
-        );
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
@@ -383,13 +376,6 @@ async function initDb() {
         );
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
-
-        CREATE TABLE IF NOT EXISTS uploaded_files (
-          filename TEXT PRIMARY KEY,
-          mime TEXT NOT NULL DEFAULT 'application/octet-stream',
-          data_base64 TEXT NOT NULL,
-          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
-        );
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
       `);
 
@@ -1101,6 +1087,53 @@ function toLocalDayKey(val, tzOffsetMinutes = 330) {
   return shifted.toISOString().slice(0, 10);
 }
 
+function buildRoleHistoryEntries(userLogs, {
+  eventType,
+  completedPhrase,
+  currentName,
+  isPending,
+  pendingNote,
+  useSnapshot,
+  doneNote,
+  senders,
+}) {
+  const entriesMap = new Map();
+  const noteRegex = new RegExp(`^${completedPhrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\((.*?)\\)`);
+  for (const l of userLogs) {
+    if (l.event_type === eventType && String(l.details || '').includes(completedPhrase)) {
+      const actor = String(l.actor_name || '').trim();
+      if (!actor) continue;
+      const noteMatch = String(l.details || '').match(noteRegex);
+      entriesMap.set(actor.toLowerCase(), { name: actor, done: true, note: noteMatch ? noteMatch[1] : '' });
+    }
+  }
+  if (isPending) {
+    if (currentName) {
+      entriesMap.set(currentName.toLowerCase(), {
+        name: currentName,
+        done: false,
+        note: useSnapshot ? (pendingNote || '') : '',
+      });
+    }
+  } else if (currentName && !entriesMap.has(currentName.toLowerCase())) {
+    const hasDoneNote = useSnapshot && Boolean(doneNote);
+    if (hasDoneNote || entriesMap.size === 0) {
+      entriesMap.set(currentName.toLowerCase(), {
+        name: currentName,
+        done: hasDoneNote,
+        note: hasDoneNote ? (doneNote || '') : '',
+      });
+    }
+  }
+  const entries = Array.from(entriesMap.values());
+  const resolvedName =
+    currentName ||
+    (entries.length ? entries[entries.length - 1].name : '') ||
+    senders[senders.length - 1] ||
+    '';
+  return { entries, resolvedName };
+}
+
 async function getOverallHistory({ fromIso = '', toIso = '', tzOffsetMinutes = 330 } = {}) {
   await initDb();
   const fromMs = fromIso ? new Date(fromIso).getTime() : null;
@@ -1267,82 +1300,35 @@ async function getOverallHistory({ fromIso = '', toIso = '', tzOffsetMinutes = 3
       Boolean(logAssignedHw) ||
       wasHwLog ||
       hwSenders.length > 0;
-    const devCompletedEntries = new Map();
-    for (const l of userLogs) {
-      if (l.event_type === 'escalated' && String(l.details || '').includes('Developer completed')) {
-        const actor = String(l.actor_name || '').trim();
-        if (!actor) continue;
-        const noteMatch = String(l.details || '').match(/^Developer completed \((.*?)\)/);
-        const note = noteMatch ? noteMatch[1] : '';
-        devCompletedEntries.set(actor.toLowerCase(), { name: actor, done: true, note });
-      }
-    }
     const currentDev = useSnapshot
       ? String(u.assigned_dev || '').trim()
       : (logAssignedDev || devSenders[devSenders.length - 1] || '');
     const isDevCurrentlyPending = useSnapshot ? Number(u.escalated_to_dev) === 1 : logDevEscalated;
-    if (isDevCurrentlyPending) {
-      if (currentDev) {
-        devCompletedEntries.set(currentDev.toLowerCase(), {
-          name: currentDev,
-          done: false,
-          note: useSnapshot ? (u.escalation_note || '') : '',
-        });
-      }
-    } else if (currentDev && !devCompletedEntries.has(currentDev.toLowerCase())) {
-      const hasDoneNote = useSnapshot && Boolean(u.dev_done_note);
-      if (hasDoneNote || devCompletedEntries.size === 0) {
-        devCompletedEntries.set(currentDev.toLowerCase(), {
-          name: currentDev,
-          done: hasDoneNote,
-          note: hasDoneNote ? (u.dev_done_note || '') : '',
-        });
-      }
-    }
-    const developerEntries = Array.from(devCompletedEntries.values());
-    const developerName =
-      currentDev ||
-      (developerEntries.length ? developerEntries[developerEntries.length - 1].name : '') ||
-      devSenders[devSenders.length - 1] ||
-      '';
-    const hwCompletedEntries = new Map();
-    for (const l of userLogs) {
-      if (l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed')) {
-        const actor = String(l.actor_name || '').trim();
-        if (!actor) continue;
-        const noteMatch = String(l.details || '').match(/^Field Service completed \((.*?)\)/);
-        const note = noteMatch ? noteMatch[1] : '';
-        hwCompletedEntries.set(actor.toLowerCase(), { name: actor, done: true, note });
-      }
-    }
+    const { entries: developerEntries, resolvedName: developerName } = buildRoleHistoryEntries(userLogs, {
+      eventType: 'escalated',
+      completedPhrase: 'Developer completed',
+      currentName: currentDev,
+      isPending: isDevCurrentlyPending,
+      pendingNote: u.escalation_note,
+      useSnapshot,
+      doneNote: u.dev_done_note,
+      senders: devSenders,
+    });
+
     const hardwareTech = useSnapshot
       ? (u.assigned_hw || logAssignedHw || hwSenders[hwSenders.length - 1] || '')
       : (logAssignedHw || hwSenders[hwSenders.length - 1] || '');
     const isHwCurrentlyPending = useSnapshot ? Number(u.escalated_to_hw) === 1 : logHwEscalated;
-    if (isHwCurrentlyPending) {
-      if (hardwareTech) {
-        hwCompletedEntries.set(hardwareTech.toLowerCase(), {
-          name: hardwareTech,
-          done: false,
-          note: useSnapshot ? (u.hw_note || '') : '',
-        });
-      }
-    } else if (hardwareTech && !hwCompletedEntries.has(hardwareTech.toLowerCase())) {
-      const hasHwDoneNote = useSnapshot && Boolean(u.hw_done_note);
-      if (hasHwDoneNote || hwCompletedEntries.size === 0) {
-        hwCompletedEntries.set(hardwareTech.toLowerCase(), {
-          name: hardwareTech,
-          done: hasHwDoneNote,
-          note: hasHwDoneNote ? (u.hw_done_note || '') : '',
-        });
-      }
-    }
-    const hardwareEntries = Array.from(hwCompletedEntries.values());
-    const resolvedHwTech =
-      hardwareTech ||
-      (hardwareEntries.length ? hardwareEntries[hardwareEntries.length - 1].name : '') ||
-      hwSenders[hwSenders.length - 1] ||
-      '';
+    const { entries: hardwareEntries, resolvedName: resolvedHwTech } = buildRoleHistoryEntries(userLogs, {
+      eventType: 'hardware',
+      completedPhrase: 'Field Service completed',
+      currentName: hardwareTech,
+      isPending: isHwCurrentlyPending,
+      pendingNote: u.hw_note,
+      useSnapshot,
+      doneNote: u.hw_done_note,
+      senders: hwSenders,
+    });
 
     const resolvedLog = [...userLogs].reverse().find(
       (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')

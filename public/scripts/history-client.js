@@ -344,11 +344,16 @@
     selectEl.value = validVals.has(prev) ? prev : 'all';
   }
 
+  function getRoleEntries(row, entriesKey, nameKey, doneKey, noteKey) {
+    if (Array.isArray(row[entriesKey]) && row[entriesKey].length) return row[entriesKey];
+    return row[nameKey]
+      ? [{ name: row[nameKey], done: Boolean(row[doneKey]), note: noteKey ? (row[noteKey] || '') : '' }]
+      : [];
+  }
+
   function matchesRoleFilter(row, filterVal, connectedKey, entriesKey, fallbackKey, doneKey) {
     if (!filterVal || filterVal === 'all') return true;
-    const entries = Array.isArray(row[entriesKey]) && row[entriesKey].length
-      ? row[entriesKey]
-      : (row[fallbackKey] ? [{ name: row[fallbackKey], done: Boolean(row[doneKey]) }] : []);
+    const entries = getRoleEntries(row, entriesKey, fallbackKey, doneKey);
     if (filterVal === 'yes') return Boolean(row[connectedKey]);
     if (filterVal === 'no') return !row[connectedKey];
     if (filterVal === 'pending') return Boolean(row[connectedKey]) && (entries.length === 0 || entries.some((e) => !e.done));
@@ -454,12 +459,8 @@
       const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
       const query = r.query || '—';
       const notes = r.problem_solved || '—';
-      const devEntries = Array.isArray(r.developer_entries) && r.developer_entries.length
-        ? r.developer_entries
-        : (r.developer_name ? [{ name: r.developer_name, done: Boolean(r.dev_done), note: r.dev_done_note || '' }] : []);
-      const hwEntries = Array.isArray(r.hardware_entries) && r.hardware_entries.length
-        ? r.hardware_entries
-        : (r.hardware_tech ? [{ name: r.hardware_tech, done: Boolean(r.hw_done), note: r.hw_done_note || '' }] : []);
+      const devEntries = getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done', 'dev_done_note');
+      const hwEntries = getRoleEntries(r, 'hardware_entries', 'hardware_tech', 'hw_done', 'hw_done_note');
       const devCells = formatRoleSplitCells(devEntries, r.connected_to_dev, 'Open');
       const hwCells = formatRoleSplitCells(hwEntries, r.connected_to_hw, 'Open');
       tr.innerHTML = `
@@ -504,10 +505,9 @@
       const sm = r.support_member || 'Unassigned';
       supportCounts[sm] = (supportCounts[sm] || 0) + 1;
       if (r.connected_to_dev) {
-        const entries = Array.isArray(r.developer_entries) && r.developer_entries.length
-          ? r.developer_entries
-          : [{ name: r.developer_name || 'Unassigned Dev' }];
-        entries.forEach((d) => {
+        const entries = getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done');
+        const list = entries.length ? entries : [{ name: 'Unassigned Dev' }];
+        list.forEach((d) => {
           const dv = d.name || 'Unassigned Dev';
           devCounts[dv] = (devCounts[dv] || 0) + 1;
         });
@@ -598,6 +598,11 @@
       'Problem Solved / Notes',
       'Status',
     ];
+    const formatExportRole = (r, entriesKey, nameKey, doneKey, connectedKey) => {
+      const entries = getRoleEntries(r, entriesKey, nameKey, doneKey);
+      if (entries.length) return entries.map((e) => `${e.name} (${e.done ? 'Solved' : 'Pending'})`).join(', ');
+      return r[connectedKey] ? 'Open (Not Assigned)' : 'No Need';
+    };
     const dataRows = sourceRows.map((r, i) => [
       i + 1,
       formatHistoryDate(r.last_message_at),
@@ -607,12 +612,8 @@
       r.phone || '',
       r.query || '',
       r.support_member || 'Unassigned',
-      Array.isArray(r.developer_entries) && r.developer_entries.length
-        ? r.developer_entries.map((d) => `${d.name} (${d.done ? 'Solved' : 'Pending'})`).join(', ')
-        : (r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need')),
-      Array.isArray(r.hardware_entries) && r.hardware_entries.length
-        ? r.hardware_entries.map((h) => `${h.name} (${h.done ? 'Solved' : 'Pending'})`).join(', ')
-        : (r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need')),
+      formatExportRole(r, 'developer_entries', 'developer_name', 'dev_done', 'connected_to_dev'),
+      formatExportRole(r, 'hardware_entries', 'hardware_tech', 'hw_done', 'connected_to_hw'),
       r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Solved' : 'No Need'),
       r.problem_solved || '',
       (r.chat_status || 'open').toUpperCase(),
