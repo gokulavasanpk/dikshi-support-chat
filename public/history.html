@@ -800,6 +800,30 @@
       </div>
     </section>
 
+    <section id="histTeamBreakdown" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+      <div class="hist-kpi" style="padding:11px 13px;border-top:3px solid #2563eb;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:11.5px;font-weight:700;color:#0f172a;">Support Team Status</span>
+          <span id="bdSupportUnassigned" style="font-size:10.5px;font-weight:700;color:#dc2626;background:#fef2f2;padding:2px 7px;border-radius:999px;display:none;">0 Unassigned</span>
+        </div>
+        <div id="bdSupportList" style="display:flex;flex-direction:column;gap:5px;font-size:12px;"></div>
+      </div>
+      <div class="hist-kpi" style="padding:11px 13px;border-top:3px solid #2563eb;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:11.5px;font-weight:700;color:#0f172a;">Developer Status</span>
+          <span id="bdDevUnassigned" style="font-size:10.5px;font-weight:700;color:#b45309;background:#fef3c7;padding:2px 7px;border-radius:999px;display:none;">0 Unassigned</span>
+        </div>
+        <div id="bdDevList" style="display:flex;flex-direction:column;gap:5px;font-size:12px;"></div>
+      </div>
+      <div class="hist-kpi" style="padding:11px 13px;border-top:3px solid #2563eb;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:11.5px;font-weight:700;color:#0f172a;">Hardware / Field Status</span>
+          <span id="bdHwUnassigned" style="font-size:10.5px;font-weight:700;color:#b45309;background:#fef3c7;padding:2px 7px;border-radius:999px;display:none;">0 Unassigned</span>
+        </div>
+        <div id="bdHwList" style="display:flex;flex-direction:column;gap:5px;font-size:12px;"></div>
+      </div>
+    </section>
+
     <section id="histChartsSection" class="hist-charts">
       <div class="hist-chart-card rb-spotlight">
         <div class="hist-chart-title">Support Team Cases</div>
@@ -818,6 +842,7 @@
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <div class="hist-chart-title" style="margin:0;text-transform:none;font-size:14px;color:#0f172a;">Team Leaderboard &amp; Ratings</div>
             <div style="display:inline-flex;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:2px;gap:2px;">
+              <button type="button" class="wa-btn lb-period-btn" data-lb-period="today" style="padding:3px 10px;font-size:11.5px;border-radius:999px;background:transparent;color:#334155;">Today</button>
               <button type="button" class="wa-btn lb-period-btn" data-lb-period="weekly" style="padding:3px 10px;font-size:11.5px;border-radius:999px;background:transparent;color:#334155;">Weekly Top</button>
               <button type="button" class="wa-btn lb-period-btn" data-lb-period="monthly" style="padding:3px 10px;font-size:11.5px;border-radius:999px;background:transparent;color:#334155;">Monthly Top</button>
               <button type="button" class="wa-btn lb-period-btn active" data-lb-period="overall" style="padding:3px 10px;font-size:11.5px;border-radius:999px;background:#2563eb;color:#fff;">Overall Top</button>
@@ -1022,6 +1047,6 @@ function doPost(e) {
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="/scripts/reactbits-fx.js?v=60"></script>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/scripts/history-client.js?v=30"></script>
+  <script src="/scripts/history-client.js?v=31"></script>
 </body>
 </html>

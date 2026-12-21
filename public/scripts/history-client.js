@@ -16,6 +16,7 @@
   const histRefreshBtn = document.getElementById('histRefreshBtn');
   const histKpiToggleBtn = document.getElementById('histKpiToggleBtn');
   const histKpis = document.getElementById('histKpis');
+  const histTeamBreakdown = document.getElementById('histTeamBreakdown');
   const histExportCsvBtn = document.getElementById('histExportCsvBtn');
   const histTableBody = document.getElementById('histTableBody');
   const presetBtns = Array.from(document.querySelectorAll('.hist-preset-btn'));
@@ -407,6 +408,7 @@
     );
     kpiResolved.textContent = String(filteredRows.filter((r) => r.chat_status === 'resolved').length);
 
+    renderTeamBreakdown(filteredRows);
     renderCharts(filteredRows);
 
     histTableBody.innerHTML = '';
@@ -491,6 +493,74 @@
         if (row) openEditModal(row);
       });
     });
+  }
+
+  function renderTeamBreakdown(rows) {
+    const supListEl = document.getElementById('bdSupportList');
+    const supUnEl = document.getElementById('bdSupportUnassigned');
+    const devListEl = document.getElementById('bdDevList');
+    const devUnEl = document.getElementById('bdDevUnassigned');
+    const hwListEl = document.getElementById('bdHwList');
+    const hwUnEl = document.getElementById('bdHwUnassigned');
+    if (!supListEl || !devListEl || !hwListEl) return;
+
+    const supMap = new Map();
+    let supUnassigned = 0;
+    const devMap = new Map();
+    let devUnassigned = 0;
+    const hwMap = new Map();
+    let hwUnassigned = 0;
+
+    const bump = (map, name, resolved) => {
+      const cur = map.get(name) || { assigned: 0, resolved: 0, pending: 0 };
+      cur.assigned += 1;
+      if (resolved) cur.resolved += 1;
+      else cur.pending += 1;
+      map.set(name, cur);
+    };
+
+    rows.forEach((r) => {
+      const sm = String(r.support_member || '').trim();
+      if (!sm || sm === 'Unassigned') supUnassigned += 1;
+      else bump(supMap, sm, (r.chat_status || 'open').toLowerCase() === 'resolved');
+
+      if (r.connected_to_dev) {
+        const dEntries = getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done', 'dev_done_note');
+        if (dEntries.length === 0) devUnassigned += 1;
+        else dEntries.forEach((d) => bump(devMap, d.name, Boolean(d.done)));
+      }
+      if (r.connected_to_hw) {
+        const hEntries = getRoleEntries(r, 'hardware_entries', 'hardware_tech', 'hw_done', 'hw_done_note');
+        if (hEntries.length === 0) hwUnassigned += 1;
+        else hEntries.forEach((h) => bump(hwMap, h.name, Boolean(h.done)));
+      }
+    });
+
+    const paintCard = (listEl, unEl, map, unassignedCnt, emptyText) => {
+      if (unEl) {
+        unEl.style.display = unassignedCnt > 0 ? 'inline-block' : 'none';
+        unEl.textContent = `${unassignedCnt} Unassigned`;
+      }
+      const items = Array.from(map.entries()).sort((a, b) => b[1].assigned - a[1].assigned);
+      if (items.length === 0) {
+        listEl.innerHTML = `<span style="color:#94a3b8;font-size:11.5px;">${emptyText}</span>`;
+        return;
+      }
+      listEl.innerHTML = items.map(([name, c]) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span style="font-weight:600;color:#0f3a85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(name)}</span>
+          <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+            <span class="pill" style="background:#eff6ff;color:#1d4ed8;font-size:10.5px;">${c.assigned} Assigned</span>
+            <span class="pill" style="background:#dcfce7;color:#15803d;font-size:10.5px;">${c.resolved} Solved</span>
+            <span class="pill" style="background:#fef3c7;color:#b45309;font-size:10.5px;">${c.pending} Pending</span>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    paintCard(supListEl, supUnEl, supMap, supUnassigned, 'No support assigned');
+    paintCard(devListEl, devUnEl, devMap, devUnassigned, 'No developer assigned');
+    paintCard(hwListEl, hwUnEl, hwMap, hwUnassigned, 'No hardware assigned');
   }
 
   function renderCharts(rows) {
@@ -939,6 +1009,7 @@
   histKpiToggleBtn?.addEventListener('click', () => {
     if (!histKpis) return;
     const isHidden = histKpis.classList.toggle('wa-hidden');
+    histTeamBreakdown?.classList.toggle('wa-hidden', isHidden);
     histKpiToggleBtn.innerHTML = isHidden
       ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>'
       : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path d="m4 4 16 16"/></svg>';

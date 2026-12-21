@@ -1978,11 +1978,14 @@ async function saveFeedback({ userId, rating, quickTags = '', comment = '' }) {
 
 async function getDashboardStats({ period = 'overall' } = {}) {
   await initDb();
-  const cleanPeriod = period === 'weekly' || period === 'monthly' ? period : 'overall';
+  const cleanPeriod = ['today', 'weekly', 'monthly'].includes(period) ? period : 'overall';
+  const todayKey = toLocalDayKey(new Date(), 330);
   const cutoffMs =
-    cleanPeriod === 'weekly'
-      ? Date.now() - 7 * 24 * 60 * 60 * 1000
-      : (cleanPeriod === 'monthly' ? Date.now() - 30 * 24 * 60 * 60 * 1000 : 0);
+    cleanPeriod === 'today'
+      ? new Date(`${todayKey}T00:00:00+05:30`).getTime()
+      : cleanPeriod === 'weekly'
+        ? Date.now() - 7 * 24 * 60 * 60 * 1000
+        : (cleanPeriod === 'monthly' ? Date.now() - 30 * 24 * 60 * 60 * 1000 : 0);
 
   const [users, logs, allFeedbacks, teamRows, devRows, hwRows] = await Promise.all([
     queryAll('SELECT id, assigned_to, assigned_dev, assigned_hw, chat_status, dev_done_note, hw_done_note, admin_done_note, last_seen FROM users'),
