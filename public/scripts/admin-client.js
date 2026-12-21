@@ -117,6 +117,7 @@
   const adminChatMenuBtn = document.getElementById('adminChatMenuBtn');
   const adminChatDropdown = document.getElementById('adminChatDropdown');
   const menuSearchChatBtn = document.getElementById('menuSearchChatBtn');
+  const menuSetReminderBtn = document.getElementById('menuSetReminderBtn');
   const menuExportAdminChatBtn = document.getElementById('menuExportAdminChatBtn');
   const menuCloseAdminChatBtn = document.getElementById('menuCloseAdminChatBtn');
   const deleteChatBtn = document.getElementById('deleteChatBtn');
@@ -2087,6 +2088,11 @@
   menuSearchChatBtn.addEventListener('click', () => {
     adminChatDropdown.classList.add('wa-hidden');
     adminInChatSearch.openSearch();
+  });
+
+  menuSetReminderBtn?.addEventListener('click', () => {
+    adminChatDropdown.classList.add('wa-hidden');
+    adminSetReminderBtn?.click();
   });
 
   menuContactInfoBtn?.addEventListener('click', () => {

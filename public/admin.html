@@ -1015,6 +1015,20 @@
       color: #93c5fd;
     }
 
+    .mobile-chat-reminder-item {
+      display: none !important;
+    }
+
+    @media (max-width: 1024px) {
+      #adminSetReminderBtn {
+        display: none !important;
+      }
+
+      .mobile-chat-reminder-item {
+        display: flex !important;
+      }
+    }
+
     @media (max-width: 960px) and (min-width: 601px) {
       .wa-sidebar {
         width: 270px !important;
@@ -1470,6 +1484,7 @@
               <div id="adminChatDropdown" class="wa-header-dropdown wa-hidden">
                 <button id="menuContactInfoBtn" type="button" class="wa-header-dropdown-item">Contact info</button>
                 <button id="menuSearchChatBtn" type="button" class="wa-header-dropdown-item">Search messages</button>
+                <button id="menuSetReminderBtn" type="button" class="wa-header-dropdown-item mobile-chat-reminder-item">Set follow-up reminder</button>
                 <button id="menuExportAdminChatBtn" type="button" class="wa-header-dropdown-item">Export chat (.txt)</button>
                 <button id="menuCloseAdminChatBtn" type="button" class="wa-header-dropdown-item">Close chat</button>
                 <button id="deleteChatBtn" type="button" class="wa-header-dropdown-item danger">Delete chat</button>
@@ -2020,7 +2035,7 @@
   <script src="/scripts/chat-media.js?v=75"></script>
   <script src="/scripts/reminders.js?v=3"></script>
   <script src="/scripts/filter-scroll.js?v=1"></script>
-  <script src="/scripts/admin-client.js?v=129"></script>
+  <script src="/scripts/admin-client.js?v=130"></script>
   <script>
     (function () {
       const moreBtn = document.getElementById('sidebarMoreBtn');

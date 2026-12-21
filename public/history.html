@@ -260,6 +260,10 @@
     #histRefreshBtn {
       flex-shrink: 0;
     }
+    #histKpiToggleBtn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
     #histTableSection {
       order: 1;
     }
@@ -708,10 +712,11 @@
           <option value="resolved">Resolved</option>
         </select>
         <button id="histRefreshBtn" type="button" class="wa-btn" style="padding:0 12px;background:#e0ecff;color:#0f3a85;">Refresh</button>
+        <button id="histKpiToggleBtn" type="button" class="wa-btn" style="padding:0 12px;background:#f1f5f9;color:#334155;" aria-controls="histKpis" aria-expanded="true">Hide Cards</button>
       </div>
     </section>
 
-    <section class="hist-kpis">
+    <section id="histKpis" class="hist-kpis">
       <div class="hist-kpi rb-spotlight" style="border-top:3px solid #1d6ce0;">
         <div class="hist-kpi-label">Total Persons Chatted</div>
         <div id="kpiTotal" class="hist-kpi-val">0</div>
@@ -916,6 +921,6 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="/scripts/reactbits-fx.js?v=59"></script>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/scripts/history-client.js?v=23"></script>
+  <script src="/scripts/history-client.js?v=24"></script>
 </body>
 </html>

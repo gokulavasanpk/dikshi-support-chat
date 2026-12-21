@@ -13,6 +13,8 @@
   const histHwFilter = document.getElementById('histHwFilter');
   const histStatusFilter = document.getElementById('histStatusFilter');
   const histRefreshBtn = document.getElementById('histRefreshBtn');
+  const histKpiToggleBtn = document.getElementById('histKpiToggleBtn');
+  const histKpis = document.getElementById('histKpis');
   const histExportCsvBtn = document.getElementById('histExportCsvBtn');
   const histTableBody = document.getElementById('histTableBody');
   const presetBtns = Array.from(document.querySelectorAll('.hist-preset-btn'));
@@ -833,6 +835,12 @@
   if (histHwFilter) histHwFilter.addEventListener('change', applyClientFilters);
   histStatusFilter.addEventListener('change', applyClientFilters);
   histRefreshBtn.addEventListener('click', loadHistory);
+  histKpiToggleBtn?.addEventListener('click', () => {
+    if (!histKpis) return;
+    const isHidden = histKpis.classList.toggle('wa-hidden');
+    histKpiToggleBtn.textContent = isHidden ? 'Show Cards' : 'Hide Cards';
+    histKpiToggleBtn.setAttribute('aria-expanded', String(!isHidden));
+  });
   histExportCsvBtn.addEventListener('click', exportCsv);
 
   let historySyncInFlight = false;
