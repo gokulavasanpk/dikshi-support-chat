@@ -242,13 +242,13 @@ html, body {
   color: var(--wa-text);
   border: 1px solid var(--wa-out-bubble-border);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  border-top-right-radius: 2px;
+  border-top-right-radius: 0;
 }
 
 .wa-msg-row.in .wa-bubble {
   background: var(--wa-in-bubble);
   border: 1px solid var(--wa-in-bubble-border);
-  border-top-left-radius: 2px;
+  border-top-left-radius: 0;
 }
 
 .wa-msg-row.in .wa-bubble::before,
@@ -261,15 +261,17 @@ html, body {
 }
 
 .wa-msg-row.in .wa-bubble::before {
-  left: -6px;
-  border-top: 8px solid var(--wa-in-bubble);
-  border-right: 7px solid transparent;
+  left: -8px;
+  border-top: 10px solid var(--wa-in-bubble);
+  border-right: 9px solid transparent;
+  filter: drop-shadow(-1px 0 0 var(--wa-in-bubble-border));
 }
 
 .wa-msg-row.out .wa-bubble::after {
-  right: -6px;
-  border-top: 8px solid var(--wa-out-bubble);
-  border-left: 7px solid transparent;
+  right: -8px;
+  border-top: 10px solid var(--wa-out-bubble);
+  border-left: 9px solid transparent;
+  filter: drop-shadow(1px 0 0 var(--wa-out-bubble-border));
 }
 .wa-msg-row.bot .wa-bubble {
   background: var(--wa-bot-bubble);

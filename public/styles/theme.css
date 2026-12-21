@@ -538,6 +538,16 @@ textarea:focus-visible {
     padding: 0 !important;
     border-radius: 50% !important;
     flex: 0 0 44px !important;
+    background: #25d366 !important;
+    color: #ffffff !important;
+  }
+
+  html body .wa-composer.wa-has-text .wa-send-btn {
+    background: #25d366 !important;
+  }
+
+  html body .wa-composer.wa-mobile-record-hidden .wa-icon-btn[title*="Record voice"] {
+    display: none !important;
   }
 }
 
