@@ -58,6 +58,21 @@ app.use(cors({ origin: '*' }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(uploadsDir));
+app.get('/uploads/:filename', async (req, res) => {
+  try {
+    const file = await db.getUploadedFile(path.basename(req.params.filename || ''));
+    if (!file) {
+      return res.status(404).send('File no longer available on server. Please ask sender to re-upload.');
+    }
+    const buf = Buffer.from(file.data_base64, 'base64');
+    res.setHeader('Content-Type', file.mime || 'application/octet-stream');
+    res.setHeader('Content-Disposition', 'inline');
+    res.setHeader('Cache-Control', 'public, max-age=31536000');
+    return res.send(buf);
+  } catch {
+    return res.status(500).send('Failed to load file');
+  }
+});
 
 // Presence tracking: userId -> Set<socketId>, and Set<socketId> for admins
 const onlineUsers = new Map();
@@ -112,6 +127,7 @@ function removeUploadedFile(fileUrl) {
   const safeName = path.basename(fileUrl);
   const fullPath = path.join(uploadsDir, safeName);
   fs.unlink(fullPath, () => {});
+  db.deleteUploadedFile(safeName).catch(() => {});
 }
 
 async function ensureWelcomeMessage(user) {
@@ -213,7 +229,7 @@ app.post('/api/push/subscribe', authMiddleware(), async (req, res) => {
 });
 
 // --- File / Photo / Audio Upload API ---
-app.post('/api/upload', authMiddleware(), upload.single('file'), (req, res) => {
+app.post('/api/upload', authMiddleware(), upload.single('file'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded' });
   }
@@ -227,6 +243,11 @@ app.post('/api/upload', authMiddleware(), upload.single('file'), (req, res) => {
     const imageData = fs.readFileSync(req.file.path).toString('base64');
     fileUrl = `data:${mime};base64,${imageData}`;
     fs.unlink(req.file.path, () => {});
+  } else {
+    try {
+      const b64 = fs.readFileSync(req.file.path).toString('base64');
+      await db.saveUploadedFile(req.file.filename, mime, b64);
+    } catch {}
   }
 
   return res.json({

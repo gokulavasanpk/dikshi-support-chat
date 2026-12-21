@@ -193,6 +193,13 @@ async function initDb() {
           created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
         );
 
+        CREATE TABLE IF NOT EXISTS uploaded_files (
+          filename TEXT PRIMARY KEY,
+          mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+          data_base64 TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
         CREATE TABLE IF NOT EXISTS feedbacks (
           id SERIAL PRIMARY KEY,
           user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -208,6 +215,13 @@ async function initDb() {
         );
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
+
+        CREATE TABLE IF NOT EXISTS uploaded_files (
+          filename TEXT PRIMARY KEY,
+          mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+          data_base64 TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalated_to_dev INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS escalation_note TEXT NOT NULL DEFAULT '';
@@ -346,6 +360,13 @@ async function initDb() {
           created_at TEXT NOT NULL DEFAULT (datetime('now'))
         );
 
+        CREATE TABLE IF NOT EXISTS uploaded_files (
+          filename TEXT PRIMARY KEY,
+          mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+          data_base64 TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
         CREATE TABLE IF NOT EXISTS feedbacks (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           user_id INTEGER NOT NULL,
@@ -362,6 +383,13 @@ async function initDb() {
         );
 
         CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id, id);
+
+        CREATE TABLE IF NOT EXISTS uploaded_files (
+          filename TEXT PRIMARY KEY,
+          mime TEXT NOT NULL DEFAULT 'application/octet-stream',
+          data_base64 TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        );
         CREATE INDEX IF NOT EXISTS idx_activity_user_id ON activity_logs(user_id, id);
       `);
 
@@ -2112,6 +2140,33 @@ async function getDashboardStats({ period = 'overall' } = {}) {
   };
 }
 
+async function saveUploadedFile(filename, mime, dataBase64) {
+  await initDb();
+  const cleanName = path.basename(String(filename || ''));
+  if (!cleanName || !dataBase64) return;
+  const sql = isPg
+    ? `INSERT INTO uploaded_files (filename, mime, data_base64)
+       VALUES (?, ?, ?)
+       ON CONFLICT (filename) DO UPDATE SET mime = excluded.mime, data_base64 = excluded.data_base64`
+    : `INSERT OR REPLACE INTO uploaded_files (filename, mime, data_base64)
+       VALUES (?, ?, ?)`;
+  await execute(sql, [cleanName, String(mime || 'application/octet-stream'), String(dataBase64)]);
+}
+
+async function getUploadedFile(filename) {
+  await initDb();
+  const cleanName = path.basename(String(filename || ''));
+  if (!cleanName) return null;
+  return (await queryOne('SELECT filename, mime, data_base64 FROM uploaded_files WHERE filename = ?', [cleanName])) || null;
+}
+
+async function deleteUploadedFile(filename) {
+  await initDb();
+  const cleanName = path.basename(String(filename || ''));
+  if (!cleanName) return;
+  await execute('DELETE FROM uploaded_files WHERE filename = ?', [cleanName]);
+}
+
 module.exports = {
   isPg,
   initDb,
@@ -2176,4 +2231,7 @@ module.exports = {
   saveFeedback,
   getDashboardStats,
   updateStaffMemberPassword,
+  saveUploadedFile,
+  getUploadedFile,
+  deleteUploadedFile,
 };
