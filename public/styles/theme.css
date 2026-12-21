@@ -561,6 +561,31 @@ textarea:focus-visible {
 }
 
 @media (max-width: 600px) {
+  .wa-composer .wa-quick-wrap,
+  .wa-composer > button[title*="Quick"] {
+    order: 1;
+    display: inline-flex !important;
+  }
+
+  .wa-composer input[type="text"],
+  .wa-composer .wa-composer-input {
+    order: 2;
+  }
+
+  .wa-composer .wa-mobile-hide-on-text[title*="Attach"],
+  .wa-composer button[title*="Attach"] {
+    order: 3;
+  }
+
+  .wa-composer .wa-mobile-hide-on-text[title*="Camera"],
+  .wa-composer button[title*="Take photo"] {
+    order: 4;
+  }
+
+  .wa-composer .wa-send-btn {
+    order: 5;
+  }
+
   /* Keep the first action row full-width on every staff chat page. */
   .dev-chat-topbar-actions,
   .hw-chat-topbar-actions {
