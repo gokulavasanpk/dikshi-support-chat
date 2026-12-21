@@ -601,7 +601,7 @@ table.excel-table tbody td.hist-long-text-cell {
 
 .wa-bubble {
   padding: clamp(6px, 0.55vw, 12px) clamp(8px, 0.7vw, 15px) !important;
-  font-size: clamp(12px, 0.88vw, 18px) !important;
+  font-size: var(--wa-font-size) !important;
   line-height: 1.45;
 }
 
