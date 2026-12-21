@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles/whatsapp.css?v=68" />
   <link rel="stylesheet" href="/styles/base.css?v=52" />
-  <link rel="stylesheet" href="/styles/theme.css?v=26" />
+  <link rel="stylesheet" href="/styles/theme.css?v=27" />
   <style>
     .hw-login-shell {
       min-height: 100vh;
@@ -430,7 +430,7 @@
       .wa-desktop-only-label { display: none !important; }
     }
   </style>
-<link rel="stylesheet" href="/styles/login-background.css?v=4" />
+<link rel="stylesheet" href="/styles/login-background.css?v=5" />
 </head>
 <body class="login-bg-page">
   <div class="bg-decor" aria-hidden="true">
@@ -603,10 +603,10 @@
               📍 Ask Location
             </button>
             <button id="hwReassignBtn" type="button" class="wa-btn" style="background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;height:32px;padding:0 11px;font-size:12px;font-weight:600;border-radius:9px;" title="Busy? Ask Support to reassign another technician">
-              Busy / Reassign
+              <span class="staff-action-label-desktop">Busy / Reassign</span><span class="staff-action-label-mobile">Reassign</span>
             </button>
             <button id="hwMarkFixedBtn" type="button" class="wa-btn" style="background:#2563eb;color:#ffffff;border:none;height:32px;padding:0 12px;font-size:12px;font-weight:600;border-radius:9px;">
-              Mark Done &amp; Notify Support
+              <span class="staff-action-label-desktop">Mark Done &amp; Notify Support</span><span class="staff-action-label-mobile">Mark Done</span>
             </button>
             <button id="hwSetReminderBtn" type="button" class="wa-icon-btn" style="width:32px;height:32px;border-radius:9px;border:1px solid #e2e8f0;background:#ffffff;color:#334155;" title="Set follow-up alarm reminder">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
@@ -620,6 +620,7 @@
                </button>
                <div id="hwChatDropdown" class="wa-header-dropdown wa-hidden">
                  <button type="button" class="wa-header-dropdown-item" data-hw-menu-target="hwInfoBtn">Shop &amp; location info</button>
+                 <button type="button" class="wa-header-dropdown-item" data-hw-menu-target="hwAskLocationBtn">Ask customer location</button>
                  <button type="button" class="wa-header-dropdown-item" data-hw-menu-target="hwSetReminderBtn">Set reminder</button>
                  <button type="button" class="wa-header-dropdown-item" data-open-settings="hwSettingsModal">Settings</button>
                </div>

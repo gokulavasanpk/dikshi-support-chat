@@ -628,6 +628,10 @@ textarea:focus-visible {
   color: var(--dikshi-text);
 }
 
+.staff-action-label-mobile {
+  display: none;
+}
+
 .dev-sidebar,
 .hw-sidebar,
 .dev-main,
@@ -760,6 +764,21 @@ textarea:focus-visible {
     text-align: center;
     overflow: visible !important;
     text-overflow: clip !important;
+  }
+
+  .staff-action-label-desktop {
+    display: none !important;
+  }
+
+  .staff-action-label-mobile {
+    display: inline !important;
+  }
+
+  /* Alarm remains available from the three-dot menu on mobile. */
+  .dev-chat-topbar-actions #devSetReminderBtn,
+  .hw-chat-topbar-actions #hwSetReminderBtn,
+  .hw-chat-topbar-actions #hwAskLocationBtn {
+    display: none !important;
   }
 
   .dev-chat-topbar-actions > .wa-icon-btn,
