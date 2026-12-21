@@ -1082,22 +1082,36 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
   const devNames = new Set(['Developer', ...devRows.map((d) => String(d.name || '').trim()).filter(Boolean)]);
   const hwNames = new Set(['Hardware Team', 'Field Service', ...hwRows.map((h) => String(h.name || '').trim()).filter(Boolean)]);
 
+  const hasDateRange = fromMs !== null || toMs !== null;
+  const inRange = (val) => {
+    if (!hasDateRange) return true;
+    const ms = parseDbTimestampMs(val);
+    if (!Number.isFinite(ms)) return false;
+    if (fromMs !== null && ms < fromMs) return false;
+    if (toMs !== null && ms > toMs) return false;
+    return true;
+  };
+
   const msgsByUser = new Map();
   const allAdminSendersByUser = new Map();
+  const rangeAdminSendersByUser = new Map();
   for (const m of messages) {
     if (!allAdminSendersByUser.has(m.user_id)) allAdminSendersByUser.set(m.user_id, []);
     if (m.sender_role === 'admin' && m.sender_name) {
       allAdminSendersByUser.get(m.user_id).push(String(m.sender_name).trim());
     }
-    const ms = parseDbTimestampMs(m.created_at);
-    if (fromMs !== null && (!Number.isFinite(ms) || ms < fromMs)) continue;
-    if (toMs !== null && (!Number.isFinite(ms) || ms > toMs)) continue;
+    if (!inRange(m.created_at)) continue;
     if (!msgsByUser.has(m.user_id)) msgsByUser.set(m.user_id, []);
     msgsByUser.get(m.user_id).push(m);
+    if (m.sender_role === 'admin' && m.sender_name) {
+      if (!rangeAdminSendersByUser.has(m.user_id)) rangeAdminSendersByUser.set(m.user_id, []);
+      rangeAdminSendersByUser.get(m.user_id).push(String(m.sender_name).trim());
+    }
   }
 
   const logsByUser = new Map();
   for (const l of logs) {
+    if (!inRange(l.created_at)) continue;
     if (!logsByUser.has(l.user_id)) logsByUser.set(l.user_id, []);
     logsByUser.get(l.user_id).push(l);
   }
@@ -1108,7 +1122,10 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
     if (rangeMsgs.length === 0) continue;
 
     const userLogs = logsByUser.get(u.id) || [];
-    const allSenders = allAdminSendersByUser.get(u.id) || [];
+    const allSenders = hasDateRange
+      ? (rangeAdminSendersByUser.get(u.id) || [])
+      : (allAdminSendersByUser.get(u.id) || []);
+    const userLastInRange = !hasDateRange || inRange(u.last_seen);
 
     const firstUserMsg = rangeMsgs.find((m) => m.sender_role === 'user' && !m.deleted_for_everyone);
     const anyMsg = rangeMsgs[rangeMsgs.length - 1];
@@ -1120,17 +1137,52 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
     const devSenders = allSenders.filter((s) => devNames.has(s));
     const hwSenders = allSenders.filter((s) => hwNames.has(s));
 
-    const supportMember = u.assigned_to || supportSenders[supportSenders.length - 1] || (allSenders.includes('Admin') ? 'Admin' : 'Unassigned');
+    let logAssignedSupport = '';
+    let logAssignedDev = '';
+    let logDevEscalated = false;
+    let logAssignedHw = '';
+    let logHwEscalated = false;
+    let logAdminRequested = false;
+    for (const l of userLogs) {
+      const det = String(l.details || '');
+      if (l.event_type === 'assigned') {
+        if (det.startsWith('Assigned chat to ')) logAssignedSupport = det.replace(/^Assigned chat to\s*/, '').trim();
+        else if (det.startsWith('Assigned to developer ')) logAssignedDev = det.replace(/^Assigned to developer\s*/, '').trim();
+        else if (det.startsWith('Hardware/Field assigned to ')) logAssignedHw = det.replace(/^Hardware\/Field assigned to\s*/, '').trim();
+      } else if (l.event_type === 'escalated') {
+        if (det.startsWith('Escalated to ')) {
+          const target = det.replace(/^Escalated to\s*/, '').split(':')[0].trim();
+          logDevEscalated = true;
+          if (target && target !== 'Developer' && target !== 'Developer (Open)') logAssignedDev = target;
+        } else if (det.startsWith('Returned from Developer')) {
+          logDevEscalated = false;
+        }
+      } else if (l.event_type === 'hardware') {
+        if (det.startsWith('Sent to ')) {
+          const target = det.replace(/^Sent to\s*/, '').split(':')[0].trim();
+          logHwEscalated = true;
+          if (target && target !== 'Hardware & Field (Open)') logAssignedHw = target;
+        } else if (det.startsWith('Returned from Hardware')) {
+          logHwEscalated = false;
+        }
+      } else if (l.event_type === 'admin_request') {
+        logAdminRequested = true;
+      }
+    }
+
+    const supportMember = userLastInRange
+      ? (u.assigned_to || logAssignedSupport || supportSenders[supportSenders.length - 1] || (allSenders.includes('Admin') ? 'Admin' : 'Unassigned'))
+      : (logAssignedSupport || supportSenders[supportSenders.length - 1] || (allSenders.includes('Admin') ? 'Admin' : (u.assigned_to || 'Unassigned')));
     const wasEscalatedLog = userLogs.some((l) => l.event_type === 'escalated');
     const wasHwLog = userLogs.some((l) => l.event_type === 'hardware');
     const connectedToDev =
-      Number(u.escalated_to_dev) === 1 ||
-      Boolean(u.assigned_dev) ||
+      (userLastInRange && (Number(u.escalated_to_dev) === 1 || Boolean(u.assigned_dev))) ||
+      Boolean(logAssignedDev) ||
       wasEscalatedLog ||
       devSenders.length > 0;
     const connectedToHw =
-      Number(u.escalated_to_hw) === 1 ||
-      Boolean(u.assigned_hw) ||
+      (userLastInRange && (Number(u.escalated_to_hw) === 1 || Boolean(u.assigned_hw))) ||
+      Boolean(logAssignedHw) ||
       wasHwLog ||
       hwSenders.length > 0;
     const devCompletedEntries = new Map();
@@ -1143,21 +1195,25 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
         devCompletedEntries.set(actor.toLowerCase(), { name: actor, done: true, note });
       }
     }
-    const currentDev = String(u.assigned_dev || '').trim();
-    if (Number(u.escalated_to_dev) === 1) {
+    const currentDev = userLastInRange
+      ? String(u.assigned_dev || '').trim()
+      : (logAssignedDev || devSenders[devSenders.length - 1] || '');
+    const isDevCurrentlyPending = userLastInRange ? Number(u.escalated_to_dev) === 1 : logDevEscalated;
+    if (isDevCurrentlyPending) {
       if (currentDev) {
         devCompletedEntries.set(currentDev.toLowerCase(), {
           name: currentDev,
           done: false,
-          note: u.escalation_note || '',
+          note: userLastInRange ? (u.escalation_note || '') : '',
         });
       }
     } else if (currentDev && !devCompletedEntries.has(currentDev.toLowerCase())) {
-      if (Boolean(u.dev_done_note) || devCompletedEntries.size === 0) {
+      const hasDoneNote = userLastInRange && Boolean(u.dev_done_note);
+      if (hasDoneNote || devCompletedEntries.size === 0) {
         devCompletedEntries.set(currentDev.toLowerCase(), {
           name: currentDev,
-          done: Boolean(u.dev_done_note),
-          note: u.dev_done_note || '',
+          done: hasDoneNote,
+          note: hasDoneNote ? (u.dev_done_note || '') : '',
         });
       }
     }
@@ -1167,29 +1223,39 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       (developerEntries.length ? developerEntries[developerEntries.length - 1].name : '') ||
       devSenders[devSenders.length - 1] ||
       '';
-    const hardwareTech = u.assigned_hw || hwSenders[hwSenders.length - 1] || '';
+    const hardwareTech = userLastInRange
+      ? (u.assigned_hw || logAssignedHw || hwSenders[hwSenders.length - 1] || '')
+      : (logAssignedHw || hwSenders[hwSenders.length - 1] || '');
 
     const resolvedLog = [...userLogs].reverse().find(
       (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')
     );
-    const problemSolved =
-      u.history_note ||
-      (resolvedLog
+    const problemSolved = userLastInRange
+      ? (u.history_note ||
+        (resolvedLog
+          ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
+          : (u.dev_done_note || u.hw_done_note || u.admin_done_note || u.escalation_note || '')))
+      : (resolvedLog
         ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
-        : (u.dev_done_note || u.hw_done_note || u.admin_done_note || u.escalation_note || ''));
+        : (developerEntries.find((d) => d.done && d.note)?.note || ''));
 
-    const wasAdminDone = Boolean(u.admin_done_note) || userLogs.some((l) => l.event_type === 'admin_done');
-    const adminStatus = Number(u.escalated_to_admin) === 1
+    const wasAdminDone =
+      (userLastInRange && Boolean(u.admin_done_note)) ||
+      userLogs.some((l) => l.event_type === 'admin_done');
+    const adminStatus = (userLastInRange ? Number(u.escalated_to_admin) === 1 : logAdminRequested)
       ? 'requested'
       : (wasAdminDone ? 'solved' : '');
 
     const devDone =
-      Boolean(u.dev_done_note) ||
-      (Number(u.escalated_to_dev) === 0 && developerEntries.some((d) => d.done));
+      (userLastInRange && Boolean(u.dev_done_note)) ||
+      (!isDevCurrentlyPending && developerEntries.some((d) => d.done));
     const hwDone =
-      Boolean(u.hw_done_note) ||
-      (Number(u.escalated_to_hw) === 0 &&
+      (userLastInRange && Boolean(u.hw_done_note)) ||
+      (!(userLastInRange ? Number(u.escalated_to_hw) === 1 : logHwEscalated) &&
         userLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed')));
+    const dayChatStatus = userLastInRange
+      ? (u.chat_status || 'open')
+      : (resolvedLog ? 'resolved' : ((allSenders.length > 0 || userLogs.length > 0) ? 'pending' : 'open'));
 
     rows.push({
       user_id: u.id,
@@ -1200,20 +1266,20 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       first_message_at: rangeMsgs[0].created_at,
       last_message_at: rangeMsgs[rangeMsgs.length - 1].created_at,
       message_count: rangeMsgs.length,
-      query: u.customer_query || queryText,
+      query: hasDateRange ? (queryText || u.customer_query || '') : (u.customer_query || queryText),
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
       developer_entries: developerEntries,
       dev_done: devDone,
-      dev_done_note: u.dev_done_note || '',
+      dev_done_note: userLastInRange ? (u.dev_done_note || '') : '',
       connected_to_hw: connectedToHw,
       hardware_tech: hardwareTech,
       hw_done: hwDone,
-      hw_done_note: u.hw_done_note || '',
+      hw_done_note: userLastInRange ? (u.hw_done_note || '') : '',
       admin_status: adminStatus,
-      admin_done_note: u.admin_done_note || '',
-      chat_status: u.chat_status || 'open',
+      admin_done_note: userLastInRange ? (u.admin_done_note || '') : '',
+      chat_status: dayChatStatus,
       problem_solved: problemSolved,
     });
   }
