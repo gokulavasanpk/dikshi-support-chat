@@ -757,12 +757,13 @@ textarea:focus-visible {
   /* Keep staff action labels readable on two lines instead of clipping them. */
   .dev-chat-topbar-actions .wa-btn,
   .hw-chat-topbar-actions .wa-btn {
-    flex: 0 0 54px !important;
-    width: 54px !important;
+    flex: 0 0 58px !important;
+    width: 58px !important;
     height: auto !important;
     min-height: 64px !important;
-    padding: 6px 4px !important;
-    font-size: 12px !important;
+    padding: 4px 1px !important;
+    font-size: 11px !important;
+    letter-spacing: -0.1px;
     line-height: 1.12 !important;
     white-space: normal !important;
     text-align: center;
