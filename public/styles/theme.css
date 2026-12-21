@@ -701,6 +701,30 @@ textarea:focus-visible {
   background: #eff6ff !important;
   border-color: #bfdbfe !important;
   color: #1e40af !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.dev-escalation-banner::-webkit-scrollbar,
+.hw-banner::-webkit-scrollbar,
+.customer-info-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.dev-escalation-banner > *,
+.hw-banner > *,
+.customer-info-bar > * {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .dev-main,
