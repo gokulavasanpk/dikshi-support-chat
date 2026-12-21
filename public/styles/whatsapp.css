@@ -279,6 +279,56 @@ html, body {
   z-index: 2;
   filter: drop-shadow(1px 0 0 var(--wa-out-bubble-border));
 }
+
+/* Two-layer tails keep the bubble outline attached to the sharp corner. */
+.wa-msg-row.in .wa-bubble::before {
+  left: -8px;
+  top: -1px;
+  width: 0;
+  height: 0;
+  background: transparent;
+  clip-path: none;
+  border-top: 10px solid var(--wa-in-bubble-border);
+  border-right: 10px solid transparent;
+  filter: none;
+}
+
+.wa-msg-row.in .wa-bubble::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid var(--wa-in-bubble);
+  border-right: 8px solid transparent;
+  z-index: 2;
+}
+
+.wa-msg-row.out .wa-bubble::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -8px;
+  width: 0;
+  height: 0;
+  border-top: 10px solid var(--wa-out-bubble-border);
+  border-left: 10px solid transparent;
+  z-index: 1;
+}
+
+.wa-msg-row.out .wa-bubble::after {
+  right: -6px;
+  top: 0;
+  width: 0;
+  height: 0;
+  background: transparent;
+  clip-path: none;
+  border-top: 8px solid var(--wa-out-bubble);
+  border-left: 8px solid transparent;
+  filter: none;
+  z-index: 2;
+}
 .wa-msg-row.bot .wa-bubble {
   background: var(--wa-bot-bubble);
 }
