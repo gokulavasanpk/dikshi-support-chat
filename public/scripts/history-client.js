@@ -476,10 +476,10 @@
         <td style="white-space:nowrap;">${escHtml(r.phone || '—')}</td>
         <td class="hist-long-text-cell" title="${escHtml(query)}">${escHtml(query)}</td>
         <td style="font-weight:600;color:#0f3a85;">${escHtml(r.support_member || 'Unassigned')}</td>
-        <td style="border-left:1px solid #e2e8f0;">${devCells.statusCell}</td>
-        <td style="border-right:1px solid #e2e8f0;">${devCells.nameCell}</td>
-        <td>${hwCells.statusCell}</td>
-        <td style="border-right:1px solid #e2e8f0;">${hwCells.nameCell}</td>
+        <td style="border-left:1px solid #e2e8f0;">${devCells.nameCell}</td>
+        <td style="border-right:1px solid #e2e8f0;">${devCells.statusCell}</td>
+        <td>${hwCells.nameCell}</td>
+        <td style="border-right:1px solid #e2e8f0;">${hwCells.statusCell}</td>
         <td>${formatAdminCell(r)}</td>
         <td class="hist-long-text-cell" title="${escHtml(notes)}">${escHtml(notes)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
