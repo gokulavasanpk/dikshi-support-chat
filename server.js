@@ -1436,11 +1436,25 @@ io.on('connection', async (socket) => {
 
     socket.on('screenshare:start', async () => {
       try {
-        const message = await db.addMessage(userId, 'user', 'Started live screen sharing', 'screenshare', null, '');
+        const status = onlineAdmins.size > 0 ? 'delivered' : 'sent';
+        const message = await db.addMessage(
+          userId,
+          'user',
+          'Started live screen sharing',
+          status,
+          { msg_type: 'screenshare', file_url: '', file_name: 'screenshare', file_mime: '' },
+          ''
+        );
         await db.updateUserLastSeen(userId);
         const latestUser = (await db.getUserById(userId)) || user;
         activeScreenShares.set(userId, {
           socketId: socket.id,
+          messageId: message.id,
+          userName: latestUser.name || 'Customer',
+          shopName: latestUser.shop_name || '',
+        });
+        io.to('admins').to('developers').to('hardware').emit('screenshare:started', {
+          userId,
           messageId: message.id,
           userName: latestUser.name || 'Customer',
           shopName: latestUser.shop_name || '',
@@ -1467,12 +1481,6 @@ io.on('connection', async (socket) => {
         if (Number(latestUser?.escalated_to_hw) === 1) {
           io.to('hardware').emit('hw:new_user_message', { userId, message });
         }
-        io.to('admins').to('developers').to('hardware').emit('screenshare:started', {
-          userId,
-          messageId: message.id,
-          userName: latestUser.name || 'Customer',
-          shopName: latestUser.shop_name || '',
-        });
       } catch {}
     });
 
