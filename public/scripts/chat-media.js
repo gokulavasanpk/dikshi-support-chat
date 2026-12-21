@@ -369,7 +369,18 @@ window.ChatMedia = (() => {
       audio.className = 'wa-media-audio';
       bubble.appendChild(audio);
     } else if (msg.msg_type === 'file' && msg.file_url) {
-      const DL_STORE_KEY = 'wa_downloaded_files_v1';
+      const p = window.location.pathname || '';
+      const activeTok = p.startsWith('/chat')
+        ? (localStorage.getItem('wa_support_user_token') || '')
+        : p.startsWith('/support')
+          ? (localStorage.getItem('wa_support_member_token') || '')
+          : p.startsWith('/developer')
+            ? (localStorage.getItem('wa_support_dev_token') || '')
+            : p.startsWith('/hardware')
+              ? (localStorage.getItem('wa_support_hw_token') || '')
+              : (localStorage.getItem('wa_support_admin_token') || '');
+      const profileScope = `${p}:${activeTok.slice(-12)}`;
+      const DL_STORE_KEY = `wa_downloaded_files_v2:${profileScope}`;
       const fileKey = String(msg.file_url || msg.id || '');
       const getDownloadedSet = () => {
         try {
