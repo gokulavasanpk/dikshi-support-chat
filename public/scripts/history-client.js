@@ -914,11 +914,11 @@
   const histViewBtns = Array.from(document.querySelectorAll('.hist-view-btn'));
 
   function applyHistView(mode) {
-    const valid = mode === 'graphs' ? 'graphs' : 'table';
+    const valid = mode === 'graphs' ? 'graphs' : (mode === 'team' ? 'team' : 'table');
     localStorage.setItem(HIST_VIEW_KEY, valid);
-    if (histChartsSection) histChartsSection.classList.toggle('wa-hidden', valid === 'table');
-    if (histTableSection) histTableSection.classList.toggle('wa-hidden', valid === 'graphs');
-    if (histTodayTeamSection) histTodayTeamSection.classList.toggle('wa-hidden', valid === 'graphs');
+    if (histChartsSection) histChartsSection.classList.toggle('wa-hidden', valid !== 'graphs');
+    if (histTableSection) histTableSection.classList.toggle('wa-hidden', valid !== 'table');
+    if (histTodayTeamSection) histTodayTeamSection.classList.toggle('wa-hidden', valid !== 'team');
     histViewBtns.forEach((btn) => {
       const active = btn.dataset.histView === valid;
       btn.style.background = active ? '#0f3a85' : 'transparent';
