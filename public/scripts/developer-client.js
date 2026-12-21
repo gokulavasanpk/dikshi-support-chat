@@ -78,6 +78,16 @@
     document.addEventListener('click', () => devChatDropdown.classList.add('wa-hidden'));
   }
 
+  const devOutsideMenuBtn = document.getElementById('devOutsideMenuBtn');
+  const devOutsideDropdown = document.getElementById('devOutsideDropdown');
+  if (devOutsideMenuBtn && devOutsideDropdown) {
+    devOutsideMenuBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      devOutsideDropdown.classList.toggle('wa-hidden');
+    });
+    document.addEventListener('click', () => devOutsideDropdown.classList.add('wa-hidden'));
+  }
+
   let token = null;
   let socket = null;
   let conversations = [];

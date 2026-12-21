@@ -72,6 +72,16 @@
     document.addEventListener('click', () => hwChatDropdown.classList.add('wa-hidden'));
   }
 
+  const hwOutsideMenuBtn = document.getElementById('hwOutsideMenuBtn');
+  const hwOutsideDropdown = document.getElementById('hwOutsideDropdown');
+  if (hwOutsideMenuBtn && hwOutsideDropdown) {
+    hwOutsideMenuBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      hwOutsideDropdown.classList.toggle('wa-hidden');
+    });
+    document.addEventListener('click', () => hwOutsideDropdown.classList.add('wa-hidden'));
+  }
+
   let token = null;
   let currentTech = null;
   let socket = null;
