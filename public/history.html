@@ -442,7 +442,16 @@
       }
       .hist-topbar-head {
         width: 100%;
-        justify-content: space-between;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+      }
+      .hist-topbar-head > div:last-child {
+        order: -1;
+      }
+      .hist-title-wrap {
+        flex: 1 1 auto;
+        flex-wrap: nowrap;
+        min-width: 0;
       }
       .hist-subtitle {
         display: none;
@@ -459,26 +468,33 @@
       }
       .hist-topbar-controls {
         width: 100%;
-        flex-direction: column;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         align-items: stretch !important;
         gap: 8px !important;
       }
       .hist-view-toggle {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        width: 100%;
-        box-sizing: border-box;
+        display: contents !important;
       }
       .hist-view-toggle .wa-btn {
         width: 100%;
         text-align: center;
         padding: 6px 4px !important;
       }
+      .hist-sheet-link {
+        display: contents !important;
+      }
+      .hist-sheet-link a {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+      }
       .hist-export-row {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px !important;
         width: 100%;
+        grid-column: 1 / -1;
       }
       .hist-export-row .wa-btn {
         width: 100%;
@@ -530,7 +546,7 @@
       }
       .hist-selects-row {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 8px;
         width: 100%;
       }
@@ -541,23 +557,30 @@
         box-sizing: border-box;
       }
       #histDevFilter,
-      #histHwFilter,
-      #histStatusFilter {
+      #histHwFilter {
         width: 100%;
+        grid-column: span 3;
+      }
+      #histStatusFilter,
+      #histRefreshBtn,
+      #histKpiToggleBtn {
+        width: 100%;
+        grid-column: span 2;
       }
 
       .hist-title-wrap {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 8px;
       }
 
       .hist-title-wrap [style*="white-space:nowrap"] {
-        white-space: normal !important;
-        overflow-wrap: anywhere;
+        white-space: nowrap !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .hist-topbar-head > div:last-child {
-        order: 0;
+        order: -1;
       }
 
       .hist-table-toolbar {
