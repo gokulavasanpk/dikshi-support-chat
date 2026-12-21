@@ -453,6 +453,9 @@
         flex-wrap: nowrap;
         min-width: 0;
       }
+      .hist-title-wrap > img {
+        display: none;
+      }
       .hist-subtitle {
         display: none;
       }
@@ -488,6 +491,7 @@
         width: 100%;
         box-sizing: border-box;
         text-align: center;
+        white-space: nowrap;
       }
       .hist-export-row {
         display: grid !important;
@@ -529,12 +533,13 @@
         width: 100%;
       }
       .hist-date-field {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
       }
       .hist-date-field .wa-input {
-        width: 100%;
+        flex: 1 1 auto;
+        width: 0;
         box-sizing: border-box;
       }
       #histSearchInput {
