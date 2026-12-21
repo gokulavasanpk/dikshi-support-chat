@@ -111,8 +111,14 @@
         .rem-btn-primary:hover { background:#1d4ed8; }
         .rem-btn-secondary { border:1px solid #e2e8f0; border-radius:10px; padding:9px 16px; background:#f8fafc; color:#475569; font-size:13px; font-weight:600; cursor:pointer; }
         .rem-btn-secondary:hover { background:#f1f5f9; color:#0f172a; }
+        .rem-target-pill { display:flex; align-items:center; gap:8px; padding:9px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; font-weight:700; font-size:13.5px; color:#0f172a; }
+        .rem-body .form-group label { display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:5px; }
+        .rem-body .wa-input { border-radius:10px; border:1px solid #cbd5e1; padding:9px 12px; font-size:13px; }
+        .rem-body .wa-input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); outline:none; }
         .rem-preset-btn { border:1px solid #bfdbfe !important; background:#eff6ff !important; color:#1d4ed8 !important; font-size:12px !important; font-weight:600 !important; padding:5px 11px !important; border-radius:999px !important; }
         .rem-preset-btn:hover { background:#dbeafe !important; }
+        [data-theme="dark"] .rem-target-pill { background:#1e293b; border-color:#334155; color:#f8fafc; }
+        [data-theme="dark"] .rem-body .form-group label { color:#94a3b8; }
         [data-theme="dark"] #staffReminderSetModal .rem-card,
         [data-theme="dark"] #staffRemindersListModal .rem-card,
         [data-theme="dark"] .rem-header,
@@ -145,7 +151,7 @@
             <button id="closeRemSetBtn" type="button" class="rem-close" aria-label="Close">&times;</button>
           </div>
           <form id="staffReminderSetForm" class="rem-body">
-            <div id="remTargetLabel" style="font-weight:700;font-size:14.5px;color:var(--wa-text);">Customer</div>
+            <div id="remTargetLabel" class="rem-target-pill">Customer</div>
             <div>
               <div style="font-size:12px;font-weight:600;color:var(--wa-muted);margin-bottom:6px;">Quick Time (Click one or pick below)</div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;">
