@@ -193,13 +193,6 @@ async function initDb() {
           created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
         );
 
-        CREATE TABLE IF NOT EXISTS uploaded_files (
-          filename TEXT PRIMARY KEY,
-          mime TEXT NOT NULL DEFAULT 'application/octet-stream',
-          data_base64 TEXT NOT NULL,
-          created_at TEXT NOT NULL DEFAULT (datetime('now'))
-        );
-
         CREATE TABLE IF NOT EXISTS feedbacks (
           id SERIAL PRIMARY KEY,
           user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
