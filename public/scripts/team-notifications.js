@@ -137,39 +137,68 @@
       const style = document.createElement('style');
       style.id = 'teamNotificationStyles';
       style.textContent = `
-        #teamNotificationModal { background:rgba(15,23,42,.58); backdrop-filter:blur(3px); }
-        #teamNotificationModal .tn-card { width:min(560px,calc(100vw - 28px)); max-height:min(700px,calc(100vh - 34px)); overflow:hidden; border:1px solid #dbe5f1; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.28); }
-        #teamNotificationModal .tn-header { display:flex; align-items:center; justify-content:space-between; padding:17px 20px; color:#fff; background:linear-gradient(135deg,#1d4ed8,#2563eb); }
-        #teamNotificationModal .tn-heading { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:800; }
-        #teamNotificationModal .tn-heading-icon { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.16); font-weight:900; }
-        #teamNotificationModal .tn-close { width:30px; height:30px; border:1px solid rgba(255,255,255,.35); border-radius:8px; color:#fff; background:transparent; font-size:18px; cursor:pointer; }
-        #teamNotificationModal .tn-close:hover { background:rgba(255,255,255,.14); }
-        #teamNotificationModal .tn-compose { padding:17px 20px 15px; border-bottom:1px solid #e8eef6; background:#f8fbff; }
-        #teamNotificationModal .tn-compose-label { margin-bottom:10px; color:#0f172a; font-size:12px; font-weight:800; }
-        #teamNotificationModal .tn-form { display:flex; flex-direction:column; gap:9px; }
-        #teamNotificationModal .tn-input { box-sizing:border-box; width:100%; padding:10px 12px; border:1px solid #cbd8e8; border-radius:9px; outline:none; background:#fff; color:#0f172a; font:inherit; font-size:13px; }
+        #teamNotificationModal { background:rgba(15,23,42,.52); backdrop-filter:blur(4px); }
+        #teamNotificationModal .tn-card { display:flex; flex-direction:column; width:min(540px,calc(100vw - 28px)); max-height:min(700px,calc(100vh - 34px)); overflow:hidden; border:1px solid #e2e8f0; border-radius:16px; background:#ffffff; box-shadow:0 24px 60px rgba(15,23,42,.22); }
+        #teamNotificationModal .tn-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid #e2e8f0; background:#ffffff; color:#0f172a; }
+        #teamNotificationModal .tn-heading { display:flex; align-items:center; gap:12px; min-width:0; }
+        #teamNotificationModal .tn-heading-icon { display:grid; place-items:center; flex-shrink:0; width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#2563eb; border:1px solid #dbeafe; }
+        #teamNotificationModal .tn-heading-text { display:flex; flex-direction:column; min-width:0; }
+        #teamNotificationModal .tn-title { font-size:15.5px; font-weight:700; color:#0f172a; line-height:1.25; }
+        #teamNotificationModal .tn-subtitle { font-size:12px; color:#64748b; margin-top:2px; }
+        #teamNotificationModal .tn-close { display:grid; place-items:center; flex-shrink:0; width:32px; height:32px; border:1px solid #e2e8f0; border-radius:8px; color:#64748b; background:#f8fafc; font-size:18px; line-height:1; cursor:pointer; transition:background .15s, color .15s; }
+        #teamNotificationModal .tn-close:hover { background:#f1f5f9; color:#0f172a; }
+        #teamNotificationModal .tn-compose { padding:16px 20px; border-bottom:1px solid #e2e8f0; background:#f8fafc; }
+        #teamNotificationModal .tn-compose-label { margin-bottom:10px; color:#334155; font-size:12.5px; font-weight:700; }
+        #teamNotificationModal .tn-form { display:flex; flex-direction:column; gap:10px; }
+        #teamNotificationModal .tn-input { box-sizing:border-box; width:100%; padding:10px 13px; border:1px solid #cbd5e1; border-radius:10px; outline:none; background:#ffffff; color:#0f172a; font:inherit; font-size:13px; transition:border-color .15s, box-shadow .15s; }
+        #teamNotificationModal .tn-input::placeholder { color:#94a3b8; }
         #teamNotificationModal .tn-input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
         #teamNotificationModal textarea.tn-input { min-height:76px; resize:vertical; }
-        #teamNotificationModal .tn-file { padding:8px 10px; color:#475569; font-size:12px; }
-        #teamNotificationModal .tn-form-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-        #teamNotificationModal .tn-hint { color:#64748b; font-size:11px; }
-        #teamNotificationModal .tn-send { border:0; border-radius:9px; padding:10px 15px; color:#fff; background:#2563eb; box-shadow:0 5px 12px rgba(37,99,235,.2); font-weight:800; cursor:pointer; }
+        #teamNotificationModal .tn-file-wrap { position:relative; display:flex; align-items:center; gap:10px; padding:7px 10px; border:1px dashed #cbd5e1; border-radius:10px; background:#ffffff; }
+        #teamNotificationModal .tn-file-input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+        #teamNotificationModal .tn-file-btn { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; padding:5px 11px; border:1px solid #bfdbfe; border-radius:7px; background:#eff6ff; color:#2563eb; font-size:12px; font-weight:600; cursor:pointer; transition:background .15s; }
+        #teamNotificationModal .tn-file-btn:hover { background:#dbeafe; }
+        #teamNotificationModal .tn-file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#64748b; font-size:12px; }
+        #teamNotificationModal .tn-file-clear { display:grid; place-items:center; flex-shrink:0; width:22px; height:22px; border:0; border-radius:6px; background:#f1f5f9; color:#64748b; font-size:14px; cursor:pointer; }
+        #teamNotificationModal .tn-file-clear:hover { background:#e2e8f0; color:#0f172a; }
+        #teamNotificationModal .tn-form-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:2px; }
+        #teamNotificationModal .tn-hint { color:#64748b; font-size:11.5px; }
+        #teamNotificationModal .tn-send { border:0; border-radius:10px; padding:9px 16px; color:#ffffff; background:#2563eb; box-shadow:0 2px 6px rgba(37,99,235,.22); font-size:13px; font-weight:700; cursor:pointer; transition:background .15s, transform .1s; }
         #teamNotificationModal .tn-send:hover { background:#1d4ed8; }
         #teamNotificationModal .tn-send:disabled { opacity:.65; cursor:wait; }
         #teamNotificationModal .tn-receive-note { padding:14px 20px 0; color:#64748b; font-size:12.5px; }
-        #teamNotificationModal .tn-list { display:flex; flex-direction:column; gap:9px; padding:16px 20px 20px; max-height:350px; overflow:auto; }
+        #teamNotificationModal .tn-list { display:flex; flex-direction:column; gap:10px; padding:16px 20px 20px; max-height:330px; overflow-y:auto; background:#ffffff; }
         #teamNotificationModal .tn-list-empty { padding:30px 16px; text-align:center; color:#64748b; font-size:13px; }
-        #teamNotificationModal .tn-item { padding:13px 14px; border:1px solid #e2e8f0; border-radius:11px; background:#fff; }
-        #teamNotificationModal .tn-item-unread { border-color:#93c5fd; background:#f5f9ff; box-shadow:inset 3px 0 #2563eb; }
+        #teamNotificationModal .tn-item { padding:13px 15px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; }
+        #teamNotificationModal .tn-item-unread { border-color:#93c5fd; background:#eff6ff; box-shadow:inset 3px 0 0 #2563eb; }
         #teamNotificationModal .tn-item-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
-        #teamNotificationModal .tn-item-title { color:#0f172a; font-size:13px; line-height:1.3; }
-        #teamNotificationModal .tn-item-time { color:#64748b; font-size:10.5px; white-space:nowrap; }
-        #teamNotificationModal .tn-item-message { margin-top:6px; color:#334155; font-size:12.5px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
-        #teamNotificationModal .tn-item-sender { margin-top:8px; color:#2563eb; font-size:10.5px; font-weight:700; }
+        #teamNotificationModal .tn-item-title { color:#0f172a; font-size:13.5px; font-weight:700; line-height:1.3; }
+        #teamNotificationModal .tn-item-time { color:#64748b; font-size:11px; font-weight:500; white-space:nowrap; }
+        #teamNotificationModal .tn-item-message { margin-top:6px; color:#334155; font-size:13px; line-height:1.48; white-space:pre-wrap; overflow-wrap:anywhere; }
+        #teamNotificationModal .tn-item-sender { display:inline-flex; align-items:center; margin-top:8px; padding:2px 9px; border-radius:999px; background:#eff6ff; border:1px solid #dbeafe; color:#2563eb; font-size:11px; font-weight:700; }
         .tn-toast { position:fixed; right:18px; top:18px; z-index:2600; width:min(350px,calc(100vw - 36px)); padding:15px 17px; border:1px solid rgba(147,197,253,.55); border-radius:13px; color:#fff; background:linear-gradient(135deg,#1d4ed8,#2563eb); box-shadow:0 16px 38px rgba(15,23,42,.28); font-size:13px; }
         .tn-toast-title { margin-bottom:5px; font-size:14px; font-weight:800; }
         .tn-toast-message { line-height:1.45; white-space:pre-wrap; }
         .tn-toast-sender { margin-top:8px; color:#dbeafe; font-size:11px; }
+        [data-theme="dark"] #teamNotificationModal .tn-card { background:#111827; border-color:#1f2937; }
+        [data-theme="dark"] #teamNotificationModal .tn-header { background:#111827; border-bottom-color:#1f2937; color:#f8fafc; }
+        [data-theme="dark"] #teamNotificationModal .tn-title { color:#f8fafc; }
+        [data-theme="dark"] #teamNotificationModal .tn-subtitle { color:#94a3b8; }
+        [data-theme="dark"] #teamNotificationModal .tn-heading-icon { background:rgba(37,99,235,.18); border-color:rgba(59,130,246,.35); color:#60a5fa; }
+        [data-theme="dark"] #teamNotificationModal .tn-close { background:#1f2937; border-color:#374151; color:#94a3b8; }
+        [data-theme="dark"] #teamNotificationModal .tn-close:hover { background:#374151; color:#f8fafc; }
+        [data-theme="dark"] #teamNotificationModal .tn-compose { background:#0f172a; border-bottom-color:#1f2937; }
+        [data-theme="dark"] #teamNotificationModal .tn-compose-label { color:#e2e8f0; }
+        [data-theme="dark"] #teamNotificationModal .tn-input { background:#1e293b; border-color:#334155; color:#f8fafc; }
+        [data-theme="dark"] #teamNotificationModal .tn-file-wrap { background:#1e293b; border-color:#334155; }
+        [data-theme="dark"] #teamNotificationModal .tn-file-btn { background:rgba(37,99,235,.2); border-color:rgba(59,130,246,.35); color:#60a5fa; }
+        [data-theme="dark"] #teamNotificationModal .tn-file-name { color:#94a3b8; }
+        [data-theme="dark"] #teamNotificationModal .tn-list { background:#111827; }
+        [data-theme="dark"] #teamNotificationModal .tn-item { background:#1e293b; border-color:#334155; }
+        [data-theme="dark"] #teamNotificationModal .tn-item-unread { background:rgba(37,99,235,.14); border-color:#3b82f6; }
+        [data-theme="dark"] #teamNotificationModal .tn-item-title { color:#f8fafc; }
+        [data-theme="dark"] #teamNotificationModal .tn-item-message { color:#cbd5e1; }
+        [data-theme="dark"] #teamNotificationModal .tn-item-sender { background:rgba(37,99,235,.2); border-color:rgba(59,130,246,.35); color:#60a5fa; }
         @media (max-width:600px) {
           #teamNotificationModal .tn-card { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); border-radius:14px; }
           #teamNotificationModal .tn-header,
@@ -189,13 +218,29 @@
     modal.innerHTML = `
       <div class="tn-card">
         <div class="tn-header">
-          <span>🔔 Team Notifications</span>
+          <div class="tn-heading">
+            <span class="tn-heading-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </span>
+            <div class="tn-heading-text">
+              <span class="tn-title">Team Notifications</span>
+              <span class="tn-subtitle">${canSend ? 'Broadcast updates &amp; announcements' : 'Updates from your team'}</span>
+            </div>
+          </div>
           <button type="button" id="closeTeamNotificationBtn" class="tn-close" aria-label="Close">&times;</button>
         </div>
         ${canSend ? `<div class="tn-compose"><div class="tn-compose-label">Share an update with the whole team</div><form id="teamNotificationForm" class="tn-form">
           <input id="teamNotificationTitle" class="tn-input" maxlength="80" placeholder="Notification title" required />
           <textarea id="teamNotificationMessage" class="tn-input" maxlength="400" placeholder="Write your message..." required></textarea>
-          <input id="teamNotificationFile" class="tn-input tn-file" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" />
+          <div class="tn-file-wrap">
+            <input id="teamNotificationFile" class="tn-file-input" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" />
+            <label for="teamNotificationFile" class="tn-file-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              Attach File
+            </label>
+            <span id="teamNotificationFileName" class="tn-file-name">No file chosen</span>
+            <button type="button" id="teamNotificationFileClear" class="tn-file-clear" aria-label="Clear file" hidden>&times;</button>
+          </div>
           <div class="tn-form-footer"><span class="tn-hint">Images and documents supported</span><button type="submit" class="tn-send">Send to Everyone</button></div>
         </form></div>` : '<div class="tn-receive-note">Notifications from the team will appear here.</div>'}
         <div id="teamNotificationList" class="tn-list"></div>
@@ -204,13 +249,26 @@
     modal.querySelector('#closeTeamNotificationBtn').addEventListener('click', closeModal);
     modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
     if (canSend) {
+      const fileInput = modal.querySelector('#teamNotificationFile');
+      const fileNameEl = modal.querySelector('#teamNotificationFileName');
+      const fileClearBtn = modal.querySelector('#teamNotificationFileClear');
+      const syncFileLabel = () => {
+        const chosen = fileInput.files && fileInput.files[0];
+        fileNameEl.textContent = chosen ? chosen.name : 'No file chosen';
+        fileClearBtn.hidden = !chosen;
+      };
+      fileInput.addEventListener('change', syncFileLabel);
+      fileClearBtn.addEventListener('click', () => {
+        fileInput.value = '';
+        syncFileLabel();
+      });
       modal.querySelector('#teamNotificationForm').addEventListener('submit', async (event) => {
         event.preventDefault();
         const title = modal.querySelector('#teamNotificationTitle').value.trim();
         const message = modal.querySelector('#teamNotificationMessage').value.trim();
         if (!title || !message || !socket?.connected) return;
         const sendBtn = modal.querySelector('#teamNotificationForm button[type="submit"]');
-        const file = modal.querySelector('#teamNotificationFile').files[0];
+        const file = fileInput.files[0];
         let attachment = {};
         try {
           if (file) {
@@ -235,7 +293,8 @@
           if (!ack?.ok) return alert(ack?.error || 'Could not send notification');
           modal.querySelector('#teamNotificationTitle').value = '';
           modal.querySelector('#teamNotificationMessage').value = '';
-          modal.querySelector('#teamNotificationFile').value = '';
+          fileInput.value = '';
+          syncFileLabel();
         });
       });
     }
