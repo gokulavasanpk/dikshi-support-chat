@@ -1130,16 +1130,21 @@
         flex-shrink: 0;
       }
       .wa-chat-topbar + .wa-filter-chips {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: nowrap;
         width: 100%;
         box-sizing: border-box;
-        overflow: visible;
-        touch-action: auto;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        touch-action: pan-x;
       }
+      .wa-chat-topbar + .wa-filter-chips::-webkit-scrollbar { display: none; }
       .wa-chat-topbar + .wa-filter-chips > * {
-        width: 100%;
-        min-width: 0;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: max-content;
         box-sizing: border-box;
       }
       .wa-composer {
