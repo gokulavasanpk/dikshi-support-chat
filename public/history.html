@@ -728,6 +728,9 @@
       </div>
       <input id="histSearchInput" type="search" class="wa-input" placeholder="Search" style="height:32px;padding:0 10px;font-size:12.5px;min-width:140px;max-width:100%;flex:1 1 150px;" />
       <div class="hist-selects-row">
+        <select id="histSupportFilter" class="wa-select" style="padding:0 10px;">
+          <option value="all">Support: All</option>
+        </select>
         <select id="histDevFilter" class="wa-select" style="padding:0 10px;">
           <option value="all">Dev: All</option>
           <option value="yes">Dev: Yes</option>
@@ -957,6 +960,6 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="/scripts/reactbits-fx.js?v=60"></script>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/scripts/history-client.js?v=25"></script>
+  <script src="/scripts/history-client.js?v=26"></script>
 </body>
 </html>

@@ -1127,7 +1127,11 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       : (allAdminSendersByUser.get(u.id) || []);
     const useSnapshot = !hasDateRange;
 
-    const firstUserMsg = rangeMsgs.find((m) => m.sender_role === 'user' && !m.deleted_for_everyone);
+    const trivialRe = /^(hi+|hello+|hey+|ok+|okay|thanks?|thank you|gm|good morning|good afternoon|good evening)[!.\s]*$/i;
+    const substantiveUserMsg = rangeMsgs.find(
+      (m) => m.sender_role === 'user' && !m.deleted_for_everyone && m.body && !trivialRe.test(String(m.body).trim())
+    );
+    const firstUserMsg = substantiveUserMsg || rangeMsgs.find((m) => m.sender_role === 'user' && !m.deleted_for_everyone);
     const anyMsg = rangeMsgs[rangeMsgs.length - 1];
     const queryText = firstUserMsg
       ? (firstUserMsg.body || `[${firstUserMsg.msg_type}] ${firstUserMsg.file_name || ''}`.trim())
@@ -1226,9 +1230,44 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       (developerEntries.length ? developerEntries[developerEntries.length - 1].name : '') ||
       devSenders[devSenders.length - 1] ||
       '';
+    const hwCompletedEntries = new Map();
+    for (const l of userLogs) {
+      if (l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed')) {
+        const actor = String(l.actor_name || '').trim();
+        if (!actor) continue;
+        const noteMatch = String(l.details || '').match(/^Field Service completed \((.*?)\)/);
+        const note = noteMatch ? noteMatch[1] : '';
+        hwCompletedEntries.set(actor.toLowerCase(), { name: actor, done: true, note });
+      }
+    }
     const hardwareTech = useSnapshot
       ? (u.assigned_hw || logAssignedHw || hwSenders[hwSenders.length - 1] || '')
       : (logAssignedHw || hwSenders[hwSenders.length - 1] || '');
+    const isHwCurrentlyPending = useSnapshot ? Number(u.escalated_to_hw) === 1 : logHwEscalated;
+    if (isHwCurrentlyPending) {
+      if (hardwareTech) {
+        hwCompletedEntries.set(hardwareTech.toLowerCase(), {
+          name: hardwareTech,
+          done: false,
+          note: useSnapshot ? (u.hw_note || '') : '',
+        });
+      }
+    } else if (hardwareTech && !hwCompletedEntries.has(hardwareTech.toLowerCase())) {
+      const hasHwDoneNote = useSnapshot && Boolean(u.hw_done_note);
+      if (hasHwDoneNote || hwCompletedEntries.size === 0) {
+        hwCompletedEntries.set(hardwareTech.toLowerCase(), {
+          name: hardwareTech,
+          done: hasHwDoneNote,
+          note: hasHwDoneNote ? (u.hw_done_note || '') : '',
+        });
+      }
+    }
+    const hardwareEntries = Array.from(hwCompletedEntries.values());
+    const resolvedHwTech =
+      hardwareTech ||
+      (hardwareEntries.length ? hardwareEntries[hardwareEntries.length - 1].name : '') ||
+      hwSenders[hwSenders.length - 1] ||
+      '';
 
     const resolvedLog = [...userLogs].reverse().find(
       (l) => l.event_type === 'status' && String(l.details || '').startsWith('Resolved: ')
@@ -1240,7 +1279,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
           : (u.dev_done_note || u.hw_done_note || u.admin_done_note || u.escalation_note || '')))
       : (resolvedLog
         ? String(resolvedLog.details).replace(/^Resolved:\s*/, '')
-        : (developerEntries.find((d) => d.done && d.note)?.note || ''));
+        : (developerEntries.find((d) => d.done && d.note)?.note || hardwareEntries.find((h) => h.done && h.note)?.note || ''));
 
     const wasAdminDone =
       (useSnapshot && Boolean(u.admin_done_note)) ||
@@ -1254,8 +1293,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       (!isDevCurrentlyPending && developerEntries.some((d) => d.done));
     const hwDone =
       (useSnapshot && Boolean(u.hw_done_note)) ||
-      (!(useSnapshot ? Number(u.escalated_to_hw) === 1 : logHwEscalated) &&
-        userLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed')));
+      (!isHwCurrentlyPending && hardwareEntries.some((h) => h.done));
     const dayChatStatus = useSnapshot
       ? (u.chat_status || 'open')
       : (resolvedLog ? 'resolved' : ((allSenders.length > 0 || userLogs.length > 0) ? 'pending' : 'open'));
@@ -1277,7 +1315,8 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       dev_done: devDone,
       dev_done_note: useSnapshot ? (u.dev_done_note || '') : '',
       connected_to_hw: connectedToHw,
-      hardware_tech: hardwareTech,
+      hardware_tech: resolvedHwTech,
+      hardware_entries: hardwareEntries,
       hw_done: hwDone,
       hw_done_note: useSnapshot ? (u.hw_done_note || '') : '',
       admin_status: adminStatus,
@@ -1326,8 +1365,30 @@ async function updateHistoryRow(userId, {
     shopName: existing.shop_name,
     eventType: 'status',
     actorName: String(actorName || 'Admin').trim(),
-    details: `History edited (${cleanStatus.toUpperCase()})${cleanNote ? `: ${cleanNote}` : ''}`,
+    details: cleanStatus === 'resolved'
+      ? `Resolved: ${cleanNote || 'Marked resolved in History'}`
+      : `History edited (${cleanStatus.toUpperCase()})${cleanNote ? `: ${cleanNote}` : ''}`,
   });
+  if (cleanDev !== String(existing.assigned_dev || '').trim()) {
+    await logActivity({
+      userId: id,
+      customerName: existing.name,
+      shopName: existing.shop_name,
+      eventType: 'assigned',
+      actorName: cleanDev || 'Unassigned Dev',
+      details: cleanDev ? `Assigned to developer ${cleanDev}` : 'Cleared developer assignment',
+    });
+  }
+  if (cleanHw !== String(existing.assigned_hw || '').trim()) {
+    await logActivity({
+      userId: id,
+      customerName: existing.name,
+      shopName: existing.shop_name,
+      eventType: 'assigned',
+      actorName: cleanHw || 'Unassigned Tech',
+      details: cleanHw ? `Hardware/Field assigned to ${cleanHw}` : 'Cleared hardware assignment',
+    });
+  }
 
   return { ok: true, userId: id };
 }
@@ -1924,10 +1985,22 @@ async function getDashboardStats({ period = 'overall' } = {}) {
     } else if (Boolean(u.dev_done_note) && u.assigned_dev) {
       devMap.set(u.assigned_dev, (devMap.get(u.assigned_dev) || 0) + 1);
     }
-    const hwSolved =
-      Boolean(u.hw_done_note) ||
-      uLogs.some((l) => l.event_type === 'hardware' && String(l.details || '').includes('Field Service completed') && inRange(l.created_at));
-    if (hwSolved && u.assigned_hw) {
+    const solvedHw = new Set();
+    for (const l of uLogs) {
+      if (
+        l.event_type === 'hardware' &&
+        String(l.details || '').includes('Field Service completed') &&
+        inRange(l.created_at)
+      ) {
+        const actor = String(l.actor_name || '').trim();
+        if (actor && actor !== 'Field Service' && actor !== 'Hardware Team') solvedHw.add(actor);
+      }
+    }
+    if (solvedHw.size > 0) {
+      for (const hwName of solvedHw) {
+        hwMap.set(hwName, (hwMap.get(hwName) || 0) + 1);
+      }
+    } else if (Boolean(u.hw_done_note) && u.assigned_hw) {
       hwMap.set(u.assigned_hw, (hwMap.get(u.assigned_hw) || 0) + 1);
     }
     const admSolved =

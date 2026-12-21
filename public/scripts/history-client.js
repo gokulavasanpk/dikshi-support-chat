@@ -9,6 +9,7 @@
   const histFromDate = document.getElementById('histFromDate');
   const histToDate = document.getElementById('histToDate');
   const histSearchInput = document.getElementById('histSearchInput');
+  const histSupportFilter = document.getElementById('histSupportFilter');
   const histDevFilter = document.getElementById('histDevFilter');
   const histHwFilter = document.getElementById('histHwFilter');
   const histStatusFilter = document.getElementById('histStatusFilter');
@@ -30,6 +31,11 @@
     localStorage.getItem(ADMIN_TOKEN_KEY) ||
     localStorage.getItem(SUPPORT_TOKEN_KEY) ||
     localStorage.getItem(DEV_TOKEN_KEY);
+  let canEditHistory = false;
+  try {
+    const payload = token ? JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) : null;
+    canEditHistory = payload?.role === 'admin' || payload?.role === 'support';
+  } catch {}
   let allRows = [];
   let filteredRows = [];
   let memberPools = { supportMembers: [], developerMembers: [], hardwareMembers: [] };
@@ -292,13 +298,31 @@
     }
   }
 
+  function populateSupportFilter() {
+    if (!histSupportFilter) return;
+    const prev = histSupportFilter.value || 'all';
+    const names = Array.from(
+      new Set(allRows.map((r) => r.support_member || 'Unassigned').filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b));
+    histSupportFilter.innerHTML = '<option value="all">Support: All</option>';
+    names.forEach((name) => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = `Support: ${name}`;
+      histSupportFilter.appendChild(opt);
+    });
+    histSupportFilter.value = names.includes(prev) ? prev : 'all';
+  }
+
   function applyClientFilters() {
     const q = (histSearchInput.value || '').trim().toLowerCase();
+    const supF = histSupportFilter?.value || 'all';
     const devF = histDevFilter.value;
     const hwF = histHwFilter?.value || 'all';
     const stF = histStatusFilter.value;
 
     filteredRows = allRows.filter((r) => {
+      if (supF !== 'all' && (r.support_member || 'Unassigned') !== supF) return false;
       if (devF === 'yes' && !r.connected_to_dev) return false;
       if (devF === 'no' && r.connected_to_dev) return false;
       if (hwF === 'yes' && !r.connected_to_hw) return false;
@@ -318,6 +342,7 @@
         String(r.developer_name || '').toLowerCase().includes(q) ||
         (Array.isArray(r.developer_entries) && r.developer_entries.some((d) => String(d.name || '').toLowerCase().includes(q))) ||
         String(r.hardware_tech || '').toLowerCase().includes(q) ||
+        (Array.isArray(r.hardware_entries) && r.hardware_entries.some((h) => String(h.name || '').toLowerCase().includes(q))) ||
         String(r.admin_status || '').toLowerCase().includes(q) ||
         String(r.problem_solved || '').toLowerCase().includes(q)
       );
@@ -362,11 +387,17 @@
     };
 
     const formatFieldCell = (r) => {
-      if (r.hardware_tech) {
-        const badge = r.hw_done
-          ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.hw_done_note || '')}">Solved ✓</span>`
-          : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-        return `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span style="font-weight:600;color:#0f3a85;">${escHtml(r.hardware_tech)}</span>${badge}</div>`;
+      const entries = Array.isArray(r.hardware_entries) && r.hardware_entries.length
+        ? r.hardware_entries
+        : (r.hardware_tech ? [{ name: r.hardware_tech, done: Boolean(r.hw_done), note: r.hw_done_note || '' }] : []);
+      if (entries.length) {
+        const itemsHtml = entries.map((h) => {
+          const badge = h.done
+            ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(h.note || '')}">Solved ✓</span>`
+            : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
+          return `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span style="font-weight:600;color:#0f3a85;">${escHtml(h.name)}</span>${badge}</div>`;
+        }).join('');
+        return `<div style="display:flex;flex-direction:column;gap:4px;">${itemsHtml}</div>`;
       }
       if (r.connected_to_hw) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
@@ -404,7 +435,7 @@
         <td>${formatAdminCell(r)}</td>
         <td class="hist-long-text-cell" title="${escHtml(notes)}">${escHtml(notes)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
-        <td style="text-align:center;"><button type="button" class="wa-btn hist-edit-row-btn" data-user-id="${r.user_id}" style="background:#e0ecff;color:#0f3a85;padding:4px 10px;font-size:11.5px;border-radius:6px;">Edit</button></td>
+        <td style="text-align:center;">${canEditHistory ? `<button type="button" class="wa-btn hist-edit-row-btn" data-user-id="${r.user_id}" style="background:#e0ecff;color:#0f3a85;padding:4px 10px;font-size:11.5px;border-radius:6px;">Edit</button>` : '<span style="color:#94a3b8;font-size:11.5px;">View</span>'}</td>
       `;
       histTableBody.appendChild(tr);
     });
@@ -481,10 +512,12 @@
     });
   }
 
-  async function loadHistory() {
+  async function loadHistory({ silent = false } = {}) {
     const qs = localDateRangeToIso(histFromDate.value, histToDate.value);
     const url = qs ? `/api/history?${qs}` : '/api/history';
-    histTableBody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:24px;color:#64748b;">Loading history...</td></tr>';
+    if (!silent || allRows.length === 0) {
+      histTableBody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:24px;color:#64748b;">Loading history...</td></tr>';
+    }
     try {
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       if (res.status === 401 || res.status === 403) {
@@ -494,9 +527,12 @@
       }
       const data = await res.json();
       allRows = data.rows || [];
+      populateSupportFilter();
       applyClientFilters();
     } catch (err) {
-      histTableBody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:24px;color:#b91c1c;">Failed to load history: ${escHtml(err.message)}</td></tr>`;
+      if (!silent || allRows.length === 0) {
+        histTableBody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:24px;color:#b91c1c;">Failed to load history: ${escHtml(err.message)}</td></tr>`;
+      }
     }
   }
 
@@ -528,7 +564,9 @@
       Array.isArray(r.developer_entries) && r.developer_entries.length
         ? r.developer_entries.map((d) => `${d.name} (${d.done ? 'Solved' : 'Pending'})`).join(', ')
         : (r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need')),
-      r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need'),
+      Array.isArray(r.hardware_entries) && r.hardware_entries.length
+        ? r.hardware_entries.map((h) => `${h.name} (${h.done ? 'Solved' : 'Pending'})`).join(', ')
+        : (r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need')),
       r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Solved' : 'No Need'),
       r.problem_solved || '',
       (r.chat_status || 'open').toUpperCase(),
@@ -845,6 +883,7 @@
   });
 
   histSearchInput.addEventListener('input', applyClientFilters);
+  if (histSupportFilter) histSupportFilter.addEventListener('change', applyClientFilters);
   histDevFilter.addEventListener('change', applyClientFilters);
   if (histHwFilter) histHwFilter.addEventListener('change', applyClientFilters);
   histStatusFilter.addEventListener('change', applyClientFilters);
@@ -868,7 +907,7 @@
     historyRefreshTimer = setTimeout(() => {
       if (!document.hidden && !historySyncInFlight) {
         historySyncInFlight = true;
-        Promise.all([loadHistory(), loadDashboardStats()]).finally(() => {
+        Promise.all([loadHistory({ silent: true }), loadDashboardStats()]).finally(() => {
           historySyncInFlight = false;
         });
       }
@@ -894,7 +933,7 @@
     });
   }
 
-  window.setInterval(scheduleHistoryRefresh, 8000);
+  window.setInterval(scheduleHistoryRefresh, 30000);
 
   setPreset('today');
   loadHistory();
