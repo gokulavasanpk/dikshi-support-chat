@@ -586,6 +586,13 @@ textarea:focus-visible {
     order: 5;
   }
 
+  /* The green main action is the only microphone shown on mobile. */
+  html body .wa-composer button[title*="Record"],
+  html body .wa-composer button[aria-label*="Record"],
+  html body .wa-composer .wa-composer-divider {
+    display: none !important;
+  }
+
   /* Keep the first action row full-width on every staff chat page. */
   .dev-chat-topbar-actions,
   .hw-chat-topbar-actions {
