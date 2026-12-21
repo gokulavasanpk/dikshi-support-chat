@@ -54,10 +54,18 @@ INSTANT_EMAIL_LOGIN=true
 
 ## Project Structure
 
-- `server.js` — Express + Socket.IO backend with JWT auth and strict 1-on-1 room isolation
-- `db.js` — SQLite persistence (`node:sqlite`) stored in `data/chat.db`
+### Backend (Root)
+- `server.js` — Express + Socket.IO backend (REST APIs, JWT auth, WebRTC signaling, 1-on-1 rooms)
+- `db.js` — PostgreSQL (`DATABASE_URL`) / SQLite (`data/chat.db`) persistence
 - `mailer.js` — Nodemailer helper for Email OTP & offline reply notifications
-- `public/widget.js` — Floating WhatsApp-style chat bubble for any existing website
+- `swagger.js` — OpenAPI / Swagger API documentation
+
+### Frontend (`public/`)
+- **Pages**: `index.html`, `chat.html`, `admin.html` (`/admin` & `/support`), `developer.html`, `hardware.html`, `history.html`
+- **Page Controllers (`public/scripts/`)**: `chat-client.js`, `admin-client.js`, `developer-client.js`, `hardware-client.js`, `history-client.js`
+- **Shared Modules (`public/scripts/`)**: `chat-media.js`, `chat-ui-actions.js`, `filter-scroll.js`, `reactbits-fx.js`, `reminders.js`, `team-notifications.js`, `screen-share-sender.js`, `screen-share-viewer.js`
+- **Styles (`public/styles/`)**: `base.css`, `theme.css`, `whatsapp.css`, `login-background.css`
+- **Images & PWA**: `public/images/`, `manifest.json`, `manifest-chat.json`, `sw.js`, `widget.js`
 - `public/chat.html` & `public/scripts/chat-client.js` — User WhatsApp-style chat UI
 - `public/admin.html` & `public/scripts/admin-client.js` — Admin Service Team WhatsApp Web-style inbox
 - `public/index.html` — Demo existing website showing the widget in action
