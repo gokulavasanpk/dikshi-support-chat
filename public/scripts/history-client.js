@@ -316,6 +316,7 @@
         String(r.query || '').toLowerCase().includes(q) ||
         String(r.support_member || '').toLowerCase().includes(q) ||
         String(r.developer_name || '').toLowerCase().includes(q) ||
+        (Array.isArray(r.developer_entries) && r.developer_entries.some((d) => String(d.name || '').toLowerCase().includes(q))) ||
         String(r.hardware_tech || '').toLowerCase().includes(q) ||
         String(r.admin_status || '').toLowerCase().includes(q) ||
         String(r.problem_solved || '').toLowerCase().includes(q)
@@ -342,11 +343,17 @@
     }
 
     const formatDevCell = (r) => {
-      if (r.developer_name) {
-        const badge = r.dev_done
-          ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(r.dev_done_note || '')}">Solved ✓</span>`
-          : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
-        return `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span style="font-weight:600;color:#0f3a85;">${escHtml(r.developer_name)}</span>${badge}</div>`;
+      const entries = Array.isArray(r.developer_entries) && r.developer_entries.length
+        ? r.developer_entries
+        : (r.developer_name ? [{ name: r.developer_name, done: Boolean(r.dev_done), note: r.dev_done_note || '' }] : []);
+      if (entries.length) {
+        const itemsHtml = entries.map((d) => {
+          const badge = d.done
+            ? `<span class="pill" style="background:#dcfce7;color:#15803d;" title="${escHtml(d.note || '')}">Solved ✓</span>`
+            : '<span class="pill" style="background:#fef3c7;color:#b45309;">Pending</span>';
+          return `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span style="font-weight:600;color:#0f3a85;">${escHtml(d.name)}</span>${badge}</div>`;
+        }).join('');
+        return `<div style="display:flex;flex-direction:column;gap:4px;">${itemsHtml}</div>`;
       }
       if (r.connected_to_dev) {
         return '<span class="pill" style="background:#fef3c7;color:#b45309;">Open (Not Assigned)</span>';
@@ -423,8 +430,13 @@
       const sm = r.support_member || 'Unassigned';
       supportCounts[sm] = (supportCounts[sm] || 0) + 1;
       if (r.connected_to_dev) {
-        const dv = r.developer_name || 'Unassigned Dev';
-        devCounts[dv] = (devCounts[dv] || 0) + 1;
+        const entries = Array.isArray(r.developer_entries) && r.developer_entries.length
+          ? r.developer_entries
+          : [{ name: r.developer_name || 'Unassigned Dev' }];
+        entries.forEach((d) => {
+          const dv = d.name || 'Unassigned Dev';
+          devCounts[dv] = (devCounts[dv] || 0) + 1;
+        });
       }
       const st = (r.chat_status || 'open').toLowerCase();
       if (st === 'resolved') resolvedCnt += 1;
@@ -513,7 +525,9 @@
       r.phone || '',
       r.query || '',
       r.support_member || 'Unassigned',
-      r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need'),
+      Array.isArray(r.developer_entries) && r.developer_entries.length
+        ? r.developer_entries.map((d) => `${d.name} (${d.done ? 'Solved' : 'Pending'})`).join(', ')
+        : (r.developer_name ? `${r.developer_name} (${r.dev_done ? 'Solved' : 'Pending'})` : (r.connected_to_dev ? 'Open (Not Assigned)' : 'No Need')),
       r.hardware_tech ? `${r.hardware_tech} (${r.hw_done ? 'Solved' : 'Pending'})` : (r.connected_to_hw ? 'Open (Not Assigned)' : 'No Need'),
       r.admin_status === 'requested' ? 'Admin Requested' : (r.admin_status === 'solved' ? 'Solved' : 'No Need'),
       r.problem_solved || '',

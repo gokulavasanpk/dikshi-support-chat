@@ -1133,7 +1133,40 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       Boolean(u.assigned_hw) ||
       wasHwLog ||
       hwSenders.length > 0;
-    const developerName = u.assigned_dev || devSenders[devSenders.length - 1] || '';
+    const devCompletedEntries = new Map();
+    for (const l of userLogs) {
+      if (l.event_type === 'escalated' && String(l.details || '').includes('Developer completed')) {
+        const actor = String(l.actor_name || '').trim();
+        if (!actor) continue;
+        const noteMatch = String(l.details || '').match(/^Developer completed \((.*?)\)/);
+        const note = noteMatch ? noteMatch[1] : '';
+        devCompletedEntries.set(actor.toLowerCase(), { name: actor, done: true, note });
+      }
+    }
+    const currentDev = String(u.assigned_dev || '').trim();
+    if (Number(u.escalated_to_dev) === 1) {
+      if (currentDev) {
+        devCompletedEntries.set(currentDev.toLowerCase(), {
+          name: currentDev,
+          done: false,
+          note: u.escalation_note || '',
+        });
+      }
+    } else if (currentDev && !devCompletedEntries.has(currentDev.toLowerCase())) {
+      if (Boolean(u.dev_done_note) || devCompletedEntries.size === 0) {
+        devCompletedEntries.set(currentDev.toLowerCase(), {
+          name: currentDev,
+          done: Boolean(u.dev_done_note),
+          note: u.dev_done_note || '',
+        });
+      }
+    }
+    const developerEntries = Array.from(devCompletedEntries.values());
+    const developerName =
+      currentDev ||
+      (developerEntries.length ? developerEntries[developerEntries.length - 1].name : '') ||
+      devSenders[devSenders.length - 1] ||
+      '';
     const hardwareTech = u.assigned_hw || hwSenders[hwSenders.length - 1] || '';
 
     const resolvedLog = [...userLogs].reverse().find(
@@ -1152,8 +1185,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
 
     const devDone =
       Boolean(u.dev_done_note) ||
-      (Number(u.escalated_to_dev) === 0 &&
-        userLogs.some((l) => l.event_type === 'escalated' && String(l.details || '').includes('Developer completed')));
+      (Number(u.escalated_to_dev) === 0 && developerEntries.some((d) => d.done));
     const hwDone =
       Boolean(u.hw_done_note) ||
       (Number(u.escalated_to_hw) === 0 &&
@@ -1172,6 +1204,7 @@ async function getOverallHistory({ fromIso = '', toIso = '' } = {}) {
       support_member: supportMember,
       connected_to_dev: connectedToDev,
       developer_name: developerName,
+      developer_entries: developerEntries,
       dev_done: devDone,
       dev_done_note: u.dev_done_note || '',
       connected_to_hw: connectedToHw,
@@ -1804,10 +1837,22 @@ async function getDashboardStats({ period = 'overall' } = {}) {
       const sup = String(u.assigned_to || '').trim() || 'Unassigned';
       supportMap.set(sup, (supportMap.get(sup) || 0) + 1);
     }
-    const devSolved =
-      Boolean(u.dev_done_note) ||
-      uLogs.some((l) => l.event_type === 'escalated' && String(l.details || '').includes('Developer completed') && inRange(l.created_at));
-    if (devSolved && u.assigned_dev) {
+    const solvedDevs = new Set();
+    for (const l of uLogs) {
+      if (
+        l.event_type === 'escalated' &&
+        String(l.details || '').includes('Developer completed') &&
+        inRange(l.created_at)
+      ) {
+        const actor = String(l.actor_name || '').trim();
+        if (actor && actor !== 'Developer') solvedDevs.add(actor);
+      }
+    }
+    if (solvedDevs.size > 0) {
+      for (const devName of solvedDevs) {
+        devMap.set(devName, (devMap.get(devName) || 0) + 1);
+      }
+    } else if (Boolean(u.dev_done_note) && u.assigned_dev) {
       devMap.set(u.assigned_dev, (devMap.get(u.assigned_dev) || 0) + 1);
     }
     const hwSolved =
