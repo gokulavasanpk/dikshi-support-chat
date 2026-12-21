@@ -1747,7 +1747,17 @@
     });
   });
 
+  function updateTeamCountsSummary() {
+    const supEl = document.getElementById('tmCountSupport');
+    const devEl = document.getElementById('tmCountDev');
+    const hwEl = document.getElementById('tmCountHw');
+    if (supEl) supEl.textContent = String(teamMembers.length);
+    if (devEl) devEl.textContent = String(developerMembers.length);
+    if (hwEl) hwEl.textContent = String(hardwareMembers.length);
+  }
+
   function renderTeamMembersModalList() {
+    updateTeamCountsSummary();
     teamMembersList.innerHTML = '';
     const list = getActiveManageList();
     if (list.length === 0) {
@@ -1851,6 +1861,17 @@
 
   async function openTeamModal() {
     teamMembersError.classList.add('wa-hidden');
+    await Promise.all([
+      loadTeamMembers().catch(() => {}),
+      fetch('/api/admin/developers', { headers: { Authorization: `Bearer ${token}` } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (d?.members) developerMembers = d.members; })
+        .catch(() => {}),
+      fetch('/api/admin/hardware-members', { headers: { Authorization: `Bearer ${token}` } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (d?.members) hardwareMembers = d.members; })
+        .catch(() => {}),
+    ]);
     await loadManagedTabList();
     renderTeamMembersModalList();
     showMainWorkspace('teams');

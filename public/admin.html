@@ -1653,6 +1653,20 @@
             </div>
             <button id="closeTeamModalBtn" type="button" class="wa-btn" style="background:#f1f5f9;color:#334155;font-size:12.5px;padding:7px 14px;">← Back to Chats</button>
           </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px;">
+            <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;">
+              <div style="font-size:11px;font-weight:700;color:#1e40af;text-transform:uppercase;">Total Support</div>
+              <div id="tmCountSupport" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">0</div>
+            </div>
+            <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:10px 12px;">
+              <div style="font-size:11px;font-weight:700;color:#5b21b6;text-transform:uppercase;">Total Developers</div>
+              <div id="tmCountDev" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">0</div>
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;">
+              <div style="font-size:11px;font-weight:700;color:#166534;text-transform:uppercase;">Total Hardware</div>
+              <div id="tmCountHw" style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">0</div>
+            </div>
+          </div>
           <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
             <button type="button" class="wa-btn wa-btn-primary" data-team-tab="support" style="flex:1;font-size:13px;padding:9px 12px;">Support Team</button>
             <button type="button" class="wa-btn" data-team-tab="developer" style="flex:1;font-size:13px;padding:9px 12px;background:#f1f5f9;color:#334155;">Developers</button>
@@ -2081,7 +2095,7 @@
   <script src="/scripts/chat-media.js?v=75"></script>
   <script src="/scripts/reminders.js?v=5"></script>
   <script src="/scripts/filter-scroll.js?v=1"></script>
-  <script src="/scripts/admin-client.js?v=134"></script>
+  <script src="/scripts/admin-client.js?v=135"></script>
   <script>
     (function () {
       const moreBtn = document.getElementById('sidebarMoreBtn');
