@@ -1044,7 +1044,7 @@ public static class ApiEndpoints
 
         app.MapPut("/api/history/{userId:long}", async (long userId, HttpContext ctx, ChatDb db, IHubContext<ChatHub> hub) =>
         {
-            var auth = RequireRole(ctx, "admin", "support");
+            var auth = RequireRole(ctx, "admin", "support", "developer", "hardware");
             if (auth == null) return UnauthorizedOrForbidden(ctx);
             var existing = await db.GetUserByIdAsync(userId);
             if (existing == null) return Results.NotFound(new { error = "User not found" });

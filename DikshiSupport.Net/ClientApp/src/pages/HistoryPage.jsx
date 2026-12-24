@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reactbits-fx.js?v=60",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
-  "/scripts/history-client.js?v=43"
+  "/scripts/history-client.js?v=44"
 ];
 const INLINE_SCRIPTS = [];
 
