@@ -4,10 +4,12 @@ import { usePageScripts } from '../hooks/usePageScripts';
 const SCRIPTS = [
   "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js",
   "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+  "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+  "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js",
   "/scripts/reactbits-fx.js?v=60",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
-  "/scripts/history-client.js?v=39"
+  "/scripts/history-client.js?v=40"
 ];
 const INLINE_SCRIPTS = [];
 
@@ -78,6 +80,9 @@ export default function HistoryPage() {
         <div className="hist-export-row" style={{"display":"flex","gap":"8px","alignItems":"center"}}>
           <button id="histExportCsvBtn" type="button" className="wa-btn wa-btn-primary" style={{"fontSize":"12.5px","padding":"7px 14px"}}>
             Download Excel (.xlsx)
+          </button>
+          <button id="histExportPdfBtn" type="button" className="wa-btn wa-btn-primary" style={{"fontSize":"12.5px","padding":"7px 14px"}}>
+            Download PDF (.pdf)
           </button>
           <button id="histSyncSheetBtn" type="button" className="wa-btn wa-btn-primary" style={{"fontSize":"12.5px","padding":"7px 14px"}}>
             Update Google Sheet

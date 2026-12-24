@@ -21,6 +21,7 @@
   const histTodayTeamFilter = document.getElementById('histTodayTeamFilter');
   let todayTeamBuckets = [];
   const histExportCsvBtn = document.getElementById('histExportCsvBtn');
+  const histExportPdfBtn = document.getElementById('histExportPdfBtn');
   const histTableBody = document.getElementById('histTableBody');
   const presetBtns = Array.from(document.querySelectorAll('.hist-preset-btn'));
 
@@ -774,6 +775,37 @@
     URL.revokeObjectURL(url);
   }
 
+  function exportPdf() {
+    const { headers, dataRows } = buildHistoryMatrix();
+    const dateTag = histFromDate.value || 'all';
+    if (window.jspdf?.jsPDF) {
+      const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      doc.setFontSize(14);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Dikshi Technologies — Support Analytics & History', 28, 30);
+      doc.setFontSize(9.5);
+      doc.setTextColor(100, 116, 139);
+      const rangeText = histFromDate.value && histToDate.value
+        ? `${histFromDate.value} to ${histToDate.value}`
+        : (histFromDate.value || 'All Dates');
+      doc.text(`Range: ${rangeText}   |   Records: ${dataRows.length}`, 28, 46);
+      if (typeof doc.autoTable === 'function') {
+        doc.autoTable({
+          head: [headers],
+          body: dataRows,
+          startY: 58,
+          margin: { left: 24, right: 24, bottom: 24 },
+          styles: { fontSize: 7.5, cellPadding: 4, overflow: 'linebreak' },
+          headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+          alternateRowStyles: { fillColor: [248, 250, 252] },
+        });
+      }
+      doc.save(`dikshi-chat-history-${dateTag}.pdf`);
+      return;
+    }
+    window.print();
+  }
+
   const SHEET_WEBHOOK_KEY = 'wa_google_sheet_webhook';
   const histSyncSheetBtn = document.getElementById('histSyncSheetBtn');
   const histSheetModal = document.getElementById('histSheetModal');
@@ -1065,6 +1097,7 @@
     histKpiToggleBtn.title = isHidden ? 'Show analytics cards' : 'Hide analytics cards';
   });
   histExportCsvBtn.addEventListener('click', exportCsv);
+  if (histExportPdfBtn) histExportPdfBtn.addEventListener('click', exportPdf);
 
   let historySyncInFlight = false;
   let historyRefreshTimer = null;
