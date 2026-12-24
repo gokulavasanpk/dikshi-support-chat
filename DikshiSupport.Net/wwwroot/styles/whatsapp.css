@@ -1276,6 +1276,27 @@ html, body {
   background: #2563eb;
 }
 
+.wa-rail-badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #25d366;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px solid #ffffff;
+  pointer-events: none;
+}
+
 [data-theme="dark"] .wa-rail {
   background: #202c33;
   border-right-color: #2a3942;
