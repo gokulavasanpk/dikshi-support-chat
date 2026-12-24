@@ -687,7 +687,7 @@ textarea:focus-visible {
   display: none !important;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 600px) {
   .wa-menu-wrap:has(#devOutsideMenuBtn),
   .wa-menu-wrap:has(#hwOutsideMenuBtn) {
     display: inline-block !important;
