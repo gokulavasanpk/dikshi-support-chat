@@ -1735,7 +1735,7 @@ async function startServer() {
   webpush.setVapidDetails(`mailto:${ADMIN_EMAIL}`, vapidKeys.publicKey, vapidKeys.privateKey);
 
   server.listen(PORT, () => {
-    console.log(`WhatsApp-style Support Chat running at http://localhost:${PORT} (${db.isPg ? 'PostgreSQL' : 'SQLite'})`);
+    console.log(`WhatsApp-style Support Chat running at http://localhost:${PORT} (${db.dbEngineLabel})`);
     console.log(`- Demo Website + Widget: http://localhost:${PORT}/`);
     console.log(`- Fullscreen User Chat : http://localhost:${PORT}/chat`);
     console.log(`- Admin Service Team   : http://localhost:${PORT}/admin`);

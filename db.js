@@ -2,10 +2,39 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DATABASE_URL = String(process.env.DATABASE_URL || '').trim();
-const isPg = Boolean(DATABASE_URL);
+const MSSQL_CONNECTION_STRING = String(
+  process.env.MSSQL_CONNECTION_STRING ||
+  (/^mssql:|^sqlserver:/i.test(DATABASE_URL) ? DATABASE_URL : '')
+).trim();
+const MSSQL_SERVER = String(process.env.MSSQL_SERVER || '').trim();
+const isMssql = Boolean(MSSQL_CONNECTION_STRING || MSSQL_SERVER);
+const isPg = !isMssql && Boolean(DATABASE_URL);
+const dbEngineLabel = isMssql ? 'Microsoft SQL Server' : (isPg ? 'PostgreSQL' : 'SQLite');
 
 let sqliteDb = null;
 let pgPool = null;
+let mssql = null;
+let mssqlPoolPromise = null;
+
+function getMssqlPool() {
+  if (mssqlPoolPromise) return mssqlPoolPromise;
+  if (!mssql) mssql = require('mssql');
+  const config = MSSQL_CONNECTION_STRING
+    ? MSSQL_CONNECTION_STRING
+    : {
+        server: MSSQL_SERVER,
+        port: Number(process.env.MSSQL_PORT || 1433),
+        database: String(process.env.MSSQL_DATABASE || 'dikshi_chat').trim(),
+        user: String(process.env.MSSQL_USER || '').trim(),
+        password: String(process.env.MSSQL_PASSWORD || ''),
+        options: {
+          encrypt: String(process.env.MSSQL_ENCRYPT || 'true').toLowerCase() !== 'false',
+          trustServerCertificate: String(process.env.MSSQL_TRUST_SERVER_CERTIFICATE || 'true').toLowerCase() !== 'false',
+        },
+      };
+  mssqlPoolPromise = new mssql.ConnectionPool(config).connect();
+  return mssqlPoolPromise;
+}
 
 if (isPg) {
   const { Pool } = require('pg');
@@ -14,7 +43,7 @@ if (isPg) {
     connectionString: DATABASE_URL,
     ssl: isLocalPg ? false : { rejectUnauthorized: false },
   });
-} else {
+} else if (!isMssql) {
   const { DatabaseSync } = require('node:sqlite');
   const dataDir = path.join(__dirname, 'data');
   if (!fs.existsSync(dataDir)) {
@@ -29,7 +58,24 @@ function toPgSql(sql) {
   return sql.replace(/\?/g, () => `$${++idx}`);
 }
 
+async function runMssqlQuery(sql, params = []) {
+  const pool = await getMssqlPool();
+  const request = pool.request();
+  let idx = 0;
+  const tsql = sql.replace(/\?/g, () => {
+    const name = `p${idx}`;
+    request.input(name, params[idx]);
+    idx += 1;
+    return `@${name}`;
+  });
+  return request.query(tsql);
+}
+
 async function queryAll(sql, params = []) {
+  if (isMssql) {
+    const res = await runMssqlQuery(sql, params);
+    return res.recordset || [];
+  }
   if (isPg) {
     const res = await pgPool.query(toPgSql(sql), params);
     return res.rows;
@@ -38,6 +84,10 @@ async function queryAll(sql, params = []) {
 }
 
 async function queryOne(sql, params = []) {
+  if (isMssql) {
+    const res = await runMssqlQuery(sql, params);
+    return res.recordset?.[0] || undefined;
+  }
   if (isPg) {
     const res = await pgPool.query(toPgSql(sql), params);
     return res.rows[0] || undefined;
@@ -46,6 +96,13 @@ async function queryOne(sql, params = []) {
 }
 
 async function execute(sql, params = []) {
+  if (isMssql) {
+    const res = await runMssqlQuery(sql, params);
+    return {
+      changes: res.rowsAffected?.[0] || 0,
+      lastInsertRowid: res.recordset?.[0]?.id,
+    };
+  }
   if (isPg) {
     const res = await pgPool.query(toPgSql(sql), params);
     return {
@@ -72,7 +129,189 @@ let initPromise = null;
 async function initDb() {
   if (initPromise) return initPromise;
   initPromise = (async () => {
-    if (isPg) {
+    if (isMssql) {
+      const pool = await getMssqlPool();
+      await pool.request().batch(`
+        IF OBJECT_ID('dbo.users', 'U') IS NULL
+        CREATE TABLE dbo.users (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          email NVARCHAR(255) NOT NULL UNIQUE,
+          name NVARCHAR(255) NOT NULL,
+          phone NVARCHAR(64) NOT NULL DEFAULT '',
+          shop_name NVARCHAR(255) NOT NULL DEFAULT '',
+          assigned_to NVARCHAR(255) NOT NULL DEFAULT '',
+          avatar_url NVARCHAR(MAX) NOT NULL DEFAULT '',
+          location NVARCHAR(500) NOT NULL DEFAULT '',
+          chat_status NVARCHAR(32) NOT NULL DEFAULT 'open',
+          escalated_to_dev INT NOT NULL DEFAULT 0,
+          escalation_note NVARCHAR(MAX) NOT NULL DEFAULT '',
+          assigned_dev NVARCHAR(255) NOT NULL DEFAULT '',
+          escalated_by NVARCHAR(255) NOT NULL DEFAULT '',
+          escalated_to_hw INT NOT NULL DEFAULT 0,
+          hw_note NVARCHAR(MAX) NOT NULL DEFAULT '',
+          assigned_hw NVARCHAR(255) NOT NULL DEFAULT '',
+          hw_escalated_by NVARCHAR(255) NOT NULL DEFAULT '',
+          customer_query NVARCHAR(MAX) NOT NULL DEFAULT '',
+          dev_done_note NVARCHAR(MAX) NOT NULL DEFAULT '',
+          hw_done_note NVARCHAR(MAX) NOT NULL DEFAULT '',
+          escalated_to_admin INT NOT NULL DEFAULT 0,
+          admin_note NVARCHAR(MAX) NOT NULL DEFAULT '',
+          admin_escalated_by NVARCHAR(255) NOT NULL DEFAULT '',
+          admin_done_note NVARCHAR(MAX) NOT NULL DEFAULT '',
+          history_note NVARCHAR(MAX) NOT NULL DEFAULT '',
+          created_at NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120),
+          last_seen NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120)
+        );
+
+        IF OBJECT_ID('dbo.otp_codes', 'U') IS NULL
+        CREATE TABLE dbo.otp_codes (
+          email NVARCHAR(255) PRIMARY KEY,
+          name NVARCHAR(255) NOT NULL,
+          phone NVARCHAR(64) NOT NULL DEFAULT '',
+          shop_name NVARCHAR(255) NOT NULL DEFAULT '',
+          location NVARCHAR(500) NOT NULL DEFAULT '',
+          code NVARCHAR(32) NOT NULL,
+          expires_at BIGINT NOT NULL
+        );
+
+        IF OBJECT_ID('dbo.messages', 'U') IS NULL
+        CREATE TABLE dbo.messages (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          user_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
+          sender_role NVARCHAR(32) NOT NULL,
+          sender_name NVARCHAR(255) NOT NULL DEFAULT '',
+          body NVARCHAR(MAX) NOT NULL DEFAULT '',
+          status NVARCHAR(32) NOT NULL DEFAULT 'sent',
+          msg_type NVARCHAR(32) NOT NULL DEFAULT 'text',
+          file_url NVARCHAR(MAX) NOT NULL DEFAULT '',
+          file_name NVARCHAR(500) NOT NULL DEFAULT '',
+          file_mime NVARCHAR(255) NOT NULL DEFAULT '',
+          reply_to_id INT NULL,
+          reply_to_sender NVARCHAR(255) NOT NULL DEFAULT '',
+          reply_to_body NVARCHAR(500) NOT NULL DEFAULT '',
+          deleted_for_everyone INT NOT NULL DEFAULT 0,
+          created_at NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120)
+        );
+
+        IF OBJECT_ID('dbo.admin_profile', 'U') IS NULL
+        CREATE TABLE dbo.admin_profile (
+          id INT PRIMARY KEY CHECK (id = 1),
+          email NVARCHAR(255) NOT NULL UNIQUE,
+          name NVARCHAR(255) NOT NULL,
+          password NVARCHAR(255) NOT NULL,
+          avatar_url NVARCHAR(MAX) NOT NULL DEFAULT ''
+        );
+
+        IF OBJECT_ID('dbo.team_members', 'U') IS NULL
+        CREATE TABLE dbo.team_members (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          name NVARCHAR(255) NOT NULL UNIQUE,
+          email NVARCHAR(255) NOT NULL DEFAULT '',
+          password NVARCHAR(255) NOT NULL DEFAULT ''
+        );
+
+        IF OBJECT_ID('dbo.developer_members', 'U') IS NULL
+        CREATE TABLE dbo.developer_members (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          name NVARCHAR(255) NOT NULL UNIQUE,
+          email NVARCHAR(255) NOT NULL DEFAULT '',
+          password NVARCHAR(255) NOT NULL DEFAULT ''
+        );
+
+        IF OBJECT_ID('dbo.hardware_members', 'U') IS NULL
+        CREATE TABLE dbo.hardware_members (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          name NVARCHAR(255) NOT NULL UNIQUE,
+          email NVARCHAR(255) NOT NULL DEFAULT '',
+          password NVARCHAR(255) NOT NULL DEFAULT ''
+        );
+
+        IF OBJECT_ID('dbo.activity_logs', 'U') IS NULL
+        CREATE TABLE dbo.activity_logs (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          user_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
+          customer_name NVARCHAR(255) NOT NULL DEFAULT '',
+          shop_name NVARCHAR(255) NOT NULL DEFAULT '',
+          event_type NVARCHAR(64) NOT NULL,
+          actor_name NVARCHAR(255) NOT NULL DEFAULT '',
+          details NVARCHAR(MAX) NOT NULL DEFAULT '',
+          created_at NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120)
+        );
+
+        IF OBJECT_ID('dbo.app_settings', 'U') IS NULL
+        CREATE TABLE dbo.app_settings (
+          [key] NVARCHAR(255) PRIMARY KEY,
+          value NVARCHAR(MAX) NOT NULL
+        );
+
+        IF OBJECT_ID('dbo.push_subscriptions', 'U') IS NULL
+        CREATE TABLE dbo.push_subscriptions (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          role NVARCHAR(32) NOT NULL,
+          user_id INT NULL,
+          endpoint NVARCHAR(450) NOT NULL UNIQUE,
+          subscription_json NVARCHAR(MAX) NOT NULL,
+          created_at NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120)
+        );
+
+        IF OBJECT_ID('dbo.reminders', 'U') IS NULL
+        CREATE TABLE dbo.reminders (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          user_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
+          customer_name NVARCHAR(255) NOT NULL DEFAULT '',
+          shop_name NVARCHAR(255) NOT NULL DEFAULT '',
+          phone NVARCHAR(64) NOT NULL DEFAULT '',
+          created_by NVARCHAR(255) NOT NULL DEFAULT '',
+          owner_key NVARCHAR(255) NOT NULL DEFAULT '',
+          role NVARCHAR(32) NOT NULL DEFAULT 'support',
+          remind_at NVARCHAR(64) NOT NULL,
+          note NVARCHAR(MAX) NOT NULL DEFAULT '',
+          status NVARCHAR(32) NOT NULL DEFAULT 'pending',
+          created_at NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120)
+        );
+
+        IF OBJECT_ID('dbo.team_notifications', 'U') IS NULL
+        CREATE TABLE dbo.team_notifications (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          title NVARCHAR(255) NOT NULL,
+          message NVARCHAR(MAX) NOT NULL,
+          sender_name NVARCHAR(255) NOT NULL DEFAULT '',
+          sender_role NVARCHAR(32) NOT NULL DEFAULT '',
+          file_url NVARCHAR(MAX) NOT NULL DEFAULT '',
+          file_name NVARCHAR(500) NOT NULL DEFAULT '',
+          file_mime NVARCHAR(255) NOT NULL DEFAULT '',
+          created_at NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120)
+        );
+
+        IF OBJECT_ID('dbo.uploaded_files', 'U') IS NULL
+        CREATE TABLE dbo.uploaded_files (
+          filename NVARCHAR(255) PRIMARY KEY,
+          mime NVARCHAR(255) NOT NULL DEFAULT 'application/octet-stream',
+          data_base64 NVARCHAR(MAX) NOT NULL,
+          created_at NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120)
+        );
+
+        IF OBJECT_ID('dbo.feedbacks', 'U') IS NULL
+        CREATE TABLE dbo.feedbacks (
+          id INT IDENTITY(1,1) PRIMARY KEY,
+          user_id INT NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
+          customer_name NVARCHAR(255) NOT NULL DEFAULT '',
+          shop_name NVARCHAR(255) NOT NULL DEFAULT '',
+          support_member NVARCHAR(255) NOT NULL DEFAULT '',
+          developer_name NVARCHAR(255) NOT NULL DEFAULT '',
+          hardware_tech NVARCHAR(255) NOT NULL DEFAULT '',
+          rating INT NOT NULL,
+          quick_tags NVARCHAR(500) NOT NULL DEFAULT '',
+          comment NVARCHAR(MAX) NOT NULL DEFAULT '',
+          created_at NVARCHAR(32) NOT NULL DEFAULT CONVERT(NVARCHAR(19), GETUTCDATE(), 120)
+        );
+
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_messages_user_id' AND object_id = OBJECT_ID('dbo.messages'))
+          CREATE INDEX idx_messages_user_id ON dbo.messages(user_id, id);
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_activity_user_id' AND object_id = OBJECT_ID('dbo.activity_logs'))
+          CREATE INDEX idx_activity_user_id ON dbo.activity_logs(user_id, id);
+      `);
+    } else if (isPg) {
       await pgPool.query(`
         CREATE TABLE IF NOT EXISTS users (
           id SERIAL PRIMARY KEY,
@@ -436,14 +675,18 @@ async function initDb() {
       ensureSqliteColumn('messages', 'sender_name', "TEXT NOT NULL DEFAULT ''");
     }
 
-    if (isPg) {
+    if (isMssql) {
+      await execute("UPDATE reminders SET owner_key = LOWER(role) + ':' + LOWER(created_by) WHERE owner_key = ''");
+    } else if (isPg) {
       await execute("UPDATE reminders SET owner_key = lower(role) || ':' || lower(created_by) WHERE owner_key = ''");
     }
 
     const countRow = await queryOne('SELECT COUNT(*) AS c FROM team_members');
     if (Number(countRow?.c || 0) === 0) {
       for (let i = 1; i <= 5; i += 1) {
-        if (isPg) {
+        if (isMssql) {
+          await execute('IF NOT EXISTS (SELECT 1 FROM dbo.team_members WHERE name = ?) INSERT INTO dbo.team_members (name) VALUES (?)', [`Member ${i}`, `Member ${i}`]);
+        } else if (isPg) {
           await execute('INSERT INTO team_members (name) VALUES (?) ON CONFLICT (name) DO NOTHING', [`Member ${i}`]);
         } else {
           await execute('INSERT OR IGNORE INTO team_members (name) VALUES (?)', [`Member ${i}`]);
@@ -454,7 +697,9 @@ async function initDb() {
     const devCountRow = await queryOne('SELECT COUNT(*) AS c FROM developer_members');
     if (Number(devCountRow?.c || 0) === 0) {
       for (let i = 1; i <= 3; i += 1) {
-        if (isPg) {
+        if (isMssql) {
+          await execute('IF NOT EXISTS (SELECT 1 FROM dbo.developer_members WHERE name = ?) INSERT INTO dbo.developer_members (name) VALUES (?)', [`Developer ${i}`, `Developer ${i}`]);
+        } else if (isPg) {
           await execute('INSERT INTO developer_members (name) VALUES (?) ON CONFLICT (name) DO NOTHING', [`Developer ${i}`]);
         } else {
           await execute('INSERT OR IGNORE INTO developer_members (name) VALUES (?)', [`Developer ${i}`]);
@@ -467,6 +712,7 @@ async function initDb() {
 }
 
 function nowUtcSql() {
+  if (isMssql) return "CONVERT(NVARCHAR(19), GETUTCDATE(), 120)";
   return isPg
     ? "TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')"
     : "datetime('now')";
@@ -501,9 +747,11 @@ async function upsertUser(email, name, phone = '', shopName = '', location = '')
     return queryOne('SELECT * FROM users WHERE id = ?', [existing.id]);
   }
 
-  const insertSql = isPg
-    ? 'INSERT INTO users (email, name, phone, shop_name, location) VALUES (?, ?, ?, ?, ?) RETURNING id'
-    : 'INSERT INTO users (email, name, phone, shop_name, location) VALUES (?, ?, ?, ?, ?)';
+  const insertSql = isMssql
+    ? 'INSERT INTO users (email, name, phone, shop_name, location) OUTPUT INSERTED.id VALUES (?, ?, ?, ?, ?)'
+    : (isPg
+      ? 'INSERT INTO users (email, name, phone, shop_name, location) VALUES (?, ?, ?, ?, ?) RETURNING id'
+      : 'INSERT INTO users (email, name, phone, shop_name, location) VALUES (?, ?, ?, ?, ?)');
   const result = await execute(insertSql, [cleanEmail, cleanName, cleanPhone, cleanShop, cleanLocation]);
   return queryOne('SELECT * FROM users WHERE id = ?', [result.lastInsertRowid]);
 }
@@ -532,20 +780,31 @@ async function saveOtp(email, name, phone, shopName, code, ttlMs = 10 * 60 * 100
   const cleanLocation = String(location || '').trim();
   const expiresAt = Date.now() + ttlMs;
 
-  await execute(
-    `
-    INSERT INTO otp_codes (email, name, phone, shop_name, location, code, expires_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(email) DO UPDATE SET
-      name = excluded.name,
-      phone = excluded.phone,
-      shop_name = excluded.shop_name,
-      location = excluded.location,
-      code = excluded.code,
-      expires_at = excluded.expires_at
-    `,
-    [cleanEmail, cleanName, cleanPhone, cleanShop, cleanLocation, String(code), expiresAt]
-  );
+  if (isMssql) {
+    await execute(
+      `MERGE dbo.otp_codes AS t
+       USING (SELECT ? AS email, ? AS name, ? AS phone, ? AS shop_name, ? AS location, ? AS code, ? AS expires_at) AS s
+       ON t.email = s.email
+       WHEN MATCHED THEN UPDATE SET name = s.name, phone = s.phone, shop_name = s.shop_name, location = s.location, code = s.code, expires_at = s.expires_at
+       WHEN NOT MATCHED THEN INSERT (email, name, phone, shop_name, location, code, expires_at) VALUES (s.email, s.name, s.phone, s.shop_name, s.location, s.code, s.expires_at);`,
+      [cleanEmail, cleanName, cleanPhone, cleanShop, cleanLocation, String(code), expiresAt]
+    );
+  } else {
+    await execute(
+      `
+      INSERT INTO otp_codes (email, name, phone, shop_name, location, code, expires_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(email) DO UPDATE SET
+        name = excluded.name,
+        phone = excluded.phone,
+        shop_name = excluded.shop_name,
+        location = excluded.location,
+        code = excluded.code,
+        expires_at = excluded.expires_at
+      `,
+      [cleanEmail, cleanName, cleanPhone, cleanShop, cleanLocation, String(code), expiresAt]
+    );
+  }
 }
 
 async function verifyOtp(email, code) {
@@ -582,11 +841,15 @@ async function addMessage(userId, senderRole, body, status = 'sent', attachment 
     throw new Error('Message body or attachment is required');
   }
 
-  const insertSql = isPg
+  const insertSql = isMssql
     ? `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, reply_to_id, reply_to_sender, reply_to_body)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
-    : `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, reply_to_id, reply_to_sender, reply_to_body)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+       OUTPUT INSERTED.id
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    : (isPg
+      ? `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, reply_to_id, reply_to_sender, reply_to_body)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+      : `INSERT INTO messages (user_id, sender_role, sender_name, body, status, msg_type, file_url, file_name, file_mime, reply_to_id, reply_to_sender, reply_to_body)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
 
   const info = await execute(insertSql, [
     userId,
@@ -703,9 +966,19 @@ async function markMessagesRead(userId, readerRole) {
 
 async function getConversationsForAdmin() {
   await initDb();
-  const aggExpr = isPg
-    ? "STRING_AGG(DISTINCT hm.sender_name, ',')"
-    : 'GROUP_CONCAT(DISTINCT hm.sender_name)';
+  const handledSubquery = isMssql
+    ? `SELECT STRING_AGG(d.sender_name, ',')
+       FROM (
+         SELECT DISTINCT hm.sender_name
+         FROM messages hm
+         WHERE hm.user_id = u.id AND hm.sender_role = 'admin' AND hm.sender_name != ''
+       ) d`
+    : `SELECT ${isPg ? "STRING_AGG(DISTINCT hm.sender_name, ',')" : 'GROUP_CONCAT(DISTINCT hm.sender_name)'}
+       FROM messages hm
+       WHERE hm.user_id = u.id AND hm.sender_role = 'admin' AND hm.sender_name != ''`;
+  const lastMsgSubquery = isMssql
+    ? 'SELECT TOP 1 id FROM messages WHERE user_id = u.id ORDER BY id DESC'
+    : 'SELECT id FROM messages WHERE user_id = u.id ORDER BY id DESC LIMIT 1';
   const rows = await queryAll(`
     SELECT
       u.id AS user_id,
@@ -740,20 +1013,14 @@ async function getConversationsForAdmin() {
       m.deleted_for_everyone AS last_deleted,
       m.sender_role AS last_sender_role,
       m.created_at AS last_message_at,
-      (
-        SELECT ${aggExpr}
-        FROM messages hm
-        WHERE hm.user_id = u.id AND hm.sender_role = 'admin' AND hm.sender_name != ''
-      ) AS handled_by,
+      (${handledSubquery}) AS handled_by,
       (
         SELECT COUNT(*)
         FROM messages um
         WHERE um.user_id = u.id AND um.sender_role = 'user' AND um.status != 'read'
       ) AS unread_count
     FROM users u
-    LEFT JOIN messages m ON m.id = (
-      SELECT id FROM messages WHERE user_id = u.id ORDER BY id DESC LIMIT 1
-    )
+    LEFT JOIN messages m ON m.id = (${lastMsgSubquery})
     ORDER BY COALESCE(m.id, 0) DESC, u.id DESC
   `);
   return rows.map((r) => ({
@@ -1485,11 +1752,22 @@ async function getOrCreateVapidKeys(generateFn) {
     } catch {}
   }
   const keys = generateFn();
-  await execute(
-    `INSERT INTO app_settings (key, value) VALUES ('vapid_keys', ?)
-     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
-    [JSON.stringify(keys)]
-  );
+  if (isMssql) {
+    await execute(
+      `MERGE dbo.app_settings AS t
+       USING (SELECT 'vapid_keys' AS [key], ? AS value) AS s
+       ON t.[key] = s.[key]
+       WHEN MATCHED THEN UPDATE SET value = s.value
+       WHEN NOT MATCHED THEN INSERT ([key], value) VALUES (s.[key], s.value);`,
+      [JSON.stringify(keys)]
+    );
+  } else {
+    await execute(
+      `INSERT INTO app_settings (key, value) VALUES ('vapid_keys', ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+      [JSON.stringify(keys)]
+    );
+  }
   return keys;
 }
 
@@ -1497,15 +1775,26 @@ async function savePushSubscription(role, userId, subscription) {
   await initDb();
   const endpoint = String(subscription?.endpoint || '').trim();
   if (!endpoint) return false;
-  await execute(
-    `INSERT INTO push_subscriptions (role, user_id, endpoint, subscription_json)
-     VALUES (?, ?, ?, ?)
-     ON CONFLICT(endpoint) DO UPDATE SET
-       role = excluded.role,
-       user_id = excluded.user_id,
-       subscription_json = excluded.subscription_json`,
-    [role, userId ? Number(userId) : null, endpoint, JSON.stringify(subscription)]
-  );
+  if (isMssql) {
+    await execute(
+      `MERGE dbo.push_subscriptions AS t
+       USING (SELECT ? AS role, ? AS user_id, ? AS endpoint, ? AS subscription_json) AS s
+       ON t.endpoint = s.endpoint
+       WHEN MATCHED THEN UPDATE SET role = s.role, user_id = s.user_id, subscription_json = s.subscription_json
+       WHEN NOT MATCHED THEN INSERT (role, user_id, endpoint, subscription_json) VALUES (s.role, s.user_id, s.endpoint, s.subscription_json);`,
+      [role, userId ? Number(userId) : null, endpoint, JSON.stringify(subscription)]
+    );
+  } else {
+    await execute(
+      `INSERT INTO push_subscriptions (role, user_id, endpoint, subscription_json)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(endpoint) DO UPDATE SET
+         role = excluded.role,
+         user_id = excluded.user_id,
+         subscription_json = excluded.subscription_json`,
+      [role, userId ? Number(userId) : null, endpoint, JSON.stringify(subscription)]
+    );
+  }
   return true;
 }
 
@@ -1792,22 +2081,33 @@ async function getActivityLogs({ userId = null, limit = 150 } = {}) {
   const lim = Math.max(1, Math.min(300, Number(limit) || 150));
   if (userId) {
     return queryAll(
-      `SELECT a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status
-       FROM activity_logs a
-       LEFT JOIN users u ON u.id = a.user_id
-       WHERE a.user_id = ?
-       ORDER BY a.id DESC
-       LIMIT ?`,
-      [Number(userId), lim]
+      isMssql
+        ? `SELECT TOP ${lim} a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status
+           FROM activity_logs a
+           LEFT JOIN users u ON u.id = a.user_id
+           WHERE a.user_id = ?
+           ORDER BY a.id DESC`
+        : `SELECT a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status
+           FROM activity_logs a
+           LEFT JOIN users u ON u.id = a.user_id
+           WHERE a.user_id = ?
+           ORDER BY a.id DESC
+           LIMIT ?`,
+      isMssql ? [Number(userId)] : [Number(userId), lim]
     );
   }
   return queryAll(
-    `SELECT a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status
-     FROM activity_logs a
-     LEFT JOIN users u ON u.id = a.user_id
-     ORDER BY a.id DESC
-     LIMIT ?`,
-    [lim]
+    isMssql
+      ? `SELECT TOP ${lim} a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status
+         FROM activity_logs a
+         LEFT JOIN users u ON u.id = a.user_id
+         ORDER BY a.id DESC`
+      : `SELECT a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status
+         FROM activity_logs a
+         LEFT JOIN users u ON u.id = a.user_id
+         ORDER BY a.id DESC
+         LIMIT ?`,
+    isMssql ? [] : [lim]
   );
 }
 
@@ -1877,6 +2177,14 @@ async function updateCustomerQuery(userId, queryText, actorName = '') {
 
 async function createTeamNotification({ title, message, senderName = '', senderRole = '', fileUrl = '', fileName = '', fileMime = '' }) {
   await initDb();
+  if (isMssql) {
+    return queryOne(
+      `INSERT INTO team_notifications (title, message, sender_name, sender_role, file_url, file_name, file_mime)
+       OUTPUT INSERTED.*
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [title, message, senderName, senderRole, fileUrl, fileName, fileMime]
+    );
+  }
   const sql = isPg
     ? `INSERT INTO team_notifications (title, message, sender_name, sender_role, file_url, file_name, file_mime)
        VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *`
@@ -1891,7 +2199,11 @@ async function createTeamNotification({ title, message, senderName = '', senderR
 
 async function getTeamNotifications() {
   await initDb();
-  return queryAll('SELECT * FROM team_notifications ORDER BY id DESC LIMIT 100');
+  return queryAll(
+    isMssql
+      ? 'SELECT TOP 100 * FROM team_notifications ORDER BY id DESC'
+      : 'SELECT * FROM team_notifications ORDER BY id DESC LIMIT 100'
+  );
 }
 
 async function createReminder({ userId, remindAt, note, createdBy = 'Support Team', role = 'support', ownerKey = '' }) {
@@ -1902,11 +2214,15 @@ async function createReminder({ userId, remindAt, note, createdBy = 'Support Tea
   const cleanNote = String(note || '').trim();
   const cleanRemindAt = String(remindAt || '').trim();
   if (!cleanRemindAt) return { ok: false, reason: 'Reminder date/time is required' };
-  const insertSql = isPg
+  const insertSql = isMssql
     ? `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, owner_key, role, remind_at, note, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending') RETURNING id`
-    : `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, owner_key, role, remind_at, note, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`;
+       OUTPUT INSERTED.id
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
+    : (isPg
+      ? `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, owner_key, role, remind_at, note, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending') RETURNING id`
+      : `INSERT INTO reminders (user_id, customer_name, shop_name, phone, created_by, owner_key, role, remind_at, note, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`);
   const info = await execute(insertSql, [
     id,
     existing.name || 'Customer',
@@ -1932,7 +2248,12 @@ async function createReminder({ userId, remindAt, note, createdBy = 'Support Tea
 
 async function getReminders(ownerKey = '') {
   await initDb();
-  return queryAll("SELECT * FROM reminders WHERE owner_key = ? ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, remind_at ASC, id DESC LIMIT 200", [String(ownerKey || '').trim()]);
+  return queryAll(
+    isMssql
+      ? "SELECT TOP 200 * FROM reminders WHERE owner_key = ? ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, remind_at ASC, id DESC"
+      : "SELECT * FROM reminders WHERE owner_key = ? ORDER BY CASE WHEN status = 'pending' THEN 0 ELSE 1 END, remind_at ASC, id DESC LIMIT 200",
+    [String(ownerKey || '').trim()]
+  );
 }
 
 async function markReminderDone(id, ownerKey = '') {
@@ -1965,11 +2286,15 @@ async function saveFeedback({ userId, rating, quickTags = '', comment = '' }) {
   const stars = Math.max(1, Math.min(5, Math.round(Number(rating) || 5)));
   const cleanTags = String(quickTags || '').trim();
   const cleanComment = String(comment || '').trim();
-  const insertSql = isPg
+  const insertSql = isMssql
     ? `INSERT INTO feedbacks (user_id, customer_name, shop_name, support_member, developer_name, hardware_tech, rating, quick_tags, comment)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
-    : `INSERT INTO feedbacks (user_id, customer_name, shop_name, support_member, developer_name, hardware_tech, rating, quick_tags, comment)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+       OUTPUT INSERTED.id
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    : (isPg
+      ? `INSERT INTO feedbacks (user_id, customer_name, shop_name, support_member, developer_name, hardware_tech, rating, quick_tags, comment)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+      : `INSERT INTO feedbacks (user_id, customer_name, shop_name, support_member, developer_name, hardware_tech, rating, quick_tags, comment)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   const info = await execute(insertSql, [
     id,
     existing.name || 'Customer',
@@ -2007,7 +2332,7 @@ async function getDashboardStats({ period = 'overall' } = {}) {
   const [users, logs, allFeedbacks, teamRows, devRows, hwRows] = await Promise.all([
     queryAll('SELECT id, assigned_to, assigned_dev, assigned_hw, chat_status, dev_done_note, hw_done_note, admin_done_note, last_seen FROM users'),
     queryAll("SELECT user_id, event_type, actor_name, details, created_at FROM activity_logs WHERE event_type IN ('status','escalated','hardware','admin_done')"),
-    queryAll('SELECT * FROM feedbacks ORDER BY id DESC LIMIT 200'),
+    queryAll(isMssql ? 'SELECT TOP 200 * FROM feedbacks ORDER BY id DESC' : 'SELECT * FROM feedbacks ORDER BY id DESC LIMIT 200'),
     queryAll('SELECT name FROM team_members ORDER BY name ASC'),
     queryAll('SELECT name FROM developer_members ORDER BY name ASC'),
     queryAll('SELECT name FROM hardware_members ORDER BY name ASC'),
@@ -2130,6 +2455,17 @@ async function saveUploadedFile(filename, mime, dataBase64) {
   await initDb();
   const cleanName = path.basename(String(filename || ''));
   if (!cleanName || !dataBase64) return;
+  if (isMssql) {
+    await execute(
+      `MERGE dbo.uploaded_files AS t
+       USING (SELECT ? AS filename, ? AS mime, ? AS data_base64) AS s
+       ON t.filename = s.filename
+       WHEN MATCHED THEN UPDATE SET mime = s.mime, data_base64 = s.data_base64
+       WHEN NOT MATCHED THEN INSERT (filename, mime, data_base64) VALUES (s.filename, s.mime, s.data_base64);`,
+      [cleanName, String(mime || 'application/octet-stream'), String(dataBase64)]
+    );
+    return;
+  }
   const sql = isPg
     ? `INSERT INTO uploaded_files (filename, mime, data_base64)
        VALUES (?, ?, ?)
@@ -2155,6 +2491,8 @@ async function deleteUploadedFile(filename) {
 
 module.exports = {
   isPg,
+  isMssql,
+  dbEngineLabel,
   initDb,
   upsertUser,
   updateUserLastSeen,
