@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Dikshi Technologies — Developer Desk</title>
+  <link rel="icon" href="/images/app-icon.png?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=69" />
+  <link rel="stylesheet" href="/styles/base.css?v=52" />
+  <link rel="stylesheet" href="/styles/theme.css?v=35" />
+  <style>
+    .dev-login-wrap {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
+      background:
+        radial-gradient(ellipse at 76% 8%, rgba(226, 241, 252, 0.9) 0%, rgba(226, 241, 252, 0) 38%),
+        linear-gradient(135deg, #f8fbff 0%, #f1f6fc 100%);
+    }
+    .dev-login-layout {
+      width: min(100%, 1160px);
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(28px, 4vw, 56px);
+    }
+    .dev-login-illustration {
+      order: 0;
+      flex: 1 1 760px;
+      width: 760px;
+      max-width: min(62vw, 760px);
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dev-login-illustration img {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      height: min(72vh, 650px);
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .dev-login-card {
+      order: 1;
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 16px 38px rgba(31, 54, 82, 0.14);
+    }
+    .dev-login-badge {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .dev-login-badge .rb-live-pill {
+      padding: 4px 11px;
+      font-size: 10px;
+      letter-spacing: 0.25px;
+    }
+    .dev-login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .dev-login-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: contain;
+    }
+    .dev-login-brand h2 {
+      margin: 0;
+      color: #172554;
+      font-size: 18px;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .dev-login-card > p {
+      margin: 0 0 15px;
+      color: var(--wa-muted);
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .dev-login-card .form-group {
+      margin-bottom: 10px;
+    }
+    .dev-login-card .form-group label {
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .dev-login-card .wa-input {
+      height: 40px;
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+    .dev-login-card button[type="submit"] {
+      min-height: 38px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .dev-login-note {
+      margin: 12px 0 0 !important;
+      font-size: 12px !important;
+    }
+    .dev-login-mobile-brand {
+      display: none;
+    }
+    @media (max-width: 760px) {
+      .dev-login-wrap {
+        align-items: stretch;
+        justify-content: flex-start;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .dev-login-layout {
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        align-items: stretch;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 0;
+      }
+      .dev-login-illustration {
+        display: flex;
+        order: 0;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        min-width: 0;
+        padding: max(24px, env(safe-area-inset-top)) 16px 0;
+        overflow: hidden;
+      }
+      .dev-login-mobile-brand {
+        display: flex;
+        align-self: stretch;
+        flex: 0 0 48px;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: clamp(16px, 5vw, 32px);
+      }
+      .dev-login-mobile-brand img {
+        display: block;
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+      .dev-login-illustration > img {
+        width: min(100%, 560px);
+        max-width: 560px;
+        height: auto;
+        max-height: 250px;
+        object-fit: contain;
+      }
+      .dev-login-card {
+        order: 1;
+        flex: 1 0 auto;
+        width: 100%;
+        max-width: none;
+        margin-top: -8px;
+        padding: 22px 20px max(24px, env(safe-area-inset-bottom));
+        border: 0;
+        border-radius: 24px 24px 0 0;
+        position: relative;
+        z-index: 1;
+      }
+      .dev-login-badge {
+        margin-bottom: 16px;
+      }
+      .dev-login-badge .rb-live-pill {
+        max-width: 100%;
+        padding: 8px 14px;
+        font-size: 11px;
+        text-align: center;
+      }
+      .dev-login-brand {
+        margin-bottom: 12px;
+      }
+      .dev-login-brand img {
+        display: none;
+      }
+      .dev-login-brand h2 {
+        font-size: 20px;
+      }
+      .dev-login-card > p:not(.dev-login-note) {
+        margin-bottom: 20px;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .dev-login-card .form-group {
+        margin-bottom: 14px;
+      }
+      .dev-login-card .form-group label {
+        margin-bottom: 7px;
+        font-size: 13px;
+      }
+      .dev-login-card .wa-input {
+        height: 52px;
+        padding: 12px;
+        font-size: 16px;
+      }
+      .dev-login-card button[type="submit"] {
+        min-height: 58px;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .dev-login-note {
+        margin: 16px 0 0 !important;
+        font-size: 13px !important;
+        line-height: 1.5;
+      }
+    }
+    .dev-app {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      background: #fff;
+    }
+    .dev-rail {
+      width: 58px;
+      background: #f0f2f5;
+      border-right: 1px solid #e9edef;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 40;
+    }
+    .dev-rail-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .dev-sidebar {
+      width: 340px;
+      min-width: 260px;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      transition: width 0.2s ease, min-width 0.2s ease;
+    }
+    .dev-sidebar.collapsed {
+      width: 0 !important;
+      min-width: 0 !important;
+      overflow: hidden;
+      border-right: none;
+    }
+    .dev-sidebar-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dev-search-box {
+      padding: 10px 14px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .dev-search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0 12px;
+    }
+    .dev-search-pill input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 8px 2px;
+      font-size: 13px;
+      color: #0f172a;
+      outline: none;
+    }
+    .dev-sidebar .wa-filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      touch-action: pan-x;
+    }
+    .dev-sidebar .wa-chip {
+      flex: 0 0 auto;
+      border: none;
+      border-radius: 8px;
+      height: 28px;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .dev-sidebar .wa-chip.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    #devConvList .wa-conv-item {
+      border-radius: 12px;
+      border: 1px solid #eef2f7;
+      background: #ffffff;
+      margin-bottom: 6px;
+      padding: 11px 12px;
+    }
+    #devConvList .wa-conv-item.active {
+      background: #eff6ff;
+      border: 1.5px solid #3b82f6;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+    }
+    .dev-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #f8fafc;
+    }
+    .dev-chat-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--wa-surface);
+      border-bottom: 1px solid var(--wa-border);
+      flex-shrink: 0;
+    }
+    .dev-chat-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dev-chat-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dev-escalation-banner {
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 7px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #3b4a54; }
+    .wa-back-btn { display: none; border: none; background: transparent; font-size: 20px; cursor: pointer; padding: 4px 8px; color: var(--wa-text); }
+
+    [data-theme="dark"] .dev-rail,
+    [data-theme="dark"] .dev-sidebar {
+      background: #111b21;
+      border-color: #2a3942;
+    }
+    [data-theme="dark"] .dev-search-pill {
+      background: #202c33;
+    }
+    [data-theme="dark"] .dev-main {
+      background: #0b141a;
+    }
+    [data-theme="dark"] .dev-escalation-banner {
+      background: #172a4a;
+      border-color: #1e40af;
+      color: #bfdbfe;
+    }
+
+    @media (max-width: 768px) and (min-width: 601px) {
+      .dev-sidebar { width: 265px; min-width: 220px; }
+    }
+
+    @media (max-width: 600px) {
+      .dev-app { max-width: 100vw; overflow-x: hidden; }
+      .dev-rail {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100% !important;
+        height: 52px;
+        flex-direction: row !important;
+        justify-content: space-evenly;
+        padding: 0 8px !important;
+        border-right: none !important;
+        border-top: 1px solid #e2e8f0;
+        z-index: 40;
+      }
+      .dev-rail-group { display: contents; }
+      .dev-app.chat-open .dev-rail { display: none; }
+      .dev-sidebar { width: 100%; padding-bottom: 56px; }
+      .dev-app.chat-open .dev-sidebar { display: none; }
+      .dev-app:not(.chat-open) .dev-main { display: none; }
+      .wa-back-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .dev-chat-topbar { flex-wrap: wrap; padding: 8px 10px; gap: 6px; }
+      .dev-chat-topbar-left { flex: 1 1 100%; }
+      .dev-chat-topbar-actions { width: 100%; justify-content: space-between; }
+      .wa-composer {
+        width: calc(100% - 16px) !important;
+        margin: 6px 8px 10px !important;
+        padding: 5px 6px !important;
+        gap: 4px !important;
+        box-sizing: border-box;
+      }
+      .wa-composer .wa-icon-btn { width: 30px !important; height: 30px !important; flex-shrink: 0; }
+      .wa-composer input[type="text"] { min-width: 0 !important; flex: 1 1 auto; padding: 8px 10px !important; font-size: 14px !important; }
+      .wa-composer .wa-send-btn { width: 36px !important; min-width: 36px !important; height: 36px !important; padding: 0 !important; border-radius: 50% !important; flex-shrink: 0; }
+      .wa-desktop-only-label { display: none !important; }
+    }
+  </style>
+<link rel="stylesheet" href="/styles/login-background.css?v=6" />
+</head>
+<body class="login-bg-page">
+  <div id="root"></div>
+  <script type="module" src="/src/entries/developer.jsx"></script>
+</body>
+</html>

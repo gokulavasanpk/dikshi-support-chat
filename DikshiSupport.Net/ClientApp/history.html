@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Dikshi Technologies — Support Analytics &amp; History</title>
+  <link rel="icon" type="image/png" href="/images/app-icon.png?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=63" />
+  <link rel="stylesheet" href="/styles/base.css?v=50" />
+  <link rel="stylesheet" href="/styles/theme.css?v=6" />
+  <style>
+    body {
+      margin: 0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .hist-shell {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: row;
+      min-height: 100vh;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+    .hist-nav-rail {
+      width: 58px;
+      flex-shrink: 0;
+      background: #f0f2f5;
+      border-right: 1px solid #e9edef;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      height: 100vh;
+      box-sizing: border-box;
+      z-index: 30;
+    }
+    .hist-nav-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .hist-nav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #54656f;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      position: relative;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .hist-nav-btn:hover {
+      background: #dbeafe;
+      color: #1d6ce0;
+    }
+    .hist-nav-btn.active {
+      background: #dbeafe;
+      color: #1d6ce0;
+    }
+    .hist-nav-btn.active::before {
+      content: '';
+      position: absolute;
+      left: -9px;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: #1d6ce0;
+    }
+    .hist-nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+    .hist-main-col {
+      flex: 1;
+      min-width: 0;
+      margin-left: 58px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-sizing: border-box;
+    }
+    .hist-topbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    @media (min-width: 1100px) {
+      .hist-topbar {
+        flex-direction: row;
+        align-items: center;
+      }
+      .hist-topbar-head {
+        flex: 0 0 auto !important;
+        justify-content: flex-start !important;
+      }
+      .hist-topbar-controls {
+        flex: 1 1 auto;
+        min-width: 0;
+        flex-wrap: nowrap !important;
+        padding-top: 0 !important;
+        border-top: 0 !important;
+      }
+    }
+    .hist-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hist-topbar-head > div:last-child {
+      order: -1;
+    }
+    .hist-back-control {
+      flex: 0 0 auto;
+    }
+    .hist-sheet-link {
+      margin-left: 0;
+    }
+    .hist-view-toggle {
+      margin-left: auto;
+    }
+    .hist-kpis {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .hist-kpi {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 15px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .hist-kpi:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .hist-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .hist-kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: #0f172a;
+    }
+    .hist-filters {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .hist-filters::-webkit-scrollbar {
+      display: none;
+    }
+    .hist-preset-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: visible;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      max-width: 100%;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+    }
+    .hist-preset-row::-webkit-scrollbar {
+      display: none;
+    }
+    .hist-preset-row > * {
+      flex-shrink: 0;
+    }
+    .hist-date-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+      flex-shrink: 0;
+    }
+    .hist-date-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .hist-date-field label {
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .hist-date-field .wa-input {
+      height: 32px;
+      padding: 0 6px;
+      font-size: 12px;
+      width: 112px;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .hist-selects-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .hist-selects-row .wa-select,
+    .hist-selects-row .wa-btn {
+      height: 32px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    #histSupportFilter {
+      width: 108px;
+    }
+    #histDevFilter {
+      width: 88px;
+    }
+    #histHwFilter {
+      width: 112px;
+    }
+    #histStatusFilter {
+      width: 92px;
+    }
+    #histRefreshBtn {
+      flex-shrink: 0;
+    }
+    #histKpiToggleBtn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    #histTableSection {
+      order: 1;
+    }
+    #histChartsSection {
+      order: 2;
+    }
+    .hist-preset-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hist-preset-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .hist-sheet-wrap {
+      flex: 0 0 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .hist-table-toolbar {
+      flex: 0 0 auto;
+    }
+    .hist-export-row {
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+    .hist-export-row .wa-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .hist-table-scroll {
+      flex: 1 1 auto;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    table.excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      font-size: 12.5px;
+    }
+    table.excel-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 14px 11px 10px;
+      border: none;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+      font-size: 11.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hist-column-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+      width: 8px;
+      cursor: col-resize;
+      touch-action: none;
+    }
+    .hist-column-resizer::after {
+      position: absolute;
+      top: 25%;
+      bottom: 25%;
+      left: 3px;
+      width: 2px;
+      border-radius: 2px;
+      background: transparent;
+      content: "";
+    }
+    .hist-column-resizer:hover::after,
+    .hist-column-resizer:focus-visible::after {
+      background: #2563eb;
+    }
+    .hist-column-resizer:focus-visible {
+      outline: none;
+    }
+    body.hist-column-resizing,
+    body.hist-column-resizing * {
+      cursor: col-resize !important;
+      user-select: none !important;
+    }
+    table.excel-table tbody td {
+      padding: 9px 8px;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      color: #1e293b;
+      line-height: 1.4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    table.excel-table thead th:not(:last-child),
+    table.excel-table tbody td:not(:last-child) {
+      border-right: 1px solid #e2e8f0;
+    }
+    table.excel-table tbody td.hist-long-text-cell {
+      cursor: help;
+      white-space: nowrap;
+    }
+    table.excel-table.hist-less-view col:nth-child(3),
+    table.excel-table.hist-less-view col:nth-child(6),
+    table.excel-table.hist-less-view col:nth-child(14),
+    table.excel-table.hist-less-view thead th.hist-less-col,
+    table.excel-table.hist-less-view tbody td:nth-child(3),
+    table.excel-table.hist-less-view tbody td:nth-child(6),
+    table.excel-table.hist-less-view tbody td:nth-child(14) {
+      display: none !important;
+    }
+    table.excel-table thead tr.hist-subhead th {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+    table.excel-table tbody tr:nth-child(even) {
+      background: #ffffff;
+    }
+    table.excel-table tbody tr:hover {
+      background: #f8fafc;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-yes,
+    .pill-hw { background: #e0ecff; color: #0f3a85; }
+    .pill-no { background: #f1f5f9; color: #64748b; }
+    .pill-open { background: #dbeafe; color: #1d4ed8; }
+    .pill-pending { background: #fef3c7; color: #b45309; }
+    .pill-resolved { background: #dcfce7; color: #15803d; }
+    @media (max-width: 768px) {
+      .hist-nav-rail {
+        display: none;
+      }
+      .hist-main-col {
+        margin-left: 0;
+        width: 100%;
+        padding: 8px;
+        gap: 10px;
+      }
+      .hist-shell {
+        padding: 0;
+      }
+      .hist-topbar {
+        padding: 12px;
+        border-radius: 12px;
+        gap: 10px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .hist-topbar-head {
+        width: 100%;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+      }
+      .hist-topbar-head > div:last-child {
+        order: -1;
+      }
+      .hist-title-wrap {
+        flex: 1 1 auto;
+        flex-wrap: nowrap;
+        min-width: 0;
+      }
+      .hist-title-wrap > img {
+        display: none;
+      }
+      .hist-subtitle {
+        display: none;
+      }
+      .hist-sheet-link {
+        width: 100%;
+        margin-left: 0;
+      }
+      .hist-view-toggle {
+        margin-left: 0;
+      }
+      .hist-sheet-link a {
+        justify-content: center;
+      }
+      .hist-topbar-controls {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+      .hist-view-toggle {
+        display: contents !important;
+      }
+      .hist-view-toggle .wa-btn {
+        width: 100%;
+        text-align: center;
+        padding: 6px 4px !important;
+      }
+      .hist-sheet-link {
+        display: contents !important;
+      }
+      .hist-sheet-link a {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .hist-export-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px !important;
+        width: 100%;
+        grid-column: 1 / -1;
+      }
+      .hist-export-row .wa-btn {
+        width: 100%;
+        padding: 8px 6px !important;
+        font-size: 12px !important;
+        text-align: center;
+        justify-content: center;
+      }
+      .hist-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .hist-charts {
+        grid-template-columns: 1fr !important;
+      }
+      .hist-filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px;
+        overflow-x: visible;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .hist-preset-row {
+        width: 100%;
+      }
+      .hist-date-range {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+      .hist-date-field {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+      }
+      .hist-date-field .wa-input {
+        flex: 1 1 auto;
+        width: 0;
+        box-sizing: border-box;
+      }
+      #histSearchInput {
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 32px !important;
+        flex: 0 0 32px !important;
+        box-sizing: border-box;
+      }
+      .hist-selects-row {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .hist-selects-row .wa-select,
+      .hist-selects-row .wa-btn {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+      #histSupportFilter,
+      #histDevFilter,
+      #histHwFilter,
+      #histStatusFilter {
+        width: 100%;
+        grid-column: span 3;
+      }
+      #histRefreshBtn {
+        width: 100%;
+        grid-column: span 4;
+      }
+      #histKpiToggleBtn {
+        width: 100%;
+        grid-column: span 2;
+      }
+
+      .hist-title-wrap {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .hist-title-wrap [style*="white-space:nowrap"] {
+        white-space: nowrap !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .hist-topbar-head > div:last-child {
+        order: -1;
+      }
+
+      .hist-table-toolbar {
+        align-items: stretch !important;
+      }
+
+      .hist-table-toolbar > div {
+        width: 100%;
+      }
+
+      .hist-table-toolbar .wa-btn {
+        flex: 1 1 auto;
+      }
+    }
+    .hist-charts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .hist-chart-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .hist-chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    /* Keep ratings and feedback in the same blue visual language as the rest of the page. */
+    #histAvgRatingBadge {
+      color: #1d4ed8 !important;
+      background: #eff6ff !important;
+      border-color: #bfdbfe !important;
+    }
+    #histChartsSection div:has(> #lbSupportRatingsList) {
+      background: #eff6ff !important;
+      border-color: #bfdbfe !important;
+    }
+    #histChartsSection div:has(> #lbSupportRatingsList) > div:first-child {
+      color: #1d4ed8 !important;
+    }
+    #lbSupportRatingsList strong {
+      color: #2563eb !important;
+    }
+    #histFeedbackList > div {
+      background: #f8fbff !important;
+      border-color: #bfdbfe !important;
+    }
+    #histFeedbackList > div > div:first-child > span {
+      color: #2563eb !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/entries/history.jsx"></script>
+</body>
+</html>
