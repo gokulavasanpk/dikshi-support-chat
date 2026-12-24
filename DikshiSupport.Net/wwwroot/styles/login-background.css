@@ -10,6 +10,9 @@
 .login-bg-page html #adminLoginView,
 .login-bg-page html.support-login-page #adminLoginView,
 .login-bg-page html.admin-login-page #adminLoginView,
+.login-bg-page .login-view,
+.login-bg-page .chat-app-wrap,
+.login-bg-page .chat-shell,
 .login-bg-page .dev-login-wrap,
 .login-bg-page .hw-login-shell {
   background: transparent !important;
@@ -20,7 +23,8 @@ html.admin-login-page #adminLoginView {
   background: transparent !important;
 }
 
-.login-bg-page > .bg-decor {
+.login-bg-page > .bg-decor,
+.login-bg-page > #root > .bg-decor {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -28,7 +32,8 @@ html.admin-login-page #adminLoginView {
   pointer-events: none;
 }
 
-.login-bg-page > :not(.bg-decor) {
+.login-bg-page > :not(.bg-decor):not(#root),
+.login-bg-page > #root > :not(.bg-decor) {
   position: relative;
   z-index: 1;
 }
@@ -36,7 +41,9 @@ html.admin-login-page #adminLoginView {
 /* Modals must stay viewport-fixed; the page-content stacking rule above must
    never move them into the document flow. */
 .login-bg-page > .wa-camera-modal,
-.login-bg-page > #teamNotificationModal {
+.login-bg-page > #teamNotificationModal,
+.login-bg-page > #root > .wa-camera-modal,
+.login-bg-page > #root > #teamNotificationModal {
   position: fixed !important;
   inset: 0 !important;
   z-index: 10000 !important;
