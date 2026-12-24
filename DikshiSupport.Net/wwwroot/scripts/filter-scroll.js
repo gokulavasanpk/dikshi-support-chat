@@ -1,5 +1,5 @@
 (() => {
-  document.querySelectorAll('.wa-filter-chips').forEach((bar) => {
+  document.querySelectorAll('.wa-filter-chips, .hist-filters').forEach((bar) => {
     bar.addEventListener('wheel', (event) => {
       if (bar.scrollWidth <= bar.clientWidth) return;
       if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
@@ -20,6 +20,7 @@
       dragged = false;
       startX = event.pageX;
       startScroll = bar.scrollLeft;
+      bar.style.cursor = 'grabbing';
     });
 
     window.addEventListener('mousemove', (event) => {
@@ -33,7 +34,9 @@
     });
 
     window.addEventListener('mouseup', () => {
+      if (!dragging) return;
       dragging = false;
+      bar.style.cursor = '';
     });
 
     bar.addEventListener('click', (event) => {

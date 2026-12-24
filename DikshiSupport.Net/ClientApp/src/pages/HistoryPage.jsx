@@ -5,6 +5,7 @@ const SCRIPTS = [
   "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js",
   "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
   "/scripts/reactbits-fx.js?v=60",
+  "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
   "/scripts/history-client.js?v=39"
 ];

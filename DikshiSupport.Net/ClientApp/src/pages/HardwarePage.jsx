@@ -14,6 +14,8 @@ const SCRIPTS = [
 const INLINE_SCRIPTS = [];
 
 export default function HardwarePage() {
+  const hasSession = typeof window !== 'undefined' && Boolean(localStorage.getItem('wa_support_hw_token'));
+
   usePageScripts({
     bodyClass: "login-bg-page",
     scripts: SCRIPTS,
@@ -31,7 +33,7 @@ export default function HardwarePage() {
     <svg className="wave-top-left" viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M-20 210C60 190 110 110 180 95C250 80 280 20 380 -10" stroke="#cbd5e1" strokeWidth="1.5" strokeOpacity=".7" /><path d="M-30 160C40 130 90 60 155 45C220 30 250 -10 310 -30" stroke="#bfdbfe" strokeWidth="1.2" strokeOpacity=".55" /></svg>
     <svg className="wave-bottom-right" viewBox="0 0 1440 240" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0 190C280 230 560 130 880 155C1180 178 1320 90 1440 70V240H0V190Z" fill="#e0e7ff" fillOpacity=".38" /><path d="M0 210C340 165 640 235 980 175C1220 132 1350 115 1440 105V240H0V210Z" fill="#dbeafe" fillOpacity=".45" /></svg>
   </div>
-  <div id="hwLoginView" className="hw-login-shell">
+  <div id="hwLoginView" className={hasSession ? "hw-login-shell wa-hidden" : "hw-login-shell"}>
     <div className="hw-login-layout">
     <div className="hw-login-card rb-spotlight">
       <div className="hw-login-badge">
@@ -67,7 +69,7 @@ export default function HardwarePage() {
     </div>
   </div>
 
-  <div id="hwApp" className="hw-app wa-hidden">
+  <div id="hwApp" className={hasSession ? "hw-app" : "hw-app wa-hidden"}>
     <nav className="hw-rail" aria-label="Hardware & Field Navigation">
       <div className="hw-rail-group">
         <div style={{"position":"relative","marginBottom":"6px","display":"flex","alignItems":"center","justifyContent":"center","paddingBottom":"10px","borderBottom":"1px solid #f1f5f9"}}>

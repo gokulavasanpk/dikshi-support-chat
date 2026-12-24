@@ -17,6 +17,10 @@ const INLINE_SCRIPTS = [
 ];
 
 export default function AdminPage() {
+  const hasSession = typeof window !== 'undefined' && Boolean(
+    localStorage.getItem(window.location.pathname === '/support' ? 'wa_support_member_token' : 'wa_support_admin_token')
+  );
+
   usePageScripts({
     bodyClass: "login-bg-page",
     scripts: SCRIPTS,
@@ -35,7 +39,7 @@ export default function AdminPage() {
     <svg className="wave-bottom-right" viewBox="0 0 1440 240" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0 190C280 230 560 130 880 155C1180 178 1320 90 1440 70V240H0V190Z" fill="#e0e7ff" fillOpacity=".38" /><path d="M0 210C340 165 640 235 980 175C1220 132 1350 115 1440 105V240H0V210Z" fill="#dbeafe" fillOpacity=".45" /></svg>
   </div>
   {/* Admin Login */}
-  <div id="adminLoginView" className="admin-login-wrap" style={{"background":"radial-gradient(circle at 80% 25%, #0d2b73 0%, #071a4a 50%, #040d21 100%)"}}>
+  <div id="adminLoginView" className={hasSession ? "admin-login-wrap wa-hidden" : "admin-login-wrap"}>
     <div className="admin-login-card rb-spotlight" style={{"boxShadow":"0 20px 50px rgba(0,0,0,0.35)"}}>
       <div className="admin-login-badge" style={{"marginBottom":"10px"}}>
         <span className="rb-live-pill" style={{"color":"#059669","background":"rgba(16,185,129,0.12)","borderColor":"rgba(16,185,129,0.3)"}}>Dikshi Support Desk</span>
@@ -78,7 +82,7 @@ export default function AdminPage() {
   </div>
 
   {/* WhatsApp Web-style Admin App */}
-  <div id="adminApp" className="wa-app wa-hidden">
+  <div id="adminApp" className={hasSession ? "wa-app" : "wa-app wa-hidden"}>
     {/* Far-Left Slim Icon Rail */}
     <nav className="wa-rail" aria-label="Service Team Navigation">
       <div className="wa-rail-group">
@@ -147,6 +151,12 @@ export default function AdminPage() {
           <div id="adminProfileSub" className="wa-hidden" style={{"fontSize":"12px","fontWeight":"600","color":"#0f3a85","marginTop":"2px"}}></div>
         </div>
         <div style={{"display":"flex","alignItems":"center","gap":"6px"}}>
+          <button id="toggleSidebarBtn" type="button" className="wa-icon-btn" title="Shrink / Expand chat list" aria-label="Toggle chat list" style={{"width":"32px","height":"32px"}}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
           <div id="sidebarMoreMenuWrap" className="wa-menu-wrap" style={{"display":"none","position":"relative"}}>
             <button id="sidebarMoreBtn" type="button" className="wa-icon-btn" title="Menu" aria-label="Open menu" style={{"width":"34px","height":"34px"}}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">

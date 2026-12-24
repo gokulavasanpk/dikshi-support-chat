@@ -7,12 +7,27 @@
   background: #f6f9fc !important;
 }
 
+/* Hide login wave/decorations and restore app background once logged in */
+body:has(#chatView:not(.wa-hidden)) .bg-decor,
+body:has(#adminApp:not(.wa-hidden)) .bg-decor,
+body:has(#devApp:not(.wa-hidden)) .bg-decor,
+body:has(#hwApp:not(.wa-hidden)) .bg-decor {
+  display: none !important;
+}
+
+body:has(#chatView:not(.wa-hidden)),
+body:has(#adminApp:not(.wa-hidden)),
+body:has(#devApp:not(.wa-hidden)),
+body:has(#hwApp:not(.wa-hidden)) {
+  background: #f4f7fb !important;
+}
+
 .login-bg-page html #adminLoginView,
 .login-bg-page html.support-login-page #adminLoginView,
 .login-bg-page html.admin-login-page #adminLoginView,
 .login-bg-page .login-view,
 .login-bg-page .chat-app-wrap,
-.login-bg-page .chat-shell,
+body:has(#loginView:not(.wa-hidden)) .chat-shell,
 .login-bg-page .dev-login-wrap,
 .login-bg-page .hw-login-shell {
   background: transparent !important;

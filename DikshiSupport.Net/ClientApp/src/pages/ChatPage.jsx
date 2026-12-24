@@ -13,6 +13,8 @@ const SCRIPTS = [
 const INLINE_SCRIPTS = [];
 
 export default function ChatPage() {
+  const hasSession = typeof window !== 'undefined' && Boolean(localStorage.getItem('wa_support_user_token'));
+
   usePageScripts({
     bodyClass: "login-bg-page",
     scripts: SCRIPTS,
@@ -89,7 +91,7 @@ export default function ChatPage() {
     </header>
 
     {/* Email Login View */}
-    <main id="loginView" className="login-view">
+    <main id="loginView" className={hasSession ? "login-view wa-hidden" : "login-view"}>
       <div className="login-layout">
       <div className="login-card rb-spotlight">
         <div className="login-support-badge">
@@ -170,7 +172,7 @@ export default function ChatPage() {
     </main>
 
     {/* Active Chat View */}
-    <section id="chatView" className="chat-body wa-wallpaper wa-hidden">
+    <section id="chatView" className={hasSession ? "chat-body wa-wallpaper" : "chat-body wa-wallpaper wa-hidden"}>
       <div id="customerInfoBar" className="customer-info-bar wa-hidden"></div>
       <div id="userChatSearchBar" className="wa-chat-search-bar wa-hidden">
         <input id="userChatSearchInput" type="search" placeholder="Search messages in this chat..." />
