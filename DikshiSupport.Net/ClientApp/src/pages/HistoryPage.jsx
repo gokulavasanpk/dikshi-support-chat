@@ -179,43 +179,48 @@ export default function HistoryPage() {
         <div className="hist-chart-title">Escalation &amp; Channel Split</div>
         <div style={{"height":"190px"}}><canvas id="chartDev"></canvas></div>
       </div>
-      <div className="hist-chart-card rb-spotlight" style={{"gridColumn":"1 / -1"}}>
-        <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","flexWrap":"wrap","gap":"8px","marginBottom":"12px"}}>
-          <div style={{"display":"flex","alignItems":"center","gap":"10px","flexWrap":"wrap"}}>
-            <div className="hist-chart-title" style={{"margin":"0","textTransform":"none","fontSize":"14px","color":"#0f172a"}}>Team Leaderboard &amp; Ratings</div>
-            <div style={{"display":"inline-flex","background":"#f1f5f9","border":"1px solid #e2e8f0","borderRadius":"999px","padding":"2px","gap":"2px"}}>
-              <button type="button" className="wa-btn lb-period-btn" data-lb-period="today" style={{"padding":"3px 10px","fontSize":"11.5px","borderRadius":"999px","background":"transparent","color":"#334155"}}>Today</button>
-              <button type="button" className="wa-btn lb-period-btn" data-lb-period="weekly" style={{"padding":"3px 10px","fontSize":"11.5px","borderRadius":"999px","background":"transparent","color":"#334155"}}>Weekly Top</button>
-              <button type="button" className="wa-btn lb-period-btn" data-lb-period="monthly" style={{"padding":"3px 10px","fontSize":"11.5px","borderRadius":"999px","background":"transparent","color":"#334155"}}>Monthly Top</button>
-              <button type="button" className="wa-btn lb-period-btn active" data-lb-period="overall" style={{"padding":"3px 10px","fontSize":"11.5px","borderRadius":"999px","background":"#2563eb","color":"#fff"}}>Overall Top</button>
+      <div className="hist-chart-card rb-spotlight" style={{"gridColumn":"1 / -1","padding":"16px 18px"}}>
+        <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","flexWrap":"wrap","gap":"10px","marginBottom":"14px"}}>
+          <div style={{"display":"flex","alignItems":"center","gap":"12px","flexWrap":"wrap"}}>
+            <div className="hist-chart-title" style={{"margin":"0","textTransform":"none","fontSize":"14.5px","fontWeight":"700","color":"#0f172a"}}>Team Leaderboard &amp; Ratings</div>
+            <div style={{"display":"inline-flex","background":"#f1f5f9","border":"1px solid #e2e8f0","borderRadius":"999px","padding":"3px","gap":"3px"}}>
+              <button type="button" className="wa-btn lb-period-btn" data-lb-period="today" style={{"border":"none","boxShadow":"none","padding":"4px 12px","fontSize":"11.5px","fontWeight":"600","borderRadius":"999px","background":"transparent","color":"#475569"}}>Today</button>
+              <button type="button" className="wa-btn lb-period-btn" data-lb-period="weekly" style={{"border":"none","boxShadow":"none","padding":"4px 12px","fontSize":"11.5px","fontWeight":"600","borderRadius":"999px","background":"transparent","color":"#475569"}}>Weekly Top</button>
+              <button type="button" className="wa-btn lb-period-btn" data-lb-period="monthly" style={{"border":"none","boxShadow":"none","padding":"4px 12px","fontSize":"11.5px","fontWeight":"600","borderRadius":"999px","background":"transparent","color":"#475569"}}>Monthly Top</button>
+              <button type="button" className="wa-btn lb-period-btn active" data-lb-period="overall" style={{"border":"none","boxShadow":"none","padding":"4px 12px","fontSize":"11.5px","fontWeight":"600","borderRadius":"999px","background":"#0f3a85","color":"#fff"}}>Overall Top</button>
             </div>
           </div>
-          <div id="histAvgRatingBadge" style={{"fontSize":"12px","fontWeight":"700","color":"#b45309","background":"#fefce8","border":"1px solid #fde68a","padding":"4px 11px","borderRadius":"999px"}}>⭐ Avg Rating: —</div>
+          <div id="histAvgRatingBadge" style={{"fontSize":"12px","fontWeight":"700","color":"#b45309","background":"#fefce8","border":"1px solid #fde68a","padding":"5px 12px","borderRadius":"999px"}}>⭐ Avg Rating: —</div>
         </div>
-        <div style={{"display":"grid","gridTemplateColumns":"repeat(auto-fit,minmax(175px,1fr))","gap":"10px","marginBottom":"12px"}}>
-          <div style={{"background":"#f8fafc","border":"1px solid #e2e8f0","borderRadius":"10px","padding":"11px"}}>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"#2563eb","marginBottom":"6px"}}>Support Team Solved</div>
-            <div id="lbSupportList" style={{"display":"flex","flexDirection":"column","gap":"4px","fontSize":"12.5px"}}></div>
+        <div style={{"display":"grid","gridTemplateColumns":"repeat(auto-fit,minmax(185px,1fr))","gap":"12px","marginBottom":"14px"}}>
+          <div style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderTop":"3px solid #2563eb","borderRadius":"12px","padding":"12px 14px","display":"flex","flexDirection":"column","gap":"8px"}}>
+            <div style={{"fontSize":"11.5px","fontWeight":"700","color":"#1e40af","textTransform":"uppercase","letterSpacing":"0.3px"}}>Support Team Solved</div>
+            <div id="lbSupportList" style={{"display":"flex","flexDirection":"column","gap":"6px","fontSize":"13px"}}></div>
           </div>
-          <div style={{"background":"#f8fafc","border":"1px solid #e2e8f0","borderRadius":"10px","padding":"11px"}}>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"#2563eb","marginBottom":"6px"}}>Tech Support Solved</div>
-            <div id="lbDevList" style={{"display":"flex","flexDirection":"column","gap":"4px","fontSize":"12.5px"}}></div>
+          <div style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderTop":"3px solid #7c3aed","borderRadius":"12px","padding":"12px 14px","display":"flex","flexDirection":"column","gap":"8px"}}>
+            <div style={{"fontSize":"11.5px","fontWeight":"700","color":"#5b21b6","textTransform":"uppercase","letterSpacing":"0.3px"}}>Tech Support Solved</div>
+            <div id="lbDevList" style={{"display":"flex","flexDirection":"column","gap":"6px","fontSize":"13px"}}></div>
           </div>
-          <div style={{"background":"#f8fafc","border":"1px solid #e2e8f0","borderRadius":"10px","padding":"11px"}}>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"#2563eb","marginBottom":"6px"}}>Field Service Solved</div>
-            <div id="lbHwList" style={{"display":"flex","flexDirection":"column","gap":"4px","fontSize":"12.5px"}}></div>
+          <div style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderTop":"3px solid #0d9488","borderRadius":"12px","padding":"12px 14px","display":"flex","flexDirection":"column","gap":"8px"}}>
+            <div style={{"fontSize":"11.5px","fontWeight":"700","color":"#0f766e","textTransform":"uppercase","letterSpacing":"0.3px"}}>Field Service Solved</div>
+            <div id="lbHwList" style={{"display":"flex","flexDirection":"column","gap":"6px","fontSize":"13px"}}></div>
           </div>
-          <div style={{"background":"#f8fafc","border":"1px solid #e2e8f0","borderRadius":"10px","padding":"11px"}}>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"#2563eb","marginBottom":"6px"}}>Master Admin Solved</div>
-            <div id="lbAdminCount" style={{"fontSize":"22px","fontWeight":"800","color":"#2563eb"}}>0</div>
+          <div style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderTop":"3px solid #0f3a85","borderRadius":"12px","padding":"12px 14px","display":"flex","flexDirection":"column","gap":"8px"}}>
+            <div style={{"fontSize":"11.5px","fontWeight":"700","color":"#0f3a85","textTransform":"uppercase","letterSpacing":"0.3px"}}>Master Admin Solved</div>
+            <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","fontSize":"13px","fontWeight":"600","color":"#0f172a"}}>
+              <span>Admin</span>
+              <span id="lbAdminCount" style={{"fontSize":"15px","fontWeight":"800","color":"#0f3a85"}}>0</span>
+            </div>
           </div>
-          <div style={{"background":"#fefce8","border":"1px solid #fde68a","borderRadius":"10px","padding":"11px"}}>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"#b45309","marginBottom":"6px"}}>Top Rated Support</div>
-            <div id="lbSupportRatingsList" style={{"display":"flex","flexDirection":"column","gap":"4px","fontSize":"12.5px"}}></div>
+          <div style={{"background":"#fffbeb","border":"1px solid #fde68a","borderTop":"3px solid #d97706","borderRadius":"12px","padding":"12px 14px","display":"flex","flexDirection":"column","gap":"8px"}}>
+            <div style={{"fontSize":"11.5px","fontWeight":"700","color":"#b45309","textTransform":"uppercase","letterSpacing":"0.3px"}}>Top Rated Support</div>
+            <div id="lbSupportRatingsList" style={{"display":"flex","flexDirection":"column","gap":"6px","fontSize":"13px"}}></div>
           </div>
         </div>
-        <div style={{"fontSize":"11px","fontWeight":"700","color":"#64748b","textTransform":"uppercase","letterSpacing":"0.3px","marginBottom":"6px"}}>Recent Customer Ratings &amp; Feedback</div>
-        <div id="histFeedbackList" style={{"display":"flex","flexDirection":"column","gap":"8px"}}></div>
+        <div style={{"borderTop":"1px solid #f1f5f9","paddingTop":"12px"}}>
+          <div style={{"fontSize":"11px","fontWeight":"700","color":"#64748b","textTransform":"uppercase","letterSpacing":"0.4px","marginBottom":"8px"}}>Recent Customer Ratings &amp; Feedback</div>
+          <div id="histFeedbackList" style={{"display":"flex","flexDirection":"column","gap":"8px"}}></div>
+        </div>
       </div>
     </section>
 
