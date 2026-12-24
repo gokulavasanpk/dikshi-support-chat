@@ -2793,4 +2793,125 @@
   if (saved) {
     resumeAdminSession(saved);
   }
+
+  // --- External Phone Call Logging ---
+  const railExternalCallBtn = document.getElementById('railExternalCallBtn');
+  const externalCallModal = document.getElementById('externalCallModal');
+  const closeExternalCallBtn = document.getElementById('closeExternalCallBtn');
+  const cancelExternalCallBtn = document.getElementById('cancelExternalCallBtn');
+  const externalCallForm = document.getElementById('externalCallForm');
+  const externalCallAlert = document.getElementById('externalCallAlert');
+  const extCallName = document.getElementById('extCallName');
+  const extCallPhone = document.getElementById('extCallPhone');
+  const extCallShop = document.getElementById('extCallShop');
+  const extCallLocation = document.getElementById('extCallLocation');
+  const extCallQuery = document.getElementById('extCallQuery');
+  const extCallSupportSelect = document.getElementById('extCallSupportSelect');
+  const extCallDevSelect = document.getElementById('extCallDevSelect');
+  const extCallHwSelect = document.getElementById('extCallHwSelect');
+  const extCallAdminCheck = document.getElementById('extCallAdminCheck');
+  const submitExternalCallBtn = document.getElementById('submitExternalCallBtn');
+
+  async function openExternalCallModal() {
+    if (!externalCallModal || !token) return;
+    if (externalCallAlert) externalCallAlert.classList.add('wa-hidden');
+    externalCallForm?.reset();
+
+    try {
+      const [supRes, devRes, hwRes] = await Promise.all([
+        fetch('/api/admin/team-members', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/admin/developers', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/admin/hardware-members', { headers: { Authorization: `Bearer ${token}` } }),
+      ]);
+      const supData = supRes.ok ? await supRes.json() : { members: teamMembers || [] };
+      const devData = devRes.ok ? await devRes.json() : { members: [] };
+      const hwData = hwRes.ok ? await hwRes.json() : { members: [] };
+
+      if (extCallSupportSelect) {
+        extCallSupportSelect.innerHTML = '<option value="">Unassigned</option>';
+        (supData.members || []).forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.name;
+          opt.textContent = m.name;
+          extCallSupportSelect.appendChild(opt);
+        });
+        if (IS_SUPPORT_PAGE && currentAdminInfo?.name) {
+          extCallSupportSelect.value = currentAdminInfo.name;
+        }
+      }
+      if (extCallDevSelect) {
+        extCallDevSelect.innerHTML = '<option value="">No Need</option>';
+        (devData.members || []).forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.name;
+          opt.textContent = m.name;
+          extCallDevSelect.appendChild(opt);
+        });
+      }
+      if (extCallHwSelect) {
+        extCallHwSelect.innerHTML = '<option value="">No Need</option>';
+        (hwData.members || []).forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.name;
+          opt.textContent = m.name;
+          extCallHwSelect.appendChild(opt);
+        });
+      }
+    } catch {}
+
+    externalCallModal.classList.remove('wa-hidden');
+    extCallPhone?.focus();
+  }
+
+  function closeExternalCallModal() {
+    externalCallModal?.classList.add('wa-hidden');
+  }
+
+  railExternalCallBtn?.addEventListener('click', openExternalCallModal);
+  closeExternalCallBtn?.addEventListener('click', closeExternalCallModal);
+  cancelExternalCallBtn?.addEventListener('click', closeExternalCallModal);
+
+  externalCallForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!token) return;
+    if (externalCallAlert) externalCallAlert.classList.add('wa-hidden');
+    submitExternalCallBtn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/external-call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          customerName: extCallName?.value.trim() || '',
+          phone: extCallPhone?.value.trim() || '',
+          shopName: extCallShop?.value.trim() || '',
+          location: extCallLocation?.value.trim() || '',
+          query: extCallQuery?.value.trim() || '',
+          assignedTo: extCallSupportSelect?.value || '',
+          assignedDev: extCallDevSelect?.value || '',
+          assignedHw: extCallHwSelect?.value || '',
+          sendToAdmin: Boolean(extCallAdminCheck?.checked),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (externalCallAlert) {
+          externalCallAlert.textContent = data.error || 'Could not save external call.';
+          externalCallAlert.classList.remove('wa-hidden');
+        }
+        return;
+      }
+      closeExternalCallModal();
+      await loadConversations();
+      if (data.userId) {
+        openConversation(data.userId);
+      }
+    } catch {
+      if (externalCallAlert) {
+        externalCallAlert.textContent = 'Network error. Please try again.';
+        externalCallAlert.classList.remove('wa-hidden');
+      }
+    } finally {
+      submitExternalCallBtn.disabled = false;
+    }
+  });
 })();

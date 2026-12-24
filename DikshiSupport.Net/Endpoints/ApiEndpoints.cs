@@ -746,6 +746,80 @@ public static class ApiEndpoints
             return Results.Ok(payload);
         });
 
+        app.MapPost("/api/admin/external-call", async (HttpContext ctx, ChatDb db, IHubContext<ChatHub> hub) =>
+        {
+            var auth = RequireRole(ctx, "admin", "support");
+            if (auth == null) return UnauthorizedOrForbidden(ctx);
+            var body = await ReadJsonBodyAsync(ctx);
+
+            var customerName = GetString(body, "customerName").Trim();
+            var phone = GetString(body, "phone").Trim();
+            var shopName = GetString(body, "shopName").Trim();
+            var location = GetString(body, "location").Trim();
+            var query = GetString(body, "query").Trim();
+            var assignedTo = GetString(body, "assignedTo").Trim();
+            var assignedDev = GetString(body, "assignedDev").Trim();
+            var assignedHw = GetString(body, "assignedHw").Trim();
+            var sendToAdmin = GetBool(body, "sendToAdmin");
+
+            if (string.IsNullOrEmpty(phone)) return Results.BadRequest(new { error = "Phone number is required." });
+            if (string.IsNullOrEmpty(shopName)) return Results.BadRequest(new { error = "Shop name is required." });
+            if (string.IsNullOrEmpty(location)) return Results.BadRequest(new { error = "Location is required." });
+
+            var actorName = auth.Role == "support" ? auth.Name : "Admin";
+            if (string.IsNullOrEmpty(assignedTo) && auth.Role == "support")
+                assignedTo = auth.Name;
+
+            var (user, message) = await db.CreateExternalCallAsync(
+                customerName, phone, shopName, location, query,
+                assignedTo, assignedDev, assignedHw, sendToAdmin, actorName);
+
+            var userId = ToLong(user.GetValueOrDefault("id"));
+            await hub.Clients.Group("admins").SendAsync("Dispatch", "admin:new_user_message", new
+            {
+                user = new
+                {
+                    id = userId,
+                    email = user.GetValueOrDefault("email") ?? "",
+                    name = user.GetValueOrDefault("name") ?? "",
+                    phone = user.GetValueOrDefault("phone") ?? "",
+                    shop_name = user.GetValueOrDefault("shop_name") ?? "",
+                    assigned_to = user.GetValueOrDefault("assigned_to") ?? "",
+                    chat_status = user.GetValueOrDefault("chat_status") ?? "pending",
+                    avatar_url = user.GetValueOrDefault("avatar_url") ?? "",
+                    location = user.GetValueOrDefault("location") ?? "",
+                    online = false,
+                },
+                message,
+            });
+
+            if (!string.IsNullOrEmpty(assignedDev))
+            {
+                var devConvs = await db.GetConversationsForDeveloperAsync();
+                var devConv = devConvs.FirstOrDefault(c => ToLong(c.GetValueOrDefault("user_id")) == userId);
+                await hub.Clients.Group("developers").SendAsync("Dispatch", "dev:chat_escalated", new { conversation = devConv });
+            }
+            if (!string.IsNullOrEmpty(assignedHw))
+            {
+                var hwConvs = await db.GetConversationsForHardwareAsync();
+                var hwConv = hwConvs.FirstOrDefault(c => ToLong(c.GetValueOrDefault("user_id")) == userId);
+                await hub.Clients.Group("hardware").SendAsync("Dispatch", "hw:chat_escalated", new { conversation = hwConv });
+            }
+            if (sendToAdmin)
+            {
+                await hub.Clients.Group("admins").SendAsync("Dispatch", "admin:admin_request_alert", new
+                {
+                    userId,
+                    customerName = user.GetValueOrDefault("name"),
+                    shopName = user.GetValueOrDefault("shop_name"),
+                    note = query,
+                    escalatedBy = actorName,
+                });
+            }
+
+            return Results.Ok(new { ok = true, userId, user, message });
+        });
+
         app.MapPut("/api/admin/conversations/{userId:long}/admin-done", async (long userId, HttpContext ctx, ChatDb db, IHubContext<ChatHub> hub) =>
         {
             if (RequireRole(ctx, "admin") == null) return UnauthorizedOrForbidden(ctx);

@@ -9,11 +9,11 @@ const SCRIPTS = [
   "/scripts/reminders.js?v=5",
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
-  "/scripts/admin-client.js?v=136"
+  "/scripts/admin-client.js?v=137"
 ];
 const INLINE_SCRIPTS = [
   "if (window.location.pathname === '/support') {\r\n      document.documentElement.classList.add('support-login-page');\r\n    } else if (window.location.pathname === '/admin') {\r\n      document.documentElement.classList.add('admin-login-page');\r\n    }",
-  "(function () {\r\n      const moreBtn = document.getElementById('sidebarMoreBtn');\r\n      const moreMenu = document.getElementById('sidebarMoreMenu');\r\n      if (!moreBtn || !moreMenu) return;\r\n      moreBtn.addEventListener('click', (e) => {\r\n        e.stopPropagation();\r\n        moreMenu.classList.toggle('wa-hidden');\r\n      });\r\n      document.addEventListener('click', (e) => {\r\n        if (!moreMenu.classList.contains('wa-hidden') && !moreMenu.contains(e.target) && e.target !== moreBtn) {\r\n          moreMenu.classList.add('wa-hidden');\r\n        }\r\n      });\r\n      const actions = {\r\n        team: () => document.getElementById('railTeamBtn')?.click(),\r\n        activity: () => document.getElementById('railHistoryBtn')?.click(),\r\n        reminders: () => document.getElementById('staffRemindersBellBtn')?.click(),\r\n        settings: () => document.querySelector('[data-open-settings=\"adminSettingsModal\"]')?.click(),\r\n        profile: () => document.getElementById('adminEditProfileBtn')?.click(),\r\n        logout: () => document.getElementById('adminLogoutBtn')?.click(),\r\n      };\r\n      moreMenu.querySelectorAll('[data-more-action]').forEach((btn) => {\r\n        btn.addEventListener('click', () => {\r\n          moreMenu.classList.add('wa-hidden');\r\n          const fn = actions[btn.dataset.moreAction];\r\n          if (fn) fn();\r\n        });\r\n      });\r\n    })();\r\n    (function () {\r\n      const assignSel = document.getElementById('assignChatSelect');\r\n      const assignBtn = document.getElementById('assignPillBtn');\r\n      const assignLabel = document.getElementById('assignPillLabel');\r\n      const assignMenu = document.getElementById('assignPillMenu');\r\n      const statusSel = document.getElementById('statusChatSelect');\r\n      const statusBtn = document.getElementById('statusPillBtn');\r\n      const statusLabel = document.getElementById('statusPillLabel');\r\n      const statusMenu = document.getElementById('statusPillMenu');\r\n      if (!assignSel || !statusSel) return;\r\n\r\n      const statusTheme = {\r\n        open: { bg: '#eff6ff', border: '#bfdbfe', color: '#1d4ed8', dot: '#2563eb' },\r\n        pending: { bg: '#fef3c7', border: '#fde68a', color: '#b45309', dot: '#d97706' },\r\n        resolved: { bg: '#dcfce7', border: '#bbf7d0', color: '#15803d', dot: '#16a34a' },\r\n      };\r\n\r\n      function syncAssignUI() {\r\n        const selected = assignSel.options[assignSel.selectedIndex];\r\n        assignLabel.textContent = selected ? selected.textContent : 'Unassigned';\r\n        assignMenu.innerHTML = '';\r\n        Array.from(assignSel.options).forEach((opt) => {\r\n          const item = document.createElement('button');\r\n          item.type = 'button';\r\n          item.className = 'wa-header-dropdown-item';\r\n          item.style.cssText = 'border-radius:8px;padding:8px 10px;font-size:12.5px;justify-content:space-between;' +\r\n            (opt.value === assignSel.value ? 'background:#eff6ff;color:#1d4ed8;font-weight:700;' : '');\r\n          item.innerHTML = `<span>${opt.textContent}</span>${opt.value === assignSel.value ? '<span>✓</span>' : ''}`;\r\n          item.addEventListener('click', () => {\r\n            assignSel.value = opt.value;\r\n            assignSel.dispatchEvent(new Event('change', { bubbles: true }));\r\n            assignMenu.classList.add('wa-hidden');\r\n            syncAssignUI();\r\n          });\r\n          assignMenu.appendChild(item);\r\n        });\r\n      }\r\n\r\n      function syncStatusUI() {\r\n        const val = statusSel.value || 'open';\r\n        const t = statusTheme[val] || statusTheme.open;\r\n        statusBtn.style.background = t.bg;\r\n        statusBtn.style.borderColor = t.border;\r\n        statusBtn.style.color = t.color;\r\n        const selected = statusSel.options[statusSel.selectedIndex];\r\n        statusLabel.textContent = selected ? selected.textContent : 'Open';\r\n        statusMenu.innerHTML = '';\r\n        Array.from(statusSel.options).forEach((opt) => {\r\n          const ot = statusTheme[opt.value] || statusTheme.open;\r\n          const item = document.createElement('button');\r\n          item.type = 'button';\r\n          item.className = 'wa-header-dropdown-item';\r\n          item.style.cssText = 'border-radius:8px;padding:8px 10px;font-size:12.5px;justify-content:space-between;' +\r\n            (opt.value === val ? `background:${ot.bg};color:${ot.color};font-weight:700;` : '');\r\n          item.innerHTML = `<span style=\"display:inline-flex;align-items:center;gap:7px;\"><span style=\"width:7px;height:7px;border-radius:50%;background:${ot.dot};\"></span>${opt.textContent}</span>${opt.value === val ? '<span>✓</span>' : ''}`;\r\n          item.addEventListener('click', () => {\r\n            statusSel.value = opt.value;\r\n            statusSel.dispatchEvent(new Event('change', { bubbles: true }));\r\n            statusMenu.classList.add('wa-hidden');\r\n            syncStatusUI();\r\n          });\r\n          statusMenu.appendChild(item);\r\n        });\r\n      }\r\n\r\n      assignBtn.addEventListener('click', (e) => {\r\n        e.stopPropagation();\r\n        syncAssignUI();\r\n        statusMenu.classList.add('wa-hidden');\r\n        assignMenu.classList.toggle('wa-hidden');\r\n      });\r\n      statusBtn.addEventListener('click', (e) => {\r\n        e.stopPropagation();\r\n        syncStatusUI();\r\n        assignMenu.classList.add('wa-hidden');\r\n        statusMenu.classList.toggle('wa-hidden');\r\n      });\r\n      document.addEventListener('click', (e) => {\r\n        if (!assignMenu.contains(e.target) && e.target !== assignBtn) assignMenu.classList.add('wa-hidden');\r\n        if (!statusMenu.contains(e.target) && e.target !== statusBtn) statusMenu.classList.add('wa-hidden');\r\n      });\r\n\r\n      const obs = new MutationObserver(() => { syncAssignUI(); syncStatusUI(); });\r\n      obs.observe(assignSel, { childList: true });\r\n      assignSel.addEventListener('change', syncAssignUI);\r\n      statusSel.addEventListener('change', syncStatusUI);\r\n      window.syncTopbarPills = () => { syncAssignUI(); syncStatusUI(); };\r\n      syncAssignUI();\r\n      syncStatusUI();\r\n    })();"
+  "(function () {\r\n      const moreBtn = document.getElementById('sidebarMoreBtn');\r\n      const moreMenu = document.getElementById('sidebarMoreMenu');\r\n      if (!moreBtn || !moreMenu) return;\r\n      moreBtn.addEventListener('click', (e) => {\r\n        e.stopPropagation();\r\n        moreMenu.classList.toggle('wa-hidden');\r\n      });\r\n      document.addEventListener('click', (e) => {\r\n        if (!moreMenu.classList.contains('wa-hidden') && !moreMenu.contains(e.target) && e.target !== moreBtn) {\r\n          moreMenu.classList.add('wa-hidden');\r\n        }\r\n      });\r\n      const actions = {\r\n        team: () => document.getElementById('railTeamBtn')?.click(),\r\n        activity: () => document.getElementById('railHistoryBtn')?.click(),\r\n        reminders: () => document.getElementById('staffRemindersBellBtn')?.click(),\r\n        externalCall: () => document.getElementById('railExternalCallBtn')?.click(),\r\n        settings: () => document.querySelector('[data-open-settings=\"adminSettingsModal\"]')?.click(),\r\n        profile: () => document.getElementById('adminEditProfileBtn')?.click(),\r\n        logout: () => document.getElementById('adminLogoutBtn')?.click(),\r\n      };\r\n      moreMenu.querySelectorAll('[data-more-action]').forEach((btn) => {\r\n        btn.addEventListener('click', () => {\r\n          moreMenu.classList.add('wa-hidden');\r\n          const fn = actions[btn.dataset.moreAction];\r\n          if (fn) fn();\r\n        });\r\n      });\r\n    })();\r\n    (function () {\r\n      const assignSel = document.getElementById('assignChatSelect');\r\n      const assignBtn = document.getElementById('assignPillBtn');\r\n      const assignLabel = document.getElementById('assignPillLabel');\r\n      const assignMenu = document.getElementById('assignPillMenu');\r\n      const statusSel = document.getElementById('statusChatSelect');\r\n      const statusBtn = document.getElementById('statusPillBtn');\r\n      const statusLabel = document.getElementById('statusPillLabel');\r\n      const statusMenu = document.getElementById('statusPillMenu');\r\n      if (!assignSel || !statusSel) return;\r\n\r\n      const statusTheme = {\r\n        open: { bg: '#eff6ff', border: '#bfdbfe', color: '#1d4ed8', dot: '#2563eb' },\r\n        pending: { bg: '#fef3c7', border: '#fde68a', color: '#b45309', dot: '#d97706' },\r\n        resolved: { bg: '#dcfce7', border: '#bbf7d0', color: '#15803d', dot: '#16a34a' },\r\n      };\r\n\r\n      function syncAssignUI() {\r\n        const selected = assignSel.options[assignSel.selectedIndex];\r\n        assignLabel.textContent = selected ? selected.textContent : 'Unassigned';\r\n        assignMenu.innerHTML = '';\r\n        Array.from(assignSel.options).forEach((opt) => {\r\n          const item = document.createElement('button');\r\n          item.type = 'button';\r\n          item.className = 'wa-header-dropdown-item';\r\n          item.style.cssText = 'border-radius:8px;padding:8px 10px;font-size:12.5px;justify-content:space-between;' +\r\n            (opt.value === assignSel.value ? 'background:#eff6ff;color:#1d4ed8;font-weight:700;' : '');\r\n          item.innerHTML = `<span>${opt.textContent}</span>${opt.value === assignSel.value ? '<span>✓</span>' : ''}`;\r\n          item.addEventListener('click', () => {\r\n            assignSel.value = opt.value;\r\n            assignSel.dispatchEvent(new Event('change', { bubbles: true }));\r\n            assignMenu.classList.add('wa-hidden');\r\n            syncAssignUI();\r\n          });\r\n          assignMenu.appendChild(item);\r\n        });\r\n      }\r\n\r\n      function syncStatusUI() {\r\n        const val = statusSel.value || 'open';\r\n        const t = statusTheme[val] || statusTheme.open;\r\n        statusBtn.style.background = t.bg;\r\n        statusBtn.style.borderColor = t.border;\r\n        statusBtn.style.color = t.color;\r\n        const selected = statusSel.options[statusSel.selectedIndex];\r\n        statusLabel.textContent = selected ? selected.textContent : 'Open';\r\n        statusMenu.innerHTML = '';\r\n        Array.from(statusSel.options).forEach((opt) => {\r\n          const ot = statusTheme[opt.value] || statusTheme.open;\r\n          const item = document.createElement('button');\r\n          item.type = 'button';\r\n          item.className = 'wa-header-dropdown-item';\r\n          item.style.cssText = 'border-radius:8px;padding:8px 10px;font-size:12.5px;justify-content:space-between;' +\r\n            (opt.value === val ? `background:${ot.bg};color:${ot.color};font-weight:700;` : '');\r\n          item.innerHTML = `<span style=\"display:inline-flex;align-items:center;gap:7px;\"><span style=\"width:7px;height:7px;border-radius:50%;background:${ot.dot};\"></span>${opt.textContent}</span>${opt.value === val ? '<span>✓</span>' : ''}`;\r\n          item.addEventListener('click', () => {\r\n            statusSel.value = opt.value;\r\n            statusSel.dispatchEvent(new Event('change', { bubbles: true }));\r\n            statusMenu.classList.add('wa-hidden');\r\n            syncStatusUI();\r\n          });\r\n          statusMenu.appendChild(item);\r\n        });\r\n      }\r\n\r\n      assignBtn.addEventListener('click', (e) => {\r\n        e.stopPropagation();\r\n        syncAssignUI();\r\n        statusMenu.classList.add('wa-hidden');\r\n        assignMenu.classList.toggle('wa-hidden');\r\n      });\r\n      statusBtn.addEventListener('click', (e) => {\r\n        e.stopPropagation();\r\n        syncStatusUI();\r\n        assignMenu.classList.add('wa-hidden');\r\n        statusMenu.classList.toggle('wa-hidden');\r\n      });\r\n      document.addEventListener('click', (e) => {\r\n        if (!assignMenu.contains(e.target) && e.target !== assignBtn) assignMenu.classList.add('wa-hidden');\r\n        if (!statusMenu.contains(e.target) && e.target !== statusBtn) statusMenu.classList.add('wa-hidden');\r\n      });\r\n\r\n      const obs = new MutationObserver(() => { syncAssignUI(); syncStatusUI(); });\r\n      obs.observe(assignSel, { childList: true });\r\n      assignSel.addEventListener('change', syncAssignUI);\r\n      statusSel.addEventListener('change', syncStatusUI);\r\n      window.syncTopbarPills = () => { syncAssignUI(); syncStatusUI(); };\r\n      syncAssignUI();\r\n      syncStatusUI();\r\n    })();"
 ];
 
 export default function AdminPage() {
@@ -126,6 +126,11 @@ export default function AdminPage() {
             <circle cx="8" cy="18" r="0.8" fill="currentColor" /><circle cx="12" cy="18" r="0.8" fill="currentColor" /><circle cx="16" cy="18" r="0.8" fill="currentColor" />
           </svg>
         </a>
+        <button id="railExternalCallBtn" type="button" className="wa-rail-btn" title="Log External Call (Phone Customer)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+        </button>
       </div>
       <div className="wa-rail-group">
         <button type="button" className="wa-rail-btn" data-open-settings="adminSettingsModal" title="Settings">
@@ -169,6 +174,7 @@ export default function AdminPage() {
               <button type="button" className="wa-header-dropdown-item" data-more-action="team">Manage Teams</button>
               <button type="button" className="wa-header-dropdown-item" data-more-action="activity">Activity &amp; Dashboard</button>
               <a href="/history" className="wa-header-dropdown-item" style={{"textDecoration":"none","boxSizing":"border-box"}}>Overall History (Excel)</a>
+              <button type="button" className="wa-header-dropdown-item" data-more-action="externalCall">Log External Call</button>
               <button type="button" className="wa-header-dropdown-item" data-more-action="reminders">Reminders</button>
               <button type="button" className="wa-header-dropdown-item" data-more-action="settings">Settings</button>
               <button type="button" className="wa-header-dropdown-item" data-more-action="profile">Edit Profile</button>
@@ -812,6 +818,73 @@ export default function AdminPage() {
         <div style={{"display":"flex","justifyContent":"flex-end","gap":"8px","marginTop":"14px"}}>
           <button id="cancelEscalateDevBtn" type="button" className="wa-btn" style={{"background":"#f1f5f9","color":"#475569"}}>Cancel</button>
           <button type="submit" className="wa-btn wa-btn-primary">Assign &amp; Send to Tech Support</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {/* Log External Call Modal */}
+  <div id="externalCallModal" className="wa-camera-modal wa-hidden">
+    <div className="wa-camera-card" style={{"maxWidth":"500px","maxHeight":"92vh","overflowY":"auto"}}>
+      <div className="wa-camera-header">
+        <span>Log External Phone Call</span>
+        <button id="closeExternalCallBtn" type="button" className="wa-btn wa-btn-ghost" style={{"color":"#fff","padding":"2px 8px"}}>✕</button>
+      </div>
+      <form id="externalCallForm" style={{"padding":"18px","display":"flex","flexDirection":"column","gap":"12px"}}>
+        <div id="externalCallAlert" className="wa-alert wa-alert-error wa-hidden"></div>
+        <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px"}}>
+          <div className="form-group" style={{"marginBottom":"0"}}>
+            <label htmlFor="extCallName">Customer Name (Optional)</label>
+            <input id="extCallName" className="wa-input" type="text" placeholder="e.g. Suresh" />
+          </div>
+          <div className="form-group" style={{"marginBottom":"0"}}>
+            <label htmlFor="extCallPhone">Phone Number *</label>
+            <input id="extCallPhone" className="wa-input" type="tel" placeholder="e.g. 9876543210" required />
+          </div>
+        </div>
+        <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px"}}>
+          <div className="form-group" style={{"marginBottom":"0"}}>
+            <label htmlFor="extCallShop">Shop Name *</label>
+            <input id="extCallShop" className="wa-input" type="text" placeholder="e.g. Sri Lakshmi Stores" required />
+          </div>
+          <div className="form-group" style={{"marginBottom":"0"}}>
+            <label htmlFor="extCallLocation">Location *</label>
+            <input id="extCallLocation" className="wa-input" type="text" placeholder="e.g. Coimbatore" required />
+          </div>
+        </div>
+        <div className="form-group" style={{"marginBottom":"0"}}>
+          <label htmlFor="extCallQuery">Query / Problem (Optional)</label>
+          <textarea id="extCallQuery" className="wa-input" rows="2" placeholder="Describe customer issue from the phone call (optional)..." style={{"resize":"vertical"}}></textarea>
+        </div>
+        <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px"}}>
+          <div className="form-group" style={{"marginBottom":"0"}}>
+            <label htmlFor="extCallSupportSelect">Support Member</label>
+            <select id="extCallSupportSelect" className="wa-select" style={{"width":"100%"}}>
+              <option value="">Unassigned</option>
+            </select>
+          </div>
+          <div className="form-group" style={{"marginBottom":"0"}}>
+            <label htmlFor="extCallDevSelect">Assign Tech Support</label>
+            <select id="extCallDevSelect" className="wa-select" style={{"width":"100%"}}>
+              <option value="">No Need</option>
+            </select>
+          </div>
+        </div>
+        <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px","alignItems":"center"}}>
+          <div className="form-group" style={{"marginBottom":"0"}}>
+            <label htmlFor="extCallHwSelect">Assign Field Service</label>
+            <select id="extCallHwSelect" className="wa-select" style={{"width":"100%"}}>
+              <option value="">No Need</option>
+            </select>
+          </div>
+          <label style={{"display":"flex","alignItems":"center","gap":"8px","fontSize":"13px","fontWeight":"600","color":"#0f172a","marginTop":"18px","cursor":"pointer"}}>
+            <input id="extCallAdminCheck" type="checkbox" style={{"width":"16px","height":"16px"}} />
+            Send to Master Admin
+          </label>
+        </div>
+        <div style={{"display":"flex","justifyContent":"flex-end","gap":"8px","marginTop":"6px"}}>
+          <button id="cancelExternalCallBtn" type="button" className="wa-btn" style={{"background":"#f1f5f9","color":"#475569"}}>Cancel</button>
+          <button id="submitExternalCallBtn" type="submit" className="wa-btn wa-btn-primary">Save &amp; Send Details</button>
         </div>
       </form>
     </div>
