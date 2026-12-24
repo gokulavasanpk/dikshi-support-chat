@@ -100,6 +100,17 @@ textarea:focus-visible {
   background: var(--dikshi-surface);
 }
 
+.wa-composer input,
+.wa-composer input:focus,
+.wa-composer input:focus-visible,
+.wa-composer textarea,
+.wa-composer textarea:focus,
+.wa-composer textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
 .wa-composer input::placeholder,
 .wa-search-pill input::placeholder {
   color: #94a3b8;
@@ -536,18 +547,18 @@ textarea:focus-visible {
   }
 
   html body .wa-composer .wa-icon-btn {
-    width: 36px !important;
-    height: 36px !important;
-    flex: 0 0 36px !important;
+    width: 30px !important;
+    height: 30px !important;
+    flex: 0 0 30px !important;
   }
 
   html body .wa-composer .wa-send-btn {
-    width: 40px !important;
-    min-width: 40px !important;
-    height: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 34px !important;
     padding: 0 !important;
     border-radius: 9px !important;
-    flex: 0 0 40px !important;
+    flex: 0 0 36px !important;
     background: #1e3a8a !important;
     color: #ffffff !important;
   }
@@ -556,12 +567,7 @@ textarea:focus-visible {
     background: #1e3a8a !important;
   }
 
-  html body .wa-composer.wa-mobile-record-hidden .wa-icon-btn[title*="Record"],
-  html body .wa-composer.wa-mobile-record-hidden button[aria-label*="Record"] {
-    display: none !important;
-  }
-
-  html body .wa-composer.wa-mobile-record-hidden .wa-composer-divider {
+  html body .wa-composer .wa-composer-divider {
     display: none !important;
   }
 
@@ -571,29 +577,34 @@ textarea:focus-visible {
 }
 
 @media (max-width: 600px) {
+  .wa-composer button[title*="Record"] {
+    order: 1;
+    display: inline-flex !important;
+  }
+
   .wa-composer .wa-quick-wrap,
   .wa-composer > button[title*="Quick"] {
-    order: 1;
+    order: 2;
     display: inline-flex !important;
   }
 
   .wa-composer input[type="text"],
   .wa-composer .wa-composer-input {
-    order: 2;
+    order: 3;
   }
 
   .wa-composer .wa-mobile-hide-on-text[title*="Attach"],
   .wa-composer button[title*="Attach"] {
-    order: 3;
+    order: 4;
   }
 
   .wa-composer .wa-mobile-hide-on-text[title*="Camera"],
   .wa-composer button[title*="Take photo"] {
-    order: 4;
+    order: 5;
   }
 
   .wa-composer .wa-send-btn {
-    order: 5;
+    order: 6;
   }
 
   html body .wa-composer input,
@@ -604,9 +615,6 @@ textarea:focus-visible {
     box-shadow: none !important;
   }
 
-  /* The green main action is the only microphone shown on mobile. */
-  html body .wa-composer button[title*="Record"],
-  html body .wa-composer button[aria-label*="Record"],
   html body .wa-composer .wa-composer-divider {
     display: none !important;
   }

@@ -4,7 +4,7 @@ import { usePageScripts } from '../hooks/usePageScripts';
 const SCRIPTS = [
   "/socket.io/socket.io.js",
   "/scripts/team-notifications.js?v=8",
-  "/scripts/reactbits-fx.js?v=63",
+  "/scripts/reactbits-fx.js?v=64",
   "/scripts/chat-media.js?v=79",
   "/scripts/chat-client.js?v=62",
   "/scripts/chat-ui-actions.js?v=7",

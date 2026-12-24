@@ -228,8 +228,8 @@
     });
   }
 
-  // WhatsApp-style mobile composer: the main action is a microphone when the
-  // message is empty and switches back to send as soon as text is entered.
+  // Keep the microphone button visible on mobile at the left start of the
+  // composer and keep the send button as Send.
   function setupMobileComposer(form) {
     const input = form.querySelector('input[type="text"], .wa-composer-input');
     const send = form.querySelector('.wa-send-btn');
@@ -238,28 +238,18 @@
     const camera = Array.from(form.querySelectorAll('button')).find((btn) => /camera|take photo/i.test(btn.title || ''));
     if (!input || !send || send.dataset.mobileComposerReady === '1') return;
 
-    const originalIcon = send.innerHTML;
     const originalPlaceholder = input.placeholder;
-    const micIcon = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>';
 
     const sync = () => {
       const isMobile = window.matchMedia('(max-width: 600px)').matches;
       const hasText = Boolean(input.value.trim());
       form.classList.toggle('wa-has-text', isMobile && hasText);
-      if (record) record.classList.toggle('wa-mobile-record-hidden', isMobile);
+      if (record) record.classList.remove('wa-mobile-record-hidden');
       if (attach) attach.classList.remove('wa-mobile-hide-on-text');
       if (camera) camera.classList.toggle('wa-mobile-hide-on-text', isMobile && hasText);
       input.placeholder = isMobile ? 'Message' : originalPlaceholder;
-      send.innerHTML = isMobile && !hasText ? micIcon : originalIcon;
-      send.setAttribute('aria-label', isMobile && !hasText ? 'Record voice message' : 'Send message');
     };
 
-    send.addEventListener('click', (event) => {
-      if (window.matchMedia('(max-width: 600px)').matches && !input.value.trim() && record) {
-        event.preventDefault();
-        record.click();
-      }
-    });
     input.addEventListener('input', sync);
     form.addEventListener('submit', () => setTimeout(sync, 0));
     window.addEventListener('resize', sync, { passive: true });
