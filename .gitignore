@@ -3,3 +3,8 @@ node_modules/
 data/
 uploads/
 .neon
+DikshiSupport.Net/bin/
+DikshiSupport.Net/obj/
+DikshiSupport.Net/publish/
+DikshiSupport.Net/uploads/
+DikshiSupport.Net/logs/

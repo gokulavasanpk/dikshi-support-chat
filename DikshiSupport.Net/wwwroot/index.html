@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Dikshi Technologies — Support Chat Integration</title>
+  <link rel="icon" href="/images/app-icon.png?v=4" />
+  <link rel="stylesheet" href="/styles/whatsapp.css?v=17" />
+  <link rel="stylesheet" href="/styles/theme.css?v=6" />
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f8ff;
+      background-image:
+        linear-gradient(to right, rgba(29, 108, 224, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 108, 224, 0.05) 1px, transparent 1px);
+      background-size: 26px 26px;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+    .nav {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: #0f3a85;
+    }
+    .nav-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1d6ce0, #0f3a85);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-link-outline {
+      color: #0f3a85;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+    .nav-link-primary {
+      color: #fff;
+      background: #1d6ce0;
+    }
+    .nav-link-primary:hover {
+      background: #0f3a85;
+    }
+    .container {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .badge {
+      display: inline-block;
+      background: #e0ecff;
+      color: #1d6ce0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero {
+      background: #fff;
+      border-radius: 16px;
+      padding: 34px;
+      box-shadow: 0 8px 30px rgba(15, 58, 133, 0.08);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      line-height: 1.2;
+      color: #0f172a;
+    }
+    .hero h1 span {
+      color: #1d6ce0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .card h3 {
+      margin-top: 0;
+      color: #0f3a85;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 13px;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: #1d6ce0;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .cta-btn:hover {
+      background: #0f3a85;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-brand">
+      <img src="/images/app-icon.png" alt="Dikshi Technologies" style="width:36px;height:36px;border-radius:10px;object-fit:cover;" />
+      <span>Dikshi Technologies</span>
+    </div>
+    <div class="nav-links">
+      <a class="nav-link-outline" href="/chat" target="_blank">Customer Chat</a>
+      <a class="nav-link-primary" href="/admin" target="_blank">Admin Portal</a>
+      <a class="nav-link-outline" href="/support" target="_blank">Support Team</a>
+      <a class="nav-link-outline" href="/developer" target="_blank">Developer Desk</a>
+      <a class="nav-link-outline" href="/hardware" target="_blank">Hardware &amp; Field</a>
+      <a class="nav-link-outline" href="/history" target="_blank">Overall History</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero rb-spotlight" style="background:radial-gradient(circle at 80% 30%, #0d2b73 0%, #071a4a 55%, #040d21 100%);color:#fff;border:1px solid rgba(255,255,255,0.12);">
+      <div class="rb-live-pill" style="margin-bottom:14px;">THE TECHNOLOGY EVERYONE CAN USE</div>
+      <h1 class="rb-blur-text" style="color:#fff;">Enterprise Support &amp; Service Portal — <span class="rb-gradient-text">Dikshi Technologies</span></h1>
+      <p style="color:rgba(226,232,240,0.9);margin-bottom:0;">
+        Unified 1-on-1 Customer Chat, Service Team Inbox, Software Developer Desk, Hardware &amp; Field Service, and Admin Analytics Dashboard.
+      </p>
+    </section>
+
+    <section class="grid">
+      <div class="card rb-spotlight">
+        <h3>1. Customer Support Widget</h3>
+        <p>Retailers and jewellery store owners sign in with Name, Shop Name, Phone, and Email to ask doubts directly on your website.</p>
+        <a class="cta-btn rb-magnet" href="/chat" target="_blank">Open Fullscreen Chat</a>
+      </div>
+
+      <div class="card rb-spotlight">
+        <h3>2. Master Admin Portal</h3>
+        <p>Admin logs in here to create &amp; manage Support, Developer, and Hardware team members, and monitor all chats.</p>
+        <a class="cta-btn rb-magnet" href="/admin" target="_blank">Open Admin Login</a>
+      </div>
+
+      <div class="card rb-spotlight">
+        <h3>3. Support Team Desk</h3>
+        <p>Support Team members log in here, claim unassigned customer chats, solve queries, or escalate to Developer / Hardware.</p>
+        <a class="cta-btn rb-magnet" href="/support" target="_blank">Open Support Login</a>
+      </div>
+
+      <div class="card rb-spotlight">
+        <h3>4. Developer Desk</h3>
+        <p>Escalated technical issues from Support Team appear here so developers can inspect, reply 1-on-1, and mark fixed.</p>
+        <a class="cta-btn rb-magnet" href="/developer" target="_blank">Open Developer Desk</a>
+      </div>
+
+      <div class="card rb-spotlight">
+        <h3>5. Hardware &amp; Field Service</h3>
+        <p>For printers, billing machines, thermal rolls, and physical on-site customer visits. Technicians claim requests and resolve them.</p>
+        <a class="cta-btn rb-magnet" href="/hardware" target="_blank">Open Hardware Desk</a>
+      </div>
+
+      <div class="card rb-spotlight">
+        <h3>6. Overall History (Excel)</h3>
+        <p>View and export date-filtered customer queries, assigned support members, developer escalations, and resolution notes.</p>
+        <a class="cta-btn rb-magnet" href="/history" target="_blank">Open History Sheet</a>
+      </div>
+    </section>
+  </main>
+
+        <script src="/scripts/reactbits-fx.js?v=60"></script>
+</body>
+</html>
