@@ -682,6 +682,18 @@ textarea:focus-visible {
   border-radius: 10px;
 }
 
+.wa-menu-wrap:has(#devOutsideMenuBtn),
+.wa-menu-wrap:has(#hwOutsideMenuBtn) {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .wa-menu-wrap:has(#devOutsideMenuBtn),
+  .wa-menu-wrap:has(#hwOutsideMenuBtn) {
+    display: inline-block !important;
+  }
+}
+
 .wa-sidebar .wa-filter-chips,
 .dev-sidebar .wa-filter-chips,
 .hw-sidebar .wa-filter-chips {
@@ -690,9 +702,11 @@ textarea:focus-visible {
   padding: 3px;
   max-width: 100%;
   box-sizing: border-box;
-  overflow-x: auto;
-  flex-wrap: nowrap;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-wrap: nowrap !important;
   scrollbar-width: none;
+  touch-action: pan-x;
 }
 
 .dev-sidebar .wa-chip,
@@ -701,29 +715,6 @@ textarea:focus-visible {
   padding: 0 9px;
   font-size: 11.5px;
   height: 28px;
-}
-
-@media (max-width: 1024px) {
-  .wa-sidebar .wa-filter-chips,
-  .dev-sidebar .wa-filter-chips,
-  .hw-sidebar .wa-filter-chips {
-    gap: 2px;
-  }
-  .wa-sidebar .wa-chip,
-  .wa-sidebar .wa-chip-select {
-    padding: 0 7px;
-    font-size: 11px;
-  }
-  .dev-sidebar .wa-filter-chips,
-  .hw-sidebar .wa-filter-chips {
-    flex-wrap: wrap !important;
-    gap: 3px !important;
-  }
-  .dev-sidebar .wa-chip,
-  .hw-sidebar .wa-chip {
-    padding: 0 7px !important;
-    font-size: 11px !important;
-  }
 }
 
 .dev-sidebar .wa-chip.active,
