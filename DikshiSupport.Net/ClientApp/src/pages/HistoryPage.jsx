@@ -43,9 +43,6 @@ export default function HistoryPage() {
         <a href="/history" className="hist-nav-btn active" title="Support Analytics &amp; History">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
         </a>
-        <a href="https://docs.google.com/spreadsheets/d/17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" className="hist-nav-btn" title="Open Google Sheet ↗">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="9" x2="9" y2="21" /></svg>
-        </a>
       </div>
       <div className="hist-nav-group">
         <button type="button" onClick={() => { if(window.history.length>1){window.history.back();}else{window.location.href='/';} }} className="hist-nav-btn" title="Back">
