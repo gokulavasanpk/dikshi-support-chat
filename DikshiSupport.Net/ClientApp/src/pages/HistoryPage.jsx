@@ -78,11 +78,13 @@ export default function HistoryPage() {
           </a>
         </div>
         <div className="hist-export-row" style={{"display":"flex","gap":"8px","alignItems":"center"}}>
-          <button id="histExportCsvBtn" type="button" className="wa-btn wa-btn-primary" style={{"fontSize":"12.5px","padding":"7px 14px"}}>
-            Download Excel (.xlsx)
+          <button id="histExportCsvBtn" type="button" className="wa-btn wa-btn-primary" title="Download Excel (.xlsx)" style={{"fontSize":"12.5px","padding":"7px 14px","display":"inline-flex","alignItems":"center","gap":"6px"}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+            <span>Excel</span>
           </button>
-          <button id="histExportPdfBtn" type="button" className="wa-btn wa-btn-primary" style={{"fontSize":"12.5px","padding":"7px 14px"}}>
-            Download PDF (.pdf)
+          <button id="histExportPdfBtn" type="button" className="wa-btn wa-btn-primary" title="Download PDF (.pdf)" style={{"fontSize":"12.5px","padding":"7px 14px","display":"inline-flex","alignItems":"center","gap":"6px"}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+            <span>PDF</span>
           </button>
           <button id="histSyncSheetBtn" type="button" className="wa-btn wa-btn-primary" style={{"fontSize":"12.5px","padding":"7px 14px"}}>
             Update Google Sheet
