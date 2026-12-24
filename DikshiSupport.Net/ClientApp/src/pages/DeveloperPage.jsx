@@ -5,11 +5,11 @@ const SCRIPTS = [
   "/socket.io/socket.io.js",
   "/scripts/team-notifications.js?v=8",
   "/scripts/reactbits-fx.js?v=63",
-  "/scripts/chat-media.js?v=78",
+  "/scripts/chat-media.js?v=79",
   "/scripts/reminders.js?v=5",
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
-  "/scripts/developer-client.js?v=46"
+  "/scripts/developer-client.js?v=47"
 ];
 const INLINE_SCRIPTS = [];
 

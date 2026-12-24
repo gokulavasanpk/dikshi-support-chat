@@ -284,13 +284,14 @@
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     } else if (msg.sender_role === 'admin') {
       const rawName = msg.sender_name || 'Support Team';
-      const isDev = msg.sender_team === 'Developer' || rawName === 'Developer' || developerMembers.some((d) => d.name === rawName);
+      const isDev = /^developer$/i.test(msg.sender_team || '') || msg.sender_team === 'Tech Support' || rawName === 'Developer' || rawName === 'Tech Support' || developerMembers.some((d) => d.name === rawName);
       const isHw = msg.sender_team === 'Field';
-      const teamPrefix = msg.sender_team || (isDev ? 'Developer' : 'Support');
-      extLabel = (rawName === 'Admin' || rawName === 'Support Team' || rawName === 'Developer')
-        ? rawName
+      const rawTeam = msg.sender_team || '';
+      const teamPrefix = /^developer$/i.test(rawTeam) ? 'Tech Support' : (rawTeam || (isDev ? 'Tech Support' : 'Support'));
+      extLabel = (rawName === 'Admin' || rawName === 'Support Team' || rawName === 'Developer' || rawName === 'Tech Support')
+        ? (rawName === 'Developer' ? 'Tech Support' : rawName)
         : `${teamPrefix} • ${rawName}`;
-      avatarRole = rawName === 'Admin' ? 'Admin' : (isDev ? 'Developer' : (isHw ? 'Field Service' : 'Support Team'));
+      avatarRole = rawName === 'Admin' ? 'Admin' : (isDev ? 'Tech Support' : (isHw ? 'Field Service' : 'Support Team'));
       if (!isOut && !msg.deleted_for_everyone) bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 

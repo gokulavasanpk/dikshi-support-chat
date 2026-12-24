@@ -5,7 +5,7 @@ const SCRIPTS = [
   "/socket.io/socket.io.js",
   "/scripts/team-notifications.js?v=8",
   "/scripts/reactbits-fx.js?v=63",
-  "/scripts/chat-media.js?v=78",
+  "/scripts/chat-media.js?v=79",
   "/scripts/chat-client.js?v=62",
   "/scripts/chat-ui-actions.js?v=7",
   "/scripts/screen-share-sender.js?v=2"

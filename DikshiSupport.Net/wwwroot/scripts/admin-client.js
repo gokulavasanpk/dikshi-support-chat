@@ -540,13 +540,14 @@
       bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     } else if (msg.sender_role === 'admin') {
       const senderName = msg.sender_name || 'Support Team';
-      const team = msg.sender_team || '';
+      const rawTeam = msg.sender_team || '';
+      const team = /^developer$/i.test(rawTeam) ? 'Tech Support' : rawTeam;
       extLabel = senderName === 'Admin'
         ? 'Admin'
         : (team && team !== senderName ? `${team} • ${senderName}` : senderName);
       avatarRole = extLabel === 'Admin'
         ? 'Admin'
-        : (extLabel.startsWith('Developer •') ? 'Developer' : (extLabel.startsWith('Field •') ? 'Field Service' : 'Support Team'));
+        : (extLabel.startsWith('Developer •') || extLabel.startsWith('Tech Support •') ? 'Tech Support' : (extLabel.startsWith('Field •') ? 'Field Service' : 'Support Team'));
       if (!isOut && !msg.deleted_for_everyone) bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 
