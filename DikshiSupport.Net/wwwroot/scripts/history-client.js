@@ -484,7 +484,7 @@
         <td>${formatAdminCell(r)}</td>
         <td class="hist-long-text-cell" title="${escHtml(notes)}">${escHtml(notes)}</td>
         <td><span class="pill pill-${status}">${escHtml(statusLabel)}</span></td>
-        <td style="text-align:center;">${canEditHistory ? `<button type="button" class="wa-btn hist-edit-row-btn" data-row-index="${idx}" style="background:#e0ecff;color:#0f3a85;padding:4px 10px;font-size:11.5px;border-radius:6px;">Edit</button>` : '<span style="color:#94a3b8;font-size:11.5px;">View</span>'}</td>
+        <td style="text-align:center;">${canEditHistory && status !== 'resolved' ? `<button type="button" class="wa-btn hist-edit-row-btn" data-row-index="${idx}" style="background:#e0ecff;color:#0f3a85;padding:4px 10px;font-size:11.5px;border-radius:6px;">Edit</button>` : `<span style="color:#94a3b8;font-size:11.5px;font-weight:600;">${status === 'resolved' ? 'Locked' : 'View'}</span>`}</td>
       `;
       histTableBody.appendChild(tr);
     });
@@ -891,6 +891,7 @@
   }
 
   async function openEditModal(row) {
+    if ((row?.chat_status || '').toLowerCase() === 'resolved') return;
     editingUserId = row.user_id;
     if (!memberPools.supportMembers.length) await loadMemberPools();
     if (histEditCustomerTitle) {

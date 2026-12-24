@@ -1046,6 +1046,10 @@ public static class ApiEndpoints
         {
             var auth = RequireRole(ctx, "admin", "support");
             if (auth == null) return UnauthorizedOrForbidden(ctx);
+            var existing = await db.GetUserByIdAsync(userId);
+            if (existing == null) return Results.NotFound(new { error = "User not found" });
+            if (string.Equals(ChatDb.ToStr(existing.GetValueOrDefault("chat_status")), "resolved", StringComparison.OrdinalIgnoreCase))
+                return Results.Json(new { error = "Resolved tickets cannot be edited." }, statusCode: 403);
             var body = await ReadJsonBodyAsync(ctx);
             var actorName = auth.Role == "support" ? auth.Name : "Admin";
             var customerQuery = GetString(body, "customerQuery");
