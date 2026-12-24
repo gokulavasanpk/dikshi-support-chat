@@ -517,7 +517,7 @@ public sealed class ChatHub : Hub
             senderName, reply?.Id, reply?.Sender, reply?.Body
         );
 
-        var customerMessage = new Dictionary<string, object?>(message) { ["sender_name"] = isDev ? "Developer" : "Field Service" };
+        var customerMessage = new Dictionary<string, object?>(message) { ["sender_name"] = isDev ? "Tech Support" : "Field Service" };
         await DispatchToGroup($"user:{userId}", "chat:new_message", customerMessage);
         await DispatchToGroup("admins", "admin:message_sent", new { userId, message });
 
@@ -547,8 +547,8 @@ public sealed class ChatHub : Hub
 
         _ = _push.SendAsync("user", userId, new
         {
-            title = isDev ? "Dikshi Developer Support" : "Dikshi Hardware & Field Support",
-            body = !string.IsNullOrEmpty(preview) ? preview : (isDev ? "New reply from Developer" : "New reply from Hardware & Field Team"),
+            title = isDev ? "Dikshi Tech Support" : "Dikshi Hardware & Field Support",
+            body = !string.IsNullOrEmpty(preview) ? preview : (isDev ? "New reply from Tech Support" : "New reply from Hardware & Field Team"),
             url = "/chat",
             tag = "dikshi-support-reply",
         });

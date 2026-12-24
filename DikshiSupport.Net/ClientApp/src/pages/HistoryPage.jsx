@@ -26,7 +26,7 @@ export default function HistoryPage() {
   <div id="histAuthGate" className="wa-hidden" style={{"maxWidth":"440px","margin":"80px auto","background":"#fff","border":"1px solid #cbd5e1","borderRadius":"14px","padding":"24px","textAlign":"center"}}>
     <img src="/images/app-icon.png?v=4" alt="Dikshi" style={{"width":"56px","height":"56px","objectFit":"contain"}} />
     <h2 style={{"margin":"10px 0 6px"}}>Sign in Required</h2>
-    <p style={{"color":"#64748b","fontSize":"13.5px","marginBottom":"18px"}}>Sign in with a Support Team or Developer account to view the Overall History sheet.</p>
+    <p style={{"color":"#64748b","fontSize":"13.5px","marginBottom":"18px"}}>Sign in with a Support Team or Tech Support account to view the Overall History sheet.</p>
   </div>
 
   <div id="histApp" className="hist-shell wa-hidden">
@@ -113,9 +113,9 @@ export default function HistoryPage() {
           <option value="all">Support: All</option>
         </select>
         <select id="histDevFilter" className="wa-select" style={{"padding":"0 10px"}}>
-          <option value="all">Dev: All</option>
-          <option value="yes">Dev: Yes</option>
-          <option value="no">Dev: No</option>
+          <option value="all">Tech Support: All</option>
+          <option value="yes">Tech Support: Yes</option>
+          <option value="no">Tech Support: No</option>
         </select>
         <select id="histHwFilter" className="wa-select" style={{"padding":"0 10px"}}>
           <option value="all">Hardware: All</option>
@@ -154,7 +154,7 @@ export default function HistoryPage() {
         <div id="kpiUnassigned" className="hist-kpi-val" style={{"color":"#dc2626"}}>0</div>
       </div>
       <div className="hist-kpi rb-spotlight" style={{"borderTop":"3px solid #2563eb"}}>
-        <div className="hist-kpi-label">With Developer</div>
+        <div className="hist-kpi-label">With Tech Support</div>
         <div id="kpiDev" className="hist-kpi-val" style={{"color":"#2563eb"}}>0</div>
       </div>
       <div className="hist-kpi rb-spotlight" style={{"borderTop":"3px solid #2563eb"}}>
@@ -173,7 +173,7 @@ export default function HistoryPage() {
         <div style={{"height":"180px"}}><canvas id="chartStatus"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight">
-        <div className="hist-chart-title">Developer Workload</div>
+        <div className="hist-chart-title">Tech Support Workload</div>
         <div style={{"height":"180px"}}><canvas id="chartDev"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight" style={{"gridColumn":"1 / -1"}}>
@@ -195,7 +195,7 @@ export default function HistoryPage() {
             <div id="lbSupportList" style={{"display":"flex","flexDirection":"column","gap":"4px","fontSize":"12.5px"}}></div>
           </div>
           <div style={{"background":"#f8fafc","border":"1px solid #e2e8f0","borderRadius":"10px","padding":"11px"}}>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"#2563eb","marginBottom":"6px"}}>Developers Solved</div>
+            <div style={{"fontSize":"11px","fontWeight":"700","color":"#2563eb","marginBottom":"6px"}}>Tech Support Solved</div>
             <div id="lbDevList" style={{"display":"flex","flexDirection":"column","gap":"4px","fontSize":"12.5px"}}></div>
           </div>
           <div style={{"background":"#f8fafc","border":"1px solid #e2e8f0","borderRadius":"10px","padding":"11px"}}>
@@ -243,7 +243,7 @@ export default function HistoryPage() {
             <th rowSpan="2" data-col-index="5" className="hist-less-col">Phone</th>
             <th rowSpan="2" data-col-index="6">Customer Query</th>
             <th rowSpan="2" data-col-index="7">Support</th>
-            <th colSpan="2" style={{"textAlign":"center","borderLeft":"1px solid #e2e8f0","borderRight":"1px solid #e2e8f0"}}>Developer</th>
+            <th colSpan="2" style={{"textAlign":"center","borderLeft":"1px solid #e2e8f0","borderRight":"1px solid #e2e8f0"}}>Tech Support</th>
             <th colSpan="2" style={{"textAlign":"center","borderRight":"1px solid #e2e8f0"}}>Field Service</th>
             <th rowSpan="2" data-col-index="12">Admin</th>
             <th rowSpan="2" data-col-index="13" className="hist-less-col">Problem Solved / Notes</th>
@@ -266,12 +266,12 @@ export default function HistoryPage() {
       <div className="hist-table-toolbar" style={{"padding":"12px 14px","borderBottom":"1px solid #f1f5f9","display":"flex","alignItems":"center","justifyContent":"space-between","flexWrap":"wrap","gap":"8px"}}>
         <div>
           <div style={{"fontSize":"14px","fontWeight":"700","color":"#0f172a"}}>Today's Team Work Summary</div>
-          <div style={{"fontSize":"11.5px","color":"#64748b"}}>All Support, Developer &amp; Hardware members — Today only</div>
+          <div style={{"fontSize":"11.5px","color":"#64748b"}}>All Support, Tech Support &amp; Hardware members — Today only</div>
         </div>
         <select id="histTodayTeamFilter" className="wa-select" style={{"height":"32px","padding":"0 10px","fontSize":"12.5px","borderRadius":"8px"}}>
           <option value="all">Team: All</option>
           <option value="Support">Support</option>
-          <option value="Developer">Developer</option>
+          <option value="Developer">Tech Support</option>
           <option value="Hardware">Hardware</option>
         </select>
       </div>
@@ -393,7 +393,7 @@ function doPost(e) {
         </div>
         <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px"}}>
           <div>
-            <label htmlFor="histEditDev" style={{"display":"block","fontWeight":"600","fontSize":"12px","marginBottom":"4px"}}>Developer</label>
+            <label htmlFor="histEditDev" style={{"display":"block","fontWeight":"600","fontSize":"12px","marginBottom":"4px"}}>Tech Support</label>
             <select id="histEditDev" className="wa-select" style={{"width":"100%","height":"36px","borderRadius":"8px","padding":"0 10px"}}></select>
           </div>
           <div>

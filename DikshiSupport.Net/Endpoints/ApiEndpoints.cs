@@ -256,7 +256,7 @@ public static class ApiEndpoints
             var password = GetString(body, "password");
             var dev = await db.AuthenticateDeveloperMemberAsync(email, password);
             if (dev == null)
-                return Results.Json(new { error = "Invalid developer email or password." }, statusCode: 401);
+                return Results.Json(new { error = "Invalid Tech Support email or password." }, statusCode: 401);
 
             var memberId = ToLong(dev.GetValueOrDefault("id"));
             var devEmail = dev.GetValueOrDefault("email")?.ToString() ?? email;
@@ -387,7 +387,7 @@ public static class ApiEndpoints
             var devs = await db.GetDeveloperMembersAsync();
             var hws = await db.GetHardwareMembersAsync();
 
-            var devSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Developer" };
+            var devSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Developer", "Tech Support" };
             foreach (var d in devs)
             {
                 var n = d.GetValueOrDefault("name")?.ToString();
@@ -405,7 +405,7 @@ public static class ApiEndpoints
                 if (m.GetValueOrDefault("sender_role")?.ToString() != "admin") return m;
                 var sn = m.GetValueOrDefault("sender_name")?.ToString() ?? "";
                 var roleLabel = sn == "Admin" ? "Admin"
-                    : devSet.Contains(sn) ? "Developer"
+                    : devSet.Contains(sn) ? "Tech Support"
                     : hwSet.Contains(sn) ? "Field Service"
                     : "Support Team";
                 return new Dictionary<string, object?>(m) { ["sender_name"] = roleLabel };
@@ -811,7 +811,7 @@ public static class ApiEndpoints
             if (auth == null) return UnauthorizedOrForbidden(ctx);
             var body = await ReadJsonBodyAsync(ctx);
             var note = GetString(body, "note").Trim();
-            if (string.IsNullOrEmpty(note)) note = "Fixed by Developer";
+            if (string.IsNullOrEmpty(note)) note = "Fixed by Tech Support";
             var actorName = !auth.IsMasterDev ? auth.Name : "";
 
             var (ok, reason, doneNote, resolvedBy) = await db.CompleteDeveloperEscalationAsync(userId, note, actorName);
@@ -842,10 +842,10 @@ public static class ApiEndpoints
         });
 
         app.MapPost("/api/developer/members", (HttpContext ctx) =>
-            RequireRole(ctx, "developer") == null ? UnauthorizedOrForbidden(ctx) : Results.Json(new { error = "Only Master Admin can add developers." }, statusCode: 403));
+            RequireRole(ctx, "developer") == null ? UnauthorizedOrForbidden(ctx) : Results.Json(new { error = "Only Master Admin can add Tech Support members." }, statusCode: 403));
 
         app.MapDelete("/api/developer/members/{memberId:long}", (HttpContext ctx) =>
-            RequireRole(ctx, "developer") == null ? UnauthorizedOrForbidden(ctx) : Results.Json(new { error = "Only Master Admin can remove developers." }, statusCode: 403));
+            RequireRole(ctx, "developer") == null ? UnauthorizedOrForbidden(ctx) : Results.Json(new { error = "Only Master Admin can remove Tech Support members." }, statusCode: 403));
 
         app.MapPut("/api/developer/conversations/{userId:long}/assign", async (long userId, HttpContext ctx, ChatDb db, IHubContext<ChatHub> hub) =>
         {
@@ -874,7 +874,7 @@ public static class ApiEndpoints
             if (auth == null) return UnauthorizedOrForbidden(ctx);
             var body = await ReadJsonBodyAsync(ctx);
             var reason = GetString(body, "reason").Trim();
-            var devName = !string.IsNullOrEmpty(auth.Name) ? auth.Name : "Developer";
+            var devName = !string.IsNullOrEmpty(auth.Name) ? auth.Name : "Tech Support";
             var existingUser = await db.GetUserByIdAsync(userId);
             if (existingUser == null) return Results.NotFound(new { error = "Conversation not found" });
 
@@ -887,7 +887,7 @@ public static class ApiEndpoints
                 ChatDb.ToStr(existingUser.GetValueOrDefault("shop_name")),
                 "escalated",
                 devName,
-                $"{devName} is busy — requested Support to reassign another developer{(string.IsNullOrEmpty(reason) ? "" : $" ({reason})")}"
+                $"{devName} is busy — requested Support to reassign another Tech Support member{(string.IsNullOrEmpty(reason) ? "" : $" ({reason})")}"
             );
             await hub.Clients.Group("developers").SendAsync("Dispatch", "dev:chat_assigned", new { userId, assignedDev = "" });
             await hub.Clients.Group("admins").SendAsync("Dispatch", "admin:conversation_escalated", new

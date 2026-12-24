@@ -305,13 +305,13 @@
       if (Number(c.escalated_to_dev) === 1) {
         const devPill = document.createElement('span');
         devPill.style.cssText = 'font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#f8fafc;color:#334155;border:1px solid #e2e8f0;';
-        devPill.textContent = c.assigned_dev ? `Dev: ${c.assigned_dev}` : 'Dev: Open';
+        devPill.textContent = c.assigned_dev ? `Tech Support: ${c.assigned_dev}` : 'Tech Support: Open';
         if (c.escalation_note) devPill.title = `Escalated: ${c.escalation_note}`;
         rowTeams.appendChild(devPill);
       } else if (c.dev_done_note && c.chat_status !== 'resolved') {
         const devDone = document.createElement('span');
         devDone.style.cssText = 'font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;';
-        devDone.textContent = c.assigned_dev ? `Dev: ${c.assigned_dev} ✓` : 'Dev Done ✓';
+        devDone.textContent = c.assigned_dev ? `Tech Support: ${c.assigned_dev} ✓` : 'Dev Done ✓';
         devDone.title = c.dev_done_note;
         rowTeams.appendChild(devDone);
       }
@@ -427,7 +427,7 @@
     if (dciTeam) {
       const parts = [];
       if (conv.assigned_to) parts.push(`Support: ${conv.assigned_to}`);
-      if (Number(conv.escalated_to_dev) === 1) parts.push(`Dev: ${conv.assigned_dev || 'Open'}`);
+      if (Number(conv.escalated_to_dev) === 1) parts.push(`Tech Support: ${conv.assigned_dev || 'Open'}`);
       if (Number(conv.escalated_to_hw) === 1) parts.push(`Field: ${conv.assigned_hw || 'Open'}`);
       if (Number(conv.escalated_to_admin) === 1) parts.push('Admin Requested');
       dciTeam.textContent = parts.length ? parts.join(' • ') : 'Not assigned yet';
@@ -967,7 +967,7 @@
           renderDesktopCustomerInfo(conv);
         }
         showSupportToast(
-          `Developer Fixed (${actorName || 'Developer'}) — ${conv.name}`,
+          `Tech Support Fixed (${actorName || 'Developer'}) — ${conv.name}`,
           `${note} • Ready for Support to mark Resolved`,
           '#15803d'
         );
@@ -1070,8 +1070,8 @@
     socket.on('admin:dev_reassign_request', ({ customerName, shopName, developerName, reason }) => {
       window.ChatMedia?.playNotificationChime?.();
       showSupportToast(
-        `Developer Busy • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
-        `${developerName || 'Developer'} is busy${reason ? ` (${reason})` : ''} — please reassign another developer.`,
+        `Tech Support Busy • ${customerName || 'Customer'}${shopName ? ` (${shopName})` : ''}`,
+        `${developerName || 'Developer'} is busy${reason ? ` (${reason})` : ''} — please reassign another Tech Support.`,
         '#2563eb'
       );
     });
@@ -1211,7 +1211,7 @@
       const emptyTitle = document.getElementById('emptyDeskTitle');
       const emptyDesc = document.getElementById('emptyDeskDesc');
       if (emptyTitle) emptyTitle.textContent = 'Support Desk';
-      if (emptyDesc) emptyDesc.textContent = 'Select an unassigned chat on the left to claim it and reply 1-on-1, or escalate to Developer / Hardware.';
+      if (emptyDesc) emptyDesc.textContent = 'Select an unassigned chat on the left to claim it and reply 1-on-1, or escalate to Tech Support / Hardware.';
       if (emptyState) {
         emptyState.style.justifyContent = 'center';
         emptyState.style.padding = '22px 24px 80px';
@@ -1705,7 +1705,7 @@
   const teamTabBtns = Array.from(document.querySelectorAll('[data-team-tab]'));
 
   function getManageEndpoint() {
-    if (activeManageTab === 'developer') return '/api/admin/developers';
+    if (activeManageTab === 'developer') return '/api/admin/Tech Support members';
     if (activeManageTab === 'hardware') return '/api/admin/hardware-members';
     return '/api/admin/team-members';
   }
@@ -1863,7 +1863,7 @@
     teamMembersError.classList.add('wa-hidden');
     await Promise.all([
       loadTeamMembers().catch(() => {}),
-      fetch('/api/admin/developers', { headers: { Authorization: `Bearer ${token}` } })
+      fetch('/api/admin/Tech Support members', { headers: { Authorization: `Bearer ${token}` } })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d?.members) developerMembers = d.members; })
         .catch(() => {}),
@@ -2205,16 +2205,16 @@
   const closeEscalateDevBtn = document.getElementById('closeEscalateDevBtn');
   const cancelEscalateDevBtn = document.getElementById('cancelEscalateDevBtn');
 
-  async function loadDevelopersForEscalation() {
+  async function loadTech SupportForEscalation() {
     if (!escalateDevMemberSelect || !token) return;
     try {
-      const res = await fetch('/api/admin/developers', {
+      const res = await fetch('/api/admin/Tech Support members', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return;
       const data = await res.json();
       const devs = data.members || [];
-      escalateDevMemberSelect.innerHTML = '<option value="">Open (Any Free Developer)</option>';
+      escalateDevMemberSelect.innerHTML = '<option value="">Open (Any Free Tech Support)</option>';
       devs.forEach((d) => {
         const opt = document.createElement('option');
         opt.value = d.name;
@@ -2228,22 +2228,22 @@
     if (!escalateDevBtn) return;
     const isDev = Number(conv?.escalated_to_dev) === 1;
     const isDone = !isDev && Boolean(conv?.dev_done_note) && conv?.chat_status !== 'resolved';
-    const devLabel = conv?.assigned_dev ? `Dev: ${conv.assigned_dev}` : 'Dev: Open';
+    const devLabel = conv?.assigned_dev ? `Tech Support: ${conv.assigned_dev}` : 'Tech Support: Open';
     if (isDev) {
       escalateDevBtn.textContent = devLabel;
-      escalateDevBtn.title = `Assigned to ${conv?.assigned_dev || 'Open Developer Queue'} (Click to recall)`;
+      escalateDevBtn.title = `Assigned to ${conv?.assigned_dev || 'Open Tech Support Queue'} (Click to recall)`;
       escalateDevBtn.style.background = '#eff6ff';
       escalateDevBtn.style.color = '#1d4ed8';
       escalateDevBtn.style.border = '1px solid #bfdbfe';
     } else if (isDone) {
-      escalateDevBtn.textContent = `${conv?.assigned_dev ? `Dev: ${conv.assigned_dev}` : 'Dev Done'} ✓`;
-      escalateDevBtn.title = `Developer solved: ${conv.dev_done_note} (Click to re-escalate)`;
+      escalateDevBtn.textContent = `${conv?.assigned_dev ? `Tech Support: ${conv.assigned_dev}` : 'Dev Done'} ✓`;
+      escalateDevBtn.title = `Tech Support solved: ${conv.dev_done_note} (Click to re-escalate)`;
       escalateDevBtn.style.background = '#f0fdf4';
       escalateDevBtn.style.color = '#15803d';
       escalateDevBtn.style.border = '1px solid #bbf7d0';
     } else {
-      escalateDevBtn.textContent = 'Send to Dev';
-      escalateDevBtn.title = 'Send unresolved chat to Developer';
+      escalateDevBtn.textContent = 'Send to Tech Support';
+      escalateDevBtn.title = 'Send unresolved chat to Tech Support';
       escalateDevBtn.style.background = '#f8fafc';
       escalateDevBtn.style.color = '#475569';
       escalateDevBtn.style.border = '1px solid #e2e8f0';
@@ -2275,7 +2275,7 @@
         }
       }
     } catch {
-      alert('Failed to update developer escalation');
+      alert('Failed to update Tech Support escalation');
     }
   }
 
@@ -2284,13 +2284,13 @@
       if (!activeUserId) return;
       const conv = conversations.find((c) => c.user_id === activeUserId);
       if (Number(conv?.escalated_to_dev) === 1 && conv?.assigned_dev) {
-        if (confirm('Recall this chat from Developer back to Support Team?')) {
+        if (confirm('Recall this chat from Tech Support back to Support Team?')) {
           setEscalatedToDev(activeUserId, false, '', '');
         }
         return;
       }
       if (escalateDevNoteInput) escalateDevNoteInput.value = conv?.escalation_note || '';
-      await loadDevelopersForEscalation();
+      await loadTech SupportForEscalation();
       if (escalateDevModal) {
         escalateDevModal.classList.remove('wa-hidden');
         escalateDevMemberSelect?.focus();
@@ -2728,7 +2728,7 @@
   // Quick Replies (Canned Responses)
   const QUICK_REPLIES = [
     'Hello! Thank you for contacting Dikshi Technologies. How can we help you today?',
-    'Please share your UltraViewer ID and Password so our developer can connect and check.',
+    'Please share your UltraViewer ID and Password so our Tech Support can connect and check.',
     'We are checking this with our technical team and will update you shortly.',
     'Could you please share a photo or screenshot of the screen/error?',
     'Your issue has been resolved. Please verify on your system and let us know!',

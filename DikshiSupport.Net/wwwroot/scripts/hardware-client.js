@@ -317,7 +317,7 @@
         : `${teamPrefix} • ${rawName}`;
       avatarRole = rawName === 'Admin'
         ? 'Admin'
-        : (teamPrefix === 'Developer' ? 'Developer' : (teamPrefix === 'Field' ? 'Field Service' : 'Support Team'));
+        : (teamPrefix === 'Developer' || teamPrefix === 'Tech Support' ? 'Tech Support' : (teamPrefix === 'Field' ? 'Field Service' : 'Support Team'));
       if (!isOut && !msg.deleted_for_everyone) bubble.appendChild(window.ChatMedia.createSenderTag(extLabel));
     }
 

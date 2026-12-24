@@ -450,7 +450,7 @@
     if (!devMembersList) return;
     devMembersList.innerHTML = '';
     if (developerMembers.length === 0) {
-      devMembersList.innerHTML = '<div style="text-align:center;color:var(--wa-muted);font-size:13px;padding:12px;">No developers added yet.</div>';
+      devMembersList.innerHTML = '<div style="text-align:center;color:var(--wa-muted);font-size:13px;padding:12px;">No Tech Support members added yet.</div>';
       return;
     }
     developerMembers.forEach((m) => {
@@ -479,7 +479,7 @@
           });
           const data = await res.json();
           if (!res.ok) {
-            devMembersAlert.textContent = data.error || 'Could not remove developer.';
+            devMembersAlert.textContent = data.error || 'Could not remove Tech Support.';
             devMembersAlert.classList.remove('wa-hidden');
             return;
           }
@@ -497,7 +497,7 @@
     });
   }
 
-  async function loadDevelopers() {
+  async function loadTech Support() {
     const data = await api('/api/developer/members');
     developerMembers = data.members || [];
     renderDevAssignOptions();
@@ -563,7 +563,7 @@
     if (devTimelineFilterSelect) {
       const prev = devTimelineFilterSelect.value;
       const actors = Array.from(new Set(timelineLogs.map((l) => l.actor_name).filter(Boolean)));
-      devTimelineFilterSelect.innerHTML = '<option value="">All Developers &amp; Members</option>';
+      devTimelineFilterSelect.innerHTML = '<option value="">All Tech Support &amp; Members</option>';
       actors.forEach((name) => {
         const opt = document.createElement('option');
         opt.value = name;
@@ -598,7 +598,7 @@
     socket.on('dev:chat_escalated', async ({ conversation }) => {
       await loadConversations();
       if (conversation) {
-        window.ChatMedia.notifyIncoming(`Escalated: ${conversation.name}`, conversation.escalation_note || 'Needs Developer help');
+        window.ChatMedia.notifyIncoming(`Escalated: ${conversation.name}`, conversation.escalation_note || 'Needs Tech Support help');
       }
     });
 
@@ -729,7 +729,7 @@
         await api(`/api/developer/conversations/${uid}/assign`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ assignedDev: currentDevInfo.name }),
+          body: JSON.stringify({ assignedTech Support: currentDevInfo.name }),
         });
         const conv = conversations.find((c) => c.user_id === uid);
         if (conv) conv.assigned_dev = currentDevInfo.name;
@@ -750,7 +750,7 @@
     }
     devLoginView.classList.add('wa-hidden');
     devApp.classList.remove('wa-hidden');
-    await Promise.all([loadConversations(), loadDevelopers()]);
+    await Promise.all([loadConversations(), loadTech Support()]);
     connectSocket();
   }
 
@@ -1089,7 +1089,7 @@
   });
 
   const DEV_QUICK_REPLIES = [
-    'Hi, I am the Developer checking your issue now. Could you share a screenshot or error log?',
+    'Hi, I am the Tech Support checking your issue now. Could you share a screenshot or error log?',
     'Please share your UltraViewer ID and Password so I can inspect this remotely.',
     'This technical issue has been fixed — please test once and confirm.',
   ];
@@ -1203,7 +1203,7 @@
   if (devManageMembersBtn) {
     devManageMembersBtn.addEventListener('click', async () => {
       devMembersAlert.classList.add('wa-hidden');
-      await loadDevelopers();
+      await loadTech Support();
       devMembersModal.classList.remove('wa-hidden');
     });
   }
@@ -1228,7 +1228,7 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        devMembersAlert.textContent = data.error || 'Failed to add developer.';
+        devMembersAlert.textContent = data.error || 'Failed to add Tech Support.';
         devMembersAlert.classList.remove('wa-hidden');
         return;
       }

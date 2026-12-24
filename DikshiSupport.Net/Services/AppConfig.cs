@@ -36,7 +36,7 @@ public sealed class AppConfig
         AdminEmail = Env("ADMIN_EMAIL", "admin@support.local").Trim().ToLowerInvariant();
         AdminPassword = Env("ADMIN_PASSWORD", "admin123");
         AdminName = Env("ADMIN_NAME", "Support Team");
-        DeveloperName = Env("DEVELOPER_NAME", "Developer");
+        DeveloperName = Env("DEVELOPER_NAME", "Tech Support");
         InstantEmailLogin = string.Equals(Env("INSTANT_EMAIL_LOGIN", "false"), "true", StringComparison.OrdinalIgnoreCase);
         SmtpHost = Env("SMTP_HOST").Trim();
         SmtpPort = int.TryParse(Env("SMTP_PORT", "587"), out var sp) ? sp : 587;

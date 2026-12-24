@@ -1037,7 +1037,7 @@ window.ChatMedia = (() => {
     const key = String(label || '').trim();
     if (key === 'Admin') return 333;
     if (key === 'Auto Greeting') return 180;
-    if (key === 'Developer' || key.startsWith('Developer •')) {
+    if (key === 'Developer' || key === 'Tech Support' || key.startsWith('Developer •') || key.startsWith('Tech Support •')) {
       return 260 + (hashString(key) % 36);
     }
     if (key === 'Field Service' || key.startsWith('Field •')) {
@@ -1089,7 +1089,7 @@ window.ChatMedia = (() => {
       img.alt = clean;
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;transform:scale(1.36);';
       avatar.appendChild(img);
-    } else if (clean === 'Developer') {
+    } else if (clean === 'Developer' || clean === 'Tech Support') {
       avatar.style.background = '#e0ecff';
       const img = document.createElement('img');
       img.src = '/images/developer-avatar.png';

@@ -37,25 +37,25 @@ export default function DeveloperPage() {
     <div className="dev-login-layout">
     <div className="dev-login-card rb-spotlight">
       <div className="dev-login-badge">
-        <span className="rb-live-pill" style={{"color":"#059669","background":"rgba(16,185,129,0.12)","borderColor":"rgba(16,185,129,0.3)"}}>Developer Escalation Desk</span>
+        <span className="rb-live-pill" style={{"color":"#059669","background":"rgba(16,185,129,0.12)","borderColor":"rgba(16,185,129,0.3)"}}>Tech Support Escalation Desk</span>
       </div>
       <div className="dev-login-brand">
         <img src="/images/app-icon.png?v=4" alt="Dikshi Technologies" />
-        <h2>Developer Login</h2>
+        <h2>Tech Support Login</h2>
       </div>
       <p>Sign in to handle customer chats escalated by Support Team.</p>
       <div id="devLoginAlert" className="wa-alert wa-alert-error wa-hidden"></div>
       <form id="devLoginForm" onsubmit="return false;">
         <div className="form-group">
-          <label htmlFor="devEmail">Developer Email</label>
-          <input id="devEmail" className="wa-input" type="email" placeholder="Enter developer email" required />
+          <label htmlFor="devEmail">Tech Support Email</label>
+          <input id="devEmail" className="wa-input" type="email" placeholder="Enter Tech Support email" required />
         </div>
         <div className="form-group">
           <label htmlFor="devPassword">Password</label>
           <input id="devPassword" className="wa-input" type="password" placeholder="Enter password" required />
         </div>
         <button id="devLoginBtn" className="wa-btn wa-btn-primary" style={{"width":"100%","background":"#2563eb"}} type="submit">
-          Sign in to Developer Desk
+          Sign in to Tech Support Desk
         </button>
       </form>
       <p className="dev-login-note">Accounts are created by Master Admin in the Admin Team Manager.</p>
@@ -64,7 +64,7 @@ export default function DeveloperPage() {
       <div className="dev-login-mobile-brand" aria-hidden="true">
         <img src="/images/app-icon.png?v=4" alt="" />
       </div>
-      <img src="/images/developer-login-illustration.png?v=2" alt="Developers collaborating at their workstations" />
+      <img src="/images/developer-login-illustration.png?v=2" alt="Tech Support collaborating at their workstations" />
     </div>
     </div>
   </div>
@@ -83,10 +83,10 @@ export default function DeveloperPage() {
         <button id="devRailQueueBtn" type="button" className="wa-rail-btn active" title="Escalated Queue (Click to Show/Expand List)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
         </button>
-        <button id="devManageMembersBtn" type="button" className="wa-rail-btn wa-hidden" title="Manage Developers">
+        <button id="devManageMembersBtn" type="button" className="wa-rail-btn wa-hidden" title="Manage Tech Support">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
         </button>
-        <button id="devTimelineBtn" type="button" className="wa-rail-btn" title="Developer Timeline &amp; History">
+        <button id="devTimelineBtn" type="button" className="wa-rail-btn" title="Tech Support Timeline &amp; History">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><line x1="8" y1="16" x2="8" y2="11" /><line x1="12" y1="16" x2="12" y2="8" /><line x1="16" y1="16" x2="16" y2="13" /></svg>
         </button>
         <a href="/history" className="wa-rail-btn" title="Overall History Sheet (Excel View)" style={{"textDecoration":"none"}}>
@@ -109,7 +109,7 @@ export default function DeveloperPage() {
     <aside id="devSidebar" className="dev-sidebar">
       <div className="dev-sidebar-header">
         <div>
-          <div style={{"fontWeight":"700","fontSize":"16.5px","color":"#0f172a","letterSpacing":"-0.3px"}}>Developer Desk</div>
+          <div style={{"fontWeight":"700","fontSize":"16.5px","color":"#0f172a","letterSpacing":"-0.3px"}}>Tech Support Desk</div>
           <div id="devIdentityLabel" style={{"fontSize":"12px","fontWeight":"600","color":"#0f3a85","marginTop":"2px"}}>Escalated Customer Issues</div>
         </div>
        <div className="wa-menu-wrap">
@@ -118,10 +118,10 @@ export default function DeveloperPage() {
          </button>
          <div id="devOutsideDropdown" className="wa-header-dropdown wa-hidden">
            <button type="button" className="wa-header-dropdown-item" data-rail-target="devRailQueueBtn">Escalated queue</button>
-           <button type="button" className="wa-header-dropdown-item" data-rail-target="devTimelineBtn">Developer timeline</button>
+           <button type="button" className="wa-header-dropdown-item" data-rail-target="devTimelineBtn">Tech Support timeline</button>
            <a href="/history" className="wa-header-dropdown-item">Overall history</a>
            <button type="button" className="wa-header-dropdown-item" data-open-settings="devSettingsModal">Settings</button>
-           <button type="button" className="wa-header-dropdown-item" data-rail-target="devProfileBtn">Developer profile</button>
+           <button type="button" className="wa-header-dropdown-item" data-rail-target="devProfileBtn">Tech Support profile</button>
            <button type="button" className="wa-header-dropdown-item" data-rail-target="devLogoutBtn">Sign out</button>
          </div>
        </div>
@@ -135,7 +135,7 @@ export default function DeveloperPage() {
             <input id="devSearchInput" type="search" placeholder="Search customer, shop, phone" />
           </div>
           <div style={{"position":"relative","flexShrink":"0"}}>
-            <button id="devFilterBtn" type="button" className="wa-icon-btn" title="Filter by Developer" style={{"width":"36px","height":"36px","borderRadius":"10px","border":"1px solid #e2e8f0","background":"#ffffff","color":"#475569"}}>
+            <button id="devFilterBtn" type="button" className="wa-icon-btn" title="Filter by Tech Support" style={{"width":"36px","height":"36px","borderRadius":"10px","border":"1px solid #e2e8f0","background":"#ffffff","color":"#475569"}}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
                 <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
@@ -144,7 +144,7 @@ export default function DeveloperPage() {
               </svg>
             </button>
             <div id="devFilterPopover" className="wa-hidden" style={{"position":"absolute","right":"0","top":"40px","left":"auto","minWidth":"190px","background":"var(--wa-surface,#fff)","border":"1px solid #e2e8f0","borderRadius":"12px","boxShadow":"0 10px 28px rgba(15,23,42,0.12)","padding":"8px","zIndex":"120"}}>
-              <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","padding":"4px 8px 6px","textTransform":"uppercase"}}>Filter by Developer</div>
+              <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","padding":"4px 8px 6px","textTransform":"uppercase"}}>Filter by Tech Support</div>
               <div id="devFilterPopoverList" style={{"display":"flex","flexDirection":"column","gap":"2px"}}></div>
             </div>
           </div>
@@ -167,7 +167,7 @@ export default function DeveloperPage() {
       <div id="devEmptyState" className="wa-empty-state" style={{"background":"#f4f7fb"}}>
         <div className="wa-empty-card wa-welcome-panel rb-spotlight" style={{"borderRadius":"16px","border":"1px solid #e2e8f0","boxShadow":"0 4px 20px rgba(15,23,42,0.04)"}}>
           <img src="/images/welcome-logo.png?v=1" alt="Dikshi" style={{"width":"180px","height":"72px","borderRadius":"0","objectFit":"contain"}} />
-          <h3 style={{"color":"#0f172a"}}>Developer Escalation Queue</h3>
+          <h3 style={{"color":"#0f172a"}}>Tech Support Escalation Queue</h3>
           <p>Select an escalated customer chat on the left to inspect the technical issue, reply directly 1-on-1, or mark it fixed.</p>
           <button id="devOpenIssuesBtn" type="button" className="wa-btn wa-btn-primary" style={{"marginTop":"8px","background":"#2563eb"}}>View Open Issues</button>
           <div className="dev-welcome-stats" aria-label="Developer issue statistics">
@@ -265,7 +265,7 @@ export default function DeveloperPage() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><line x1="6" y1="9" x2="6" y2="15" /><line x1="10" y1="6" x2="10" y2="18" /><line x1="14" y1="4" x2="14" y2="20" /><line x1="18" y1="8" x2="18" y2="16" /></svg>
             </button>
             <span className="wa-composer-divider" style={{"width":"1px","height":"20px","background":"#e2e8f0","margin":"0 4px","flexShrink":"0"}}></span>
-            <input id="devMessageInput" type="text" placeholder="Type a reply as Developer..." autoComplete="off" style={{"padding":"8px 6px"}} />
+            <input id="devMessageInput" type="text" placeholder="Type a reply as Tech Support..." autoComplete="off" style={{"padding":"8px 6px"}} />
             <button className="wa-send-btn" type="submit" aria-label="Send reply" style={{"width":"auto","minWidth":"40px","height":"36px","padding":"0 16px","borderRadius":"10px","gap":"6px","fontSize":"13px","fontWeight":"600","background":"#2563eb"}}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -374,11 +374,11 @@ export default function DeveloperPage() {
     </div>
   </div>
 
-  {/* Developer Self-Assign Gate Modal */}
+  {/* Tech Support Self-Assign Gate Modal */}
   <div id="devSelfAssignModal" className="wa-camera-modal wa-hidden">
     <div className="wa-camera-card" style={{"maxWidth":"400px"}}>
       <div className="wa-camera-header" style={{"background":"#1e40af"}}>
-        <span>Claim Open Developer Issue</span>
+        <span>Claim Open Tech Support Issue</span>
         <button id="closeDevSelfAssignBtn" type="button" className="wa-btn wa-btn-ghost" style={{"color":"#fff","padding":"2px 8px"}}>✕</button>
       </div>
       <div style={{"padding":"18px"}}>
@@ -413,11 +413,11 @@ export default function DeveloperPage() {
     </div>
   </div>
 
-  {/* Manage Developers Modal */}
+  {/* Manage Tech Support Modal */}
   <div id="devMembersModal" className="wa-camera-modal wa-hidden">
     <div className="wa-camera-card" style={{"maxWidth":"440px"}}>
       <div className="wa-camera-header" style={{"background":"#1e40af"}}>
-        <span>Manage Developers</span>
+        <span>Manage Tech Support</span>
         <button id="closeDevMembersBtn" type="button" className="wa-btn wa-btn-ghost" style={{"color":"#fff","padding":"2px 8px"}}>✕</button>
       </div>
       <div style={{"padding":"18px"}}>
@@ -437,18 +437,18 @@ export default function DeveloperPage() {
     </div>
   </div>
 
-  {/* Developer Timeline Dashboard Modal */}
+  {/* Tech Support Timeline Dashboard Modal */}
   <div id="devTimelineModal" className="wa-camera-modal wa-hidden">
     <div className="wa-camera-card" style={{"maxWidth":"860px","width":"95vw"}}>
       <div className="wa-camera-header" style={{"background":"#1e40af"}}>
-        <span>Developer &amp; Support Timeline</span>
+        <span>Tech Support &amp; Support Timeline</span>
         <button id="closeDevTimelineBtn" type="button" className="wa-btn wa-btn-ghost" style={{"color":"#fff","padding":"2px 8px"}}>✕</button>
       </div>
       <div style={{"padding":"16px","display":"flex","flexDirection":"column","gap":"12px"}}>
         <div style={{"display":"flex","flexWrap":"wrap","gap":"8px","alignItems":"center","justifyContent":"space-between"}}>
           <div style={{"display":"flex","flexWrap":"wrap","gap":"8px","alignItems":"center"}}>
             <select id="devTimelineFilterSelect" className="wa-select" style={{"height":"34px","borderRadius":"8px","padding":"0 10px","fontSize":"12.5px"}}>
-              <option value="">All Developers &amp; Members</option>
+              <option value="">All Tech Support &amp; Members</option>
             </select>
             <button id="devTimelineKeyBtn" type="button" className="wa-btn" style={{"height":"32px","padding":"0 12px","fontSize":"12px","borderRadius":"999px","background":"#2563eb","color":"#fff"}}>Key Events</button>
             <button id="devTimelineAllBtn" type="button" className="wa-btn" style={{"height":"32px","padding":"0 12px","fontSize":"12px","borderRadius":"999px","background":"#f1f5f9","color":"#475569"}}>All Activity</button>
@@ -473,21 +473,21 @@ export default function DeveloperPage() {
     </div>
   </div>
 
-  {/* Developer Profile Modal */}
+  {/* Tech Support Profile Modal */}
   <div id="devProfileModal" className="wa-camera-modal wa-hidden" data-workspace-page-modal>
     <div className="wa-camera-card" style={{"maxWidth":"360px"}}>
       <div className="wa-camera-header">
         <button id="closeDevProfileBtn" type="button" className="wa-btn wa-btn-ghost wa-workspace-back-btn" aria-label="Back" title="Back">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
         </button>
-        <span>Developer Profile</span>
+        <span>Tech Support Profile</span>
       </div>
       <div style={{"padding":"20px","display":"flex","flexDirection":"column","gap":"12px","fontSize":"13.5px"}}>
         <div style={{"display":"flex","alignItems":"center","gap":"12px"}}>
           <img src="/images/developer-avatar.png" alt="Developer" style={{"width":"46px","height":"46px","borderRadius":"50%","objectFit":"cover","border":"2px solid #2563eb"}} />
           <div>
-            <div id="dpName" style={{"fontWeight":"700","fontSize":"16px"}}>Developer</div>
-            <div style={{"fontSize":"12px","color":"#1e40af","fontWeight":"600"}}>Developer Escalation Team</div>
+            <div id="dpName" style={{"fontWeight":"700","fontSize":"16px"}}>Tech Support</div>
+            <div style={{"fontSize":"12px","color":"#1e40af","fontWeight":"600"}}>Tech Support Escalation Team</div>
           </div>
         </div>
         <div><span style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","textTransform":"uppercase"}}>Email</span><div id="dpEmail" style={{"fontWeight":"600","marginTop":"2px","wordBreak":"break-all"}}>—</div></div>
@@ -498,7 +498,7 @@ export default function DeveloperPage() {
     </div>
   </div>
 
-  {/* Developer Busy / Request Reassign Modal */}
+  {/* Tech Support Busy / Request Reassign Modal */}
   <div id="devReassignModal" className="wa-camera-modal wa-hidden">
     <div className="wa-camera-card" style={{"maxWidth":"420px"}}>
       <div className="wa-camera-header" style={{"background":"#1e40af"}}>
@@ -507,7 +507,7 @@ export default function DeveloperPage() {
       </div>
       <form id="devReassignForm" style={{"padding":"18px"}}>
         <p style={{"margin":"0 0 12px","fontSize":"13.5px","lineHeight":"1.5","color":"var(--wa-text)"}}>
-          Are you busy? This will notify the <strong>Support Team</strong> to reassign this chat to another developer.
+          Are you busy? This will notify the <strong>Support Team</strong> to reassign this chat to another Tech Support.
         </p>
         <div className="form-group">
           <label htmlFor="devReassignReasonInput">Reason (Optional)</label>

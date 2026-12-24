@@ -226,7 +226,7 @@ export default function AdminPage() {
           <div className="wa-empty-card wa-welcome-panel rb-spotlight" style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderRadius":"16px","padding":"16px 20px 10px","textAlign":"center","boxShadow":"0 4px 20px rgba(15,23,42,0.04)"}}>
             <img src="/images/admin-center-logo.png?v=1" alt="Dikshi Technologies" style={{"width":"220px","height":"68px","borderRadius":"0","objectFit":"contain","marginBottom":"6px"}} />
             <h3 id="emptyDeskTitle" style={{"margin":"0 0 6px","fontSize":"22px","fontWeight":"800","color":"#0f172a","letterSpacing":"-0.3px"}}>Master Admin Portal</h3>
-            <p id="emptyDeskDesc" style={{"margin":"0 auto 10px","maxWidth":"520px","fontSize":"13.5px","color":"#64748b","lineHeight":"1.5"}}>Monitor all customer chats, manage Support, Developer &amp; Hardware teams, and review Analytics &amp; Excel History.</p>
+            <p id="emptyDeskDesc" style={{"margin":"0 auto 10px","maxWidth":"520px","fontSize":"13.5px","color":"#64748b","lineHeight":"1.5"}}>Monitor all customer chats, manage Support, Tech Support &amp; Hardware teams, and review Analytics &amp; Excel History.</p>
             <button id="emptyUnreadBtn" type="button" className="wa-btn" style={{"background":"linear-gradient(135deg,#2563eb,#1d4ed8)","color":"#ffffff","borderRadius":"10px","padding":"10px 22px","fontSize":"13px","fontWeight":"600","boxShadow":"0 6px 16px rgba(37,99,235,0.26)","display":"inline-flex","alignItems":"center","gap":"8px"}}>
               <span id="emptyUnreadBtnText">View Unread Chats</span>
             </button>
@@ -256,7 +256,7 @@ export default function AdminPage() {
                   </span>
                   <div style={{"fontSize":"14.5px","fontWeight":"700","color":"#0f172a"}}>Manage All Teams</div>
                 </div>
-                <div style={{"fontSize":"12.5px","color":"#64748b","lineHeight":"1.45","marginBottom":"12px"}}>Manage Support, Developers, Field Service, and Admin team accounts.</div>
+                <div style={{"fontSize":"12.5px","color":"#64748b","lineHeight":"1.45","marginBottom":"12px"}}>Manage Support, Tech Support, Field Service, and Admin team accounts.</div>
                 <div style={{"background":"#f8fafc","border":"1px solid #e2e8f0","borderRadius":"10px","padding":"10px 12px","display":"flex","alignItems":"center","justifyContent":"space-between","fontSize":"12px","fontWeight":"600","color":"#334155"}}>
                   <span>4 Desks Active</span>
                   <span id="emptyTeamCount" style={{"color":"#2563eb"}}>Team Directory</span>
@@ -367,7 +367,7 @@ export default function AdminPage() {
         </div>
         <div className="wa-filter-chips" style={{"marginTop":"0","padding":"8px 16px","background":"var(--wa-surface,#ffffff)","borderBottom":"1px solid var(--wa-border)","borderRadius":"0","borderLeft":"none","borderRight":"none","borderTop":"none","flexShrink":"0","gap":"7px"}}>
           <button id="editQueryBtn" type="button" className="wa-btn" style={{"height":"29px","padding":"0 11px","borderRadius":"8px","fontSize":"12px","fontWeight":"600","background":"#ffffff","border":"1px solid #e2e8f0","color":"#0f172a"}} title="Enter / Edit Customer Query Summary">Query ✎</button>
-          <button id="escalateDevBtn" type="button" className="wa-btn" style={{"height":"29px","padding":"0 11px","borderRadius":"8px","fontSize":"12px","fontWeight":"600","background":"#f8fafc","border":"1px solid #e2e8f0","color":"#475569"}} title="Send unresolved chat to Developer">Send to Dev</button>
+          <button id="escalateDevBtn" type="button" className="wa-btn" style={{"height":"29px","padding":"0 11px","borderRadius":"8px","fontSize":"12px","fontWeight":"600","background":"#f8fafc","border":"1px solid #e2e8f0","color":"#475569"}} title="Send unresolved chat to Tech Support">Send to Tech Support</button>
           <button id="escalateHwBtn" type="button" className="wa-btn" style={{"height":"29px","padding":"0 11px","borderRadius":"8px","fontSize":"12px","fontWeight":"600","background":"#f8fafc","border":"1px solid #e2e8f0","color":"#475569"}} title="Send to Field Service (Printers, Billing Machine, Rolls)">Send to Field</button>
           <button id="escalateAdminBtn" type="button" className="wa-btn" style={{"height":"29px","padding":"0 11px","borderRadius":"8px","fontSize":"12px","fontWeight":"600","background":"#e0ecff","border":"1px solid #bfdbfe","color":"#0f3a85"}} title="Request Master Admin to handle this issue">Send to Admin</button>
         </div>
@@ -462,7 +462,7 @@ export default function AdminPage() {
             <div style={{"border":"1px solid #e2e8f0","borderRadius":"12px","padding":"12px","display":"flex","alignItems":"flex-start","gap":"10px","background":"#ffffff"}}>
               <div style={{"width":"32px","height":"32px","borderRadius":"9px","background":"#eff6ff","color":"#2563eb","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","fontSize":"13px","fontWeight":"700"}}>&lt;/&gt;</div>
               <div style={{"minWidth":"0"}}>
-                <div style={{"fontSize":"12.5px","fontWeight":"700","color":"#0f172a"}}>Developer Note</div>
+                <div style={{"fontSize":"12.5px","fontWeight":"700","color":"#0f172a"}}>Tech Support Note</div>
                 <div id="dciDevNote" style={{"fontSize":"12px","color":"#64748b","marginTop":"2px","wordBreak":"break-word"}}>—</div>
               </div>
             </div>
@@ -490,7 +490,7 @@ export default function AdminPage() {
           <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","gap":"12px","marginBottom":"16px","paddingBottom":"12px","borderBottom":"1px solid var(--wa-border)"}}>
             <div>
               <h2 style={{"margin":"0","fontSize":"18px","color":"#0f3a85"}}>Manage Teams (Admin Only)</h2>
-              <div style={{"fontSize":"12px","color":"var(--wa-muted)","marginTop":"2px"}}>Add or remove Support Team, Developer, and Hardware &amp; Field Service accounts.</div>
+              <div style={{"fontSize":"12px","color":"var(--wa-muted)","marginTop":"2px"}}>Add or remove Support Team, Tech Support, and Hardware &amp; Field Service accounts.</div>
             </div>
             <button id="closeTeamModalBtn" type="button" className="wa-btn" style={{"background":"#f1f5f9","color":"#334155","fontSize":"12.5px","padding":"7px 14px"}}>← Back to Chats</button>
           </div>
@@ -500,7 +500,7 @@ export default function AdminPage() {
               <div id="tmCountSupport" style={{"fontSize":"20px","fontWeight":"700","color":"#0f172a","marginTop":"2px"}}>0</div>
             </div>
             <div style={{"background":"#f5f3ff","border":"1px solid #ddd6fe","borderRadius":"10px","padding":"10px 12px"}}>
-              <div style={{"fontSize":"11px","fontWeight":"700","color":"#5b21b6","textTransform":"uppercase"}}>Total Developers</div>
+              <div style={{"fontSize":"11px","fontWeight":"700","color":"#5b21b6","textTransform":"uppercase"}}>Total Tech Support</div>
               <div id="tmCountDev" style={{"fontSize":"20px","fontWeight":"700","color":"#0f172a","marginTop":"2px"}}>0</div>
             </div>
             <div style={{"background":"#f0fdf4","border":"1px solid #bbf7d0","borderRadius":"10px","padding":"10px 12px"}}>
@@ -510,7 +510,7 @@ export default function AdminPage() {
           </div>
           <div style={{"display":"flex","gap":"8px","marginBottom":"16px","flexWrap":"wrap"}}>
             <button type="button" className="wa-btn wa-btn-primary" data-team-tab="support" style={{"flex":"1","fontSize":"13px","padding":"9px 12px"}}>Support Team</button>
-            <button type="button" className="wa-btn" data-team-tab="developer" style={{"flex":"1","fontSize":"13px","padding":"9px 12px","background":"#f1f5f9","color":"#334155"}}>Developers</button>
+            <button type="button" className="wa-btn" data-team-tab="developer" style={{"flex":"1","fontSize":"13px","padding":"9px 12px","background":"#f1f5f9","color":"#334155"}}>Tech Support</button>
             <button type="button" className="wa-btn" data-team-tab="hardware" style={{"flex":"1","fontSize":"13px","padding":"9px 12px","background":"#f1f5f9","color":"#334155"}}>Hardware &amp; Field</button>
           </div>
           <div id="teamMembersError" className="wa-alert wa-alert-error wa-hidden"></div>
@@ -531,7 +531,7 @@ export default function AdminPage() {
           <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","gap":"12px","paddingBottom":"12px","borderBottom":"1px solid var(--wa-border)"}}>
             <div>
               <h2 style={{"margin":"0","fontSize":"18px","color":"#0f3a85"}}>Support Activity &amp; Timeline Dashboard</h2>
-              <div style={{"fontSize":"12px","color":"var(--wa-muted)","marginTop":"2px"}}>Track assignments, replies, developer escalations, hardware visits, and resolutions.</div>
+              <div style={{"fontSize":"12px","color":"var(--wa-muted)","marginTop":"2px"}}>Track assignments, replies, Tech Support escalations, hardware visits, and resolutions.</div>
             </div>
             <button id="closeActivityModalBtn" type="button" className="wa-btn" style={{"background":"#f1f5f9","color":"#334155","fontSize":"12.5px","padding":"7px 14px"}}>← Back to Chats</button>
           </div>
@@ -561,7 +561,7 @@ export default function AdminPage() {
               <option value="milestones">Key Events (Recommended)</option>
               <option value="resolved">Solved Queries Only</option>
               <option value="assigned">Assignments Only</option>
-              <option value="escalated">Developer Escalations</option>
+              <option value="escalated">Tech Support Escalations</option>
               <option value="all">Everything (incl. Replies)</option>
             </select>
             <select id="actMemberFilter" className="wa-input" style={{"flex":"1","minWidth":"130px","height":"36px","padding":"0 10px","fontSize":"12.5px"}}>
@@ -791,27 +791,27 @@ export default function AdminPage() {
     </div>
   </div>
 
-  {/* Escalate to Developer Modal */}
+  {/* Escalate to Tech Support Modal */}
   <div id="escalateDevModal" className="wa-camera-modal wa-hidden">
     <div className="wa-camera-card" style={{"maxWidth":"440px"}}>
       <div className="wa-camera-header" style={{"background":"#1e40af"}}>
-        <span>Assign &amp; Escalate to Developer</span>
+        <span>Assign &amp; Escalate to Tech Support</span>
         <button id="closeEscalateDevBtn" type="button" className="wa-btn wa-btn-ghost" style={{"color":"#fff","padding":"2px 8px"}}>✕</button>
       </div>
       <form id="escalateDevForm" style={{"padding":"18px"}}>
         <div className="form-group">
-          <label htmlFor="escalateDevMemberSelect">Assign Developer (or leave Open for any free developer):</label>
+          <label htmlFor="escalateDevMemberSelect">Assign Tech Support (or leave Open for any free Tech Support):</label>
           <select id="escalateDevMemberSelect" className="wa-select" style={{"width":"100%","height":"38px","borderRadius":"8px","padding":"0 10px"}}>
-            <option value="">Open (Any Free Developer)</option>
+            <option value="">Open (Any Free Tech Support)</option>
           </select>
         </div>
         <div className="form-group">
-          <label htmlFor="escalateDevNoteInput">Describe the technical problem for the developer:</label>
+          <label htmlFor="escalateDevNoteInput">Describe the technical problem for the Tech Support:</label>
           <input id="escalateDevNoteInput" className="wa-input" type="text" maxLength="160" placeholder="e.g. App crashes when printing GST bill" required />
         </div>
         <div style={{"display":"flex","justifyContent":"flex-end","gap":"8px","marginTop":"14px"}}>
           <button id="cancelEscalateDevBtn" type="button" className="wa-btn" style={{"background":"#f1f5f9","color":"#475569"}}>Cancel</button>
-          <button type="submit" className="wa-btn wa-btn-primary">Assign &amp; Send to Developer</button>
+          <button type="submit" className="wa-btn wa-btn-primary">Assign &amp; Send to Tech Supporteloper</button>
         </div>
       </form>
     </div>
