@@ -414,11 +414,12 @@
   }
 
   function applyClientFilters() {
-    const q = (histSearchInput.value || '').trim().toLowerCase();
-    const supF = histSupportFilter?.value || 'all';
-    const devF = histDevFilter.value;
-    const hwF = histHwFilter?.value || 'all';
-    const stF = histStatusFilter.value;
+    const isChartsView = (localStorage.getItem(HIST_VIEW_KEY) || 'table') === 'graphs';
+    const q = isChartsView ? '' : (histSearchInput.value || '').trim().toLowerCase();
+    const supF = isChartsView ? 'all' : (histSupportFilter?.value || 'all');
+    const devF = isChartsView ? 'all' : histDevFilter.value;
+    const hwF = isChartsView ? 'all' : (histHwFilter?.value || 'all');
+    const stF = isChartsView ? 'all' : histStatusFilter.value;
 
     filteredRows = allRows.filter((r) => {
       if (supF !== 'all' && (r.support_member || 'Unassigned') !== supF) return false;
@@ -1186,6 +1187,7 @@
       btn.style.color = active ? '#ffffff' : '#334155';
     });
     if (valid === 'timeline') loadHistoryTimeline();
+    else if (valid === 'graphs' || valid === 'table') applyClientFilters();
   }
 
   histViewBtns.forEach((btn) => {
