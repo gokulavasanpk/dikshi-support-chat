@@ -656,34 +656,28 @@
   function renderCharts(rows) {
     if (typeof window.Chart === 'undefined') return;
 
-    // 1. Staff Workload (Resolved vs Pending across all assigned members)
-    const staffMap = new Map();
-    const addStaffMetric = (name, isResolved) => {
-      const clean = String(name || '').trim();
-      if (!clean) return;
-      if (!staffMap.has(clean)) staffMap.set(clean, { name: clean, resolved: 0, pending: 0, total: 0 });
-      const entry = staffMap.get(clean);
-      entry.total += 1;
-      if (isResolved) entry.resolved += 1;
-      else entry.pending += 1;
-    };
+    // 1. Top Issue Categories (classified from customer query)
+    const categoryRules = [
+      { label: 'Printer & Roll', re: /printer|roll|paper|jam|thermal|print/i },
+      { label: 'Server & Software', re: /server|crash|app|software|login|error|bug|hang|slow/i },
+      { label: 'Billing & GST', re: /bill|gst|invoice|tax|rate|price|account|tally/i },
+      { label: 'Hardware & Device', re: /scanner|barcode|cable|usb|device|machine|monitor|keyboard|battery/i },
+      { label: 'Demo & Call', re: /demo|call|install|setup|training|ultraviewer/i },
+    ];
+    const catMap = new Map();
     rows.forEach((r) => {
-      const overallResolved = String(r.chat_status || '').toLowerCase() === 'resolved';
-      if (r.support_member) addStaffMetric(r.support_member, overallResolved);
-      if (r.connected_to_dev) {
-        getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done').forEach((d) => {
-          addStaffMetric(d.name, Boolean(d.done));
-        });
-      }
-      if (r.connected_to_hw) {
-        getRoleEntries(r, 'hardware_entries', 'hardware_tech', 'hw_done').forEach((h) => {
-          addStaffMetric(h.name, Boolean(h.done));
-        });
-      }
+      const qText = String(r.query || '').trim();
+      const matched = categoryRules.find((rule) => rule.re.test(qText));
+      const cat = matched ? matched.label : (qText ? 'Other Issues' : 'General Inquiry');
+      if (!catMap.has(cat)) catMap.set(cat, { label: cat, resolved: 0, pending: 0, total: 0 });
+      const entry = catMap.get(cat);
+      entry.total += 1;
+      if (String(r.chat_status || '').toLowerCase() === 'resolved') entry.resolved += 1;
+      else entry.pending += 1;
     });
-    const staffList = Array.from(staffMap.values())
-      .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
-      .slice(0, 8);
+    const catList = Array.from(catMap.values())
+      .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label))
+      .slice(0, 6);
 
     // 2. Team Resolution & Pending (Support, Tech Support, Field Service)
     const deptStats = {
@@ -736,10 +730,10 @@
     supportChart = new window.Chart(supCanvas, {
       type: 'bar',
       data: {
-        labels: staffList.length ? staffList.map((s) => s.name) : ['No Staff'],
+        labels: catList.length ? catList.map((c) => c.label) : ['No Issues'],
         datasets: [
-          { label: 'Resolved', data: staffList.length ? staffList.map((s) => s.resolved) : [0], backgroundColor: '#22c55e', borderRadius: 5 },
-          { label: 'Pending', data: staffList.length ? staffList.map((s) => s.pending) : [0], backgroundColor: '#f59e0b', borderRadius: 5 },
+          { label: 'Resolved', data: catList.length ? catList.map((c) => c.resolved) : [0], backgroundColor: '#22c55e', borderRadius: 5 },
+          { label: 'Pending', data: catList.length ? catList.map((c) => c.pending) : [0], backgroundColor: '#f59e0b', borderRadius: 5 },
         ],
       },
       options: {

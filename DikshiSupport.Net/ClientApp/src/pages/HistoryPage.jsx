@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reactbits-fx.js?v=60",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
-  "/scripts/history-client.js?v=48"
+  "/scripts/history-client.js?v=49"
 ];
 const INLINE_SCRIPTS = [];
 
@@ -165,7 +165,7 @@ export default function HistoryPage() {
 
     <section id="histChartsSection" className="hist-charts">
       <div className="hist-chart-card rb-spotlight">
-        <div className="hist-chart-title">Staff Workload (Resolved vs Pending)</div>
+        <div className="hist-chart-title">Top Issue Categories</div>
         <div style={{"height":"190px"}}><canvas id="chartSupport"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight">
