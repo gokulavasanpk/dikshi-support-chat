@@ -6,6 +6,10 @@ import{u as i,j as e,c as n}from"./usePageScripts-Cxw-AC1D.js";const s=["/socket
       const moreBtn = document.getElementById('sidebarMoreBtn');\r
       const moreMenu = document.getElementById('sidebarMoreMenu');\r
       if (!moreBtn || !moreMenu) return;\r
+      const historyFrom = window.location.pathname.startsWith('/support') ? 'support' : 'admin';\r
+      document.querySelectorAll('a[href="/history"]').forEach((link) => {\r
+        link.setAttribute('href', \`/history?from=\${historyFrom}\`);\r
+      });\r
       moreBtn.addEventListener('click', (e) => {\r
         e.stopPropagation();\r
         moreMenu.classList.toggle('wa-hidden');\r

@@ -2,6 +2,7 @@
   const ADMIN_TOKEN_KEY = 'wa_support_admin_token';
   const SUPPORT_TOKEN_KEY = 'wa_support_member_token';
   const DEV_TOKEN_KEY = 'wa_support_dev_token';
+  const HW_TOKEN_KEY = 'wa_support_hw_token';
   const TIME_FORMAT_KEY = 'wa_time_format';
 
   const histAuthGate = document.getElementById('histAuthGate');
@@ -32,14 +33,40 @@
   const kpiUnassigned = document.getElementById('kpiUnassigned');
   const kpiResolved = document.getElementById('kpiResolved');
 
+  const fromParam = (new URLSearchParams(window.location.search).get('from') || '').toLowerCase();
+  const referrerLower = (document.referrer || '').toLowerCase();
+  const sourceRole = ['support', 'developer', 'hardware', 'admin'].includes(fromParam)
+    ? fromParam
+    : (referrerLower.includes('/support') ? 'support'
+      : referrerLower.includes('/developer') ? 'developer'
+      : referrerLower.includes('/hardware') ? 'hardware'
+      : referrerLower.includes('/admin') ? 'admin' : '');
+
+  const roleTokenMap = {
+    admin: localStorage.getItem(ADMIN_TOKEN_KEY),
+    support: localStorage.getItem(SUPPORT_TOKEN_KEY),
+    developer: localStorage.getItem(DEV_TOKEN_KEY),
+    hardware: localStorage.getItem(HW_TOKEN_KEY),
+  };
+
   const token =
-    localStorage.getItem(ADMIN_TOKEN_KEY) ||
-    localStorage.getItem(SUPPORT_TOKEN_KEY) ||
-    localStorage.getItem(DEV_TOKEN_KEY);
+    (sourceRole && roleTokenMap[sourceRole]) ||
+    roleTokenMap.admin ||
+    roleTokenMap.support ||
+    roleTokenMap.developer ||
+    roleTokenMap.hardware;
+
   let canEditHistory = false;
+  let defaultFilterTarget = null;
+  let defaultFilterApplied = { support: false, developer: false, hardware: false };
   try {
     const payload = token ? JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) : null;
     canEditHistory = payload?.role === 'admin' || payload?.role === 'support';
+    const loggedRole = String(payload?.role || '').toLowerCase();
+    const loggedName = String(payload?.name || '').trim();
+    if (['support', 'developer', 'hardware'].includes(loggedRole) && loggedName) {
+      defaultFilterTarget = { role: loggedRole, name: loggedName };
+    }
   } catch {}
   let allRows = [];
   let filteredRows = [];
@@ -307,9 +334,15 @@
   function populateSupportFilter() {
     if (!histSupportFilter) return;
     const prev = histSupportFilter.value || 'all';
-    const names = Array.from(
-      new Set(allRows.map((r) => r.support_member || 'Unassigned').filter(Boolean))
-    ).sort((a, b) => a.localeCompare(b));
+    const namesSet = new Set(allRows.map((r) => r.support_member || 'Unassigned').filter(Boolean));
+    let targetDefault = null;
+    if (!defaultFilterApplied.support && defaultFilterTarget?.role === 'support') {
+      const existing = Array.from(namesSet).find((n) => n.toLowerCase() === defaultFilterTarget.name.toLowerCase());
+      targetDefault = existing || defaultFilterTarget.name;
+      namesSet.add(targetDefault);
+      defaultFilterApplied.support = true;
+    }
+    const names = Array.from(namesSet).sort((a, b) => a.localeCompare(b));
     histSupportFilter.innerHTML = '<option value="all">Support: All</option>';
     names.forEach((name) => {
       const opt = document.createElement('option');
@@ -317,7 +350,8 @@
       opt.textContent = `Support: ${name}`;
       histSupportFilter.appendChild(opt);
     });
-    histSupportFilter.value = names.includes(prev) ? prev : 'all';
+    const desired = targetDefault || prev;
+    histSupportFilter.value = names.includes(desired) ? desired : 'all';
   }
 
   function populateRoleFilter(selectEl, prefixLabel, entriesKey, fallbackKey) {
@@ -331,6 +365,14 @@
       });
       if (r[fallbackKey]) namesSet.add(String(r[fallbackKey]).trim());
     });
+    const roleKey = entriesKey === 'developer_entries' ? 'developer' : 'hardware';
+    let targetDefault = null;
+    if (!defaultFilterApplied[roleKey] && defaultFilterTarget?.role === roleKey) {
+      const existing = Array.from(namesSet).find((n) => n.toLowerCase() === defaultFilterTarget.name.toLowerCase());
+      targetDefault = existing || defaultFilterTarget.name;
+      namesSet.add(targetDefault);
+      defaultFilterApplied[roleKey] = true;
+    }
     const names = Array.from(namesSet).filter(Boolean).sort((a, b) => a.localeCompare(b));
     selectEl.innerHTML = `
       <option value="all">${prefixLabel}: All</option>
@@ -346,7 +388,8 @@
       selectEl.appendChild(opt);
     });
     const validVals = new Set(['all', 'yes', 'no', 'pending', 'solved', ...names.map((n) => `member:${n}`)]);
-    selectEl.value = validVals.has(prev) ? prev : 'all';
+    const desired = targetDefault ? `member:${targetDefault}` : prev;
+    selectEl.value = validVals.has(desired) ? desired : 'all';
   }
 
   function getRoleEntries(row, entriesKey, nameKey, doneKey, noteKey) {

@@ -89,7 +89,7 @@ export default function DeveloperPage() {
         <button id="devTimelineBtn" type="button" className="wa-rail-btn" title="Tech Support Timeline &amp; History">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><line x1="8" y1="16" x2="8" y2="11" /><line x1="12" y1="16" x2="12" y2="8" /><line x1="16" y1="16" x2="16" y2="13" /></svg>
         </button>
-        <a href="/history" className="wa-rail-btn" title="Overall History Sheet (Excel View)" style={{"textDecoration":"none"}}>
+        <a href="/history?from=developer" className="wa-rail-btn" title="Overall History Sheet (Excel View)" style={{"textDecoration":"none"}}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /><circle cx="8" cy="14" r="0.8" fill="currentColor" /><circle cx="12" cy="14" r="0.8" fill="currentColor" /><circle cx="16" cy="14" r="0.8" fill="currentColor" /><circle cx="8" cy="18" r="0.8" fill="currentColor" /><circle cx="12" cy="18" r="0.8" fill="currentColor" /><circle cx="16" cy="18" r="0.8" fill="currentColor" /></svg>
         </a>
       </div>
@@ -119,7 +119,7 @@ export default function DeveloperPage() {
          <div id="devOutsideDropdown" className="wa-header-dropdown wa-hidden">
            <button type="button" className="wa-header-dropdown-item" data-rail-target="devRailQueueBtn">Escalated queue</button>
            <button type="button" className="wa-header-dropdown-item" data-rail-target="devTimelineBtn">Tech Support timeline</button>
-           <a href="/history" className="wa-header-dropdown-item">Overall history</a>
+           <a href="/history?from=developer" className="wa-header-dropdown-item">Overall history</a>
            <button type="button" className="wa-header-dropdown-item" data-open-settings="devSettingsModal">Settings</button>
            <button type="button" className="wa-header-dropdown-item" data-rail-target="devProfileBtn">Tech Support profile</button>
            <button type="button" className="wa-header-dropdown-item" data-rail-target="devLogoutBtn">Sign out</button>
@@ -178,7 +178,7 @@ export default function DeveloperPage() {
         </div>
         <div className="welcome-quick-actions" aria-label="Developer quick actions">
           <button type="button" className="welcome-quick-action" data-open-settings="devSettingsModal" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" /><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" /></svg></button>
-          <a className="welcome-quick-action" href="/history" aria-label="History and analytics" title="History &amp; Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 9h16M4 14h16M9 9v11m6-11v11" /></svg></a>
+          <a className="welcome-quick-action" href="/history?from=developer" aria-label="History and analytics" title="History &amp; Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 9h16M4 14h16M9 9v11m6-11v11" /></svg></a>
         </div>
       </div>
 
