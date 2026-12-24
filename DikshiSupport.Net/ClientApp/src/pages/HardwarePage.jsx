@@ -245,7 +245,7 @@ export default function HardwarePage() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>
           </button>
           <button id="hwRecordBtn" type="button" className="wa-icon-btn" title="Record voice note" style={{"width":"32px","height":"32px","color":"#64748b"}}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><line x1="6" y1="9" x2="6" y2="15" /><line x1="10" y1="6" x2="10" y2="18" /><line x1="14" y1="4" x2="14" y2="20" /><line x1="18" y1="8" x2="18" y2="16" /></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0" /><line x1="12" y1="17" x2="12" y2="21" /><line x1="8" y1="21" x2="16" y2="21" /></svg>
           </button>
           <span className="wa-composer-divider" style={{"width":"1px","height":"20px","background":"#e2e8f0","margin":"0 4px","flexShrink":"0"}}></span>
           <input id="hwFileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" className="wa-hidden" />
