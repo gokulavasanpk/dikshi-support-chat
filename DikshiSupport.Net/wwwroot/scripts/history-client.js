@@ -656,22 +656,34 @@
   function renderCharts(rows) {
     if (typeof window.Chart === 'undefined') return;
 
-    // 1. Peak Hours (Tickets by Time of Day using last_message_at)
-    const timeBuckets = {
-      'Morning (6–12)': { total: 0, resolved: 0 },
-      'Afternoon (12–5)': { total: 0, resolved: 0 },
-      'Evening (5–9)': { total: 0, resolved: 0 },
-      'Night (9–6)': { total: 0, resolved: 0 },
+    // 1. Staff Workload (Resolved vs Pending across all assigned members)
+    const staffMap = new Map();
+    const addStaffMetric = (name, isResolved) => {
+      const clean = String(name || '').trim();
+      if (!clean) return;
+      if (!staffMap.has(clean)) staffMap.set(clean, { name: clean, resolved: 0, pending: 0, total: 0 });
+      const entry = staffMap.get(clean);
+      entry.total += 1;
+      if (isResolved) entry.resolved += 1;
+      else entry.pending += 1;
     };
     rows.forEach((r) => {
-      const dt = parseHistoryDate(r.last_message_at || r.created_at);
-      const hour = dt ? dt.getHours() : 12;
-      const bucketKey = hour >= 6 && hour < 12
-        ? 'Morning (6–12)'
-        : (hour >= 12 && hour < 17 ? 'Afternoon (12–5)' : (hour >= 17 && hour < 21 ? 'Evening (5–9)' : 'Night (9–6)'));
-      timeBuckets[bucketKey].total += 1;
-      if (String(r.chat_status || '').toLowerCase() === 'resolved') timeBuckets[bucketKey].resolved += 1;
+      const overallResolved = String(r.chat_status || '').toLowerCase() === 'resolved';
+      if (r.support_member) addStaffMetric(r.support_member, overallResolved);
+      if (r.connected_to_dev) {
+        getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done').forEach((d) => {
+          addStaffMetric(d.name, Boolean(d.done));
+        });
+      }
+      if (r.connected_to_hw) {
+        getRoleEntries(r, 'hardware_entries', 'hardware_tech', 'hw_done').forEach((h) => {
+          addStaffMetric(h.name, Boolean(h.done));
+        });
+      }
     });
+    const staffList = Array.from(staffMap.values())
+      .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
+      .slice(0, 8);
 
     // 2. Team Resolution & Pending (Support, Tech Support, Field Service)
     const deptStats = {
@@ -721,21 +733,24 @@
     if (statusChart) statusChart.destroy();
     if (devChart) devChart.destroy();
 
-    const timeLabels = Object.keys(timeBuckets);
     supportChart = new window.Chart(supCanvas, {
       type: 'bar',
       data: {
-        labels: timeLabels,
+        labels: staffList.length ? staffList.map((s) => s.name) : ['No Staff'],
         datasets: [
-          { label: 'Total Tickets', data: timeLabels.map((k) => timeBuckets[k].total), backgroundColor: '#2563eb', borderRadius: 6 },
-          { label: 'Resolved', data: timeLabels.map((k) => timeBuckets[k].resolved), backgroundColor: '#22c55e', borderRadius: 6 },
+          { label: 'Resolved', data: staffList.length ? staffList.map((s) => s.resolved) : [0], backgroundColor: '#22c55e', borderRadius: 5 },
+          { label: 'Pending', data: staffList.length ? staffList.map((s) => s.pending) : [0], backgroundColor: '#f59e0b', borderRadius: 5 },
         ],
       },
       options: {
+        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
-        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+        scales: {
+          x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } },
+          y: { stacked: true },
+        },
       },
     });
 
