@@ -987,7 +987,9 @@
   const HIST_VIEW_KEY = 'wa_hist_view_v2';
   const histChartsSection = document.getElementById('histChartsSection');
   const histTableSection = document.getElementById('histTableSection');
+  const histFiltersSection = document.querySelector('.hist-filters');
   const histViewBtns = Array.from(document.querySelectorAll('.hist-view-btn'));
+  let kpisManuallyHidden = false;
 
   function applyHistView(mode) {
     const valid = mode === 'graphs' ? 'graphs' : (mode === 'team' ? 'team' : 'table');
@@ -995,6 +997,8 @@
     if (histChartsSection) histChartsSection.classList.toggle('wa-hidden', valid !== 'graphs');
     if (histTableSection) histTableSection.classList.toggle('wa-hidden', valid !== 'table');
     if (histTodayTeamSection) histTodayTeamSection.classList.toggle('wa-hidden', valid !== 'team');
+    if (histFiltersSection) histFiltersSection.classList.toggle('wa-hidden', valid === 'team');
+    if (histKpis) histKpis.classList.toggle('wa-hidden', valid === 'team' || kpisManuallyHidden);
     histViewBtns.forEach((btn) => {
       const active = btn.dataset.histView === valid;
       btn.style.background = active ? '#0f3a85' : 'transparent';
@@ -1132,7 +1136,8 @@
   histRefreshBtn.addEventListener('click', loadHistory);
   histKpiToggleBtn?.addEventListener('click', () => {
     if (!histKpis) return;
-    const isHidden = histKpis.classList.toggle('wa-hidden');
+    kpisManuallyHidden = !kpisManuallyHidden;
+    const isHidden = histKpis.classList.toggle('wa-hidden', kpisManuallyHidden);
     histKpiToggleBtn.innerHTML = isHidden
       ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>'
       : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path d="m4 4 16 16"/></svg>';
