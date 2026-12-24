@@ -656,28 +656,23 @@
   function renderCharts(rows) {
     if (typeof window.Chart === 'undefined') return;
 
-    // 1. Top Issue Categories (classified from customer query)
-    const categoryRules = [
-      { label: 'Printer & Roll', re: /printer|roll|paper|jam|thermal|print/i },
-      { label: 'Server & Software', re: /server|crash|app|software|login|error|bug|hang|slow/i },
-      { label: 'Billing & GST', re: /bill|gst|invoice|tax|rate|price|account|tally/i },
-      { label: 'Hardware & Device', re: /scanner|barcode|cable|usb|device|machine|monitor|keyboard|battery/i },
-      { label: 'Demo & Call', re: /demo|call|install|setup|training|ultraviewer/i },
-    ];
-    const catMap = new Map();
+    // 1. Ticket Aging & Resolution (SLA urgency)
+    const nowMs = Date.now();
+    let ageResolved = 0;
+    let ageFresh = 0;
+    let ageSameDay = 0;
+    let ageOverdue = 0;
     rows.forEach((r) => {
-      const qText = String(r.query || '').trim();
-      const matched = categoryRules.find((rule) => rule.re.test(qText));
-      const cat = matched ? matched.label : (qText ? 'Other Issues' : 'General Inquiry');
-      if (!catMap.has(cat)) catMap.set(cat, { label: cat, resolved: 0, pending: 0, total: 0 });
-      const entry = catMap.get(cat);
-      entry.total += 1;
-      if (String(r.chat_status || '').toLowerCase() === 'resolved') entry.resolved += 1;
-      else entry.pending += 1;
+      if (String(r.chat_status || '').toLowerCase() === 'resolved') {
+        ageResolved += 1;
+        return;
+      }
+      const dt = parseHistoryDate(r.last_message_at || r.created_at);
+      const ageHrs = dt ? Math.max(0, (nowMs - dt.getTime()) / 3600000) : 0;
+      if (ageHrs < 4) ageFresh += 1;
+      else if (ageHrs < 24) ageSameDay += 1;
+      else ageOverdue += 1;
     });
-    const catList = Array.from(catMap.values())
-      .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label))
-      .slice(0, 6);
 
     // 2. Team Resolution & Pending (Support, Tech Support, Field Service)
     const deptStats = {
@@ -730,21 +725,19 @@
     supportChart = new window.Chart(supCanvas, {
       type: 'bar',
       data: {
-        labels: catList.length ? catList.map((c) => c.label) : ['No Issues'],
-        datasets: [
-          { label: 'Resolved', data: catList.length ? catList.map((c) => c.resolved) : [0], backgroundColor: '#22c55e', borderRadius: 5 },
-          { label: 'Pending', data: catList.length ? catList.map((c) => c.pending) : [0], backgroundColor: '#f59e0b', borderRadius: 5 },
-        ],
+        labels: ['Resolved', 'Pending <4h', 'Pending 4–24h', 'Overdue >24h'],
+        datasets: [{
+          label: 'Tickets',
+          data: [ageResolved, ageFresh, ageSameDay, ageOverdue],
+          backgroundColor: ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444'],
+          borderRadius: 6,
+        }],
       },
       options: {
-        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
-        scales: {
-          x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } },
-          y: { stacked: true },
-        },
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
       },
     });
 
