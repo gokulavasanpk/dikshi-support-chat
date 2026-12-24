@@ -664,9 +664,8 @@
       'Night (9–6)': { total: 0, resolved: 0 },
     };
     rows.forEach((r) => {
-      const ts = r.last_message_at || r.created_at;
-      const dt = ts ? new Date(ts) : null;
-      const hour = dt && !Number.isNaN(dt.getTime()) ? dt.getHours() : 12;
+      const dt = parseHistoryDate(r.last_message_at || r.created_at);
+      const hour = dt ? dt.getHours() : 12;
       const bucketKey = hour >= 6 && hour < 12
         ? 'Morning (6–12)'
         : (hour >= 12 && hour < 17 ? 'Afternoon (12–5)' : (hour >= 17 && hour < 21 ? 'Evening (5–9)' : 'Night (9–6)'));
@@ -693,13 +692,13 @@
       }
       if (r.connected_to_dev) {
         const devEntries = getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done');
-        const devDone = overallResolved || (devEntries.length > 0 && devEntries.every((d) => Boolean(d.done)));
+        const devDone = devEntries.length > 0 && devEntries.every((d) => Boolean(d.done));
         if (devDone) deptStats['Tech Support'].resolved += 1;
         else deptStats['Tech Support'].pending += 1;
       }
       if (r.connected_to_hw) {
         const hwEntries = getRoleEntries(r, 'hardware_entries', 'hardware_tech', 'hw_done');
-        const hwDone = overallResolved || (hwEntries.length > 0 && hwEntries.every((h) => Boolean(h.done)));
+        const hwDone = hwEntries.length > 0 && hwEntries.every((h) => Boolean(h.done));
         if (hwDone) deptStats['Field Service'].resolved += 1;
         else deptStats['Field Service'].pending += 1;
       }
