@@ -184,12 +184,9 @@
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      gap: 8px;
     }
     .hist-filters::-webkit-scrollbar {
       display: none;
@@ -243,9 +240,10 @@
     .hist-selects-row {
       display: flex;
       align-items: center;
-      gap: 5px;
-      flex-wrap: nowrap;
-      flex: 0 0 auto;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 0 1 auto;
+      max-width: 100%;
       min-width: 0;
     }
     .hist-selects-row .wa-select,
@@ -254,17 +252,13 @@
       font-size: 12px;
       border-radius: 8px;
     }
-    #histSupportFilter {
-      width: 108px;
-    }
-    #histDevFilter {
-      width: 88px;
-    }
-    #histHwFilter {
-      width: 112px;
-    }
+    #histSupportFilter,
+    #histDevFilter,
+    #histHwFilter,
     #histStatusFilter {
-      width: 92px;
+      width: auto;
+      min-width: max-content;
+      flex: 0 0 auto;
     }
     #histRefreshBtn {
       flex-shrink: 0;
