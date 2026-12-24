@@ -1063,6 +1063,10 @@
     if (histTodayTeamSection) histTodayTeamSection.classList.toggle('wa-hidden', valid !== 'team');
     if (histFiltersSection) histFiltersSection.classList.toggle('wa-hidden', valid === 'team');
     if (histKpis) histKpis.classList.toggle('wa-hidden', valid === 'team' || kpisManuallyHidden);
+    const hideTableOnlyFilters = valid === 'graphs';
+    [histSearchInput, histSupportFilter, histDevFilter, histHwFilter, histStatusFilter].forEach((el) => {
+      if (el) el.classList.toggle('wa-hidden', hideTableOnlyFilters);
+    });
     histViewBtns.forEach((btn) => {
       const active = btn.dataset.histView === valid;
       btn.style.background = active ? '#0f3a85' : 'transparent';
