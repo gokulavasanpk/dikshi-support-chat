@@ -735,14 +735,15 @@ public sealed class ChatDb
     {
         await EnsureInitializedAsync();
         var lim = Math.Clamp(limit, 1, 300);
+        const string threeDaysFilter = "TRY_CONVERT(DATETIME2, a.created_at, 120) >= DATEADD(day, -3, GETUTCDATE())";
         if (userId is > 0)
         {
             return await QueryAllAsync(
-                $"SELECT TOP {lim} a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status FROM dbo.activity_logs a LEFT JOIN dbo.users u ON u.id = a.user_id WHERE a.user_id = ? ORDER BY a.id DESC",
+                $"SELECT TOP {lim} a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status FROM dbo.activity_logs a LEFT JOIN dbo.users u ON u.id = a.user_id WHERE a.user_id = ? AND {threeDaysFilter} ORDER BY a.id DESC",
                 userId.Value);
         }
         return await QueryAllAsync(
-            $"SELECT TOP {lim} a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status FROM dbo.activity_logs a LEFT JOIN dbo.users u ON u.id = a.user_id ORDER BY a.id DESC");
+            $"SELECT TOP {lim} a.*, u.assigned_to AS current_assigned_to, u.chat_status AS current_status FROM dbo.activity_logs a LEFT JOIN dbo.users u ON u.id = a.user_id WHERE {threeDaysFilter} ORDER BY a.id DESC");
     }
 
     private static long ParseDbTimestampMs(object? val)

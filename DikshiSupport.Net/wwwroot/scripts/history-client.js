@@ -1070,7 +1070,11 @@
     const custVal = histTimelineCustomerFilter?.value || '';
     const memVal = (histTimelineMemberFilter?.value || '').toLowerCase();
     const keyEvents = new Set(['assigned', 'status_change', 'escalated_dev', 'dev_resolved', 'hardware_assigned', 'hardware_resolved', 'escalated_admin', 'admin_resolved', 'external_call']);
+    const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+    const nowMs = Date.now();
     const list = timelineLogs.filter((l) => {
+      const dt = parseHistoryDate(l.created_at);
+      if (dt && (nowMs - dt.getTime()) > threeDaysMs) return false;
       if (custVal && String(l.user_id) !== custVal) return false;
       if (memVal && String(l.actor_name || '').toLowerCase() !== memVal) return false;
       if (timelineMode === 'key' && !keyEvents.has(String(l.event_type || '').toLowerCase())) return false;

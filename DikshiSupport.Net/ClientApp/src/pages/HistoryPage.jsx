@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reactbits-fx.js?v=60",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
-  "/scripts/history-client.js?v=53"
+  "/scripts/history-client.js?v=54"
 ];
 const INLINE_SCRIPTS = [];
 
@@ -300,7 +300,7 @@ export default function HistoryPage() {
       <div className="hist-table-toolbar" style={{"padding":"12px 14px","borderBottom":"1px solid #f1f5f9","display":"flex","alignItems":"center","justifyContent":"space-between","flexWrap":"wrap","gap":"8px"}}>
         <div>
           <div style={{"fontSize":"14px","fontWeight":"700","color":"#0f172a"}}>Activity Timeline</div>
-          <div style={{"fontSize":"11.5px","color":"#64748b"}}>Assignments, escalations, status updates &amp; resolutions</div>
+          <div style={{"fontSize":"11.5px","color":"#64748b"}}>Assignments, escalations, status updates &amp; resolutions — Last 3 days</div>
         </div>
         <div style={{"display":"flex","flexWrap":"wrap","gap":"8px","alignItems":"center"}}>
           <select id="histTimelineCustomerFilter" className="wa-select" style={{"height":"32px","padding":"0 10px","fontSize":"12px","borderRadius":"8px"}}>
