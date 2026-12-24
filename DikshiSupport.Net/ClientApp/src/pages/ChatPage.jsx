@@ -172,7 +172,7 @@ export default function ChatPage() {
     </main>
 
     {/* Active Chat View */}
-    <section id="chatView" className={hasSession ? "chat-body wa-wallpaper" : "chat-body wa-wallpaper wa-hidden"}>
+    <section id="chatView" className="chat-body wa-wallpaper wa-hidden">
       <div id="customerInfoBar" className="customer-info-bar wa-hidden"></div>
       <div id="userChatSearchBar" className="wa-chat-search-bar wa-hidden">
         <input id="userChatSearchInput" type="search" placeholder="Search messages in this chat..." />

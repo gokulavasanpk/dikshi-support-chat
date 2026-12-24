@@ -69,7 +69,7 @@ export default function HardwarePage() {
     </div>
   </div>
 
-  <div id="hwApp" className={hasSession ? "hw-app" : "hw-app wa-hidden"}>
+  <div id="hwApp" className="hw-app wa-hidden">
     <nav className="hw-rail" aria-label="Hardware & Field Navigation">
       <div className="hw-rail-group">
         <div style={{"position":"relative","marginBottom":"6px","display":"flex","alignItems":"center","justifyContent":"center","paddingBottom":"10px","borderBottom":"1px solid #f1f5f9"}}>

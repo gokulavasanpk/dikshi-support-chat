@@ -69,7 +69,7 @@ export default function DeveloperPage() {
     </div>
   </div>
 
-  <div id="devApp" className={hasSession ? "dev-app" : "dev-app wa-hidden"}>
+  <div id="devApp" className="dev-app wa-hidden">
     <nav className="dev-rail" aria-label="Developer Navigation">
       <div className="dev-rail-group">
         <div style={{"position":"relative","marginBottom":"6px","display":"flex","alignItems":"center","justifyContent":"center","paddingBottom":"10px","borderBottom":"1px solid #f1f5f9"}}>

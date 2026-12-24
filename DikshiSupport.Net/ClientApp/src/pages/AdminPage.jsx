@@ -82,7 +82,7 @@ export default function AdminPage() {
   </div>
 
   {/* WhatsApp Web-style Admin App */}
-  <div id="adminApp" className={hasSession ? "wa-app" : "wa-app wa-hidden"}>
+  <div id="adminApp" className="wa-app wa-hidden">
     {/* Far-Left Slim Icon Rail */}
     <nav className="wa-rail" aria-label="Service Team Navigation">
       <div className="wa-rail-group">

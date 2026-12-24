@@ -3,17 +3,17 @@ import { useEffect } from 'react';
 export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [] }) {
   useEffect(() => {
     const syncLoginDecor = () => {
-      const appEl = document.querySelector('#chatView, #adminApp, #devApp, #hwApp');
-      const isLoggedIn = Boolean(appEl && !appEl.classList.contains('wa-hidden'));
+      const loginEl = document.querySelector('#loginView, #adminLoginView, #devLoginView, #hwLoginView');
+      const isLoginVisible = Boolean(loginEl && !loginEl.classList.contains('wa-hidden'));
       const decor = document.querySelector('.bg-decor');
       if (decor) {
-        decor.style.display = isLoggedIn ? 'none' : '';
+        decor.style.display = isLoginVisible ? '' : 'none';
       }
       if (bodyClass) {
-        if (isLoggedIn) {
-          document.body.classList.remove('login-bg-page');
-        } else {
+        if (isLoginVisible) {
           document.body.className = bodyClass;
+        } else {
+          document.body.classList.remove('login-bg-page');
         }
       }
     };
@@ -22,8 +22,12 @@ export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [
 
     const observer = new MutationObserver(syncLoginDecor);
     const appEl = document.querySelector('#chatView, #adminApp, #devApp, #hwApp');
+    const loginEl = document.querySelector('#loginView, #adminLoginView, #devLoginView, #hwLoginView');
     if (appEl) {
       observer.observe(appEl, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (loginEl) {
+      observer.observe(loginEl, { attributes: true, attributeFilter: ['class'] });
     }
 
     let cancelled = false;
