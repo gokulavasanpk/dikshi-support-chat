@@ -2,8 +2,28 @@ import { useEffect } from 'react';
 
 export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [] }) {
   useEffect(() => {
-    if (bodyClass) {
-      document.body.className = bodyClass;
+    const syncLoginDecor = () => {
+      const appEl = document.querySelector('#chatView, #adminApp, #devApp, #hwApp');
+      const isLoggedIn = Boolean(appEl && !appEl.classList.contains('wa-hidden'));
+      const decor = document.querySelector('.bg-decor');
+      if (decor) {
+        decor.style.display = isLoggedIn ? 'none' : '';
+      }
+      if (bodyClass) {
+        if (isLoggedIn) {
+          document.body.classList.remove('login-bg-page');
+        } else {
+          document.body.className = bodyClass;
+        }
+      }
+    };
+
+    syncLoginDecor();
+
+    const observer = new MutationObserver(syncLoginDecor);
+    const appEl = document.querySelector('#chatView, #adminApp, #devApp, #hwApp');
+    if (appEl) {
+      observer.observe(appEl, { attributes: true, attributeFilter: ['class'] });
     }
 
     let cancelled = false;
@@ -41,12 +61,14 @@ export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [
       }
 
       document.dispatchEvent(new Event('DOMContentLoaded'));
+      syncLoginDecor();
     }
 
     loadAll();
 
     return () => {
       cancelled = true;
+      observer.disconnect();
     };
   }, []);
 }
