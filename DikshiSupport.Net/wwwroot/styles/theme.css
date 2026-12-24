@@ -714,10 +714,15 @@ textarea:focus-visible {
     padding: 0 7px;
     font-size: 11px;
   }
+  .dev-sidebar .wa-filter-chips,
+  .hw-sidebar .wa-filter-chips {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
   .dev-sidebar .wa-chip,
   .hw-sidebar .wa-chip {
-    padding: 0 5px;
-    font-size: 10.5px;
+    padding: 0 7px;
+    font-size: 11px;
   }
 }
 
