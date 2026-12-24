@@ -502,6 +502,13 @@ public static class ApiEndpoints
             return Results.Ok(new { logs = await db.GetActivityLogsAsync(userId, 200) });
         });
 
+        app.MapGet("/api/history/activity", async (HttpContext ctx, ChatDb db) =>
+        {
+            if (RequireRole(ctx, "admin", "support", "developer", "hardware") == null) return UnauthorizedOrForbidden(ctx);
+            long? userId = long.TryParse(ctx.Request.Query["userId"], out var uid) ? uid : null;
+            return Results.Ok(new { logs = await db.GetActivityLogsAsync(userId, 300) });
+        });
+
         // --- Staff Member Management ---
         app.MapGet("/api/admin/team-members", async (HttpContext ctx, ChatDb db) =>
         {

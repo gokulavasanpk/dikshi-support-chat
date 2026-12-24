@@ -108,14 +108,6 @@ export default function AdminPage() {
             <path d="M16 3.13a4 4 0 0 1 0 7.75" />
           </svg>
         </button>
-        <button id="railHistoryBtn" type="button" className="wa-rail-btn" title="Activity Timeline & Dashboard">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="3" />
-            <line x1="8" y1="16" x2="8" y2="11" />
-            <line x1="12" y1="16" x2="12" y2="8" />
-            <line x1="16" y1="16" x2="16" y2="13" />
-          </svg>
-        </button>
         <a href="/history" className="wa-rail-btn" title="Overall History Sheet (Excel View)" style={{"textDecoration":"none"}}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -172,7 +164,6 @@ export default function AdminPage() {
             </button>
             <div id="sidebarMoreMenu" className="wa-header-dropdown wa-hidden" style={{"right":"0","top":"38px","minWidth":"205px","zIndex":"80"}}>
               <button type="button" className="wa-header-dropdown-item" data-more-action="team">Manage Teams</button>
-              <button type="button" className="wa-header-dropdown-item" data-more-action="activity">Activity &amp; Dashboard</button>
               <a href="/history" className="wa-header-dropdown-item" style={{"textDecoration":"none","boxSizing":"border-box"}}>Overall History (Excel)</a>
               <button type="button" className="wa-header-dropdown-item" data-more-action="externalCall">Log External Call</button>
               <button type="button" className="wa-header-dropdown-item" data-more-action="reminders">Reminders</button>

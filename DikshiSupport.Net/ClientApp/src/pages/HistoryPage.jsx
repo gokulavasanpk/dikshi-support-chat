@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reactbits-fx.js?v=60",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
-  "/scripts/history-client.js?v=51"
+  "/scripts/history-client.js?v=52"
 ];
 const INLINE_SCRIPTS = [];
 
@@ -71,6 +71,7 @@ export default function HistoryPage() {
           <button type="button" className="wa-btn hist-view-btn" data-hist-view="team" style={{"padding":"5px 10px","fontSize":"12px","borderRadius":"6px","background":"transparent","color":"#334155"}}>Team Summary</button>
           <button type="button" className="wa-btn hist-view-btn active" data-hist-view="table" style={{"padding":"5px 10px","fontSize":"12px","borderRadius":"6px","background":"#2563eb","color":"#fff"}}>Table View</button>
           <button type="button" className="wa-btn hist-view-btn" data-hist-view="graphs" style={{"padding":"5px 10px","fontSize":"12px","borderRadius":"6px","background":"transparent","color":"#334155"}}>Charts View</button>
+          <button type="button" className="wa-btn hist-view-btn" data-hist-view="timeline" style={{"padding":"5px 10px","fontSize":"12px","borderRadius":"6px","background":"transparent","color":"#334155"}}>Timeline</button>
         </div>
         <div className="hist-sheet-link" style={{"display":"flex","gap":"6px","flexWrap":"wrap","alignItems":"center"}}>
           <a href="https://docs.google.com/spreadsheets/d/17VVfgPIqFk0x8No7nOdTgMhc88QLE1MYBIG-tgLhtn4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" className="wa-btn" style={{"textDecoration":"none","fontSize":"12.5px","padding":"7px 12px"}}>
@@ -291,6 +292,41 @@ export default function HistoryPage() {
             </tr>
           </thead>
           <tbody id="histTodayTeamBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="histTimelineSection" className="hist-sheet-wrap wa-hidden" style={{"order":"4"}}>
+      <div className="hist-table-toolbar" style={{"padding":"12px 14px","borderBottom":"1px solid #f1f5f9","display":"flex","alignItems":"center","justifyContent":"space-between","flexWrap":"wrap","gap":"8px"}}>
+        <div>
+          <div style={{"fontSize":"14px","fontWeight":"700","color":"#0f172a"}}>Activity Timeline</div>
+          <div style={{"fontSize":"11.5px","color":"#64748b"}}>Assignments, escalations, status updates &amp; resolutions</div>
+        </div>
+        <div style={{"display":"flex","flexWrap":"wrap","gap":"8px","alignItems":"center"}}>
+          <select id="histTimelineCustomerFilter" className="wa-select" style={{"height":"32px","padding":"0 10px","fontSize":"12px","borderRadius":"8px"}}>
+            <option value="">All Customers</option>
+          </select>
+          <select id="histTimelineMemberFilter" className="wa-select" style={{"height":"32px","padding":"0 10px","fontSize":"12px","borderRadius":"8px"}}>
+            <option value="">All Members</option>
+          </select>
+          <button id="histTimelineKeyBtn" type="button" className="wa-btn" style={{"height":"32px","padding":"0 12px","fontSize":"12px","borderRadius":"999px","background":"#0f3a85","color":"#fff"}}>Key Events</button>
+          <button id="histTimelineAllBtn" type="button" className="wa-btn" style={{"height":"32px","padding":"0 12px","fontSize":"12px","borderRadius":"999px","background":"#f1f5f9","color":"#475569"}}>All Activity</button>
+          <button id="histTimelineRefreshBtn" type="button" className="wa-btn" style={{"height":"32px","padding":"0 12px","fontSize":"12px","borderRadius":"8px","background":"#e0ecff","color":"#0f3a85"}}>Refresh</button>
+        </div>
+      </div>
+      <div className="hist-table-scroll">
+        <table className="excel-table" style={{"minWidth":"760px","width":"100%"}}>
+          <thead>
+            <tr>
+              <th style={{"width":"165px"}}>Date &amp; Time</th>
+              <th style={{"width":"180px"}}>Customer</th>
+              <th style={{"width":"130px"}}>Actor</th>
+              <th style={{"width":"115px"}}>Role</th>
+              <th style={{"width":"150px"}}>Event</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="histTimelineBody"></tbody>
         </table>
       </div>
     </div>

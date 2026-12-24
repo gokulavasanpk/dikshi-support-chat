@@ -1051,18 +1051,131 @@
   const HIST_VIEW_KEY = 'wa_hist_view_v2';
   const histChartsSection = document.getElementById('histChartsSection');
   const histTableSection = document.getElementById('histTableSection');
+  const histTimelineSection = document.getElementById('histTimelineSection');
+  const histTimelineBody = document.getElementById('histTimelineBody');
+  const histTimelineCustomerFilter = document.getElementById('histTimelineCustomerFilter');
+  const histTimelineMemberFilter = document.getElementById('histTimelineMemberFilter');
+  const histTimelineKeyBtn = document.getElementById('histTimelineKeyBtn');
+  const histTimelineAllBtn = document.getElementById('histTimelineAllBtn');
+  const histTimelineRefreshBtn = document.getElementById('histTimelineRefreshBtn');
   const histFiltersSection = document.querySelector('.hist-filters');
   const histViewBtns = Array.from(document.querySelectorAll('.hist-view-btn'));
   let kpisManuallyHidden = false;
+  let timelineLogs = [];
+  let timelineMode = 'key';
+
+  function renderHistoryTimeline() {
+    if (!histTimelineBody) return;
+    const custVal = histTimelineCustomerFilter?.value || '';
+    const memVal = (histTimelineMemberFilter?.value || '').toLowerCase();
+    const keyEvents = new Set(['assigned', 'status_change', 'escalated_dev', 'dev_resolved', 'hardware_assigned', 'hardware_resolved', 'escalated_admin', 'admin_resolved', 'external_call']);
+    const list = timelineLogs.filter((l) => {
+      if (custVal && String(l.user_id) !== custVal) return false;
+      if (memVal && String(l.actor_name || '').toLowerCase() !== memVal) return false;
+      if (timelineMode === 'key' && !keyEvents.has(String(l.event_type || '').toLowerCase())) return false;
+      return true;
+    });
+    if (!list.length) {
+      histTimelineBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">No timeline activity found.</td></tr>';
+      return;
+    }
+    const eventBadge = (evt) => {
+      const e = String(evt || '').toLowerCase();
+      if (e.includes('resolved')) return 'background:#dcfce7;color:#15803d;';
+      if (e.includes('escalated') || e.includes('hardware')) return 'background:#ede9fe;color:#5b21b6;';
+      if (e.includes('assigned')) return 'background:#e0ecff;color:#0f3a85;';
+      return 'background:#f1f5f9;color:#334155;';
+    };
+    histTimelineBody.innerHTML = list.map((l) => {
+      const dt = `${formatHistoryDate(l.created_at)} ${formatHistoryTime(l.created_at)}`.trim() || '—';
+      const cust = l.shop_name ? `${l.customer_name || 'Customer'} (${l.shop_name})` : (l.customer_name || `User #${l.user_id}`);
+      return `<tr>
+        <td style="white-space:nowrap;color:#475569;">${escHtml(dt)}</td>
+        <td style="font-weight:600;color:#0f172a;">${escHtml(cust)}</td>
+        <td style="font-weight:600;color:#0f3a85;">${escHtml(l.actor_name || 'System')}</td>
+        <td><span class="pill" style="background:#f1f5f9;color:#334155;text-transform:capitalize;">${escHtml(l.actor_role || 'staff')}</span></td>
+        <td><span class="pill" style="${eventBadge(l.event_type)}">${escHtml(String(l.event_type || '').replace(/_/g, ' '))}</span></td>
+        <td>${escHtml(l.details || '—')}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function loadHistoryTimeline() {
+    if (!histTimelineBody) return;
+    histTimelineBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;">Loading timeline...</td></tr>';
+    try {
+      const res = await fetch('/api/history/activity', { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new Error('Failed to load timeline');
+      const data = await res.json();
+      timelineLogs = data.logs || [];
+      if (histTimelineCustomerFilter) {
+        const prev = histTimelineCustomerFilter.value;
+        const custMap = new Map();
+        timelineLogs.forEach((l) => {
+          if (l.user_id && !custMap.has(String(l.user_id))) {
+            custMap.set(String(l.user_id), l.shop_name ? `${l.customer_name || 'Customer'} (${l.shop_name})` : (l.customer_name || `User #${l.user_id}`));
+          }
+        });
+        histTimelineCustomerFilter.innerHTML = '<option value="">All Customers</option>';
+        Array.from(custMap.entries()).forEach(([id, label]) => {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = label;
+          histTimelineCustomerFilter.appendChild(opt);
+        });
+        histTimelineCustomerFilter.value = custMap.has(prev) ? prev : '';
+      }
+      if (histTimelineMemberFilter) {
+        const prev = histTimelineMemberFilter.value;
+        const members = Array.from(new Set(timelineLogs.map((l) => String(l.actor_name || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        histTimelineMemberFilter.innerHTML = '<option value="">All Members</option>';
+        members.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          histTimelineMemberFilter.appendChild(opt);
+        });
+        histTimelineMemberFilter.value = members.includes(prev) ? prev : '';
+      }
+      renderHistoryTimeline();
+    } catch {
+      histTimelineBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#b91c1c;">Failed to load timeline activity.</td></tr>';
+    }
+  }
+
+  histTimelineCustomerFilter?.addEventListener('change', renderHistoryTimeline);
+  histTimelineMemberFilter?.addEventListener('change', renderHistoryTimeline);
+  histTimelineRefreshBtn?.addEventListener('click', loadHistoryTimeline);
+  histTimelineKeyBtn?.addEventListener('click', () => {
+    timelineMode = 'key';
+    histTimelineKeyBtn.style.background = '#0f3a85';
+    histTimelineKeyBtn.style.color = '#ffffff';
+    if (histTimelineAllBtn) {
+      histTimelineAllBtn.style.background = '#f1f5f9';
+      histTimelineAllBtn.style.color = '#475569';
+    }
+    renderHistoryTimeline();
+  });
+  histTimelineAllBtn?.addEventListener('click', () => {
+    timelineMode = 'all';
+    histTimelineAllBtn.style.background = '#0f3a85';
+    histTimelineAllBtn.style.color = '#ffffff';
+    if (histTimelineKeyBtn) {
+      histTimelineKeyBtn.style.background = '#f1f5f9';
+      histTimelineKeyBtn.style.color = '#475569';
+    }
+    renderHistoryTimeline();
+  });
 
   function applyHistView(mode) {
-    const valid = mode === 'graphs' ? 'graphs' : (mode === 'team' ? 'team' : 'table');
+    const valid = mode === 'graphs' ? 'graphs' : (mode === 'team' ? 'team' : (mode === 'timeline' ? 'timeline' : 'table'));
     localStorage.setItem(HIST_VIEW_KEY, valid);
     if (histChartsSection) histChartsSection.classList.toggle('wa-hidden', valid !== 'graphs');
     if (histTableSection) histTableSection.classList.toggle('wa-hidden', valid !== 'table');
     if (histTodayTeamSection) histTodayTeamSection.classList.toggle('wa-hidden', valid !== 'team');
-    if (histFiltersSection) histFiltersSection.classList.toggle('wa-hidden', valid === 'team');
-    if (histKpis) histKpis.classList.toggle('wa-hidden', valid === 'team' || kpisManuallyHidden);
+    if (histTimelineSection) histTimelineSection.classList.toggle('wa-hidden', valid !== 'timeline');
+    if (histFiltersSection) histFiltersSection.classList.toggle('wa-hidden', valid === 'team' || valid === 'timeline');
+    if (histKpis) histKpis.classList.toggle('wa-hidden', valid === 'team' || valid === 'timeline' || kpisManuallyHidden);
     const hideTableOnlyFilters = valid === 'graphs';
     [histSearchInput, histSupportFilter, histDevFilter, histHwFilter, histStatusFilter].forEach((el) => {
       if (el) el.classList.toggle('wa-hidden', hideTableOnlyFilters);
@@ -1072,6 +1185,7 @@
       btn.style.background = active ? '#0f3a85' : 'transparent';
       btn.style.color = active ? '#ffffff' : '#334155';
     });
+    if (valid === 'timeline') loadHistoryTimeline();
   }
 
   histViewBtns.forEach((btn) => {
