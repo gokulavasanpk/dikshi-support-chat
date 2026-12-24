@@ -458,7 +458,7 @@
     activeUserName.textContent = conv.shop_name ? `${conv.name} • ${conv.shop_name}` : conv.name;
     if (adminMessageInput) {
       const firstName = (conv.name || 'customer').split(' ')[0];
-      adminMessageInput.placeholder = `Type a reply to ${firstName}...`;
+      adminMessageInput.placeholder = 'Message';
     }
 
     if (typingUsers.has(conv.user_id)) {

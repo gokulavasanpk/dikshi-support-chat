@@ -261,7 +261,7 @@ export default function DeveloperPage() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><line x1="6" y1="9" x2="6" y2="15" /><line x1="10" y1="6" x2="10" y2="18" /><line x1="14" y1="4" x2="14" y2="20" /><line x1="18" y1="8" x2="18" y2="16" /></svg>
             </button>
             <span className="wa-composer-divider" style={{"width":"1px","height":"20px","background":"#e2e8f0","margin":"0 4px","flexShrink":"0"}}></span>
-            <input id="devMessageInput" type="text" placeholder="Type a reply as Tech Support..." autoComplete="off" style={{"padding":"8px 6px"}} />
+            <input id="devMessageInput" type="text" placeholder="Message" autoComplete="off" style={{"padding":"8px 6px"}} />
             <button className="wa-send-btn" type="submit" aria-label="Send reply" style={{"width":"auto","minWidth":"40px","height":"36px","padding":"0 16px","borderRadius":"10px","gap":"6px","fontSize":"13px","fontWeight":"600","background":"#2563eb"}}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />

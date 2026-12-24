@@ -249,7 +249,7 @@ export default function HardwarePage() {
           </button>
           <span className="wa-composer-divider" style={{"width":"1px","height":"20px","background":"#e2e8f0","margin":"0 4px","flexShrink":"0"}}></span>
           <input id="hwFileInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" className="wa-hidden" />
-          <input id="hwMessageInput" className="wa-composer-input" type="text" placeholder="Type a reply or schedule visit..." autoComplete="off" style={{"padding":"8px 6px"}} />
+          <input id="hwMessageInput" className="wa-composer-input" type="text" placeholder="Message" autoComplete="off" style={{"padding":"8px 6px"}} />
           <button className="wa-send-btn" type="submit" aria-label="Send" style={{"width":"auto","minWidth":"40px","height":"36px","padding":"0 16px","borderRadius":"10px","gap":"6px","fontSize":"13px","fontWeight":"600","background":"#2563eb"}}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
