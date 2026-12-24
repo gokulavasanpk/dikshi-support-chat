@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reactbits-fx.js?v=60",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
-  "/scripts/history-client.js?v=45"
+  "/scripts/history-client.js?v=46"
 ];
 const INLINE_SCRIPTS = [];
 
@@ -165,7 +165,7 @@ export default function HistoryPage() {
 
     <section id="histChartsSection" className="hist-charts">
       <div className="hist-chart-card rb-spotlight">
-        <div className="hist-chart-title">Daily Ticket Trend (Queries vs Resolved)</div>
+        <div className="hist-chart-title">Peak Hours (Tickets by Time)</div>
         <div style={{"height":"190px"}}><canvas id="chartSupport"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight">
@@ -173,7 +173,7 @@ export default function HistoryPage() {
         <div style={{"height":"190px"}}><canvas id="chartStatus"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight">
-        <div className="hist-chart-title">Top Shops by Tickets</div>
+        <div className="hist-chart-title">Escalation &amp; Channel Split</div>
         <div style={{"height":"190px"}}><canvas id="chartDev"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight" style={{"gridColumn":"1 / -1"}}>
