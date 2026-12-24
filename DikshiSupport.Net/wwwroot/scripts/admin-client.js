@@ -1706,7 +1706,7 @@
   const teamTabBtns = Array.from(document.querySelectorAll('[data-team-tab]'));
 
   function getManageEndpoint() {
-    if (activeManageTab === 'developer') return '/api/admin/Tech Support members';
+    if (activeManageTab === 'developer') return '/api/admin/developers';
     if (activeManageTab === 'hardware') return '/api/admin/hardware-members';
     return '/api/admin/team-members';
   }
@@ -1864,7 +1864,7 @@
     teamMembersError.classList.add('wa-hidden');
     await Promise.all([
       loadTeamMembers().catch(() => {}),
-      fetch('/api/admin/Tech Support members', { headers: { Authorization: `Bearer ${token}` } })
+      fetch('/api/admin/developers', { headers: { Authorization: `Bearer ${token}` } })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d?.members) developerMembers = d.members; })
         .catch(() => {}),
@@ -2209,7 +2209,7 @@
   async function loadDevelopersForEscalation() {
     if (!escalateDevMemberSelect || !token) return;
     try {
-      const res = await fetch('/api/admin/Tech Support members', {
+      const res = await fetch('/api/admin/developers', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return;

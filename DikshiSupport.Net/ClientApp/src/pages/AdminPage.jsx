@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reminders.js?v=5",
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
-  "/scripts/admin-client.js?v=137"
+  "/scripts/admin-client.js?v=138"
 ];
 const INLINE_SCRIPTS = [
   "if (window.location.pathname === '/support') {\r\n      document.documentElement.classList.add('support-login-page');\r\n    } else if (window.location.pathname === '/admin') {\r\n      document.documentElement.classList.add('admin-login-page');\r\n    }",
