@@ -710,11 +710,14 @@ textarea:focus-visible {
     gap: 2px;
   }
   .wa-sidebar .wa-chip,
-  .wa-sidebar .wa-chip-select,
-  .dev-sidebar .wa-chip,
-  .hw-sidebar .wa-chip {
+  .wa-sidebar .wa-chip-select {
     padding: 0 7px;
     font-size: 11px;
+  }
+  .dev-sidebar .wa-chip,
+  .hw-sidebar .wa-chip {
+    padding: 0 5px;
+    font-size: 10.5px;
   }
 }
 
