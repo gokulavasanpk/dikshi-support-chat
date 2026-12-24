@@ -67,6 +67,28 @@ builder.Services.AddSwaggerGen(c =>
         BearerFormat = "JWT",
         Description = "Enter JWT token",
     });
+    c.TagActionsBy(api =>
+    {
+        var path = (api.RelativePath ?? string.Empty).TrimStart('/').ToLowerInvariant();
+        if (path.StartsWith("api/auth/") || path == "api/profile" || path == "api/admin/profile")
+            return ["1. Auth & Profile"];
+        if (path == "api/messages" || path.StartsWith("api/chat/") || path == "api/upload" || path.StartsWith("uploads/") || path.StartsWith("api/push/"))
+            return ["2. Customer Chat & Media"];
+        if (path.StartsWith("api/admin/team-members") || path.StartsWith("api/admin/developers") || path.StartsWith("api/admin/hardware-members"))
+            return ["4. Team Management"];
+        if (path.StartsWith("api/admin/"))
+            return ["3. Admin & Support Desk"];
+        if (path.StartsWith("api/developer/"))
+            return ["5. Tech Support (Developer)"];
+        if (path.StartsWith("api/hardware/"))
+            return ["6. Hardware & Field Service"];
+        if (path.StartsWith("api/history"))
+            return ["7. History & Analytics"];
+        if (path.StartsWith("api/reminders"))
+            return ["8. Reminders"];
+        return ["9. System & Pages"];
+    });
+    c.OrderActionsBy(api => $"{api.ActionDescriptor.DisplayName}_{api.HttpMethod}_{api.RelativePath}");
 });
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PORT")))
@@ -98,6 +120,8 @@ app.UseSwaggerUI(c =>
     c.RoutePrefix = "api-docs";
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "Dikshi Support Chat API v1");
     c.DocumentTitle = "Dikshi Support Chat — Swagger API Docs";
+    c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+    c.ConfigObject.AdditionalItems["tagsSorter"] = "alpha";
 });
 
 app.MapHub<ChatHub>("/hubs/chat");
