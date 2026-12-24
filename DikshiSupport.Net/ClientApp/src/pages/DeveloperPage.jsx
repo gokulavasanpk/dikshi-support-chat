@@ -70,7 +70,7 @@ export default function DeveloperPage() {
   </div>
 
   <div id="devApp" className="dev-app wa-hidden">
-    <nav className="dev-rail" aria-label="Developer Navigation">
+    <nav className="dev-rail" aria-label="Tech Support Navigation">
       <div className="dev-rail-group">
         <div style={{"position":"relative","marginBottom":"6px","display":"flex","alignItems":"center","justifyContent":"center","paddingBottom":"10px","borderBottom":"1px solid #f1f5f9"}}>
           <div style={{"width":"36px","height":"36px","borderRadius":"10px","background":"#2563eb","display":"flex","alignItems":"center","justifyContent":"center","boxShadow":"0 2px 6px rgba(37,99,235,0.28)"}}>

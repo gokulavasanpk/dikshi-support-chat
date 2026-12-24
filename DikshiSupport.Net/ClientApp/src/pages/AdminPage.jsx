@@ -811,7 +811,7 @@ export default function AdminPage() {
         </div>
         <div style={{"display":"flex","justifyContent":"flex-end","gap":"8px","marginTop":"14px"}}>
           <button id="cancelEscalateDevBtn" type="button" className="wa-btn" style={{"background":"#f1f5f9","color":"#475569"}}>Cancel</button>
-          <button type="submit" className="wa-btn wa-btn-primary">Assign &amp; Send to Tech Supporteloper</button>
+          <button type="submit" className="wa-btn wa-btn-primary">Assign &amp; Send to Tech Support</button>
         </div>
       </form>
     </div>

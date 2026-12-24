@@ -497,7 +497,7 @@
     });
   }
 
-  async function loadTech Support() {
+  async function loadDevelopers() {
     const data = await api('/api/developer/members');
     developerMembers = data.members || [];
     renderDevAssignOptions();
@@ -729,7 +729,7 @@
         await api(`/api/developer/conversations/${uid}/assign`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ assignedTech Support: currentDevInfo.name }),
+          body: JSON.stringify({ assignedDev: currentDevInfo.name }),
         });
         const conv = conversations.find((c) => c.user_id === uid);
         if (conv) conv.assigned_dev = currentDevInfo.name;
@@ -750,7 +750,7 @@
     }
     devLoginView.classList.add('wa-hidden');
     devApp.classList.remove('wa-hidden');
-    await Promise.all([loadConversations(), loadTech Support()]);
+    await Promise.all([loadConversations(), loadDevelopers()]);
     connectSocket();
   }
 
@@ -1203,7 +1203,7 @@
   if (devManageMembersBtn) {
     devManageMembersBtn.addEventListener('click', async () => {
       devMembersAlert.classList.add('wa-hidden');
-      await loadTech Support();
+      await loadDevelopers();
       devMembersModal.classList.remove('wa-hidden');
     });
   }

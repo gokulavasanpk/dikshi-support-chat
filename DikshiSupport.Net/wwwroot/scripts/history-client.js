@@ -551,7 +551,7 @@
         }
       });
 
-      const roleOrder = { Support: 1, Tech Support: 2, Hardware: 3 };
+      const roleOrder = { Support: 1, Developer: 2, 'Tech Support': 2, Hardware: 3 };
       todayTeamBuckets = Array.from(buckets.values()).sort((a, b) => {
         if (roleOrder[a.role] !== roleOrder[b.role]) return roleOrder[a.role] - roleOrder[b.role];
         if (a.name === 'Unassigned') return 1;
@@ -921,7 +921,7 @@
           body: JSON.stringify({
             customerQuery: histEditQuery?.value?.trim() || '',
             assignedTo: histEditSupport?.value || '',
-            assignedTech Support: histEditDev?.value || '',
+            assignedDev: histEditDev?.value || '',
             assignedHw: histEditHw?.value || '',
             chatStatus: histEditStatus?.value || 'open',
             historyNote: histEditNote?.value?.trim() || '',

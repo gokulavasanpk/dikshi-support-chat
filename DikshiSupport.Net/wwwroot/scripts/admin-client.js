@@ -2205,7 +2205,7 @@
   const closeEscalateDevBtn = document.getElementById('closeEscalateDevBtn');
   const cancelEscalateDevBtn = document.getElementById('cancelEscalateDevBtn');
 
-  async function loadTech SupportForEscalation() {
+  async function loadDevelopersForEscalation() {
     if (!escalateDevMemberSelect || !token) return;
     try {
       const res = await fetch('/api/admin/Tech Support members', {
@@ -2290,7 +2290,7 @@
         return;
       }
       if (escalateDevNoteInput) escalateDevNoteInput.value = conv?.escalation_note || '';
-      await loadTech SupportForEscalation();
+      await loadDevelopersForEscalation();
       if (escalateDevModal) {
         escalateDevModal.classList.remove('wa-hidden');
         escalateDevMemberSelect?.focus();
