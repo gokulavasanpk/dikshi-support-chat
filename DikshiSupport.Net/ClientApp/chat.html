@@ -68,9 +68,20 @@
       display: none;
     }
 
+    .mobile-only-notif-btn {
+      display: none !important;
+    }
+
+    body.embedded .mobile-only-notif-btn {
+      display: inline-flex !important;
+    }
+
     @media (max-width: 600px) {
       .wa-rail {
         display: none !important;
+      }
+      .mobile-only-notif-btn {
+        display: inline-flex !important;
       }
       .chat-shell {
         flex: 1 1 0%;

@@ -71,6 +71,10 @@ export default function ChatPage() {
         </div>
       </div>
       <div className="chat-header-actions">
+        <button id="mobileTeamNotifBtn" type="button" className="wa-icon-btn mobile-only-notif-btn" title="Team Announcements" onClick={() => window.openTeamNotifications?.()} style={{"position":"relative","width":"32px","height":"32px","borderRadius":"9px","border":"1px solid #e2e8f0","background":"#ffffff","color":"#334155"}}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l8 4V5l-8 4H5a2 2 0 0 0-2 2Z" /><path d="M15 9.5a4 4 0 0 1 0 5" /><path d="M19 7a8 8 0 0 1 0 10" /></svg>
+          <span id="mobileTeamNotifBadge" className="wa-rail-badge wa-hidden" style={{"background":"#dc2626","top":"-4px","right":"-4px"}}>0</span>
+        </button>
         <button id="userChatSearchBtn" type="button" className="wa-icon-btn wa-hidden" title="Search messages in this chat" style={{"width":"32px","height":"32px","borderRadius":"9px","border":"1px solid #e2e8f0","background":"#ffffff","color":"#334155"}}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
         </button>

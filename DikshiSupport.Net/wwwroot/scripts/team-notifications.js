@@ -46,9 +46,15 @@
   }
 
   function updateBadge() {
-    if (!badge) return;
-    badge.textContent = String(unreadCount);
-    badge.classList.toggle('wa-hidden', unreadCount === 0);
+    if (badge) {
+      badge.textContent = String(unreadCount);
+      badge.classList.toggle('wa-hidden', unreadCount === 0);
+    }
+    const mobileBadge = document.getElementById('mobileTeamNotifBadge');
+    if (mobileBadge) {
+      mobileBadge.textContent = String(unreadCount);
+      mobileBadge.classList.toggle('wa-hidden', unreadCount === 0);
+    }
   }
 
   function renderList() {
