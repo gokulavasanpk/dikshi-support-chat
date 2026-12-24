@@ -825,12 +825,22 @@ export default function AdminPage() {
 
   {/* Log External Call Modal */}
   <div id="externalCallModal" className="wa-camera-modal wa-hidden">
-    <div className="wa-camera-card" style={{"maxWidth":"500px","maxHeight":"92vh","overflowY":"auto"}}>
-      <div className="wa-camera-header">
-        <span>Log External Phone Call</span>
-        <button id="closeExternalCallBtn" type="button" className="wa-btn wa-btn-ghost" style={{"color":"#fff","padding":"2px 8px"}}>✕</button>
+    <div className="wa-camera-card" style={{"maxWidth":"520px","maxHeight":"92vh","overflowY":"auto","borderRadius":"16px","border":"1px solid #e2e8f0","boxShadow":"0 20px 50px rgba(15,23,42,0.18)","background":"var(--wa-surface, #ffffff)"}}>
+      <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","gap":"12px","padding":"14px 20px","background":"var(--wa-surface, #ffffff)","borderBottom":"1px solid var(--wa-border, #e2e8f0)"}}>
+        <div style={{"display":"flex","alignItems":"center","gap":"12px","minWidth":"0"}}>
+          <div style={{"width":"36px","height":"36px","borderRadius":"10px","background":"#eff6ff","border":"1px solid #dbeafe","color":"#2563eb","display":"grid","placeItems":"center","flexShrink":"0"}}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </div>
+          <div>
+            <div style={{"fontSize":"15.5px","fontWeight":"700","color":"var(--wa-text, #0f172a)","lineHeight":"1.25"}}>Log External Phone Call</div>
+            <div style={{"fontSize":"12px","color":"var(--wa-muted, #64748b)","marginTop":"2px"}}>Record customer details &amp; assign to Support / Tech Support / Field</div>
+          </div>
+        </div>
+        <button id="closeExternalCallBtn" type="button" style={{"width":"32px","height":"32px","borderRadius":"8px","border":"1px solid #e2e8f0","background":"#f8fafc","color":"#64748b","fontSize":"18px","lineHeight":"1","cursor":"pointer","display":"grid","placeItems":"center","flexShrink":"0"}} aria-label="Close">×</button>
       </div>
-      <form id="externalCallForm" style={{"padding":"18px","display":"flex","flexDirection":"column","gap":"12px"}}>
+      <form id="externalCallForm" style={{"padding":"18px 20px","display":"flex","flexDirection":"column","gap":"12px"}}>
         <div id="externalCallAlert" className="wa-alert wa-alert-error wa-hidden"></div>
         <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px"}}>
           <div className="form-group" style={{"marginBottom":"0"}}>
@@ -854,36 +864,36 @@ export default function AdminPage() {
         </div>
         <div className="form-group" style={{"marginBottom":"0"}}>
           <label htmlFor="extCallQuery">Query / Problem (Optional)</label>
-          <textarea id="extCallQuery" className="wa-input" rows="2" placeholder="Describe customer issue from the phone call (optional)..." style={{"resize":"vertical"}}></textarea>
+          <textarea id="extCallQuery" className="wa-input" rows="2" placeholder="Describe customer issue from the phone call (optional)..." style={{"resize":"vertical","minHeight":"64px"}}></textarea>
         </div>
         <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px"}}>
           <div className="form-group" style={{"marginBottom":"0"}}>
             <label htmlFor="extCallSupportSelect">Support Member</label>
-            <select id="extCallSupportSelect" className="wa-select" style={{"width":"100%"}}>
+            <select id="extCallSupportSelect" className="wa-input" style={{"width":"100%","height":"40px","padding":"0 10px","background":"var(--wa-surface, #ffffff)"}}>
               <option value="">Unassigned</option>
             </select>
           </div>
           <div className="form-group" style={{"marginBottom":"0"}}>
             <label htmlFor="extCallDevSelect">Assign Tech Support</label>
-            <select id="extCallDevSelect" className="wa-select" style={{"width":"100%"}}>
+            <select id="extCallDevSelect" className="wa-input" style={{"width":"100%","height":"40px","padding":"0 10px","background":"var(--wa-surface, #ffffff)"}}>
               <option value="">No Need</option>
             </select>
           </div>
         </div>
-        <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px","alignItems":"center"}}>
+        <div style={{"display":"grid","gridTemplateColumns":"1fr 1fr","gap":"10px","alignItems":"end"}}>
           <div className="form-group" style={{"marginBottom":"0"}}>
             <label htmlFor="extCallHwSelect">Assign Field Service</label>
-            <select id="extCallHwSelect" className="wa-select" style={{"width":"100%"}}>
+            <select id="extCallHwSelect" className="wa-input" style={{"width":"100%","height":"40px","padding":"0 10px","background":"var(--wa-surface, #ffffff)"}}>
               <option value="">No Need</option>
             </select>
           </div>
-          <label style={{"display":"flex","alignItems":"center","gap":"8px","fontSize":"13px","fontWeight":"600","color":"#0f172a","marginTop":"18px","cursor":"pointer"}}>
-            <input id="extCallAdminCheck" type="checkbox" style={{"width":"16px","height":"16px"}} />
+          <label style={{"display":"flex","alignItems":"center","gap":"8px","height":"40px","padding":"0 12px","borderRadius":"10px","border":"1px solid var(--wa-border, #e2e8f0)","background":"#f8fafc","fontSize":"13px","fontWeight":"600","color":"var(--wa-text, #0f172a)","cursor":"pointer","boxSizing":"border-box"}}>
+            <input id="extCallAdminCheck" type="checkbox" style={{"width":"16px","height":"16px","accentColor":"#2563eb"}} />
             Send to Master Admin
           </label>
         </div>
-        <div style={{"display":"flex","justifyContent":"flex-end","gap":"8px","marginTop":"6px"}}>
-          <button id="cancelExternalCallBtn" type="button" className="wa-btn" style={{"background":"#f1f5f9","color":"#475569"}}>Cancel</button>
+        <div style={{"display":"flex","justifyContent":"flex-end","gap":"8px","paddingTop":"10px","borderTop":"1px solid var(--wa-border, #f1f5f9)","marginTop":"4px"}}>
+          <button id="cancelExternalCallBtn" type="button" className="wa-btn" style={{"background":"#f1f5f9","color":"#475569","border":"1px solid #e2e8f0"}}>Cancel</button>
           <button id="submitExternalCallBtn" type="submit" className="wa-btn wa-btn-primary">Save &amp; Send Details</button>
         </div>
       </form>
