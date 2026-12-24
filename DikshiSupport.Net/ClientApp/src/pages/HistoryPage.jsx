@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reactbits-fx.js?v=60",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
-  "/scripts/history-client.js?v=44"
+  "/scripts/history-client.js?v=45"
 ];
 const INLINE_SCRIPTS = [];
 
@@ -165,16 +165,16 @@ export default function HistoryPage() {
 
     <section id="histChartsSection" className="hist-charts">
       <div className="hist-chart-card rb-spotlight">
-        <div className="hist-chart-title">Support Team Cases</div>
-        <div style={{"height":"180px"}}><canvas id="chartSupport"></canvas></div>
+        <div className="hist-chart-title">Daily Ticket Trend (Queries vs Resolved)</div>
+        <div style={{"height":"190px"}}><canvas id="chartSupport"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight">
-        <div className="hist-chart-title">Case Status Distribution</div>
-        <div style={{"height":"180px"}}><canvas id="chartStatus"></canvas></div>
+        <div className="hist-chart-title">Team Resolution &amp; Pending</div>
+        <div style={{"height":"190px"}}><canvas id="chartStatus"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight">
-        <div className="hist-chart-title">Tech Support Workload</div>
-        <div style={{"height":"180px"}}><canvas id="chartDev"></canvas></div>
+        <div className="hist-chart-title">Top Shops by Tickets</div>
+        <div style={{"height":"190px"}}><canvas id="chartDev"></canvas></div>
       </div>
       <div className="hist-chart-card rb-spotlight" style={{"gridColumn":"1 / -1"}}>
         <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","flexWrap":"wrap","gap":"8px","marginBottom":"12px"}}>

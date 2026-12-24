@@ -655,28 +655,67 @@
 
   function renderCharts(rows) {
     if (typeof window.Chart === 'undefined') return;
-    const supportCounts = {};
-    const devCounts = {};
-    let openCnt = 0;
-    let pendingCnt = 0;
-    let resolvedCnt = 0;
 
+    // 1. Daily Ticket Trend (Queries vs Resolved)
+    const dailyMap = new Map();
     rows.forEach((r) => {
-      const sm = r.support_member || 'Unassigned';
-      supportCounts[sm] = (supportCounts[sm] || 0) + 1;
-      if (r.connected_to_dev) {
-        const entries = getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done');
-        const list = entries.length ? entries : [{ name: 'Unassigned Dev' }];
-        list.forEach((d) => {
-          const dv = d.name || 'Unassigned Dev';
-          devCounts[dv] = (devCounts[dv] || 0) + 1;
-        });
-      }
-      const st = (r.chat_status || 'open').toLowerCase();
-      if (st === 'resolved') resolvedCnt += 1;
-      else if (st === 'pending') pendingCnt += 1;
-      else openCnt += 1;
+      const dt = r.created_at ? new Date(r.created_at) : null;
+      const validDt = dt && !Number.isNaN(dt.getTime()) ? dt : null;
+      const key = validDt
+        ? `${validDt.getFullYear()}-${String(validDt.getMonth() + 1).padStart(2, '0')}-${String(validDt.getDate()).padStart(2, '0')}`
+        : 'Unknown';
+      const label = validDt
+        ? validDt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+        : 'Unknown';
+      if (!dailyMap.has(key)) dailyMap.set(key, { label, total: 0, resolved: 0 });
+      const bucket = dailyMap.get(key);
+      bucket.total += 1;
+      if (String(r.chat_status || '').toLowerCase() === 'resolved') bucket.resolved += 1;
     });
+    const sortedDays = Array.from(dailyMap.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .slice(-14)
+      .map(([, v]) => v);
+
+    // 2. Team Resolution & Pending (Support, Tech Support, Field Service)
+    const deptStats = {
+      Support: { resolved: 0, pending: 0 },
+      'Tech Support': { resolved: 0, pending: 0 },
+      'Field Service': { resolved: 0, pending: 0 },
+    };
+    rows.forEach((r) => {
+      const overallResolved = String(r.chat_status || '').toLowerCase() === 'resolved';
+      if (r.support_member) {
+        if (overallResolved) deptStats.Support.resolved += 1;
+        else deptStats.Support.pending += 1;
+      }
+      if (r.connected_to_dev) {
+        const devEntries = getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done');
+        const devDone = overallResolved || (devEntries.length > 0 && devEntries.every((d) => Boolean(d.done)));
+        if (devDone) deptStats['Tech Support'].resolved += 1;
+        else deptStats['Tech Support'].pending += 1;
+      }
+      if (r.connected_to_hardware) {
+        const hwEntries = getRoleEntries(r, 'hardware_entries', 'hardware_tech', 'hardware_done');
+        const hwDone = overallResolved || (hwEntries.length > 0 && hwEntries.every((h) => Boolean(h.done)));
+        if (hwDone) deptStats['Field Service'].resolved += 1;
+        else deptStats['Field Service'].pending += 1;
+      }
+    });
+
+    // 3. Top Shops / Customers by Tickets (Resolved vs Pending)
+    const shopMap = new Map();
+    rows.forEach((r) => {
+      const shopLabel = String(r.shop_name || r.name || 'Walk-in').trim() || 'Walk-in';
+      if (!shopMap.has(shopLabel)) shopMap.set(shopLabel, { label: shopLabel, resolved: 0, pending: 0, total: 0 });
+      const item = shopMap.get(shopLabel);
+      item.total += 1;
+      if (String(r.chat_status || '').toLowerCase() === 'resolved') item.resolved += 1;
+      else item.pending += 1;
+    });
+    const topShops = Array.from(shopMap.values())
+      .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label))
+      .slice(0, 6);
 
     const supCanvas = document.getElementById('chartSupport');
     const stCanvas = document.getElementById('chartStatus');
@@ -688,30 +727,77 @@
     if (devChart) devChart.destroy();
 
     supportChart = new window.Chart(supCanvas, {
-      type: 'bar',
+      type: 'line',
       data: {
-        labels: Object.keys(supportCounts).length ? Object.keys(supportCounts) : ['None'],
-        datasets: [{ label: 'Chats', data: Object.keys(supportCounts).length ? Object.values(supportCounts) : [0], backgroundColor: '#2563eb', borderRadius: 8 }],
+        labels: sortedDays.length ? sortedDays.map((d) => d.label) : ['No Data'],
+        datasets: [
+          {
+            label: 'Total Queries',
+            data: sortedDays.length ? sortedDays.map((d) => d.total) : [0],
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+            pointRadius: 3.5,
+          },
+          {
+            label: 'Resolved',
+            data: sortedDays.length ? sortedDays.map((d) => d.resolved) : [0],
+            borderColor: '#16a34a',
+            backgroundColor: 'rgba(22, 163, 74, 0.10)',
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+            pointRadius: 3.5,
+          },
+        ],
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
     });
 
+    const deptLabels = Object.keys(deptStats);
     statusChart = new window.Chart(stCanvas, {
-      type: 'doughnut',
+      type: 'bar',
       data: {
-        labels: ['Open', 'Pending', 'Resolved'],
-        datasets: [{ data: [openCnt, pendingCnt, resolvedCnt], backgroundColor: ['#2563eb', '#f59e0b', '#22c55e'], borderWidth: 2, borderColor: '#ffffff' }],
+        labels: deptLabels,
+        datasets: [
+          { label: 'Resolved', data: deptLabels.map((k) => deptStats[k].resolved), backgroundColor: '#22c55e', borderRadius: 6 },
+          { label: 'Pending', data: deptLabels.map((k) => deptStats[k].pending), backgroundColor: '#f59e0b', borderRadius: 6 },
+        ],
       },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'right' } } },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
     });
 
     devChart = new window.Chart(devCanvas, {
       type: 'bar',
       data: {
-        labels: Object.keys(devCounts).length ? Object.keys(devCounts) : ['None'],
-        datasets: [{ label: 'Escalated', data: Object.keys(devCounts).length ? Object.values(devCounts) : [0], backgroundColor: '#2563eb', borderRadius: 8 }],
+        labels: topShops.length ? topShops.map((s) => (s.label.length > 18 ? `${s.label.slice(0, 18)}…` : s.label)) : ['No Data'],
+        datasets: [
+          { label: 'Resolved', data: topShops.length ? topShops.map((s) => s.resolved) : [0], backgroundColor: '#22c55e', borderRadius: 5 },
+          { label: 'Pending', data: topShops.length ? topShops.map((s) => s.pending) : [0], backgroundColor: '#f59e0b', borderRadius: 5 },
+        ],
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } },
+        scales: {
+          x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } },
+          y: { stacked: true },
+        },
+      },
     });
   }
 
