@@ -9,7 +9,8 @@ const SCRIPTS = [
   "/scripts/reminders.js?v=5",
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
-  "/scripts/hardware-client.js?v=41"
+  "/scripts/hardware-client.js?v=41",
+  "/scripts/staff-role-login.js?v=1"
 ];
 const INLINE_SCRIPTS = [];
 
@@ -46,6 +47,15 @@ export default function HardwarePage() {
       <p>Sign in to handle hardware issues and customer visits.</p>
       <div id="hwLoginAlert" className="wa-alert wa-alert-error wa-hidden"></div>
       <form id="hwLoginForm">
+        <div className="form-group">
+          <label htmlFor="staffLoginRoleSelect">Login Role</label>
+          <select id="staffLoginRoleSelect" className="wa-select" defaultValue="hardware" style={{"width":"100%","height":"40px","padding":"0 10px","borderRadius":"8px"}}>
+            <option value="admin">Master Admin</option>
+            <option value="support">Support Team</option>
+            <option value="developer">Tech Support</option>
+            <option value="hardware">Hardware &amp; Field</option>
+          </select>
+        </div>
         <div className="form-group">
           <label htmlFor="hwEmail">Technician Email</label>
           <input id="hwEmail" className="wa-input" type="email" autoComplete="email" placeholder="Enter your email" required />

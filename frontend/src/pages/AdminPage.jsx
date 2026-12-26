@@ -9,7 +9,8 @@ const SCRIPTS = [
   "/scripts/reminders.js?v=5",
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
-  "/scripts/admin-client.js?v=139"
+  "/scripts/admin-client.js?v=139",
+  "/scripts/staff-role-login.js?v=1"
 ];
 const INLINE_SCRIPTS = [
   "if (window.location.pathname === '/support') {\r\n      document.documentElement.classList.add('support-login-page');\r\n    } else if (window.location.pathname === '/admin') {\r\n      document.documentElement.classList.add('admin-login-page');\r\n    }",
@@ -52,6 +53,15 @@ export default function AdminPage() {
       <p>{isSupportPage ? "Sign in with your Support Team email and password." : "Sign in to reply 1-on-1 to customer support chats."}</p>
       <div id="adminLoginError" className="wa-alert wa-alert-error wa-hidden"></div>
       <form id="adminLoginForm">
+        <div className="form-group">
+          <label htmlFor="staffLoginRoleSelect">Login Role</label>
+          <select id="staffLoginRoleSelect" className="wa-select" defaultValue={isSupportPage ? "support" : "admin"} style={{"width":"100%","height":"40px","padding":"0 10px","borderRadius":"8px"}}>
+            <option value="admin">Master Admin</option>
+            <option value="support">Support Team</option>
+            <option value="developer">Tech Support</option>
+            <option value="hardware">Hardware &amp; Field</option>
+          </select>
+        </div>
         <div className="form-group">
           <label htmlFor="adminEmail">{isSupportPage ? "Support Team Email" : "Admin Email"}</label>
           <input id="adminEmail" className="wa-input" type="email" autoComplete="email" placeholder="Enter your email" required />
