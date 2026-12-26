@@ -17,8 +17,9 @@ const INLINE_SCRIPTS = [
 ];
 
 export default function AdminPage() {
+  const isSupportPage = typeof window !== 'undefined' && window.location.pathname === '/support';
   const hasSession = typeof window !== 'undefined' && Boolean(
-    localStorage.getItem(window.location.pathname === '/support' ? 'wa_support_member_token' : 'wa_support_admin_token')
+    localStorage.getItem(isSupportPage ? 'wa_support_member_token' : 'wa_support_admin_token')
   );
 
   usePageScripts({
@@ -46,18 +47,18 @@ export default function AdminPage() {
       </div>
       <div className="admin-login-brand" style={{"display":"flex","alignItems":"center","gap":"10px","marginBottom":"8px"}}>
         <img className="admin-login-brand-icon" src="/images/app-icon.png" alt="Dikshi Technologies" style={{"width":"38px","height":"38px","borderRadius":"10px","objectFit":"cover"}} />
-        <h2 className="rb-blur-text" style={{"margin":"0"}}>Dikshi Service Team Login</h2>
+        <h2 className="rb-blur-text" style={{"margin":"0"}}>{isSupportPage ? "Dikshi Support Team Login" : "Dikshi Master Admin Login"}</h2>
       </div>
-      <p>Sign in to reply 1-on-1 to customer support chats.</p>
+      <p>{isSupportPage ? "Sign in with your Support Team email and password." : "Sign in to reply 1-on-1 to customer support chats."}</p>
       <div id="adminLoginError" className="wa-alert wa-alert-error wa-hidden"></div>
       <form id="adminLoginForm">
         <div className="form-group">
-          <label htmlFor="adminEmail">Support / Admin Email</label>
-          <input id="adminEmail" className="wa-input" type="email" placeholder="Enter your email" required />
+          <label htmlFor="adminEmail">{isSupportPage ? "Support Team Email" : "Admin Email"}</label>
+          <input id="adminEmail" className="wa-input" type="email" autoComplete="email" placeholder="Enter your email" required />
         </div>
         <div className="form-group">
           <label htmlFor="adminPassword">Password</label>
-          <input id="adminPassword" className="wa-input" type="password" placeholder="Enter password" required />
+          <input id="adminPassword" className="wa-input" type="password" autoComplete="current-password" placeholder="Enter password" required />
         </div>
         <button id="adminLoginBtn" className="wa-btn wa-btn-primary" style={{"width":"100%"}} type="submit">
           Sign in to Inbox

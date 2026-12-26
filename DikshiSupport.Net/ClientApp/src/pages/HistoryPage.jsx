@@ -6,7 +6,7 @@ const SCRIPTS = [
   "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
   "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
   "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js",
-  "/scripts/reactbits-fx.js?v=60",
+  "/scripts/reactbits-fx.js?v=64",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
   "/scripts/history-client.js?v=54"

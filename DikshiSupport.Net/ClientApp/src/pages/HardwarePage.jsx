@@ -48,11 +48,11 @@ export default function HardwarePage() {
       <form id="hwLoginForm">
         <div className="form-group">
           <label htmlFor="hwEmail">Technician Email</label>
-          <input id="hwEmail" className="wa-input" type="email" placeholder="Enter your email" required />
+          <input id="hwEmail" className="wa-input" type="email" autoComplete="email" placeholder="Enter your email" required />
         </div>
         <div className="form-group">
           <label htmlFor="hwPassword">Password</label>
-          <input id="hwPassword" className="wa-input" type="password" placeholder="Enter password" required />
+          <input id="hwPassword" className="wa-input" type="password" autoComplete="current-password" placeholder="Enter password" required />
         </div>
         <button className="wa-btn wa-btn-primary" style={{"width":"100%","background":"#2563eb"}} type="submit">
           Sign in to Hardware Desk

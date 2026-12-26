@@ -48,11 +48,11 @@ export default function DeveloperPage() {
       <form id="devLoginForm" onsubmit="return false;">
         <div className="form-group">
           <label htmlFor="devEmail">Tech Support Email</label>
-          <input id="devEmail" className="wa-input" type="email" placeholder="Enter Tech Support email" required />
+          <input id="devEmail" className="wa-input" type="email" autoComplete="email" placeholder="Enter Tech Support email" required />
         </div>
         <div className="form-group">
           <label htmlFor="devPassword">Password</label>
-          <input id="devPassword" className="wa-input" type="password" placeholder="Enter password" required />
+          <input id="devPassword" className="wa-input" type="password" autoComplete="current-password" placeholder="Enter password" required />
         </div>
         <button id="devLoginBtn" className="wa-btn wa-btn-primary" style={{"width":"100%","background":"#2563eb"}} type="submit">
           Sign in to Tech Support Desk

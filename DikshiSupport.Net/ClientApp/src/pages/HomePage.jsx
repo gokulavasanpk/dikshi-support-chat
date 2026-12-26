@@ -2,7 +2,7 @@ import React from 'react';
 import { usePageScripts } from '../hooks/usePageScripts';
 
 const SCRIPTS = [
-  "/scripts/reactbits-fx.js?v=60"
+  "/scripts/reactbits-fx.js?v=64"
 ];
 const INLINE_SCRIPTS = [];
 
