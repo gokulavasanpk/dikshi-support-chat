@@ -1,9 +1,8 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
 
-  # Redirect root / to /customer-support
-  RewriteRule ^$ /customer-support [R=302,L]
+  # Serve Customer Support chat at folder root
+  RewriteRule ^$ chat.html [L]
 
   # Serve existing files and directories directly (assets, styles, scripts, images)
   RewriteCond %{REQUEST_FILENAME} -f [OR]

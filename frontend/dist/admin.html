@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dikshi Technologies — Service Team Inbox</title>
-  <link rel="icon" href="/images/app-icon.png?v=4" />
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/customer-support/images/app-icon.png?v=4" />
+  <link rel="manifest" href="/customer-support/manifest.json" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles/whatsapp.css?v=70" />
-  <link rel="stylesheet" href="/styles/theme.css?v=42" />
+  <link rel="stylesheet" href="/customer-support/styles/whatsapp.css?v=70" />
+  <link rel="stylesheet" href="/customer-support/styles/theme.css?v=42" />
   <style>
     .admin-login-wrap {
       height: 100vh;
@@ -1186,19 +1186,19 @@
     }
   </style>
   
-<link rel="stylesheet" href="/styles/login-background.css?v=7" />
+<link rel="stylesheet" href="/customer-support/styles/login-background.css?v=7" />
 <script>
   (function () {
-    var p = window.location.pathname;
-    if (p === '/support' || p === '/manage-support/support') {
+    var p = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (p.endsWith('/support')) {
       document.documentElement.classList.add('support-login-page');
-    } else if (p === '/admin' || p.indexOf('/manage-support') === 0) {
+    } else if (p.endsWith('/admin') || p.indexOf('/manage-support') !== -1) {
       document.documentElement.classList.add('admin-login-page');
     }
   })();
 </script>
-  <script type="module" crossorigin src="/assets/admin-zHHej7eC.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/usePageScripts-D_olZkDT.js">
+  <script type="module" crossorigin src="/customer-support/assets/admin-HQx7n40a.js"></script>
+  <link rel="modulepreload" crossorigin href="/customer-support/assets/usePageScripts-D_3UyVUm.js">
 </head>
 <body class="login-bg-page">
   <div id="root" style="display:contents"></div>

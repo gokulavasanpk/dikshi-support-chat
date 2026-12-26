@@ -57,12 +57,13 @@
   const roleSelect = document.getElementById('staffLoginRoleSelect');
   if (!roleSelect) return;
 
-  const path = window.location.pathname.toLowerCase();
-  const pageRole = path === '/support' || path === '/manage-support/support'
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const basePrefix = path.startsWith('/customer-support') ? '/customer-support' : '';
+  const pageRole = path.endsWith('/support')
     ? 'support'
-    : path.startsWith('/developer') || path === '/manage-support/developer'
+    : path.endsWith('/developer')
       ? 'developer'
-      : path.startsWith('/hardware') || path === '/manage-support/hardware'
+      : path.endsWith('/hardware')
         ? 'hardware'
         : 'admin';
 
@@ -106,7 +107,7 @@
       }
     }
     if (illustrationImg && cfg.illustration) {
-      illustrationImg.src = cfg.illustration;
+      illustrationImg.src = `${basePrefix}${cfg.illustration}`;
       illustrationImg.alt = `${cfg.label} illustration`;
     }
     if (alertEl) alertEl.classList.add('wa-hidden');
@@ -114,8 +115,9 @@
 
   roleSelect.addEventListener('change', () => {
     const cfg = ROLE_CONFIGS[roleSelect.value];
-    if (cfg && cfg.redirect && window.location.pathname.toLowerCase() !== cfg.redirect) {
-      window.location.href = cfg.redirect;
+    const targetUrl = cfg && cfg.redirect ? `${basePrefix}${cfg.redirect}` : '';
+    if (targetUrl && path !== targetUrl.toLowerCase()) {
+      window.location.href = targetUrl;
       return;
     }
     applyRoleUI(roleSelect.value);
@@ -126,7 +128,7 @@
     'submit',
     async (e) => {
       const selectedRole = roleSelect.value || pageRole;
-      const isBaseManageRoute = path === '/manage-support';
+      const isBaseManageRoute = path === `${basePrefix}/manage-support`;
       if (selectedRole === pageRole && !isBaseManageRoute) return; // Let native page script handle in-place login
 
       e.preventDefault();
@@ -155,7 +157,7 @@
           return;
         }
         localStorage.setItem(cfg.tokenKey, data.token);
-        window.location.href = cfg.redirect;
+        window.location.href = `${basePrefix}${cfg.redirect}`;
       } catch {
         if (alertEl) {
           alertEl.textContent = 'Connection error. Please try again.';

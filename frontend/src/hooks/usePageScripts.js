@@ -3,8 +3,27 @@ import { installApiBaseUrl } from '../config/api';
 
 installApiBaseUrl();
 
+const BASE_PREFIX = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+
+function withBase(url) {
+  if (!url || !BASE_PREFIX || !url.startsWith('/') || url.startsWith('//')) return url;
+  if (url === BASE_PREFIX || url.startsWith(`${BASE_PREFIX}/`)) return url;
+  return `${BASE_PREFIX}${url}`;
+}
+
+function rewriteDomAssetPaths() {
+  if (!BASE_PREFIX) return;
+  document.querySelectorAll('img[src^="/images/"]').forEach((img) => {
+    img.setAttribute('src', withBase(img.getAttribute('src')));
+  });
+  document.querySelectorAll('a[href^="/history"], a[href^="/manage-support"], a[href^="/customer-support"]').forEach((a) => {
+    a.setAttribute('href', withBase(a.getAttribute('href')));
+  });
+}
+
 export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [] }) {
   useEffect(() => {
+    rewriteDomAssetPaths();
     const syncLoginDecor = () => {
       const loginEl = document.querySelector('#loginView, #adminLoginView, #devLoginView, #hwLoginView');
       const isLoginVisible = Boolean(loginEl && !loginEl.classList.contains('wa-hidden'));
@@ -36,8 +55,9 @@ export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [
     let cancelled = false;
 
     async function loadAll() {
-      for (const src of scripts) {
+      for (const rawSrc of scripts) {
         if (cancelled) return;
+        const src = withBase(rawSrc);
         const cleanSrc = src.split('?')[0];
         const alreadyLoaded = Array.from(document.querySelectorAll('script[data-react-page-script]')).some(
           (s) => s.getAttribute('data-react-page-script') === cleanSrc

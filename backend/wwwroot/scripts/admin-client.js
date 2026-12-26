@@ -1,5 +1,6 @@
 (() => {
-  const IS_SUPPORT_PAGE = window.location.pathname === '/support' || window.location.pathname === '/manage-support/support';
+  const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  const IS_SUPPORT_PAGE = cleanPath.endsWith('/support');
   const ADMIN_TOKEN_KEY = IS_SUPPORT_PAGE ? 'wa_support_member_token' : 'wa_support_admin_token';
 
   if (IS_SUPPORT_PAGE) {
