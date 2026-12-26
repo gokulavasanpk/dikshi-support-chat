@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using DikshiSupport.Net.DBCONNECTION;
 using DikshiSupport.Net.Services;
 using Microsoft.Data.SqlClient;
 
@@ -19,7 +20,7 @@ public sealed class ChatDb
 
     private async Task<SqlConnection> OpenAsync()
     {
-        var conn = new SqlConnection(_connStr);
+        var conn = DBHELPER.CreateConnection(_connStr);
         await conn.OpenAsync();
         return conn;
     }
