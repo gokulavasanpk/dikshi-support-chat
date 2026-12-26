@@ -1,12 +1,12 @@
 import{u as s,j as e,c as n}from"./usePageScripts-D_olZkDT.js";const a=["/socket.io/socket.io.js","/scripts/team-notifications.js?v=8","/scripts/reactbits-fx.js?v=64","/scripts/chat-media.js?v=79","/scripts/reminders.js?v=5","/scripts/screen-share-viewer.js?v=2","/scripts/filter-scroll.js?v=1","/scripts/admin-client.js?v=139","/scripts/staff-role-login.js?v=1"],r=[`if (window.location.pathname === '/support') {\r
       document.documentElement.classList.add('support-login-page');\r
-    } else if (window.location.pathname === '/admin') {\r
+    } else if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/supportchat')) {\r
       document.documentElement.classList.add('admin-login-page');\r
     }`,`(function () {\r
       const moreBtn = document.getElementById('sidebarMoreBtn');\r
       const moreMenu = document.getElementById('sidebarMoreMenu');\r
       if (!moreBtn || !moreMenu) return;\r
-      const historyFrom = window.location.pathname.startsWith('/support') ? 'support' : 'admin';\r
+      const historyFrom = window.location.pathname === '/support' ? 'support' : 'admin';\r
       document.querySelectorAll('a[href="/history"]').forEach((link) => {\r
         link.setAttribute('href', \`/history?from=\${historyFrom}\`);\r
       });\r

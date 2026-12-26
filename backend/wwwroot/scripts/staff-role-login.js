@@ -58,7 +58,7 @@
   if (!roleSelect) return;
 
   const path = window.location.pathname.toLowerCase();
-  const pageRole = path.startsWith('/support')
+  const pageRole = path === '/support' || path.startsWith('/support/')
     ? 'support'
     : path.startsWith('/developer')
       ? 'developer'
