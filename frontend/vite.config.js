@@ -9,7 +9,6 @@ export default defineConfig({
     emptyOutDir: false,
     rollupOptions: {
       input: {
-        index: resolve(__dirname, 'index.html'),
         chat: resolve(__dirname, 'chat.html'),
         admin: resolve(__dirname, 'admin.html'),
         developer: resolve(__dirname, 'developer.html'),
