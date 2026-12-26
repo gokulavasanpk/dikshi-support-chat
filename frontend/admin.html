@@ -1187,6 +1187,16 @@
   </style>
   
 <link rel="stylesheet" href="/styles/login-background.css?v=7" />
+<script>
+  (function () {
+    var p = window.location.pathname;
+    if (p === '/support' || p === '/manage-support/support') {
+      document.documentElement.classList.add('support-login-page');
+    } else if (p === '/admin' || p.indexOf('/manage-support') === 0) {
+      document.documentElement.classList.add('admin-login-page');
+    }
+  })();
+</script>
 </head>
 <body class="login-bg-page">
   <div id="root" style="display:contents"></div>
