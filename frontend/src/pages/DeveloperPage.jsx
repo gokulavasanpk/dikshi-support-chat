@@ -49,7 +49,7 @@ export default function DeveloperPage() {
       <form id="devLoginForm" onsubmit="return false;">
         <div className="form-group">
           <label htmlFor="staffLoginRoleSelect">Login Role</label>
-          <select id="staffLoginRoleSelect" className="wa-select" defaultValue="developer" style={{"width":"100%","height":"40px","padding":"0 10px","borderRadius":"8px"}}>
+          <select id="staffLoginRoleSelect" className="wa-input" defaultValue="developer" style={{"width":"100%","boxSizing":"border-box","cursor":"pointer"}}>
             <option value="admin">Master Admin</option>
             <option value="support">Support Team</option>
             <option value="developer">Tech Support</option>
