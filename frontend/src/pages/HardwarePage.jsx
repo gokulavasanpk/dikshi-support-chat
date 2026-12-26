@@ -10,7 +10,7 @@ const SCRIPTS = [
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
   "/scripts/hardware-client.js?v=41",
-  "/scripts/staff-role-login.js?v=1"
+  "/scripts/staff-role-login.js?v=2"
 ];
 const INLINE_SCRIPTS = [];
 

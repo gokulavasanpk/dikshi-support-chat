@@ -11,7 +11,7 @@
       illustration: '/images/admin-login-illustration.png',
       endpoint: '/api/auth/admin-login',
       tokenKey: 'wa_support_admin_token',
-      redirect: '/admin',
+      redirect: '/manage-support/admin',
     },
     support: {
       label: 'Support Team',
@@ -24,7 +24,7 @@
       illustration: '/images/support-login-illustration.png',
       endpoint: '/api/auth/support-login',
       tokenKey: 'wa_support_member_token',
-      redirect: '/support',
+      redirect: '/manage-support/support',
     },
     developer: {
       label: 'Tech Support',
@@ -37,7 +37,7 @@
       illustration: '/images/developer-login-illustration.png?v=2',
       endpoint: '/api/auth/developer-login',
       tokenKey: 'wa_support_dev_token',
-      redirect: '/developer',
+      redirect: '/manage-support/developer',
     },
     hardware: {
       label: 'Hardware & Field',
@@ -50,7 +50,7 @@
       illustration: '/images/hardware-login-illustration.png?v=4',
       endpoint: '/api/auth/hardware-login',
       tokenKey: 'wa_support_hw_token',
-      redirect: '/hardware',
+      redirect: '/manage-support/hardware',
     },
   };
 
@@ -58,11 +58,11 @@
   if (!roleSelect) return;
 
   const path = window.location.pathname.toLowerCase();
-  const pageRole = path === '/support' || path.startsWith('/support/')
+  const pageRole = path === '/support' || path === '/manage-support/support'
     ? 'support'
-    : path.startsWith('/developer')
+    : path.startsWith('/developer') || path === '/manage-support/developer'
       ? 'developer'
-      : path.startsWith('/hardware')
+      : path.startsWith('/hardware') || path === '/manage-support/hardware'
         ? 'hardware'
         : 'admin';
 
@@ -115,7 +115,8 @@
     'submit',
     async (e) => {
       const selectedRole = roleSelect.value || pageRole;
-      if (selectedRole === pageRole) return; // Let native page script handle in-place login
+      const isBaseManageRoute = path === '/manage-support';
+      if (selectedRole === pageRole && !isBaseManageRoute) return; // Let native page script handle in-place login
 
       e.preventDefault();
       e.stopImmediatePropagation();
