@@ -12,7 +12,8 @@
     '/manage-support/developer': 'wa_support_dev_token',
     '/manage-support/hardware': 'wa_support_hw_token',
   };
-  const path = window.location.pathname.replace(/\/$/, '') || '/';
+  const rawPath = window.location.pathname.replace(/\/$/, '') || '/';
+  const path = rawPath.replace(/^\/customer-support(?=\/(?:manage-support|admin|support|developer|hardware|chat|customer-support)(?:\/|$))/, '') || '/';
   const tokenKey = STAFF_KEYS[path];
   if (!tokenKey) return;
   const isChatPage = path === '/chat' || path === '/customer-support';

@@ -1,4 +1,4 @@
-import{u as n,j as e,c as s}from"./usePageScripts-D_3UyVUm.js";const a=["/socket.io/socket.io.js","/scripts/team-notifications.js?v=8","/scripts/reactbits-fx.js?v=64","/scripts/chat-media.js?v=79","/scripts/reminders.js?v=5","/scripts/screen-share-viewer.js?v=2","/scripts/filter-scroll.js?v=1","/scripts/admin-client.js?v=140","/scripts/staff-role-login.js?v=3"],r=[`if (window.location.pathname === '/support' || window.location.pathname === '/manage-support/support') {\r
+import{u as n,j as e,c as s}from"./usePageScripts-DO5M4ucK.js";const a=["/socket.io/socket.io.js","/scripts/team-notifications.js?v=8","/scripts/reactbits-fx.js?v=64","/scripts/chat-media.js?v=79","/scripts/reminders.js?v=5","/scripts/screen-share-viewer.js?v=2","/scripts/filter-scroll.js?v=1","/scripts/admin-client.js?v=140","/scripts/staff-role-login.js?v=3"],r=[`if (window.location.pathname === '/support' || window.location.pathname === '/manage-support/support') {\r
       document.documentElement.classList.add('support-login-page');\r
     } else if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/manage-support')) {\r
       document.documentElement.classList.add('admin-login-page');\r
@@ -6,9 +6,10 @@ import{u as n,j as e,c as s}from"./usePageScripts-D_3UyVUm.js";const a=["/socket
       const moreBtn = document.getElementById('sidebarMoreBtn');\r
       const moreMenu = document.getElementById('sidebarMoreMenu');\r
       if (!moreBtn || !moreMenu) return;\r
-      const historyFrom = (window.location.pathname === '/support' || window.location.pathname === '/manage-support/support') ? 'support' : 'admin';\r
-      document.querySelectorAll('a[href="/history"]').forEach((link) => {\r
-        link.setAttribute('href', \`/history?from=\${historyFrom}\`);\r
+      const historyFrom = window.location.pathname.replace(//+$/, '').endsWith('/support') ? 'support' : 'admin';\r
+      document.querySelectorAll('a[href$="/history"]').forEach((link) => {\r
+        const baseHref = link.getAttribute('href') || '/history';\r
+        link.setAttribute('href', \`\${baseHref}?from=\${historyFrom}\`);\r
       });\r
       moreBtn.addEventListener('click', (e) => {\r
         e.stopPropagation();\r

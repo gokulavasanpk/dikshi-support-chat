@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { installApiBaseUrl } from '../config/api';
+import { API_BASE_URL, installApiBaseUrl } from '../config/api';
 
 installApiBaseUrl();
 
@@ -11,19 +11,44 @@ function withBase(url) {
   return `${BASE_PREFIX}${url}`;
 }
 
-function rewriteDomAssetPaths() {
-  if (!BASE_PREFIX) return;
-  document.querySelectorAll('img[src^="/images/"]').forEach((img) => {
-    img.setAttribute('src', withBase(img.getAttribute('src')));
-  });
-  document.querySelectorAll('a[href^="/history"], a[href^="/manage-support"], a[href^="/customer-support"]').forEach((a) => {
-    a.setAttribute('href', withBase(a.getAttribute('href')));
-  });
+function rewriteDomAssetPaths(root = document) {
+  if (BASE_PREFIX) {
+    root.querySelectorAll?.('img[src^="/images/"]').forEach((img) => {
+      img.setAttribute('src', withBase(img.getAttribute('src')));
+    });
+    root.querySelectorAll?.('a[href^="/history"], a[href^="/manage-support"], a[href^="/customer-support"]').forEach((a) => {
+      a.setAttribute('href', withBase(a.getAttribute('href')));
+    });
+  }
+  if (API_BASE_URL) {
+    root.querySelectorAll?.('img[src^="/uploads/"], audio[src^="/uploads/"], video[src^="/uploads/"], source[src^="/uploads/"]').forEach((el) => {
+      el.setAttribute('src', `${API_BASE_URL}${el.getAttribute('src')}`);
+    });
+    root.querySelectorAll?.('a[href^="/uploads/"]').forEach((a) => {
+      a.setAttribute('href', `${API_BASE_URL}${a.getAttribute('href')}`);
+    });
+  }
 }
 
 export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [] }) {
   useEffect(() => {
     rewriteDomAssetPaths();
+    const assetObserver = (BASE_PREFIX || API_BASE_URL)
+      ? new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            if (m.type === 'attributes' && m.target instanceof Element) {
+              rewriteDomAssetPaths(m.target.parentElement || document);
+            } else if (m.type === 'childList') {
+              m.addedNodes.forEach((node) => {
+                if (node instanceof Element) rewriteDomAssetPaths(node);
+              });
+            }
+          }
+        })
+      : null;
+    if (assetObserver) {
+      assetObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] });
+    }
     const syncLoginDecor = () => {
       const loginEl = document.querySelector('#loginView, #adminLoginView, #devLoginView, #hwLoginView');
       const isLoginVisible = Boolean(loginEl && !loginEl.classList.contains('wa-hidden'));
@@ -96,6 +121,7 @@ export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [
     return () => {
       cancelled = true;
       observer.disconnect();
+      assetObserver?.disconnect();
     };
   }, []);
 }
