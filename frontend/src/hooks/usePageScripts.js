@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { installApiBaseUrl } from '../config/api';
+
+installApiBaseUrl();
 
 export function usePageScripts({ bodyClass = '', scripts = [], inlineScripts = [] }) {
   useEffect(() => {

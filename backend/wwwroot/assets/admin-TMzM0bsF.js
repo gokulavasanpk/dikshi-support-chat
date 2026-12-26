@@ -1,4 +1,4 @@
-import{u as s,j as e,c as n}from"./usePageScripts-Cxw-AC1D.js";const a=["/socket.io/socket.io.js","/scripts/team-notifications.js?v=8","/scripts/reactbits-fx.js?v=64","/scripts/chat-media.js?v=79","/scripts/reminders.js?v=5","/scripts/screen-share-viewer.js?v=2","/scripts/filter-scroll.js?v=1","/scripts/admin-client.js?v=139"],r=[`if (window.location.pathname === '/support') {\r
+import{u as s,j as e,c as n}from"./usePageScripts-D_olZkDT.js";const a=["/socket.io/socket.io.js","/scripts/team-notifications.js?v=8","/scripts/reactbits-fx.js?v=64","/scripts/chat-media.js?v=79","/scripts/reminders.js?v=5","/scripts/screen-share-viewer.js?v=2","/scripts/filter-scroll.js?v=1","/scripts/admin-client.js?v=139"],r=[`if (window.location.pathname === '/support') {\r
       document.documentElement.classList.add('support-login-page');\r
     } else if (window.location.pathname === '/admin') {\r
       document.documentElement.classList.add('admin-login-page');\r

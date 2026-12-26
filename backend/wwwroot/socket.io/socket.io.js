@@ -61,8 +61,9 @@
       });
     }
 
+    var hubUrl = (global.API_BASE_URL || '') + '/hubs/chat';
     var connection = new global.signalR.HubConnectionBuilder()
-      .withUrl('/hubs/chat', {
+      .withUrl(hubUrl, {
         accessTokenFactory: function () { return token; }
       })
       .withAutomaticReconnect()
