@@ -370,7 +370,7 @@ window.ChatMedia = (() => {
       bubble.appendChild(audio);
     } else if (msg.msg_type === 'file' && msg.file_url) {
       const p = window.location.pathname || '';
-      const activeTok = p.startsWith('/chat')
+      const activeTok = (p.startsWith('/chat') || p.startsWith('/customer-support'))
         ? (localStorage.getItem('wa_support_user_token') || '')
         : p.startsWith('/support')
           ? (localStorage.getItem('wa_support_member_token') || '')

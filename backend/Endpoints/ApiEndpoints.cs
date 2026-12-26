@@ -20,8 +20,7 @@ public static class ApiEndpoints
     public static void MapApiEndpoints(this WebApplication app)
     {
         // --- Page Routes ---
-        app.MapGet("/", () => Results.Redirect("/chat"));
-        app.MapGet("/chat", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "chat.html"), "text/html"));
+        app.MapGet("/customer-support", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "chat.html"), "text/html"));
         app.MapGet("/manage-support", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "admin.html"), "text/html"));
         app.MapGet("/manage-support/admin", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "admin.html"), "text/html"));
         app.MapGet("/manage-support/support", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "admin.html"), "text/html"));

@@ -5,11 +5,17 @@
     '/developer': 'wa_support_dev_token',
     '/hardware': 'wa_support_hw_token',
     '/chat': 'wa_support_user_token',
+    '/customer-support': 'wa_support_user_token',
+    '/manage-support': 'wa_support_admin_token',
+    '/manage-support/admin': 'wa_support_admin_token',
+    '/manage-support/support': 'wa_support_member_token',
+    '/manage-support/developer': 'wa_support_dev_token',
+    '/manage-support/hardware': 'wa_support_hw_token',
   };
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const tokenKey = STAFF_KEYS[path];
   if (!tokenKey) return;
-  const isChatPage = path === '/chat';
+  const isChatPage = path === '/chat' || path === '/customer-support';
 
   let socket = null;
   let currentToken = '';
@@ -18,7 +24,7 @@
   let modal = null;
   let bell = null;
   let badge = null;
-  const canSend = path !== '/chat';
+  const canSend = !isChatPage;
   const storageKey = `dikshi_team_notifications_${path}`;
 
   const escapeHtml = (value) => String(value ?? '')

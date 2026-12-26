@@ -74,7 +74,7 @@
   // 3. Shared Dark/Light Theme & Font Size (A- / A+) Preferences
   const THEME_SCOPE = (() => {
     const path = window.location.pathname.replace(/\/$/, '') || '/';
-    if (path === '/support' || path === '/admin' || path === '/developer' || path === '/hardware' || path === '/chat') {
+    if (path === '/support' || path === '/admin' || path === '/developer' || path === '/hardware' || path === '/chat' || path === '/customer-support' || path.startsWith('/manage-support')) {
       return path.slice(1);
     }
     return 'public';
