@@ -565,7 +565,7 @@
       };
 
       (memberPools.supportMembers || []).forEach((m) => { if (m?.name) ensureBucket('Support', m.name); });
-      (memberPools.developerMembers || []).forEach((m) => { if (m?.name) ensureBucket('Developer', m.name); });
+      (memberPools.developerMembers || []).forEach((m) => { if (m?.name) ensureBucket('Tech Support', m.name); });
       (memberPools.hardwareMembers || []).forEach((m) => { if (m?.name) ensureBucket('Hardware', m.name); });
 
       const addCase = (roleLabel, name, row, isSolved) => {
@@ -585,8 +585,8 @@
 
         if (r.connected_to_dev) {
           const dEntries = getRoleEntries(r, 'developer_entries', 'developer_name', 'dev_done', 'dev_done_note');
-          if (dEntries.length === 0) addCase('Developer', 'Unassigned', r, false);
-          else dEntries.forEach((d) => addCase('Developer', d.name, r, Boolean(d.done)));
+          if (dEntries.length === 0) addCase('Tech Support', 'Unassigned', r, false);
+          else dEntries.forEach((d) => addCase('Tech Support', d.name, r, Boolean(d.done)));
         }
         if (r.connected_to_hw) {
           const hEntries = getRoleEntries(r, 'hardware_entries', 'hardware_tech', 'hw_done', 'hw_done_note');
@@ -620,7 +620,7 @@
 
     const roleBadgeStyle = (role) => {
       if (role === 'Support') return 'background:#eff6ff;color:#1d4ed8;';
-      if (role === 'Developer') return 'background:#f5f3ff;color:#5b21b6;';
+      if (role === 'Developer' || role === 'Tech Support') return 'background:#f5f3ff;color:#5b21b6;';
       return 'background:#f0fdf4;color:#15803d;';
     };
 
@@ -797,7 +797,7 @@
       const data = await res.json();
       allRows = data.rows || [];
       populateSupportFilter();
-      populateRoleFilter(histDevFilter, 'Dev', 'developer_entries', 'developer_name');
+      populateRoleFilter(histDevFilter, 'Tech Support', 'developer_entries', 'developer_name');
       populateRoleFilter(histHwFilter, 'Hardware', 'hardware_entries', 'hardware_tech');
       applyClientFilters();
       loadTodayTeamSummary();
@@ -818,7 +818,7 @@
       'Phone',
       'Customer Query',
       'Support Member',
-      'Developer',
+      'Tech Support',
       'Field Service',
       'Admin',
       'Problem Solved / Notes',
@@ -1234,7 +1234,7 @@
       const data = await res.json();
       const sc = data.solvedCounts || {};
       renderLeaderboardList(document.getElementById('lbSupportList'), sc.support, 'No resolved chats yet');
-      renderLeaderboardList(document.getElementById('lbDevList'), sc.developer, 'No dev fixes yet');
+      renderLeaderboardList(document.getElementById('lbDevList'), sc.developer, 'No tech support fixes yet');
       renderLeaderboardList(document.getElementById('lbHwList'), sc.hardware, 'No field fixes yet');
       const admEl = document.getElementById('lbAdminCount');
       if (admEl) admEl.textContent = String(sc.admin || 0);

@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reactbits-fx.js?v=64",
   "/scripts/filter-scroll.js?v=1",
   "/socket.io/socket.io.js",
-  "/scripts/history-client.js?v=54"
+  "/scripts/history-client.js?v=55"
 ];
 const INLINE_SCRIPTS = [];
 
@@ -276,7 +276,7 @@ export default function HistoryPage() {
         <select id="histTodayTeamFilter" className="wa-select" style={{"height":"32px","padding":"0 10px","fontSize":"12.5px","borderRadius":"8px"}}>
           <option value="all">Team: All</option>
           <option value="Support">Support</option>
-          <option value="Developer">Tech Support</option>
+          <option value="Tech Support">Tech Support</option>
           <option value="Hardware">Hardware</option>
         </select>
       </div>

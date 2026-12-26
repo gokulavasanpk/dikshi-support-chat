@@ -10,7 +10,7 @@ const SCRIPTS = [
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
   "/scripts/admin-client.js?v=140",
-  "/scripts/staff-role-login.js?v=2"
+  "/scripts/staff-role-login.js?v=3"
 ];
 const INLINE_SCRIPTS = [
   "if (window.location.pathname === '/support' || window.location.pathname === '/manage-support/support') {\r\n      document.documentElement.classList.add('support-login-page');\r\n    } else if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/manage-support')) {\r\n      document.documentElement.classList.add('admin-login-page');\r\n    }",

@@ -92,6 +92,7 @@
     if (subtitleEl) subtitleEl.textContent = cfg.subtitle;
     if (emailLabelEl) emailLabelEl.textContent = cfg.emailLabel;
     if (emailInput) emailInput.placeholder = cfg.emailPlaceholder;
+    document.title = `Dikshi Technologies — ${cfg.title}`;
     if (submitBtn) {
       const arrow = submitBtn.querySelector('svg');
       if (arrow) {
@@ -104,11 +105,21 @@
         submitBtn.textContent = cfg.buttonText;
       }
     }
-    if (illustrationImg && cfg.illustration) illustrationImg.src = cfg.illustration;
+    if (illustrationImg && cfg.illustration) {
+      illustrationImg.src = cfg.illustration;
+      illustrationImg.alt = `${cfg.label} illustration`;
+    }
     if (alertEl) alertEl.classList.add('wa-hidden');
   }
 
-  roleSelect.addEventListener('change', () => applyRoleUI(roleSelect.value));
+  roleSelect.addEventListener('change', () => {
+    const cfg = ROLE_CONFIGS[roleSelect.value];
+    if (cfg && cfg.redirect && window.location.pathname.toLowerCase() !== cfg.redirect) {
+      window.location.href = cfg.redirect;
+      return;
+    }
+    applyRoleUI(roleSelect.value);
+  });
   applyRoleUI(roleSelect.value);
 
   form.addEventListener(
