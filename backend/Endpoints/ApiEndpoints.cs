@@ -24,7 +24,6 @@ public static class ApiEndpoints
         app.MapGet("/chat", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "chat.html"), "text/html"));
         app.MapGet("/admin", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "admin.html"), "text/html"));
         app.MapGet("/supportchat", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "admin.html"), "text/html"));
-        app.MapGet("/supportchat/admin", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "admin.html"), "text/html"));
         app.MapGet("/support", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "admin.html"), "text/html"));
         app.MapGet("/developer", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "developer.html"), "text/html"));
         app.MapGet("/hardware", (IWebHostEnvironment env) => Results.File(Path.Combine(env.WebRootPath, "hardware.html"), "text/html"));
