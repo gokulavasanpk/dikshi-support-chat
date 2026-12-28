@@ -6,7 +6,7 @@ const SCRIPTS = [
   "/scripts/team-notifications.js?v=9",
   "/scripts/reactbits-fx.js?v=65",
   "/scripts/chat-media.js?v=80",
-  "/scripts/chat-client.js?v=66",
+  "/scripts/chat-client.js?v=67",
   "/scripts/chat-ui-actions.js?v=7",
   "/scripts/screen-share-sender.js?v=2"
 ];

@@ -241,6 +241,9 @@
         img.src = c.avatar_url;
         img.alt = c.name;
         img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;';
+        img.onerror = () => {
+          avatar.textContent = initials(c.name);
+        };
         avatar.appendChild(img);
       } else {
         avatar.textContent = initials(c.name);
@@ -396,7 +399,15 @@
 
     if (dciAvatarBox) {
       if (conv.avatar_url) {
-        dciAvatarBox.innerHTML = `<img src="${conv.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />`;
+        dciAvatarBox.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = conv.avatar_url;
+        img.alt = '';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
+        img.onerror = () => {
+          dciAvatarBox.textContent = initials(conv.name);
+        };
+        dciAvatarBox.appendChild(img);
       } else {
         dciAvatarBox.textContent = initials(conv.name);
       }
@@ -436,7 +447,15 @@
   function updateActiveHeader(conv) {
     if (!conv) return;
     if (conv.avatar_url) {
-      activeAvatarText.innerHTML = `<img src="${conv.avatar_url}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;" />`;
+      activeAvatarText.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = conv.avatar_url;
+      img.alt = '';
+      img.style.cssText = 'width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;';
+      img.onerror = () => {
+        activeAvatarText.textContent = initials(conv.name);
+      };
+      activeAvatarText.appendChild(img);
     } else {
       activeAvatarText.textContent = initials(conv.name);
     }

@@ -285,10 +285,19 @@
 
   function renderAvatarBox(box, avatarUrl, name) {
     if (!box) return;
+    const fallback = getInitials(name);
     if (avatarUrl) {
-      box.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+      box.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = avatarUrl;
+      img.alt = name || '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+      img.onerror = () => {
+        box.textContent = fallback;
+      };
+      box.appendChild(img);
     } else {
-      box.textContent = getInitials(name);
+      box.textContent = fallback;
     }
   }
 
