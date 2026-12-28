@@ -6,7 +6,7 @@ const SCRIPTS = [
   "/scripts/team-notifications.js?v=9",
   "/scripts/reactbits-fx.js?v=65",
   "/scripts/chat-media.js?v=80",
-  "/scripts/chat-client.js?v=69",
+  "/scripts/chat-client.js?v=70",
   "/scripts/chat-ui-actions.js?v=7",
   "/scripts/screen-share-sender.js?v=2"
 ];
@@ -132,7 +132,7 @@ export default function ChatPage() {
           </div>
           <div className="form-group">
             <label htmlFor="userPhone">Phone Number</label>
-            <input id="userPhone" className="wa-input" type="tel" required />
+            <input id="userPhone" className="wa-input" type="tel" inputMode="tel" maxLength="15" placeholder="Enter 10-digit phone number" required />
           </div>
           <button id="startChatBtn" className="wa-btn wa-btn-primary" style={{"width":"100%"}} type="submit">
             Start Support Chat
@@ -254,7 +254,7 @@ export default function ChatPage() {
         </div>
         <div className="form-group">
           <label htmlFor="editUserPhone">Phone Number</label>
-          <input id="editUserPhone" className="wa-input" type="tel" required />
+          <input id="editUserPhone" className="wa-input" type="tel" inputMode="tel" maxLength="15" placeholder="Enter 10-digit phone number" required />
         </div>
         <div className="form-group">
           <label htmlFor="editUserLocation">Location (Optional)</label>

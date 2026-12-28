@@ -177,6 +177,14 @@
     loginAlert.classList.add('wa-hidden');
   }
 
+  function validatePhoneNumber(rawPhone) {
+    const cleaned = String(rawPhone || '').trim();
+    if (!/^[0-9+\-\s()]+$/.test(cleaned)) return '';
+    const digits = cleaned.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) return '';
+    return cleaned;
+  }
+
   function formatTime(isoOrSqlite) {
     if (window.formatWaTime) return window.formatWaTime(isoOrSqlite);
     if (!isoOrSqlite) return '';
@@ -542,12 +550,23 @@
     e.preventDefault();
     clearAlerts();
 
+    const name = userNameInput.value.trim();
+    const rawPhone = userPhoneInput.value.trim();
+    const phone = validatePhoneNumber(rawPhone);
+    if (!name) {
+      showError('Please enter your name.');
+      return;
+    }
+    if (!phone) {
+      showError('Please enter a valid 10-digit phone number.');
+      userPhoneInput.focus();
+      return;
+    }
+
     startChatBtn.disabled = true;
 
     try {
       await loadCompanyUserInfo();
-      const name = userNameInput.value.trim();
-      const phone = userPhoneInput.value.trim();
       const res = await fetch('/api/auth/request-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -719,6 +738,13 @@
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) return;
 
+    const validEditPhone = validatePhoneNumber(editUserPhone.value);
+    if (!validEditPhone) {
+      userProfileAlert.textContent = 'Please enter a valid 10-digit phone number.';
+      userProfileAlert.classList.remove('wa-hidden');
+      editUserPhone.focus();
+      return;
+    }
     saveUserProfileBtn.disabled = true;
     try {
       const res = await fetch('/api/profile', {
