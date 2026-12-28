@@ -659,8 +659,15 @@
       field-sizing: content;
     }
     @media (max-width: 1024px) {
-      #desktopCustomerInfoPanel {
+      #desktopCustomerInfoPanel:not(.mobile-info-open) {
         display: none !important;
+      }
+      #desktopCustomerInfoPanel.mobile-info-open {
+        display: flex !important;
+        position: fixed;
+        inset: 0;
+        width: 100% !important;
+        z-index: 60;
       }
       .portal-cards-grid {
         grid-template-columns: 1fr !important;
@@ -1197,7 +1204,7 @@
     }
   })();
 </script>
-  <script type="module" crossorigin src="/customer-support/assets/admin-DLKUV5iF.js"></script>
+  <script type="module" crossorigin src="/customer-support/assets/admin-75Y2bVsK.js"></script>
   <link rel="modulepreload" crossorigin href="/customer-support/assets/usePageScripts-D67le4jr.js">
 </head>
 <body class="login-bg-page">

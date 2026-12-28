@@ -70,7 +70,6 @@
   const actTypeFilter = document.getElementById('actTypeFilter');
   const actMemberFilter = document.getElementById('actMemberFilter');
   const activityTimelineList = document.getElementById('activityTimelineList');
-  const viewTimelineFromDetailsBtn = document.getElementById('viewTimelineFromDetailsBtn');
   const adminSidebar = document.getElementById('adminSidebar');
   const sidebarResizer = document.getElementById('sidebarResizer');
   const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
@@ -98,18 +97,6 @@
   const activeContactTrigger = document.getElementById('activeContactTrigger');
   const viewContactInfoBtn = document.getElementById('viewContactInfoBtn');
   const menuContactInfoBtn = document.getElementById('menuContactInfoBtn');
-  const customerDetailsModal = document.getElementById('customerDetailsModal');
-  const closeCustomerDetailsBtn = document.getElementById('closeCustomerDetailsBtn');
-  const doneCustomerDetailsBtn = document.getElementById('doneCustomerDetailsBtn');
-  const cdAvatarBox = document.getElementById('cdAvatarBox');
-  const cdName = document.getElementById('cdName');
-  const cdOnline = document.getElementById('cdOnline');
-  const cdShop = document.getElementById('cdShop');
-  const cdPhone = document.getElementById('cdPhone');
-  const cdEmail = document.getElementById('cdEmail');
-  const cdLocation = document.getElementById('cdLocation');
-  const cdAssigned = document.getElementById('cdAssigned');
-  const cdStatus = document.getElementById('cdStatus');
   const adminChatSearchBtn = document.getElementById('adminChatSearchBtn');
   const adminChatSearchBar = document.getElementById('adminChatSearchBar');
   const adminChatSearchInput = document.getElementById('adminChatSearchInput');
@@ -475,49 +462,6 @@
     updateStatusSelectStyle(conv.chat_status || 'open');
     renderDesktopCustomerInfo(conv);
     if (typeof window.syncTopbarPills === 'function') window.syncTopbarPills();
-  }
-
-  function openCustomerDetailsModal() {
-    if (!activeUserId) return;
-    const conv = conversations.find((c) => c.user_id === activeUserId);
-    if (!conv) return;
-
-    if (conv.avatar_url) {
-      cdAvatarBox.innerHTML = `<img src="${conv.avatar_url}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
-    } else {
-      cdAvatarBox.textContent = initials(conv.name);
-    }
-
-    cdName.textContent = conv.name || '—';
-    cdOnline.textContent = conv.online ? '● Online' : 'Offline';
-    cdOnline.style.color = conv.online ? '#1daa61' : 'var(--wa-muted)';
-    const cdShopRow = document.getElementById('cdShopRow');
-    if (cdShopRow) cdShopRow.style.display = conv.shop_name ? '' : 'none';
-    cdShop.textContent = conv.shop_name || '';
-    cdPhone.innerHTML = conv.phone
-      ? `<a href="tel:${conv.phone}" style="color:var(--wa-teal);text-decoration:none;">${conv.phone}</a>`
-      : '—';
-    cdEmail.innerHTML = conv.email
-      ? `<a href="mailto:${conv.email}" style="color:var(--wa-teal);text-decoration:none;">${conv.email}</a>`
-      : '—';
-    const cdLocationRow = document.getElementById('cdLocationRow');
-    if (cdLocationRow) cdLocationRow.style.display = conv.location ? '' : 'none';
-    cdLocation.textContent = conv.location || '';
-    cdAssigned.textContent = conv.assigned_to || 'Unassigned';
-    cdStatus.textContent = conv.chat_status || 'open';
-    const cdHandledRow = document.getElementById('cdHandledRow');
-    const cdHandled = document.getElementById('cdHandled');
-    const handledList = Array.isArray(conv.handled_members) ? conv.handled_members : [];
-    if (cdHandledRow && cdHandled) {
-      cdHandledRow.style.display = handledList.length > 0 ? '' : 'none';
-      cdHandled.textContent = handledList.join(', ');
-    }
-
-    customerDetailsModal.classList.remove('wa-hidden');
-  }
-
-  function closeCustomerDetailsModal() {
-    customerDetailsModal.classList.add('wa-hidden');
   }
 
   function renderMessageBubble(row, msg) {
@@ -1605,12 +1549,6 @@
 
   if (railChatsBtn) railChatsBtn.addEventListener('click', () => showMainWorkspace('chats'));
   if (railHistoryBtn) railHistoryBtn.addEventListener('click', () => openActivityDashboard(''));
-  if (viewTimelineFromDetailsBtn) {
-    viewTimelineFromDetailsBtn.addEventListener('click', () => {
-      closeCustomerDetailsModal();
-      if (activeUserId) openActivityDashboard(activeUserId);
-    });
-  }
   if (closeActivityModalBtn) closeActivityModalBtn.addEventListener('click', () => showMainWorkspace('chats'));
   if (doneActivityModalBtn) doneActivityModalBtn.addEventListener('click', () => showMainWorkspace('chats'));
   if (actCustomerFilter) actCustomerFilter.addEventListener('change', renderActivityTimeline);
@@ -2155,33 +2093,30 @@
     adminSetReminderBtn?.click();
   });
 
-  menuContactInfoBtn?.addEventListener('click', () => {
-    adminChatDropdown.classList.add('wa-hidden');
-    openCustomerDetailsModal();
-  });
-  viewContactInfoBtn?.addEventListener('click', () => {
+  function toggleCustomerInfoPanel(forceOpen) {
     const panel = document.getElementById('desktopCustomerInfoPanel');
-    if (window.innerWidth > 1024 && panel) {
-      const isOpening = panel.style.display === 'none';
+    if (!panel) return;
+    if (window.innerWidth > 1024) {
+      const isOpening = typeof forceOpen === 'boolean' ? forceOpen : panel.style.display === 'none';
       panel.style.display = isOpening ? 'flex' : 'none';
-      const label = viewContactInfoBtn.querySelector('.wa-desktop-only-label');
+      const label = viewContactInfoBtn?.querySelector('.wa-desktop-only-label');
       if (label) label.style.display = isOpening ? 'none' : '';
     } else {
-      openCustomerDetailsModal();
+      const isOpening = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('mobile-info-open');
+      panel.classList.toggle('mobile-info-open', isOpening);
     }
+  }
+
+  menuContactInfoBtn?.addEventListener('click', () => {
+    adminChatDropdown.classList.add('wa-hidden');
+    toggleCustomerInfoPanel(true);
   });
-  document.getElementById('closeDesktopInfoBtn')?.addEventListener('click', () => {
-    const panel = document.getElementById('desktopCustomerInfoPanel');
-    if (panel) panel.style.display = 'none';
-    const label = viewContactInfoBtn?.querySelector('.wa-desktop-only-label');
-    if (label) label.style.display = '';
-  });
+  viewContactInfoBtn?.addEventListener('click', () => toggleCustomerInfoPanel());
+  document.getElementById('closeDesktopInfoBtn')?.addEventListener('click', () => toggleCustomerInfoPanel(false));
   document.getElementById('quickSetReminderBarBtn')?.addEventListener('click', () => {
     document.getElementById('adminSetReminderBtn')?.click();
   });
-  activeContactTrigger?.addEventListener('click', openCustomerDetailsModal);
-  closeCustomerDetailsBtn?.addEventListener('click', closeCustomerDetailsModal);
-  doneCustomerDetailsBtn?.addEventListener('click', closeCustomerDetailsModal);
+  activeContactTrigger?.addEventListener('click', () => toggleCustomerInfoPanel(true));
 
   menuExportAdminChatBtn.addEventListener('click', () => {
     adminChatDropdown.classList.add('wa-hidden');

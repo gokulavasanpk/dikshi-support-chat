@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reminders.js?v=5",
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
-  "/scripts/admin-client.js?v=140",
+  "/scripts/admin-client.js?v=141",
   "/scripts/staff-role-login.js?v=3"
 ];
 const INLINE_SCRIPTS = [
@@ -701,59 +701,6 @@ export default function AdminPage() {
         <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","marginTop":"4px"}}>
           <button type="button" className="wa-btn" data-reset-settings style={{"background":"#f1f5f9","color":"#475569","padding":"7px 12px","fontSize":"12px"}}>Reset Defaults</button>
           <button type="button" className="wa-btn wa-btn-primary" data-close-settings="adminSettingsModal">Done</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  {/* WhatsApp-style Customer Contact Info Modal */}
-  <div id="customerDetailsModal" className="wa-camera-modal wa-hidden">
-    <div className="wa-camera-card" style={{"maxWidth":"400px"}}>
-      <div className="wa-camera-header">
-        <span>Contact Info</span>
-        <button id="closeCustomerDetailsBtn" type="button" className="wa-btn wa-btn-ghost" style={{"color":"#fff","padding":"2px 8px"}}>✕</button>
-      </div>
-      <div style={{"padding":"20px"}}>
-        <div style={{"display":"flex","flexDirection":"column","alignItems":"center","textAlign":"center","paddingBottom":"16px","borderBottom":"1px solid var(--wa-border)"}}>
-          <div id="cdAvatarBox" style={{"width":"76px","height":"76px","borderRadius":"50%","background":"#dbeafe","color":"#123472","display":"flex","alignItems":"center","justifyContent":"center","fontWeight":"700","fontSize":"26px","overflow":"hidden","marginBottom":"10px","border":"2px solid #bfdbfe"}}>U</div>
-          <div id="cdName" style={{"fontSize":"18px","fontWeight":"700"}}>User</div>
-          <div id="cdOnline" style={{"fontSize":"12px","color":"var(--wa-muted)","marginTop":"2px"}}>Offline</div>
-        </div>
-        <div style={{"display":"flex","flexDirection":"column","gap":"12px","paddingTop":"16px","fontSize":"13.5px"}}>
-          <div id="cdShopRow">
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","textTransform":"uppercase"}}>Shop Name</div>
-            <div id="cdShop" style={{"fontWeight":"600","marginTop":"2px"}}>—</div>
-          </div>
-          <div>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","textTransform":"uppercase"}}>Phone Number</div>
-            <div id="cdPhone" style={{"fontWeight":"600","marginTop":"2px"}}>—</div>
-          </div>
-          <div>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","textTransform":"uppercase"}}>Email Address</div>
-            <div id="cdEmail" style={{"fontWeight":"600","marginTop":"2px","wordBreak":"break-all"}}>—</div>
-          </div>
-          <div id="cdLocationRow">
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","textTransform":"uppercase"}}>Location</div>
-            <div id="cdLocation" style={{"fontWeight":"600","marginTop":"2px"}}>—</div>
-          </div>
-          <div style={{"display":"flex","gap":"18px"}}>
-            <div>
-              <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","textTransform":"uppercase"}}>Assigned To</div>
-              <div id="cdAssigned" style={{"fontWeight":"600","marginTop":"2px"}}>Unassigned</div>
-            </div>
-            <div>
-              <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","textTransform":"uppercase"}}>Status</div>
-              <div id="cdStatus" style={{"fontWeight":"600","marginTop":"2px","textTransform":"capitalize"}}>Open</div>
-            </div>
-          </div>
-          <div id="cdHandledRow" style={{"display":"none"}}>
-            <div style={{"fontSize":"11px","fontWeight":"700","color":"var(--wa-muted)","textTransform":"uppercase"}}>Handled By (All Members)</div>
-            <div id="cdHandled" style={{"fontWeight":"600","marginTop":"2px","color":"var(--wa-teal)"}}>—</div>
-          </div>
-        </div>
-        <div style={{"display":"flex","justifyContent":"space-between","gap":"8px","marginTop":"18px"}}>
-          <button id="viewTimelineFromDetailsBtn" type="button" className="wa-btn" style={{"background":"#e0ecff","color":"#0f3a85"}}>View Timeline</button>
-          <button id="doneCustomerDetailsBtn" type="button" className="wa-btn wa-btn-primary">Close</button>
         </div>
       </div>
     </div>
