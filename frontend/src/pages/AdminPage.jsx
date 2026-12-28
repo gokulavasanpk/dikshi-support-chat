@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reminders.js?v=5",
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
-  "/scripts/admin-client.js?v=141",
+  "/scripts/admin-client.js?v=142",
   "/scripts/staff-role-login.js?v=3"
 ];
 const INLINE_SCRIPTS = [
@@ -449,7 +449,6 @@ export default function AdminPage() {
               <div style={{"display":"flex","flexDirection":"column","gap":"7px","fontSize":"12.5px","color":"#334155"}}>
                 <div>👤 Support: <strong id="dciSupport">Unassigned</strong></div>
                 <div>📞 <span id="dciPhone">—</span></div>
-                <div>✉️ <span id="dciEmail">—</span></div>
                 <div id="dciLocRow" style={{"display":"none"}}>📍 <span id="dciLocation">—</span></div>
               </div>
             </div>

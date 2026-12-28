@@ -385,7 +385,6 @@
     const dciShop = document.getElementById('dciShop');
     const dciSupport = document.getElementById('dciSupport');
     const dciPhone = document.getElementById('dciPhone');
-    const dciEmail = document.getElementById('dciEmail');
     const dciLocRow = document.getElementById('dciLocRow');
     const dciLocation = document.getElementById('dciLocation');
     const dciQuery = document.getElementById('dciQuery');
@@ -406,8 +405,6 @@
     if (dciShop) dciShop.textContent = conv.shop_name || 'Customer';
     if (dciSupport) dciSupport.textContent = conv.assigned_to || 'Unassigned';
     if (dciPhone) dciPhone.innerHTML = conv.phone ? `<a href="tel:${conv.phone}" style="color:#2563eb;text-decoration:none;">${conv.phone}</a>` : '—';
-    const visibleEmail = conv.email && !String(conv.email).endsWith('@customer.local') ? conv.email : '';
-    if (dciEmail) dciEmail.innerHTML = visibleEmail ? `<a href="mailto:${visibleEmail}" style="color:#2563eb;text-decoration:none;">${visibleEmail}</a>` : '—';
     if (dciLocRow && dciLocation) {
       dciLocRow.style.display = conv.location ? '' : 'none';
       dciLocation.textContent = conv.location || '';

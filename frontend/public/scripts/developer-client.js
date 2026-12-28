@@ -230,7 +230,7 @@
 
       const sub = document.createElement('div');
       sub.style.cssText = 'font-size:12px;color:var(--wa-muted);margin-top:2px;';
-      sub.textContent = c.shop_name || c.email || '';
+      sub.textContent = c.shop_name || c.phone || '';
 
       const badges = document.createElement('div');
       badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;';
@@ -331,8 +331,6 @@
     document.getElementById('diShop').textContent = conv.shop_name || '';
     document.getElementById('diPhone').innerHTML = conv.phone
       ? `<a href="tel:${conv.phone}" style="color:var(--wa-teal);text-decoration:none;">${conv.phone}</a>` : '—';
-    document.getElementById('diEmail').innerHTML = conv.email
-      ? `<a href="mailto:${conv.email}" style="color:var(--wa-teal);text-decoration:none;">${conv.email}</a>` : '—';
     const locRow = document.getElementById('diLocRow');
     locRow.style.display = conv.location ? '' : 'none';
     document.getElementById('diLoc').textContent = conv.location || '';

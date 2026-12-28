@@ -251,7 +251,7 @@
 
       const sub = document.createElement('div');
       sub.style.cssText = 'font-size:12px;color:var(--wa-muted);margin-top:2px;';
-      sub.textContent = c.shop_name || c.email || '';
+      sub.textContent = c.shop_name || c.phone || '';
 
       const badges = document.createElement('div');
       badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;';

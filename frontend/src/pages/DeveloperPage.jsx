@@ -9,7 +9,7 @@ const SCRIPTS = [
   "/scripts/reminders.js?v=5",
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
-  "/scripts/developer-client.js?v=47",
+  "/scripts/developer-client.js?v=48",
   "/scripts/staff-role-login.js?v=3"
 ];
 const INLINE_SCRIPTS = [];
@@ -297,7 +297,6 @@ export default function DeveloperPage() {
           <div id="diShopRow" style={{"fontSize":"12.5px","color":"#64748b","marginTop":"2px"}}><span id="diShop">—</span></div>
           <div style={{"marginTop":"10px","display":"flex","flexDirection":"column","gap":"5px","fontSize":"12.5px","color":"#334155"}}>
             <div>📞 <span id="diPhone" style={{"fontWeight":"600"}}>—</span></div>
-            <div>✉️ <span id="diEmail" style={{"fontWeight":"600","wordBreak":"break-all"}}>—</span></div>
           </div>
         </div>
         <div id="diLocRow" style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderRadius":"12px","padding":"12px","display":"flex","alignItems":"flex-start","gap":"10px"}}>
