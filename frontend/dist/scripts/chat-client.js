@@ -64,12 +64,6 @@
   if (autoCompany.compCode && autoCompany.shopName && !autoCompany.shopName.includes(autoCompany.compCode)) {
     autoCompany.shopName = `${autoCompany.shopName} (${autoCompany.compCode})`;
   }
-  if (userNameInput && !userNameInput.value && urlParams.get('name')) {
-    userNameInput.value = urlParams.get('name').trim();
-  }
-  if (userPhoneInput && !userPhoneInput.value && urlParams.get('phone')) {
-    userPhoneInput.value = urlParams.get('phone').trim();
-  }
 
   let companyFetchPromise = null;
   function loadCompanyUserInfo() {
@@ -95,12 +89,6 @@
           if (fullAddr) autoCompany.location = fullAddr;
           const img = normalizeCompanyImageUrl(info.images || '');
           if (img) autoCompany.avatarUrl = img;
-          if (userNameInput && !userNameInput.value.trim() && info.userName) {
-            userNameInput.value = String(info.userName).trim();
-          }
-          if (userPhoneInput && !userPhoneInput.value.trim() && info.phoneNumber) {
-            userPhoneInput.value = String(info.phoneNumber).trim();
-          }
         }
         return autoCompany;
       })
