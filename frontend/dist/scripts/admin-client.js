@@ -132,6 +132,15 @@
   let typingTimer = null;
   const typingUsers = new Set();
 
+  function normalizeCustomerAvatarUrl(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return '';
+    if (/^https:\/\/app\.dikshitech\.com\/uploads\//i.test(val)) {
+      return val.replace(/^https:\/\/app\.dikshitech\.com\/uploads\//i, 'https://app.dikshitech.com/reacttest/uploads/');
+    }
+    return val;
+  }
+
   function initials(name) {
     const parts = String(name || 'U').trim().split(/\s+/);
     return (parts[0]?.[0] || 'U').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
@@ -238,7 +247,7 @@
       avatar.className = 'wa-avatar';
       if (c.avatar_url) {
         const img = document.createElement('img');
-        img.src = c.avatar_url;
+        img.src = normalizeCustomerAvatarUrl(c.avatar_url);
         img.alt = c.name;
         img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;';
         img.onerror = () => {
@@ -401,7 +410,7 @@
       if (conv.avatar_url) {
         dciAvatarBox.innerHTML = '';
         const img = document.createElement('img');
-        img.src = conv.avatar_url;
+        img.src = normalizeCustomerAvatarUrl(conv.avatar_url);
         img.alt = '';
         img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
         img.onerror = () => {
@@ -449,7 +458,7 @@
     if (conv.avatar_url) {
       activeAvatarText.innerHTML = '';
       const img = document.createElement('img');
-      img.src = conv.avatar_url;
+      img.src = normalizeCustomerAvatarUrl(conv.avatar_url);
       img.alt = '';
       img.style.cssText = 'width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;';
       img.onerror = () => {

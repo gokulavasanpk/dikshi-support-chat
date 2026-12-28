@@ -39,12 +39,27 @@
   const userNameInput = document.getElementById('userName');
   const userPhoneInput = document.getElementById('userPhone');
 
+  function normalizeCompanyImageUrl(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return '';
+    if (/^https:\/\/app\.dikshitech\.com\/uploads\//i.test(val)) {
+      return val.replace(/^https:\/\/app\.dikshitech\.com\/uploads\//i, 'https://app.dikshitech.com/reacttest/uploads/');
+    }
+    if (/^\/uploads\//i.test(val)) {
+      return `https://app.dikshitech.com/reacttest${val}`;
+    }
+    if (/^uploads\//i.test(val)) {
+      return `https://app.dikshitech.com/reacttest/${val}`;
+    }
+    return val;
+  }
+
   const urlParams = new URLSearchParams(window.location.search);
   const autoCompany = {
     shopName: (urlParams.get('shopName') || urlParams.get('fCompName') || '').trim(),
     compCode: (urlParams.get('compCode') || urlParams.get('fCompCode') || '').trim(),
     location: (urlParams.get('location') || urlParams.get('fullAddress') || '').trim(),
-    avatarUrl: (urlParams.get('images') || urlParams.get('avatarUrl') || '').trim(),
+    avatarUrl: normalizeCompanyImageUrl(urlParams.get('images') || urlParams.get('avatarUrl') || ''),
   };
   if (autoCompany.compCode && autoCompany.shopName && !autoCompany.shopName.includes(autoCompany.compCode)) {
     autoCompany.shopName = `${autoCompany.shopName} (${autoCompany.compCode})`;
@@ -78,7 +93,7 @@
           }
           const fullAddr = (info.companyAddress?.fullAddress || '').trim();
           if (fullAddr) autoCompany.location = fullAddr;
-          const img = (info.images || '').trim();
+          const img = normalizeCompanyImageUrl(info.images || '');
           if (img) autoCompany.avatarUrl = img;
           if (userNameInput && !userNameInput.value.trim() && info.userName) {
             userNameInput.value = String(info.userName).trim();
@@ -286,10 +301,11 @@
   function renderAvatarBox(box, avatarUrl, name) {
     if (!box) return;
     const fallback = getInitials(name);
-    if (avatarUrl) {
+    const resolvedUrl = normalizeCompanyImageUrl(avatarUrl);
+    if (resolvedUrl) {
       box.innerHTML = '';
       const img = document.createElement('img');
-      img.src = avatarUrl;
+      img.src = resolvedUrl;
       img.alt = name || '';
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
       img.onerror = () => {
