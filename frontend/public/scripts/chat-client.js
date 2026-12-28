@@ -37,9 +37,62 @@
   const useDifferentAccountBtn = document.getElementById('useDifferentAccountBtn');
   const emailStepForm = document.getElementById('emailStepForm');
   const userNameInput = document.getElementById('userName');
-  const userShopNameInput = document.getElementById('userShopName');
   const userPhoneInput = document.getElementById('userPhone');
-  const userLocationInput = document.getElementById('userLocation');
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const autoCompany = {
+    shopName: (urlParams.get('shopName') || urlParams.get('fCompName') || '').trim(),
+    compCode: (urlParams.get('compCode') || urlParams.get('fCompCode') || '').trim(),
+    location: (urlParams.get('location') || urlParams.get('fullAddress') || '').trim(),
+    avatarUrl: (urlParams.get('images') || urlParams.get('avatarUrl') || '').trim(),
+  };
+  if (autoCompany.compCode && autoCompany.shopName && !autoCompany.shopName.includes(autoCompany.compCode)) {
+    autoCompany.shopName = `${autoCompany.shopName} (${autoCompany.compCode})`;
+  }
+  if (userNameInput && !userNameInput.value && urlParams.get('name')) {
+    userNameInput.value = urlParams.get('name').trim();
+  }
+  if (userPhoneInput && !userPhoneInput.value && urlParams.get('phone')) {
+    userPhoneInput.value = urlParams.get('phone').trim();
+  }
+
+  let companyFetchPromise = null;
+  function loadCompanyUserInfo() {
+    if (companyFetchPromise) return companyFetchPromise;
+    const uname = (urlParams.get('username') || urlParams.get('userName') || '').trim();
+    const pwd = (urlParams.get('password') || '').trim();
+    if (!uname || !pwd) {
+      companyFetchPromise = Promise.resolve(autoCompany);
+      return companyFetchPromise;
+    }
+    const endpoint = `https://app.dikshitech.com/reacttest/api/Login/GetCompanyUserInfo?username=${encodeURIComponent(uname)}&password=${encodeURIComponent(pwd)}`;
+    companyFetchPromise = fetch(endpoint)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((payload) => {
+        const info = payload?.result || payload;
+        if (info && typeof info === 'object') {
+          const compName = (info.fCompName || '').trim();
+          const compCode = (info.fCompCode || '').trim();
+          if (compName) {
+            autoCompany.shopName = compCode ? `${compName} (${compCode})` : compName;
+          }
+          const fullAddr = (info.companyAddress?.fullAddress || '').trim();
+          if (fullAddr) autoCompany.location = fullAddr;
+          const img = (info.images || '').trim();
+          if (img) autoCompany.avatarUrl = img;
+          if (userNameInput && !userNameInput.value.trim() && info.userName) {
+            userNameInput.value = String(info.userName).trim();
+          }
+          if (userPhoneInput && !userPhoneInput.value.trim() && info.phoneNumber) {
+            userPhoneInput.value = String(info.phoneNumber).trim();
+          }
+        }
+        return autoCompany;
+      })
+      .catch(() => autoCompany);
+    return companyFetchPromise;
+  }
+  loadCompanyUserInfo();
   const loginAlert = document.getElementById('loginAlert');
   const startChatBtn = document.getElementById('startChatBtn');
   const editProfileBtn = document.getElementById('editProfileBtn');
@@ -476,17 +529,22 @@
     e.preventDefault();
     clearAlerts();
 
-    const name = userNameInput.value.trim();
-    const shopName = userShopNameInput.value.trim();
-    const phone = userPhoneInput.value.trim();
-    const location = userLocationInput?.value.trim() || '';
     startChatBtn.disabled = true;
 
     try {
+      await loadCompanyUserInfo();
+      const name = userNameInput.value.trim();
+      const phone = userPhoneInput.value.trim();
       const res = await fetch('/api/auth/request-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, shopName, phone, location }),
+        body: JSON.stringify({
+          name,
+          phone,
+          shopName: autoCompany.shopName || '',
+          location: autoCompany.location || '',
+          avatarUrl: autoCompany.avatarUrl || '',
+        }),
       });
       const data = await res.json();
       if (!res.ok) {

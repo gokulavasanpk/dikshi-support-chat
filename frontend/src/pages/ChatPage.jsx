@@ -6,7 +6,7 @@ const SCRIPTS = [
   "/scripts/team-notifications.js?v=9",
   "/scripts/reactbits-fx.js?v=65",
   "/scripts/chat-media.js?v=80",
-  "/scripts/chat-client.js?v=65",
+  "/scripts/chat-client.js?v=66",
   "/scripts/chat-ui-actions.js?v=7",
   "/scripts/screen-share-sender.js?v=2"
 ];
@@ -131,16 +131,8 @@ export default function ChatPage() {
             <input id="userName" className="wa-input" type="text" required />
           </div>
           <div className="form-group">
-            <label htmlFor="userShopName">Shop Name</label>
-            <input id="userShopName" className="wa-input" type="text" required />
-          </div>
-          <div className="form-group">
             <label htmlFor="userPhone">Phone Number</label>
             <input id="userPhone" className="wa-input" type="tel" required />
-          </div>
-          <div className="form-group">
-            <label htmlFor="userLocation">Location (Optional)</label>
-            <input id="userLocation" className="wa-input" type="text" />
           </div>
           <button id="startChatBtn" className="wa-btn wa-btn-primary" style={{"width":"100%"}} type="submit">
             Start Support Chat
