@@ -11,21 +11,27 @@ function withBase(url) {
   return `${BASE_PREFIX}${url}`;
 }
 
+function setAttrIfChanged(el, attr, nextVal) {
+  if (nextVal && el.getAttribute(attr) !== nextVal) {
+    el.setAttribute(attr, nextVal);
+  }
+}
+
 function rewriteDomAssetPaths(root = document) {
   if (BASE_PREFIX) {
     root.querySelectorAll?.('img[src^="/images/"]').forEach((img) => {
-      img.setAttribute('src', withBase(img.getAttribute('src')));
+      setAttrIfChanged(img, 'src', withBase(img.getAttribute('src')));
     });
     root.querySelectorAll?.('a[href^="/history"], a[href^="/manage-support"], a[href^="/customer-support"]').forEach((a) => {
-      a.setAttribute('href', withBase(a.getAttribute('href')));
+      setAttrIfChanged(a, 'href', withBase(a.getAttribute('href')));
     });
   }
   if (API_BASE_URL) {
     root.querySelectorAll?.('img[src^="/uploads/"], audio[src^="/uploads/"], video[src^="/uploads/"], source[src^="/uploads/"]').forEach((el) => {
-      el.setAttribute('src', `${API_BASE_URL}${el.getAttribute('src')}`);
+      setAttrIfChanged(el, 'src', `${API_BASE_URL}${el.getAttribute('src')}`);
     });
     root.querySelectorAll?.('a[href^="/uploads/"]').forEach((a) => {
-      a.setAttribute('href', `${API_BASE_URL}${a.getAttribute('href')}`);
+      setAttrIfChanged(a, 'href', `${API_BASE_URL}${a.getAttribute('href')}`);
     });
   }
 }
