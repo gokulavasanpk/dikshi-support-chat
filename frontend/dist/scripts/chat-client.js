@@ -39,7 +39,6 @@
   const userNameInput = document.getElementById('userName');
   const userShopNameInput = document.getElementById('userShopName');
   const userPhoneInput = document.getElementById('userPhone');
-  const userEmailInput = document.getElementById('userEmail');
   const userLocationInput = document.getElementById('userLocation');
   const loginAlert = document.getElementById('loginAlert');
   const startChatBtn = document.getElementById('startChatBtn');
@@ -316,10 +315,10 @@
     try {
       lastUser = JSON.parse(localStorage.getItem(LAST_USER_KEY) || 'null');
     } catch {}
-    if (lastUser && lastUser.email && lastUser.name) {
+    if (lastUser && (lastUser.phone || lastUser.email) && lastUser.name) {
       renderAvatarBox(returningAvatarBox, lastUser.avatar_url, lastUser.name);
       returningNameText.textContent = lastUser.name;
-      returningEmailText.textContent = lastUser.email;
+      returningEmailText.textContent = lastUser.phone || lastUser.email;
       returningContinueBtn.textContent = `Continue as ${lastUser.name}`;
       returningUserCard.classList.remove('wa-hidden');
       emailStepForm.classList.add('wa-hidden');
@@ -481,7 +480,6 @@
     const name = userNameInput.value.trim();
     const shopName = userShopNameInput.value.trim();
     const phone = userPhoneInput.value.trim();
-    const email = userEmailInput.value.trim();
     const location = userLocationInput?.value.trim() || '';
     startChatBtn.disabled = true;
 
@@ -489,7 +487,7 @@
       const res = await fetch('/api/auth/request-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, shopName, phone, email, location }),
+        body: JSON.stringify({ name, shopName, phone, location }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -900,19 +898,18 @@
       try {
         lastUser = JSON.parse(localStorage.getItem(LAST_USER_KEY) || 'null');
       } catch {}
-      if (!lastUser || !lastUser.email) {
+      if (!lastUser || (!lastUser.phone && !lastUser.email)) {
         renderReturningUserCard();
         return;
       }
       returningContinueBtn.disabled = true;
       try {
-        // Returning verified customer: 1-click resume without re-sending OTP
         const quickRes = await fetch('/api/auth/quick-resume', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            email: lastUser.email,
             phone: lastUser.phone || '',
+            email: lastUser.email || '',
           }),
         });
         if (quickRes.ok) {
@@ -931,7 +928,6 @@
             name: lastUser.name || '',
             shopName: lastUser.shop_name || '',
             phone: lastUser.phone || '',
-            email: lastUser.email,
             location: lastUser.location || '',
           }),
         });
