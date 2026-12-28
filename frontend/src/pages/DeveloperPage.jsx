@@ -41,7 +41,7 @@ export default function DeveloperPage() {
         <span className="rb-live-pill" style={{"color":"#059669","background":"rgba(16,185,129,0.12)","borderColor":"rgba(16,185,129,0.3)"}}>Tech Support Escalation Desk</span>
       </div>
       <div className="dev-login-brand">
-        <img src="/images/app-icon.png?v=4" alt="Dikshi Technologies" />
+        <img src={`${import.meta.env.BASE_URL}images/app-icon.png?v=4`} alt="Dikshi Technologies" />
         <h2>Tech Support Login</h2>
       </div>
       <p>Sign in to handle customer chats escalated by Support Team.</p>
@@ -72,9 +72,9 @@ export default function DeveloperPage() {
     </div>
     <div className="dev-login-illustration">
       <div className="dev-login-mobile-brand" aria-hidden="true">
-        <img src="/images/app-icon.png?v=4" alt="" />
+        <img src={`${import.meta.env.BASE_URL}images/app-icon.png?v=4`} alt="" />
       </div>
-      <img src="/images/developer-login-illustration.png?v=2" alt="Tech Support collaborating at their workstations" />
+      <img src={`${import.meta.env.BASE_URL}images/developer-login-illustration.png?v=2`} alt="Tech Support collaborating at their workstations" />
     </div>
     </div>
   </div>
@@ -105,7 +105,7 @@ export default function DeveloperPage() {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
         </button>
         <button id="devProfileBtn" type="button" className="wa-rail-btn" title="Developer Profile" style={{"padding":"0"}}>
-          <img src="/images/developer-avatar.png" alt="Developer Profile" style={{"width":"28px","height":"28px","borderRadius":"50%","objectFit":"cover","border":"2px solid #2563eb"}} />
+          <img src={`${import.meta.env.BASE_URL}images/developer-avatar.png`} alt="Developer Profile" style={{"width":"28px","height":"28px","borderRadius":"50%","objectFit":"cover","border":"2px solid #2563eb"}} />
         </button>
         <button id="devLogoutBtn" type="button" className="wa-rail-btn" title="Sign out">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
@@ -172,7 +172,7 @@ export default function DeveloperPage() {
     <main className="dev-main">
       <div id="devEmptyState" className="wa-empty-state" style={{"background":"#f4f7fb"}}>
         <div className="wa-empty-card wa-welcome-panel rb-spotlight" style={{"borderRadius":"16px","border":"1px solid #e2e8f0","boxShadow":"0 4px 20px rgba(15,23,42,0.04)"}}>
-          <img src="/images/welcome-logo.png?v=1" alt="Dikshi" style={{"width":"180px","height":"72px","borderRadius":"0","objectFit":"contain"}} />
+          <img src={`${import.meta.env.BASE_URL}images/welcome-logo.png?v=1`} alt="Dikshi" style={{"width":"180px","height":"72px","borderRadius":"0","objectFit":"contain"}} />
           <h3 style={{"color":"#0f172a"}}>Tech Support Escalation Queue</h3>
           <p>Select an escalated customer chat on the left to inspect the technical issue, reply directly 1-on-1, or mark it fixed.</p>
           <button id="devOpenIssuesBtn" type="button" className="wa-btn wa-btn-primary" style={{"marginTop":"8px","background":"#2563eb"}}>View Open Issues</button>
@@ -490,7 +490,7 @@ export default function DeveloperPage() {
       </div>
       <div style={{"padding":"20px","display":"flex","flexDirection":"column","gap":"12px","fontSize":"13.5px"}}>
         <div style={{"display":"flex","alignItems":"center","gap":"12px"}}>
-          <img src="/images/developer-avatar.png" alt="Developer" style={{"width":"46px","height":"46px","borderRadius":"50%","objectFit":"cover","border":"2px solid #2563eb"}} />
+          <img src={`${import.meta.env.BASE_URL}images/developer-avatar.png`} alt="Developer" style={{"width":"46px","height":"46px","borderRadius":"50%","objectFit":"cover","border":"2px solid #2563eb"}} />
           <div>
             <div id="dpName" style={{"fontWeight":"700","fontSize":"16px"}}>Tech Support</div>
             <div style={{"fontSize":"12px","color":"#1e40af","fontWeight":"600"}}>Tech Support Escalation Team</div>

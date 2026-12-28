@@ -486,10 +486,6 @@
     }
   }, { passive: true });
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
-
   window.updateAppBadge = function updateAppBadge(count) {
     const n = Math.max(0, Number(count) || 0);
     if ('setAppBadge' in navigator) {

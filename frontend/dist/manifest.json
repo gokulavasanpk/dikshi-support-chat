@@ -1,20 +1,20 @@
 {
   "name": "Dikshi Support Desk",
   "short_name": "Dikshi Admin",
-  "start_url": "/admin",
-  "scope": "/",
+  "start_url": "/customer-support/manage-support",
+  "scope": "/customer-support/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "/images/app-icon.png?v=4",
+      "src": "/customer-support/images/app-icon.png?v=4",
       "sizes": "656x656",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/images/app-icon-maskable.png?v=1",
+      "src": "/customer-support/images/app-icon-maskable.png?v=1",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

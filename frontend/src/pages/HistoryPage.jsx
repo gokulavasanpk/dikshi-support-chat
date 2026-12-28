@@ -24,7 +24,7 @@ export default function HistoryPage() {
     <>
 
   <div id="histAuthGate" className="wa-hidden" style={{"maxWidth":"440px","margin":"80px auto","background":"#fff","border":"1px solid #cbd5e1","borderRadius":"14px","padding":"24px","textAlign":"center"}}>
-    <img src="/images/app-icon.png?v=4" alt="Dikshi" style={{"width":"56px","height":"56px","objectFit":"contain"}} />
+    <img src={`${import.meta.env.BASE_URL}images/app-icon.png?v=4`} alt="Dikshi" style={{"width":"56px","height":"56px","objectFit":"contain"}} />
     <h2 style={{"margin":"10px 0 6px"}}>Sign in Required</h2>
     <p style={{"color":"#64748b","fontSize":"13.5px","marginBottom":"18px"}}>Sign in with a Support Team or Tech Support account to view the Overall History sheet.</p>
   </div>
@@ -54,7 +54,7 @@ export default function HistoryPage() {
     <header className="hist-topbar">
       <div className="hist-topbar-head" style={{"display":"flex","alignItems":"center","gap":"10px","justifyContent":"space-between","flex":"1","minWidth":"0"}}>
         <div className="hist-title-wrap" style={{"minWidth":"0"}}>
-          <img src="/images/app-icon.png?v=4" alt="Dikshi" style={{"width":"32px","height":"32px","objectFit":"contain","flexShrink":"0"}} />
+          <img src={`${import.meta.env.BASE_URL}images/app-icon.png?v=4`} alt="Dikshi" style={{"width":"32px","height":"32px","objectFit":"contain","flexShrink":"0"}} />
           <div style={{"minWidth":"0"}}>
             <div style={{"fontSize":"17px","fontWeight":"800","color":"#0f172a","lineHeight":"1.2","whiteSpace":"nowrap"}}>Support Analytics &amp; History</div>
           </div>

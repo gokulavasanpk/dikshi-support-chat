@@ -37,7 +37,7 @@ export default function ChatPage() {
     <nav className="wa-rail" aria-label="Chat Navigation">
       <div className="wa-rail-group">
         <div style={{"marginBottom":"6px","display":"flex","alignItems":"center","justifyContent":"center","paddingBottom":"10px","borderBottom":"1px solid #f1f5f9"}}>
-          <img src="/images/app-icon.png?v=4" alt="Dikshi Technologies" style={{"width":"36px","height":"36px","borderRadius":"10px","objectFit":"contain","boxShadow":"0 2px 6px rgba(15,23,42,0.12)"}} />
+          <img src={`${import.meta.env.BASE_URL}images/app-icon.png?v=4`} alt="Dikshi Technologies" style={{"width":"36px","height":"36px","borderRadius":"10px","objectFit":"contain","boxShadow":"0 2px 6px rgba(15,23,42,0.12)"}} />
         </div>
         <button type="button" className="wa-rail-btn active" title="Support Chat">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -62,7 +62,7 @@ export default function ChatPage() {
     <header className="chat-header">
       <div className="chat-header-left">
         <div className="wa-avatar" style={{"background":"#fff","padding":"2px"}}>
-          <img src="/images/support-avatar.png" alt="Dikshi Technologies" style={{"width":"100%","height":"100%","borderRadius":"50%","objectFit":"cover"}} />
+          <img src={`${import.meta.env.BASE_URL}images/support-avatar.png`} alt="Dikshi Technologies" style={{"width":"100%","height":"100%","borderRadius":"50%","objectFit":"cover"}} />
           <span id="adminStatusDot" className="wa-dot"></span>
         </div>
         <div>
@@ -102,7 +102,7 @@ export default function ChatPage() {
           <span className="rb-live-pill" style={{"color":"#059669","background":"rgba(16,185,129,0.12)","borderColor":"rgba(16,185,129,0.3)"}}>1-on-1 Live Support</span>
         </div>
         <div className="login-brand">
-          <img src="/images/app-icon.png" alt="Dikshi Technologies" />
+          <img src={`${import.meta.env.BASE_URL}images/app-icon.png`} alt="Dikshi Technologies" />
           <h2 className="rb-blur-text">Dikshi Technologies Support</h2>
         </div>
         <p>Enter your details to start a private 1-on-1 chat with our service team.</p>
@@ -168,9 +168,9 @@ export default function ChatPage() {
       </div>
       <div className="login-illustration">
         <div className="login-mobile-brand" aria-hidden="true">
-          <img src="/images/app-icon.png?v=4" alt="" />
+          <img src={`${import.meta.env.BASE_URL}images/app-icon.png?v=4`} alt="" />
         </div>
-        <img src="/images/chat-login-illustration.png?v=6" alt="Dikshi Technologies login illustration" />
+        <img src={`${import.meta.env.BASE_URL}images/chat-login-illustration.png?v=6`} alt="Dikshi Technologies login illustration" />
       </div>
       </div>
     </main>
@@ -244,7 +244,7 @@ export default function ChatPage() {
       </form>
     </section>
     <main id="userWorkspaceEmptyState" className="user-workspace-empty-state wa-hidden">
-      <img src="/images/customer-support-workspace.png?v=2" alt="Dikshi Technologies customer support chat illustration" loading="lazy" decoding="async" />
+      <img src={`${import.meta.env.BASE_URL}images/customer-support-workspace.png?v=2`} alt="Dikshi Technologies customer support chat illustration" loading="lazy" decoding="async" />
     </main>
   </div>
   </div>
