@@ -36,18 +36,13 @@
   const returningContinueBtn = document.getElementById('returningContinueBtn');
   const useDifferentAccountBtn = document.getElementById('useDifferentAccountBtn');
   const emailStepForm = document.getElementById('emailStepForm');
-  const otpStepForm = document.getElementById('otpStepForm');
   const userNameInput = document.getElementById('userName');
   const userShopNameInput = document.getElementById('userShopName');
   const userPhoneInput = document.getElementById('userPhone');
   const userEmailInput = document.getElementById('userEmail');
   const userLocationInput = document.getElementById('userLocation');
-  const otpCodeInput = document.getElementById('otpCode');
   const loginAlert = document.getElementById('loginAlert');
-  const demoOtpAlert = document.getElementById('demoOtpAlert');
-  const requestOtpBtn = document.getElementById('requestOtpBtn');
-  const verifyOtpBtn = document.getElementById('verifyOtpBtn');
-  const backToEmailBtn = document.getElementById('backToEmailBtn');
+  const startChatBtn = document.getElementById('startChatBtn');
   const editProfileBtn = document.getElementById('editProfileBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const userRailProfileBtn = document.getElementById('userRailProfileBtn');
@@ -116,7 +111,6 @@
 
   let socket = null;
   let currentUser = null;
-  let pendingEmail = '';
   let typingTimer = null;
   let renderedIds = new Set();
 
@@ -127,7 +121,6 @@
 
   function clearAlerts() {
     loginAlert.classList.add('wa-hidden');
-    demoOtpAlert.classList.add('wa-hidden');
   }
 
   function formatTime(isoOrSqlite) {
@@ -355,7 +348,6 @@
     logoutBtn.classList.add('wa-hidden');
     userRailProfileBtn?.classList.add('wa-hidden');
     userRailLogoutBtn?.classList.add('wa-hidden');
-    otpStepForm.classList.add('wa-hidden');
     renderReturningUserCard();
     loginView.classList.remove('wa-hidden');
   }
@@ -491,7 +483,7 @@
     const phone = userPhoneInput.value.trim();
     const email = userEmailInput.value.trim();
     const location = userLocationInput?.value.trim() || '';
-    requestOtpBtn.disabled = true;
+    startChatBtn.disabled = true;
 
     try {
       const res = await fetch('/api/auth/request-otp', {
@@ -505,68 +497,23 @@
         return;
       }
 
-      if (data.mode === 'instant' && data.token) {
+      if (data.token) {
         localStorage.setItem(TOKEN_KEY, data.token);
         await enterChat(data.token);
         return;
       }
 
-      pendingEmail = email;
-      emailStepForm.classList.add('wa-hidden');
-      otpStepForm.classList.remove('wa-hidden');
-      otpCodeInput.focus();
-
-      if (data.demoCode) {
-        demoOtpAlert.textContent = `Demo Mode (no SMTP set): Your OTP code is ${data.demoCode}`;
-        demoOtpAlert.classList.remove('wa-hidden');
-      } else {
-        demoOtpAlert.textContent = `A 6-digit code was sent to ${email}.`;
-        demoOtpAlert.classList.remove('wa-hidden');
-      }
+      showError('Could not sign in. Please try again.');
     } catch {
       showError('Network error. Please try again.');
     } finally {
-      requestOtpBtn.disabled = false;
+      startChatBtn.disabled = false;
     }
-  });
-
-  otpStepForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearAlerts();
-    verifyOtpBtn.disabled = true;
-
-    try {
-      const res = await fetch('/api/auth/verify-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: pendingEmail, code: otpCodeInput.value.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        showError(data.error || 'Verification failed.');
-        return;
-      }
-
-      localStorage.setItem(TOKEN_KEY, data.token);
-      await enterChat(data.token);
-    } catch {
-      showError('Network error. Please try again.');
-    } finally {
-      verifyOtpBtn.disabled = false;
-    }
-  });
-
-  backToEmailBtn.addEventListener('click', () => {
-    clearAlerts();
-    otpStepForm.classList.add('wa-hidden');
-    emailStepForm.classList.remove('wa-hidden');
   });
 
   logoutBtn.addEventListener('click', () => {
     localStorage.removeItem(TOKEN_KEY);
-    otpStepForm.classList.add('wa-hidden');
     emailStepForm.classList.remove('wa-hidden');
-    otpCodeInput.value = '';
     clearAlerts();
     showLogin();
   });
@@ -993,22 +940,12 @@
           showError(data.error || 'Could not sign in.');
           return;
         }
-        if (data.mode === 'instant' && data.token) {
+        if (data.token) {
           localStorage.setItem(TOKEN_KEY, data.token);
           await enterChat(data.token);
           return;
         }
-        pendingEmail = lastUser.email;
-        returningUserCard?.classList.add('wa-hidden');
-        emailStepForm.classList.add('wa-hidden');
-        otpStepForm.classList.remove('wa-hidden');
-        otpCodeInput.focus();
-        if (data.demoCode) {
-          demoOtpAlert.textContent = `Demo Mode (no SMTP set): Your OTP code is ${data.demoCode}`;
-        } else {
-          demoOtpAlert.textContent = `A 6-digit code was sent to ${lastUser.email}.`;
-        }
-        demoOtpAlert.classList.remove('wa-hidden');
+        showError('Could not sign in. Please try again.');
       } catch {
         showError('Network error. Please try again.');
       } finally {

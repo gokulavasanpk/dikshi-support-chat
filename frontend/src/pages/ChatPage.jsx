@@ -6,7 +6,7 @@ const SCRIPTS = [
   "/scripts/team-notifications.js?v=9",
   "/scripts/reactbits-fx.js?v=65",
   "/scripts/chat-media.js?v=80",
-  "/scripts/chat-client.js?v=62",
+  "/scripts/chat-client.js?v=63",
   "/scripts/chat-ui-actions.js?v=7",
   "/scripts/screen-share-sender.js?v=2"
 ];
@@ -108,7 +108,6 @@ export default function ChatPage() {
         <p>Enter your details to start a private 1-on-1 chat with our service team.</p>
 
         <div id="loginAlert" className="wa-alert wa-alert-error wa-hidden"></div>
-        <div id="demoOtpAlert" className="wa-alert wa-alert-info wa-hidden"></div>
 
         <div id="returningUserCard" className="returning-user-panel wa-hidden">
           <div className="returning-user-account">
@@ -147,21 +146,8 @@ export default function ChatPage() {
             <label htmlFor="userLocation">Location (Optional)</label>
             <input id="userLocation" className="wa-input" type="text" />
           </div>
-          <button id="requestOtpBtn" className="wa-btn wa-btn-primary" style={{"width":"100%"}} type="submit">
-            Continue with Email
-          </button>
-        </form>
-
-        <form id="otpStepForm" className="wa-hidden">
-          <div className="form-group">
-            <label htmlFor="otpCode">Enter 6-digit Verification Code</label>
-            <input id="otpCode" className="wa-input" type="text" inputmode="numeric" maxLength="6" required />
-          </div>
-          <button id="verifyOtpBtn" className="wa-btn wa-btn-primary" style={{"width":"100%"}} type="submit">
-            Verify &amp; Start Chat
-          </button>
-          <button id="backToEmailBtn" className="wa-btn wa-btn-ghost" style={{"width":"100%","marginTop":"8px","color":"var(--wa-muted)"}} type="button">
-            Use a different email
+          <button id="startChatBtn" className="wa-btn wa-btn-primary" style={{"width":"100%"}} type="submit">
+            Start Support Chat
           </button>
         </form>
         <p className="login-mobile-note">Secure 1-on-1 Support Portal</p>
