@@ -406,7 +406,8 @@
     if (dciShop) dciShop.textContent = conv.shop_name || 'Customer';
     if (dciSupport) dciSupport.textContent = conv.assigned_to || 'Unassigned';
     if (dciPhone) dciPhone.innerHTML = conv.phone ? `<a href="tel:${conv.phone}" style="color:#2563eb;text-decoration:none;">${conv.phone}</a>` : '—';
-    if (dciEmail) dciEmail.innerHTML = conv.email ? `<a href="mailto:${conv.email}" style="color:#2563eb;text-decoration:none;">${conv.email}</a>` : '—';
+    const visibleEmail = conv.email && !String(conv.email).endsWith('@customer.local') ? conv.email : '';
+    if (dciEmail) dciEmail.innerHTML = visibleEmail ? `<a href="mailto:${visibleEmail}" style="color:#2563eb;text-decoration:none;">${visibleEmail}</a>` : '—';
     if (dciLocRow && dciLocation) {
       dciLocRow.style.display = conv.location ? '' : 'none';
       dciLocation.textContent = conv.location || '';

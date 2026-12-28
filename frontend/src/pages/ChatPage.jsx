@@ -6,7 +6,7 @@ const SCRIPTS = [
   "/scripts/team-notifications.js?v=9",
   "/scripts/reactbits-fx.js?v=65",
   "/scripts/chat-media.js?v=80",
-  "/scripts/chat-client.js?v=64",
+  "/scripts/chat-client.js?v=65",
   "/scripts/chat-ui-actions.js?v=7",
   "/scripts/screen-share-sender.js?v=2"
 ];
@@ -263,10 +263,6 @@ export default function ChatPage() {
         <div className="form-group">
           <label htmlFor="editUserPhone">Phone Number</label>
           <input id="editUserPhone" className="wa-input" type="tel" required />
-        </div>
-        <div className="form-group">
-          <label htmlFor="editUserEmail">Email Address</label>
-          <input id="editUserEmail" className="wa-input" type="email" />
         </div>
         <div className="form-group">
           <label htmlFor="editUserLocation">Location (Optional)</label>

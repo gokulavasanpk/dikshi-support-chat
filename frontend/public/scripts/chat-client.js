@@ -63,7 +63,6 @@
   const editUserName = document.getElementById('editUserName');
   const editUserShop = document.getElementById('editUserShop');
   const editUserPhone = document.getElementById('editUserPhone');
-  const editUserEmail = document.getElementById('editUserEmail');
   const editUserLocation = document.getElementById('editUserLocation');
   const editUserAvatarPreviewBox = document.getElementById('editUserAvatarPreviewBox');
   const editUserAvatarFile = document.getElementById('editUserAvatarFile');
@@ -602,7 +601,6 @@
     editUserName.value = currentUser.name || '';
     editUserShop.value = currentUser.shop_name || '';
     editUserPhone.value = currentUser.phone || '';
-    editUserEmail.value = currentUser.email || '';
     if (editUserLocation) editUserLocation.value = currentUser.location || '';
     pendingUserAvatarUrl = currentUser.avatar_url || '';
     renderAvatarBox(editUserAvatarPreviewBox, pendingUserAvatarUrl, currentUser.name);
@@ -662,7 +660,6 @@
           name: editUserName.value.trim(),
           shopName: editUserShop.value.trim(),
           phone: editUserPhone.value.trim(),
-          email: editUserEmail.value.trim(),
           location: editUserLocation?.value.trim() || '',
           avatarUrl: pendingUserAvatarUrl,
         }),
