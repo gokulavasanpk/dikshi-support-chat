@@ -46,7 +46,7 @@ export default function DeveloperPage() {
       </div>
       <p>Sign in to handle customer chats escalated by Support Team.</p>
       <div id="devLoginAlert" className="wa-alert wa-alert-error wa-hidden"></div>
-      <form id="devLoginForm" onsubmit="return false;">
+      <form id="devLoginForm" onSubmit={(e) => e.preventDefault()}>
         <div className="form-group">
           <label htmlFor="staffLoginRoleSelect">Login Role</label>
           <select id="staffLoginRoleSelect" className="wa-input" defaultValue="developer" style={{"width":"100%","boxSizing":"border-box","cursor":"pointer"}}>
@@ -256,7 +256,7 @@ export default function DeveloperPage() {
 
         <div style={{"position":"relative"}}>
           <div id="devQuickRepliesMenu" className="wa-quick-replies-menu wa-hidden"></div>
-          <form id="devComposerForm" className="wa-composer" onsubmit="return false;" style={{"borderRadius":"14px","border":"1px solid #e2e8f0","padding":"6px 8px 6px 12px","boxShadow":"0 2px 10px rgba(15,23,42,0.04)","gap":"4px"}}>
+          <form id="devComposerForm" className="wa-composer" onSubmit={(e) => e.preventDefault()} style={{"borderRadius":"14px","border":"1px solid #e2e8f0","padding":"6px 8px 6px 12px","boxShadow":"0 2px 10px rgba(15,23,42,0.04)","gap":"4px"}}>
             <input id="devFileInput" type="file" accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip" className="wa-hidden" />
             <button id="devQuickRepliesBtn" className="wa-icon-btn" type="button" title="Developer Quick Replies" style={{"width":"32px","height":"32px","color":"#64748b"}}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></svg>
@@ -337,7 +337,7 @@ export default function DeveloperPage() {
             <div style={{"fontWeight":"600","fontSize":"14px"}}>Chat Background</div>
             <div style={{"fontSize":"12px","color":"var(--wa-muted)"}}>Current: <span data-chat-bg-label>Default</span></div>
           </div>
-          <input type="range" min="0" max="100" step="1" value="50" data-chat-bg-slider aria-label="Chat background tone" style={{"width":"100%","accentColor":"#1d6ce0","cursor":"pointer"}} />
+          <input type="range" min="0" max="100" step="1" defaultValue="50" data-chat-bg-slider aria-label="Chat background tone" style={{"width":"100%","accentColor":"#1d6ce0","cursor":"pointer"}} />
           <div style={{"display":"flex","justifyContent":"space-between","fontSize":"11px","color":"var(--wa-muted)"}}><span>Lighter</span><span>Darker</span></div>
         </div>
         <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","gap":"12px"}}>
@@ -354,7 +354,7 @@ export default function DeveloperPage() {
         </div>
         <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","gap":"12px"}}>
           <div><div style={{"fontWeight":"600","fontSize":"14px"}}>Notification Volume</div><div style={{"fontSize":"12px","color":"var(--wa-muted)"}}>Level: <span data-volume-label>85%</span></div></div>
-          <input type="range" min="0" max="100" value="85" data-volume-slider style={{"width":"130px","accentColor":"#1d6ce0","cursor":"pointer"}} />
+          <input type="range" min="0" max="100" defaultValue="85" data-volume-slider style={{"width":"130px","accentColor":"#1d6ce0","cursor":"pointer"}} />
         </div>
         <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","gap":"12px"}}>
           <div><div style={{"fontWeight":"600","fontSize":"14px"}}>Time Format</div><div style={{"fontSize":"12px","color":"var(--wa-muted)"}}>Current: <span data-time-format-label>Normal (12-hour AM/PM)</span></div></div>

@@ -645,7 +645,7 @@ export default function AdminPage() {
             <div style={{"fontWeight":"600","fontSize":"14px"}}>Chat Background</div>
             <div style={{"fontSize":"12px","color":"var(--wa-muted)"}}>Current: <span data-chat-bg-label>Default</span></div>
           </div>
-          <input type="range" min="0" max="100" step="1" value="50" data-chat-bg-slider aria-label="Chat background tone" style={{"width":"100%","accentColor":"#1d6ce0","cursor":"pointer"}} />
+          <input type="range" min="0" max="100" step="1" defaultValue="50" data-chat-bg-slider aria-label="Chat background tone" style={{"width":"100%","accentColor":"#1d6ce0","cursor":"pointer"}} />
           <div style={{"display":"flex","justifyContent":"space-between","fontSize":"11px","color":"var(--wa-muted)"}}><span>Lighter</span><span>Darker</span></div>
         </div>
         <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","gap":"12px"}}>
@@ -671,7 +671,7 @@ export default function AdminPage() {
             <div style={{"fontWeight":"600","fontSize":"14px"}}>Notification Volume</div>
             <div style={{"fontSize":"12px","color":"var(--wa-muted)"}}>Level: <span data-volume-label>85%</span></div>
           </div>
-          <input type="range" min="0" max="100" value="85" data-volume-slider style={{"width":"130px","accentColor":"#1d6ce0","cursor":"pointer"}} />
+          <input type="range" min="0" max="100" defaultValue="85" data-volume-slider style={{"width":"130px","accentColor":"#1d6ce0","cursor":"pointer"}} />
         </div>
         <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","gap":"12px"}}>
           <div>
