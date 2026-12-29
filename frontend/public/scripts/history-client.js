@@ -60,7 +60,9 @@
   let defaultFilterTarget = null;
   let defaultFilterApplied = { support: false, developer: false, hardware: false };
   try {
-    const payload = token ? JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) : null;
+    const rawB64 = token ? token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/') : '';
+    const paddedB64 = rawB64 ? rawB64 + '='.repeat((4 - (rawB64.length % 4)) % 4) : '';
+    const payload = paddedB64 ? JSON.parse(atob(paddedB64)) : null;
     canEditHistory = ['admin', 'support', 'developer', 'hardware'].includes(String(payload?.role || '').toLowerCase());
     const loggedRole = String(payload?.role || '').toLowerCase();
     const loggedName = String(payload?.name || '').trim();
