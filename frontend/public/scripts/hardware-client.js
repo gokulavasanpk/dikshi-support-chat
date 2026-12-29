@@ -251,7 +251,7 @@
 
       const sub = document.createElement('div');
       sub.style.cssText = 'font-size:12px;color:var(--wa-muted);margin-top:2px;';
-      sub.textContent = c.shop_name || c.phone || '';
+      sub.textContent = String(c.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim() || c.phone || '';
 
       const badges = document.createElement('div');
       badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;';
@@ -667,7 +667,18 @@
     const conv = conversations.find((c) => c.user_id === activeUserId);
     if (!conv) return;
     document.getElementById('hiName').textContent = conv.name || '—';
-    document.getElementById('hiShop').textContent = conv.shop_name || '—';
+    const rawShop = String(conv.shop_name || '').trim();
+    const trailingCodeMatch = rawShop.match(/\s*\(([^)]+)\)\s*$/);
+    const extractedCode = trailingCodeMatch ? trailingCodeMatch[1].trim() : '';
+    const displayShop = trailingCodeMatch ? rawShop.replace(/\s*\([^)]+\)\s*$/, '').trim() : rawShop;
+    const displayCompCode = String(conv.comp_code || extractedCode || '').trim();
+    document.getElementById('hiShop').textContent = displayShop || '—';
+    const compCodeRow = document.getElementById('hiCompCodeRow');
+    const compCodeEl = document.getElementById('hiCompCode');
+    if (compCodeRow && compCodeEl) {
+      compCodeRow.style.display = displayCompCode ? '' : 'none';
+      compCodeEl.textContent = displayCompCode || '—';
+    }
     document.getElementById('hiPhone').innerHTML = conv.phone
       ? `<a href="tel:${conv.phone}" style="color:#2563eb;text-decoration:none;">${conv.phone}</a>` : '—';
     document.getElementById('hiLoc').textContent = conv.location || 'Not provided (ask customer in chat)';

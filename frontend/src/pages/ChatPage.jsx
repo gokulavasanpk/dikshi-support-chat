@@ -249,16 +249,8 @@ export default function ChatPage() {
           <input id="editUserName" className="wa-input" type="text" required />
         </div>
         <div className="form-group">
-          <label htmlFor="editUserShop">Shop Name</label>
-          <input id="editUserShop" className="wa-input" type="text" required />
-        </div>
-        <div className="form-group">
           <label htmlFor="editUserPhone">Phone Number</label>
           <input id="editUserPhone" className="wa-input" type="tel" inputMode="tel" maxLength="15" placeholder="Enter 10-digit phone number" required />
-        </div>
-        <div className="form-group">
-          <label htmlFor="editUserLocation">Location (Optional)</label>
-          <input id="editUserLocation" className="wa-input" type="text" placeholder="e.g. Chennai, TN" />
         </div>
         <div style={{"display":"flex","justifyContent":"flex-end","gap":"10px","marginTop":"14px"}}>
           <button id="cancelUserProfileBtn" type="button" className="wa-btn" style={{"background":"#e2e8f0","color":"#0f172a"}}>Cancel</button>

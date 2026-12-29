@@ -661,30 +661,87 @@ window.ChatMedia = (() => {
           </div>
           <div class="wa-pinned-banner-text"></div>
         </div>
+        <div class="wa-pinned-banner-actions wa-hidden">
+          <button type="button" class="wa-pinned-nav-btn" data-pin-act="up" title="Previous pinned message" aria-label="Previous pinned message">▲</button>
+          <button type="button" class="wa-pinned-nav-btn" data-pin-act="down" title="Next pinned message" aria-label="Next pinned message">▼</button>
+          <button type="button" class="wa-pinned-nav-btn" data-pin-act="list" title="All pinned messages" aria-label="All pinned messages">▾</button>
+        </div>
         <button type="button" class="wa-pinned-banner-close" title="Unpin message" aria-label="Unpin message">✕</button>
+        <div class="wa-pinned-dropdown wa-hidden"></div>
       `;
       container.parentElement.insertBefore(banner, container);
       banner.__pinIdx = pinnedBubbles.length - 1;
 
-      banner.addEventListener('click', (e) => {
-        if (e.target.closest('.wa-pinned-banner-close')) return;
+      const jumpToPin = (idx) => {
         const list = Array.from(container.querySelectorAll('.wa-pinned'));
         if (!list.length) return;
-        const idx = typeof banner.__pinIdx === 'number' && banner.__pinIdx < list.length ? banner.__pinIdx : list.length - 1;
-        const targetBubble = list[idx];
+        const safeIdx = ((idx % list.length) + list.length) % list.length;
+        banner.__pinIdx = safeIdx;
+        const targetBubble = list[safeIdx];
         const targetRow = targetBubble.closest('.wa-msg-row') || targetBubble;
         targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
         targetBubble.classList.remove('wa-pin-highlight');
         void targetBubble.offsetWidth;
         targetBubble.classList.add('wa-pin-highlight');
-        if (list.length > 1) {
-          banner.__pinIdx = (idx - 1 + list.length) % list.length;
-          syncPinnedBanner(container);
+        syncPinnedBanner(container);
+      };
+
+      const dropEl = banner.querySelector('.wa-pinned-dropdown');
+      const renderDropdown = () => {
+        const list = Array.from(container.querySelectorAll('.wa-pinned'));
+        dropEl.innerHTML = '';
+        list.forEach((b, i) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = `wa-pinned-dropdown-item${i === banner.__pinIdx ? ' active' : ''}`;
+          item.innerHTML = `<span class="wa-pinned-dropdown-idx">${i + 1}.</span><span class="wa-pinned-dropdown-txt"></span>`;
+          item.querySelector('.wa-pinned-dropdown-txt').textContent = getPinPreviewText(b.__waPinMessage);
+          item.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            dropEl.classList.add('wa-hidden');
+            jumpToPin(i);
+          });
+          dropEl.appendChild(item);
+        });
+      };
+
+      banner.addEventListener('click', (e) => {
+        if (e.target.closest('.wa-pinned-banner-close, .wa-pinned-banner-actions, .wa-pinned-dropdown')) return;
+        const list = Array.from(container.querySelectorAll('.wa-pinned'));
+        if (!list.length) return;
+        const idx = typeof banner.__pinIdx === 'number' && banner.__pinIdx < list.length ? banner.__pinIdx : list.length - 1;
+        jumpToPin(idx);
+      });
+
+      banner.querySelector('[data-pin-act="up"]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropEl.classList.add('wa-hidden');
+        jumpToPin((banner.__pinIdx ?? 0) - 1);
+      });
+
+      banner.querySelector('[data-pin-act="down"]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropEl.classList.add('wa-hidden');
+        jumpToPin((banner.__pinIdx ?? 0) + 1);
+      });
+
+      banner.querySelector('[data-pin-act="list"]').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (dropEl.classList.contains('wa-hidden')) {
+          renderDropdown();
+          dropEl.classList.remove('wa-hidden');
+        } else {
+          dropEl.classList.add('wa-hidden');
         }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!banner.contains(e.target)) dropEl.classList.add('wa-hidden');
       });
 
       banner.querySelector('.wa-pinned-banner-close').addEventListener('click', (e) => {
         e.stopPropagation();
+        dropEl.classList.add('wa-hidden');
         const list = Array.from(container.querySelectorAll('.wa-pinned'));
         if (!list.length) return;
         const idx = typeof banner.__pinIdx === 'number' && banner.__pinIdx < list.length ? banner.__pinIdx : list.length - 1;
@@ -703,11 +760,15 @@ window.ChatMedia = (() => {
     const activeBubble = pinnedBubbles[banner.__pinIdx];
     const countEl = banner.querySelector('.wa-pinned-banner-count');
     const textEl = banner.querySelector('.wa-pinned-banner-text');
+    const actionsEl = banner.querySelector('.wa-pinned-banner-actions');
     if (countEl) {
       countEl.textContent = pinnedBubbles.length > 1 ? `(${banner.__pinIdx + 1}/${pinnedBubbles.length})` : '';
     }
     if (textEl) {
       textEl.textContent = getPinPreviewText(activeBubble.__waPinMessage);
+    }
+    if (actionsEl) {
+      actionsEl.classList.toggle('wa-hidden', pinnedBubbles.length <= 1);
     }
     banner.classList.remove('wa-hidden');
   }

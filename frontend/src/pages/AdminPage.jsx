@@ -450,6 +450,7 @@ export default function AdminPage() {
               <div style={{"display":"flex","flexDirection":"column","gap":"7px","fontSize":"12.5px","color":"#334155"}}>
                 <div>👤 Support: <strong id="dciSupport">Unassigned</strong></div>
                 <div>📞 <span id="dciPhone">—</span></div>
+                <div id="dciCompCodeRow" style={{"display":"none"}}>🏢 Company Code: <strong id="dciCompCode">—</strong></div>
                 <div id="dciLocRow" style={{"display":"none"}}>📍 <span id="dciLocation">—</span></div>
               </div>
             </div>

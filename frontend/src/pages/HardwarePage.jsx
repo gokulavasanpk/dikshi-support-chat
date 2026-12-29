@@ -283,6 +283,9 @@ export default function HardwarePage() {
         <div style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderRadius":"12px","padding":"14px"}}>
           <div id="hiName" style={{"fontSize":"15.5px","fontWeight":"700","color":"#0f172a"}}>Customer</div>
           <div id="hiShop" style={{"fontSize":"12.5px","color":"#64748b","marginTop":"2px"}}>—</div>
+          <div id="hiCompCodeRow" style={{"display":"none","marginTop":"8px","fontSize":"12.5px","color":"#334155"}}>
+            🏢 Company Code: <strong id="hiCompCode">—</strong>
+          </div>
           <div style={{"marginTop":"10px","fontSize":"12.5px","color":"#334155","display":"flex","alignItems":"center","gap":"6px"}}>
             <span>📞</span><span id="hiPhone" style={{"fontWeight":"600"}}>—</span>
           </div>

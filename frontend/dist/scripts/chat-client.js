@@ -61,9 +61,6 @@
     location: (urlParams.get('location') || urlParams.get('fullAddress') || '').trim(),
     avatarUrl: normalizeCompanyImageUrl(urlParams.get('images') || urlParams.get('avatarUrl') || ''),
   };
-  if (autoCompany.compCode && autoCompany.shopName && !autoCompany.shopName.includes(autoCompany.compCode)) {
-    autoCompany.shopName = `${autoCompany.shopName} (${autoCompany.compCode})`;
-  }
 
   let companyFetchPromise = null;
   function loadCompanyUserInfo() {
@@ -83,7 +80,10 @@
           const compName = (info.fCompName || '').trim();
           const compCode = (info.fCompCode || '').trim();
           if (compName) {
-            autoCompany.shopName = compCode ? `${compName} (${compCode})` : compName;
+            autoCompany.shopName = compName;
+          }
+          if (compCode) {
+            autoCompany.compCode = compCode;
           }
           const fullAddr = (info.companyAddress?.fullAddress || '').trim();
           if (fullAddr) autoCompany.location = fullAddr;
@@ -595,6 +595,7 @@
           name,
           phone,
           shopName: autoCompany.shopName || '',
+          compCode: autoCompany.compCode || '',
           location: autoCompany.location || '',
           avatarUrl: autoCompany.avatarUrl || '',
         }),
@@ -710,7 +711,7 @@
     if (!currentUser) return;
     userProfileAlert.classList.add('wa-hidden');
     editUserName.value = currentUser.name || '';
-    editUserShop.value = currentUser.shop_name || '';
+    if (editUserShop) editUserShop.value = String(currentUser.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
     editUserPhone.value = currentUser.phone || '';
     if (editUserLocation) editUserLocation.value = currentUser.location || '';
     pendingUserAvatarUrl = currentUser.avatar_url || '';
@@ -776,9 +777,9 @@
         },
         body: JSON.stringify({
           name: editUserName.value.trim(),
-          shopName: editUserShop.value.trim(),
-          phone: editUserPhone.value.trim(),
-          location: editUserLocation?.value.trim() || '',
+          shopName: currentUser?.shop_name || '',
+          phone: validEditPhone,
+          location: currentUser?.location || '',
           avatarUrl: pendingUserAvatarUrl,
         }),
       });
@@ -1042,6 +1043,7 @@
           body: JSON.stringify({
             name: lastUser.name || '',
             shopName: lastUser.shop_name || '',
+            compCode: lastUser.comp_code || autoCompany.compCode || '',
             phone: lastUser.phone || '',
             location: lastUser.location || '',
           }),

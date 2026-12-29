@@ -519,7 +519,7 @@
         <td style="white-space:nowrap;">${escHtml(formatHistoryDate(r.last_message_at))}</td>
         <td style="white-space:nowrap;">${escHtml(formatHistoryTime(r.last_message_at))}</td>
         <td style="font-weight:600;">${escHtml(r.name)}</td>
-        <td>${escHtml(r.shop_name || '—')}</td>
+        <td>${escHtml(String(r.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim() || '—')}</td>
         <td style="white-space:nowrap;">${escHtml(r.phone || '—')}</td>
         <td class="hist-long-text-cell" title="${escHtml(query)}">${escHtml(query)}</td>
         <td style="font-weight:600;color:#0f3a85;">${escHtml(r.support_member || 'Unassigned')}</td>
@@ -575,7 +575,8 @@
         b.assigned += 1;
         if (isSolved) b.resolved += 1;
         else b.pending += 1;
-        const label = row.shop_name || row.name;
+        const cleanShop = String(row.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+        const label = cleanShop || row.name;
         b.items.push({ label, isSolved });
       };
 
@@ -836,7 +837,7 @@
       formatHistoryDate(r.last_message_at),
       formatHistoryTime(r.last_message_at),
       r.name,
-      r.shop_name || '',
+      String(r.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim(),
       r.phone || '',
       r.query || '',
       r.support_member || 'Unassigned',
@@ -1005,7 +1006,8 @@
     editingUserId = row.user_id;
     if (!memberPools.supportMembers.length) await loadMemberPools();
     if (histEditCustomerTitle) {
-      histEditCustomerTitle.textContent = `${row.name}${row.shop_name ? ` — ${row.shop_name}` : ''}`;
+      const cleanShop = String(row.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+      histEditCustomerTitle.textContent = `${row.name}${cleanShop ? ` — ${cleanShop}` : ''}`;
     }
     if (histEditQuery) histEditQuery.value = row.query || '';
     fillSelect(histEditSupport, 'Unassigned', memberPools.supportMembers, row.support_member);
@@ -1095,7 +1097,8 @@
     };
     histTimelineBody.innerHTML = list.map((l) => {
       const dt = `${formatHistoryDate(l.created_at)} ${formatHistoryTime(l.created_at)}`.trim() || '—';
-      const cust = l.shop_name ? `${l.customer_name || 'Customer'} (${l.shop_name})` : (l.customer_name || `User #${l.user_id}`);
+      const cleanShop = String(l.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+      const cust = cleanShop ? `${l.customer_name || 'Customer'} (${cleanShop})` : (l.customer_name || `User #${l.user_id}`);
       return `<tr>
         <td style="white-space:nowrap;color:#475569;">${escHtml(dt)}</td>
         <td style="font-weight:600;color:#0f172a;">${escHtml(cust)}</td>
@@ -1120,7 +1123,8 @@
         const custMap = new Map();
         timelineLogs.forEach((l) => {
           if (l.user_id && !custMap.has(String(l.user_id))) {
-            custMap.set(String(l.user_id), l.shop_name ? `${l.customer_name || 'Customer'} (${l.shop_name})` : (l.customer_name || `User #${l.user_id}`));
+            const cleanShop = String(l.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+            custMap.set(String(l.user_id), cleanShop ? `${l.customer_name || 'Customer'} (${cleanShop})` : (l.customer_name || `User #${l.user_id}`));
           }
         });
         histTimelineCustomerFilter.innerHTML = '<option value="">All Customers</option>';

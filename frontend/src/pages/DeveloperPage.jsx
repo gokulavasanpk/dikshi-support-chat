@@ -297,6 +297,7 @@ export default function DeveloperPage() {
           <div id="diName" style={{"fontSize":"15.5px","fontWeight":"700","color":"#0f172a"}}>Customer</div>
           <div id="diShopRow" style={{"fontSize":"12.5px","color":"#64748b","marginTop":"2px"}}><span id="diShop">—</span></div>
           <div style={{"marginTop":"10px","display":"flex","flexDirection":"column","gap":"5px","fontSize":"12.5px","color":"#334155"}}>
+            <div id="diCompCodeRow" style={{"display":"none"}}>🏢 Company Code: <strong id="diCompCode">—</strong></div>
             <div>📞 <span id="diPhone" style={{"fontWeight":"600"}}>—</span></div>
           </div>
         </div>

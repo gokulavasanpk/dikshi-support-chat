@@ -141,6 +141,10 @@
     return val;
   }
 
+  function stripCompCode(shop) {
+    return String(shop || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+  }
+
   function initials(name) {
     const parts = String(name || 'U').trim().split(/\s+/);
     return (parts[0]?.[0] || 'U').toUpperCase() + (parts[1]?.[0] || '').toUpperCase();
@@ -283,7 +287,7 @@
         shopOrTyping.style.color = '#1d6ce0';
         shopOrTyping.style.fontStyle = 'italic';
       } else {
-        shopOrTyping.textContent = c.shop_name || '';
+        shopOrTyping.textContent = stripCompCode(c.shop_name);
       }
 
       const bottom = document.createElement('div');
@@ -397,6 +401,8 @@
     const dciShop = document.getElementById('dciShop');
     const dciSupport = document.getElementById('dciSupport');
     const dciPhone = document.getElementById('dciPhone');
+    const dciCompCodeRow = document.getElementById('dciCompCodeRow');
+    const dciCompCode = document.getElementById('dciCompCode');
     const dciLocRow = document.getElementById('dciLocRow');
     const dciLocation = document.getElementById('dciLocation');
     const dciQuery = document.getElementById('dciQuery');
@@ -422,9 +428,18 @@
       }
     }
     dciName.textContent = conv.name || '—';
-    if (dciShop) dciShop.textContent = conv.shop_name || 'Customer';
+    const rawShop = String(conv.shop_name || '').trim();
+    const trailingCodeMatch = rawShop.match(/\s*\(([^)]+)\)\s*$/);
+    const extractedCode = trailingCodeMatch ? trailingCodeMatch[1].trim() : '';
+    const displayShop = trailingCodeMatch ? rawShop.replace(/\s*\([^)]+\)\s*$/, '').trim() : rawShop;
+    const displayCompCode = String(conv.comp_code || extractedCode || '').trim();
+    if (dciShop) dciShop.textContent = displayShop || 'Customer';
     if (dciSupport) dciSupport.textContent = conv.assigned_to || 'Unassigned';
     if (dciPhone) dciPhone.innerHTML = conv.phone ? `<a href="tel:${conv.phone}" style="color:#2563eb;text-decoration:none;">${conv.phone}</a>` : '—';
+    if (dciCompCodeRow && dciCompCode) {
+      dciCompCodeRow.style.display = displayCompCode ? '' : 'none';
+      dciCompCode.textContent = displayCompCode || '—';
+    }
     if (dciLocRow && dciLocation) {
       dciLocRow.style.display = conv.location ? '' : 'none';
       dciLocation.textContent = conv.location || '';
@@ -469,7 +484,7 @@
       activeAvatarText.textContent = initials(conv.name);
     }
     activeOnlineDot.className = `wa-dot ${conv.online ? 'online' : ''}`;
-    activeUserName.textContent = conv.shop_name ? `${conv.name} • ${conv.shop_name}` : conv.name;
+    activeUserName.textContent = stripCompCode(conv.shop_name) ? `${conv.name} • ${stripCompCode(conv.shop_name)}` : conv.name;
     if (adminMessageInput) {
       const firstName = (conv.name || 'customer').split(' ')[0];
       adminMessageInput.placeholder = 'Message';
@@ -746,6 +761,7 @@
           name: user.name,
           phone: user.phone || '',
           shop_name: user.shop_name || '',
+          comp_code: user.comp_code || '',
           assigned_to: user.assigned_to || '',
           chat_status: user.chat_status || 'open',
           online: true,
@@ -755,6 +771,7 @@
       } else {
         conv.phone = user.phone || conv.phone;
         conv.shop_name = user.shop_name || conv.shop_name;
+        conv.comp_code = user.comp_code || conv.comp_code || '';
         if (user.assigned_to !== undefined) conv.assigned_to = user.assigned_to;
         if (user.chat_status !== undefined) conv.chat_status = user.chat_status;
       }
@@ -1488,10 +1505,10 @@
       cName.style.fontWeight = '600';
       cName.textContent = log.customer_name || `User #${log.user_id}`;
       tdCust.appendChild(cName);
-      if (log.shop_name) {
+      if (stripCompCode(log.shop_name)) {
         const cShop = document.createElement('div');
         cShop.style.cssText = 'font-size:11px;color:var(--wa-muted);';
-        cShop.textContent = log.shop_name;
+        cShop.textContent = stripCompCode(log.shop_name);
         tdCust.appendChild(cShop);
       }
 
@@ -1531,7 +1548,7 @@
       conversations.forEach((c) => {
         const opt = document.createElement('option');
         opt.value = String(c.user_id);
-        opt.textContent = c.shop_name ? `${c.name} (${c.shop_name})` : c.name;
+        opt.textContent = stripCompCode(c.shop_name) ? `${c.name} (${stripCompCode(c.shop_name)})` : c.name;
         actCustomerFilter.appendChild(opt);
       });
       actCustomerFilter.value = preselectUserId ? String(preselectUserId) : '';

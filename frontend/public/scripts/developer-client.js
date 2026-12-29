@@ -230,7 +230,7 @@
 
       const sub = document.createElement('div');
       sub.style.cssText = 'font-size:12px;color:var(--wa-muted);margin-top:2px;';
-      sub.textContent = c.shop_name || c.phone || '';
+      sub.textContent = String(c.shop_name || '').replace(/\s*\([^)]+\)\s*$/, '').trim() || c.phone || '';
 
       const badges = document.createElement('div');
       badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;';
@@ -326,9 +326,20 @@
     const conv = conversations.find((c) => c.user_id === activeUserId);
     if (!conv || !devInfoModal) return;
     document.getElementById('diName').textContent = conv.name || '—';
+    const rawShop = String(conv.shop_name || '').trim();
+    const trailingCodeMatch = rawShop.match(/\s*\(([^)]+)\)\s*$/);
+    const extractedCode = trailingCodeMatch ? trailingCodeMatch[1].trim() : '';
+    const displayShop = trailingCodeMatch ? rawShop.replace(/\s*\([^)]+\)\s*$/, '').trim() : rawShop;
+    const displayCompCode = String(conv.comp_code || extractedCode || '').trim();
     const shopRow = document.getElementById('diShopRow');
-    shopRow.style.display = conv.shop_name ? '' : 'none';
-    document.getElementById('diShop').textContent = conv.shop_name || '';
+    shopRow.style.display = displayShop ? '' : 'none';
+    document.getElementById('diShop').textContent = displayShop || '';
+    const compCodeRow = document.getElementById('diCompCodeRow');
+    const compCodeEl = document.getElementById('diCompCode');
+    if (compCodeRow && compCodeEl) {
+      compCodeRow.style.display = displayCompCode ? '' : 'none';
+      compCodeEl.textContent = displayCompCode || '—';
+    }
     document.getElementById('diPhone').innerHTML = conv.phone
       ? `<a href="tel:${conv.phone}" style="color:var(--wa-teal);text-decoration:none;">${conv.phone}</a>` : '—';
     const locRow = document.getElementById('diLocRow');
