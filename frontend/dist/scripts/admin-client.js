@@ -875,6 +875,7 @@
         renderConversations();
         if (activeUserId === updatedUser.id) {
           updateActiveHeader(conv);
+          renderDesktopCustomerInfo(conv);
         }
       }
     });
