@@ -101,9 +101,16 @@
     pane.classList.remove('wa-hidden');
     chatsBtn?.classList.remove('active');
     railHistoryLink?.classList.add('active');
+    if (!window.history.state?.embeddedHistory) {
+      window.history.pushState(
+        { embeddedHistory: true },
+        '',
+        `${window.location.pathname}${window.location.search}#history`
+      );
+    }
   }
 
-  function closeEmbeddedHistory() {
+  function closeEmbeddedHistory(fromPopState = false) {
     if (pane.classList.contains('wa-hidden')) return;
     pane.classList.add('wa-hidden');
     appEl.classList.remove('history-open');
@@ -111,7 +118,18 @@
     mainEl.classList.remove('history-open-hidden');
     railHistoryLink?.classList.remove('active');
     chatsBtn?.classList.add('active');
+    if (!fromPopState && window.history.state?.embeddedHistory) {
+      window.history.back();
+    }
   }
+
+  window.addEventListener('popstate', () => {
+    if (!pane.classList.contains('wa-hidden') && !window.history.state?.embeddedHistory) {
+      closeEmbeddedHistory(true);
+    } else if (pane.classList.contains('wa-hidden') && window.history.state?.embeddedHistory) {
+      openEmbeddedHistory(railHistoryLink?.getAttribute('href'));
+    }
+  });
 
   document.addEventListener('click', (e) => {
     const link = e.target instanceof Element ? e.target.closest('a[href*="/history"]') : null;

@@ -11,7 +11,7 @@ const SCRIPTS = [
   "/scripts/filter-scroll.js?v=1",
   "/scripts/admin-client.js?v=144",
   "/scripts/staff-role-login.js?v=3",
-  "/scripts/embedded-history.js?v=1"
+  "/scripts/embedded-history.js?v=2"
 ];
 const INLINE_SCRIPTS = [
   "if (window.location.pathname === '/support' || window.location.pathname === '/manage-support/support') {\r\n      document.documentElement.classList.add('support-login-page');\r\n    } else if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/manage-support')) {\r\n      document.documentElement.classList.add('admin-login-page');\r\n    }",

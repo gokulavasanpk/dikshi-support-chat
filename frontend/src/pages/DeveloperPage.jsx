@@ -11,7 +11,7 @@ const SCRIPTS = [
   "/scripts/filter-scroll.js?v=1",
   "/scripts/developer-client.js?v=48",
   "/scripts/staff-role-login.js?v=3",
-  "/scripts/embedded-history.js?v=1"
+  "/scripts/embedded-history.js?v=2"
 ];
 const INLINE_SCRIPTS = [];
 
