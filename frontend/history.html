@@ -657,7 +657,20 @@
     #histFeedbackList > div > div:first-child > span {
       color: #2563eb !important;
     }
+    html.hist-embed .hist-nav-rail,
+    html.hist-embed #histBackBtn {
+      display: none !important;
+    }
+    html.hist-embed .hist-shell {
+      height: 100vh;
+      height: 100dvh;
+    }
   </style>
+  <script>
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.documentElement.classList.add('hist-embed');
+    }
+  </script>
 </head>
 <body>
   <div id="root" style="display:contents"></div>

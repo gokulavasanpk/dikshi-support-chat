@@ -10,7 +10,8 @@ const SCRIPTS = [
   "/scripts/screen-share-viewer.js?v=2",
   "/scripts/filter-scroll.js?v=1",
   "/scripts/admin-client.js?v=144",
-  "/scripts/staff-role-login.js?v=3"
+  "/scripts/staff-role-login.js?v=3",
+  "/scripts/embedded-history.js?v=1"
 ];
 const INLINE_SCRIPTS = [
   "if (window.location.pathname === '/support' || window.location.pathname === '/manage-support/support') {\r\n      document.documentElement.classList.add('support-login-page');\r\n    } else if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/manage-support')) {\r\n      document.documentElement.classList.add('admin-login-page');\r\n    }",
@@ -304,7 +305,7 @@ export default function AdminPage() {
                   <span>Excel &amp; Charts</span>
                 </div>
               </div>
-              <a href="/history" target="_blank" className="wa-btn" style={{"width":"100%","boxSizing":"border-box","textDecoration":"none","textAlign":"center","background":"#ffffff","border":"1px solid #e2e8f0","color":"#0f172a","borderRadius":"9px","padding":"8px 12px","fontSize":"12.5px","fontWeight":"600","display":"block"}}>View Analytics →</a>
+              <a href="/history" className="wa-btn" style={{"width":"100%","boxSizing":"border-box","textDecoration":"none","textAlign":"center","background":"#ffffff","border":"1px solid #e2e8f0","color":"#0f172a","borderRadius":"9px","padding":"8px 12px","fontSize":"12.5px","fontWeight":"600","display":"block"}}>View Analytics →</a>
             </div>
           </div>
         </div>
