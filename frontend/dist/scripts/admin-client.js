@@ -1005,6 +1005,14 @@
 
     socket.on('admin:feedback_received', ({ feedback }) => {
       if (!feedback) return;
+      if (Number(feedback.user_id) === Number(activeUserId) && adminMessages) {
+        adminMessages.querySelectorAll('.wa-request-card').forEach((card) => {
+          const title = card.querySelector('.wa-request-title');
+          if (title && title.textContent.includes('Feedback Request Sent')) {
+            card.innerHTML = `<div class="wa-request-title" style="color:#15803d;">✓ Customer submitted ${feedback.rating}★ feedback</div>`;
+          }
+        });
+      }
       window.ChatMedia?.playNotificationChime?.();
       showSupportToast(
         `⭐ ${feedback.rating}★ Feedback • ${feedback.customer_name || 'Customer'}`,

@@ -103,6 +103,15 @@ window.ChatMedia = (() => {
       const card = document.createElement('div');
       card.className = 'wa-request-card';
       card.style.minWidth = '240px';
+      const submittedMatch = String(msg.file_name || '').match(/^feedback_submitted(?::(\d))?$/);
+      if (submittedMatch) {
+        const starLabel = submittedMatch[1] ? `${submittedMatch[1]}★ ` : '';
+        card.innerHTML = window.__IS_CUSTOMER_CHAT__
+          ? `<div class="wa-request-title" style="color:#15803d;">✓ Thank you for your ${starLabel}feedback!</div>`
+          : `<div class="wa-request-title" style="color:#15803d;">✓ Customer submitted ${starLabel}feedback</div>`;
+        bubble.appendChild(card);
+        return;
+      }
       const titleEl = document.createElement('div');
       titleEl.className = 'wa-request-title';
       titleEl.textContent = window.__IS_CUSTOMER_CHAT__ ? '⭐ Rate Our Support Service' : '⭐ Feedback Request Sent';
@@ -199,6 +208,7 @@ window.ChatMedia = (() => {
             }),
           });
           if (res.ok) {
+            msg.file_name = `feedback_submitted:${selectedRating}`;
             card.innerHTML = `<div class="wa-request-title" style="color:#15803d;">✓ Thank you for your ${selectedRating}★ feedback!</div>`;
           } else {
             submitBtn.disabled = false;
@@ -603,6 +613,105 @@ window.ChatMedia = (() => {
     form?.classList.remove('has-reply');
   }
 
+  function getPinPreviewText(msg) {
+    if (!msg) return 'Pinned message';
+    const body = String(msg.body || '').trim();
+    if (body) return body.replace(/\s+/g, ' ');
+    const t = String(msg.msg_type || '').toLowerCase();
+    if (t === 'image') return `📷 ${msg.file_name || 'Photo'}`;
+    if (t === 'video') return `🎥 ${msg.file_name || 'Video'}`;
+    if (t === 'audio') return '🎤 Voice message';
+    if (t === 'file') return `📄 ${msg.file_name || 'Document'}`;
+    if (t === 'location') return '📍 Location';
+    if (t === 'screen_share') return '🖥️ Screen share';
+    if (t === 'feedback_request') return '⭐ Feedback request';
+    return 'Pinned message';
+  }
+
+  function ensurePinObserver(container) {
+    if (!container || container.__waPinObserver) return;
+    let rafId = 0;
+    const obs = new MutationObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => syncPinnedBanner(container));
+    });
+    obs.observe(container, { childList: true });
+    container.__waPinObserver = obs;
+  }
+
+  function syncPinnedBanner(container) {
+    if (!container || !container.parentElement) return;
+    let banner = container.parentElement.querySelector(':scope > .wa-pinned-banner');
+    const pinnedBubbles = Array.from(container.querySelectorAll('.wa-pinned'));
+    if (!pinnedBubbles.length) {
+      if (banner) banner.classList.add('wa-hidden');
+      return;
+    }
+
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'wa-pinned-banner';
+      banner.innerHTML = `
+        <div class="wa-pinned-banner-accent"></div>
+        <div class="wa-pinned-banner-icon" aria-hidden="true">📌</div>
+        <div class="wa-pinned-banner-content">
+          <div class="wa-pinned-banner-title">
+            <span>Pinned Message</span>
+            <span class="wa-pinned-banner-count"></span>
+          </div>
+          <div class="wa-pinned-banner-text"></div>
+        </div>
+        <button type="button" class="wa-pinned-banner-close" title="Unpin message" aria-label="Unpin message">✕</button>
+      `;
+      container.parentElement.insertBefore(banner, container);
+      banner.__pinIdx = pinnedBubbles.length - 1;
+
+      banner.addEventListener('click', (e) => {
+        if (e.target.closest('.wa-pinned-banner-close')) return;
+        const list = Array.from(container.querySelectorAll('.wa-pinned'));
+        if (!list.length) return;
+        const idx = typeof banner.__pinIdx === 'number' && banner.__pinIdx < list.length ? banner.__pinIdx : list.length - 1;
+        const targetBubble = list[idx];
+        const targetRow = targetBubble.closest('.wa-msg-row') || targetBubble;
+        targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetBubble.classList.remove('wa-pin-highlight');
+        void targetBubble.offsetWidth;
+        targetBubble.classList.add('wa-pin-highlight');
+        if (list.length > 1) {
+          banner.__pinIdx = (idx - 1 + list.length) % list.length;
+          syncPinnedBanner(container);
+        }
+      });
+
+      banner.querySelector('.wa-pinned-banner-close').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const list = Array.from(container.querySelectorAll('.wa-pinned'));
+        if (!list.length) return;
+        const idx = typeof banner.__pinIdx === 'number' && banner.__pinIdx < list.length ? banner.__pinIdx : list.length - 1;
+        const targetBubble = list[idx];
+        targetBubble.classList.remove('wa-pinned');
+        targetBubble.querySelector('.wa-pin-badge')?.remove();
+        const msgId = targetBubble.__waPinMessage?.id;
+        if (msgId) localStorage.removeItem(`wa_pin_${msgId}`);
+        syncPinnedBanner(container);
+      });
+    }
+
+    if (typeof banner.__pinIdx !== 'number' || banner.__pinIdx >= pinnedBubbles.length || banner.__pinIdx < 0) {
+      banner.__pinIdx = pinnedBubbles.length - 1;
+    }
+    const activeBubble = pinnedBubbles[banner.__pinIdx];
+    const countEl = banner.querySelector('.wa-pinned-banner-count');
+    const textEl = banner.querySelector('.wa-pinned-banner-text');
+    if (countEl) {
+      countEl.textContent = pinnedBubbles.length > 1 ? `(${banner.__pinIdx + 1}/${pinnedBubbles.length})` : '';
+    }
+    if (textEl) {
+      textEl.textContent = getPinPreviewText(activeBubble.__waPinMessage);
+    }
+    banner.classList.remove('wa-hidden');
+  }
+
   function attachBubbleMenu(bubble, options = {}) {
     if (typeof options === 'function') options = { onDeleteEveryone: options };
     const message = options.message || {};
@@ -689,21 +798,28 @@ window.ChatMedia = (() => {
       closeMenu();
     });
 
-    addItem('Pin', () => {
-      const pinned = bubble.classList.toggle('wa-pinned');
-      const badge = bubble.querySelector('.wa-pin-badge');
-      if (pinned) {
-        const pin = badge || document.createElement('span');
-        pin.className = 'wa-pin-badge';
-        pin.textContent = '📌 Pinned';
-        if (!pin.parentElement) bubble.appendChild(pin);
-        if (message.id) localStorage.setItem(`wa_pin_${message.id}`, '1');
-      } else {
-        badge?.remove();
-        if (message.id) localStorage.removeItem(`wa_pin_${message.id}`);
+    const pinItem = addItem(
+      message.id && localStorage.getItem(`wa_pin_${message.id}`) === '1' ? 'Unpin' : 'Pin',
+      () => {
+        const pinned = bubble.classList.toggle('wa-pinned');
+        const badge = bubble.querySelector('.wa-pin-badge');
+        if (pinned) {
+          const pin = badge || document.createElement('span');
+          pin.className = 'wa-pin-badge';
+          pin.textContent = '📌 Pinned';
+          if (!pin.parentElement) bubble.appendChild(pin);
+          if (message.id) localStorage.setItem(`wa_pin_${message.id}`, '1');
+          pinItem.textContent = 'Unpin';
+        } else {
+          badge?.remove();
+          if (message.id) localStorage.removeItem(`wa_pin_${message.id}`);
+          pinItem.textContent = 'Pin';
+        }
+        const container = bubble.closest('.wa-msg-row')?.parentElement;
+        if (container) syncPinnedBanner(container);
+        closeMenu();
       }
-      closeMenu();
-    });
+    );
 
     if (typeof options.onDeleteEveryone === 'function') {
       addItem('Delete for everyone', () => {
@@ -719,6 +835,14 @@ window.ChatMedia = (() => {
       pin.textContent = '📌 Pinned';
       bubble.appendChild(pin);
     }
+    bubble.__waPinMessage = message;
+    requestAnimationFrame(() => {
+      const container = bubble.closest('.wa-msg-row')?.parentElement;
+      if (container) {
+        ensurePinObserver(container);
+        syncPinnedBanner(container);
+      }
+    });
     const savedReaction = message.id && localStorage.getItem(`wa_reaction_${message.id}`);
     if (savedReaction) {
       const reaction = document.createElement('span');
@@ -894,32 +1018,137 @@ window.ChatMedia = (() => {
     if (!searchBtn || !searchBar || !searchInput || !closeBtn || !messagesContainer) {
       return { openSearch() {}, closeSearch() {} };
     }
+
+    let navWrap = searchBar.querySelector('.wa-search-nav');
+    if (!navWrap) {
+      navWrap = document.createElement('div');
+      navWrap.className = 'wa-search-nav';
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'wa-search-nav-btn';
+      prevBtn.dataset.dir = 'up';
+      prevBtn.title = 'Previous match (older)';
+      prevBtn.setAttribute('aria-label', 'Previous match');
+      prevBtn.textContent = '▲';
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'wa-search-nav-btn';
+      nextBtn.dataset.dir = 'down';
+      nextBtn.title = 'Next match (newer)';
+      nextBtn.setAttribute('aria-label', 'Next match');
+      nextBtn.textContent = '▼';
+
+      navWrap.append(prevBtn, nextBtn);
+      searchBar.insertBefore(navWrap, closeBtn);
+    }
+
+    const prevBtn = navWrap.querySelector('[data-dir="up"]');
+    const nextBtn = navWrap.querySelector('[data-dir="down"]');
+    let matchMarks = [];
+    let activeIdx = -1;
+
+    function clearHighlights() {
+      messagesContainer.querySelectorAll('mark.wa-search-mark').forEach((mark) => {
+        const parent = mark.parentNode;
+        if (!parent) return;
+        parent.replaceChild(document.createTextNode(mark.textContent || ''), mark);
+        parent.normalize();
+      });
+      messagesContainer.querySelectorAll('.wa-msg-row').forEach((row) => {
+        row.classList.remove('wa-search-match', 'wa-search-dim');
+      });
+      matchMarks = [];
+      activeIdx = -1;
+    }
+
+    function updateNavState() {
+      const hasMatches = matchMarks.length > 0;
+      if (prevBtn) prevBtn.disabled = !hasMatches;
+      if (nextBtn) nextBtn.disabled = !hasMatches;
+      if (!searchInput.value.trim()) {
+        countEl.textContent = '';
+      } else if (!hasMatches) {
+        countEl.textContent = '0 found';
+      } else {
+        countEl.textContent = `${activeIdx + 1} of ${matchMarks.length}`;
+      }
+    }
+
+    function focusMatch(nextIdx) {
+      if (!matchMarks.length) return;
+      if (activeIdx >= 0 && matchMarks[activeIdx]) {
+        matchMarks[activeIdx].classList.remove('active');
+      }
+      activeIdx = ((nextIdx % matchMarks.length) + matchMarks.length) % matchMarks.length;
+      const target = matchMarks[activeIdx];
+      target.classList.add('active');
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      updateNavState();
+    }
+
     function runFilter() {
-      const q = searchInput.value.trim().toLowerCase();
+      clearHighlights();
+      const rawQ = searchInput.value.trim();
+      if (!rawQ) {
+        updateNavState();
+        return;
+      }
+
+      const escaped = rawQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'gi');
       const rows = messagesContainer.querySelectorAll('.wa-msg-row');
-      let matches = 0;
-      let firstMatch = null;
 
       rows.forEach((row) => {
-        row.classList.remove('wa-search-match', 'wa-search-dim');
-        if (!q) return;
-        const text = (row.textContent || '').toLowerCase();
-        if (text.includes(q)) {
-          matches += 1;
-          row.classList.add('wa-search-match');
-          if (!firstMatch) firstMatch = row;
-        } else {
-          row.classList.add('wa-search-dim');
-        }
+        const bubble = row.querySelector('.wa-bubble');
+        if (!bubble) return;
+        const walker = document.createTreeWalker(bubble, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const el = node.parentElement;
+            if (!el) return NodeFilter.FILTER_REJECT;
+            if (el.closest('.wa-msg-meta, .wa-sender, .wa-pin-badge, .wa-reaction-badge, .wa-bubble-menu-wrap, button, input, textarea, script, style')) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        });
+
+        const textNodes = [];
+        let n;
+        while ((n = walker.nextNode())) textNodes.push(n);
+
+        textNodes.forEach((textNode) => {
+          const text = textNode.nodeValue;
+          regex.lastIndex = 0;
+          if (!regex.test(text)) return;
+          regex.lastIndex = 0;
+
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0;
+          let m;
+          while ((m = regex.exec(text)) !== null) {
+            if (m.index > lastIdx) {
+              frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+            }
+            const mark = document.createElement('mark');
+            mark.className = 'wa-search-mark';
+            mark.textContent = m[0];
+            frag.appendChild(mark);
+            matchMarks.push(mark);
+            lastIdx = m.index + m[0].length;
+          }
+          if (lastIdx < text.length) {
+            frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+          }
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
       });
 
-      if (!q) {
-        countEl.textContent = '';
+      if (matchMarks.length) {
+        focusMatch(matchMarks.length - 1);
       } else {
-        countEl.textContent = `${matches} found`;
-        if (firstMatch) {
-          firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        updateNavState();
       }
     }
 
@@ -930,9 +1159,24 @@ window.ChatMedia = (() => {
 
     function closeSearch() {
       searchInput.value = '';
-      runFilter();
+      clearHighlights();
+      updateNavState();
       searchBar.classList.add('wa-hidden');
     }
+
+    prevBtn?.addEventListener('click', () => focusMatch(activeIdx - 1));
+    nextBtn?.addEventListener('click', () => focusMatch(activeIdx + 1));
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (matchMarks.length) {
+          focusMatch(e.shiftKey ? activeIdx + 1 : activeIdx - 1);
+        }
+      } else if (e.key === 'Escape') {
+        closeSearch();
+      }
+    });
 
     searchBtn.addEventListener('click', () => {
       if (searchBar.classList.contains('wa-hidden')) openSearch();
@@ -941,6 +1185,7 @@ window.ChatMedia = (() => {
 
     closeBtn.addEventListener('click', closeSearch);
     searchInput.addEventListener('input', runFilter);
+    updateNavState();
 
     return { openSearch, closeSearch };
   }
