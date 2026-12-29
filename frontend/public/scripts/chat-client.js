@@ -777,9 +777,9 @@
         },
         body: JSON.stringify({
           name: editUserName.value.trim(),
-          shopName: currentUser?.shop_name || '',
+          shopName: editUserShop ? editUserShop.value.trim() : (currentUser?.shop_name || ''),
           phone: validEditPhone,
-          location: currentUser?.location || '',
+          location: editUserLocation ? editUserLocation.value.trim() : (currentUser?.location || ''),
           avatarUrl: pendingUserAvatarUrl,
         }),
       });
