@@ -30,72 +30,10 @@
       box-sizing: border-box;
       overflow-x: hidden;
     }
-    .hist-nav-rail {
-      width: 58px;
-      flex-shrink: 0;
-      background: #f0f2f5;
-      border-right: 1px solid #e9edef;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      height: 100vh;
-      box-sizing: border-box;
-      z-index: 30;
-    }
-    .hist-nav-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-    }
-    .hist-nav-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      color: #54656f;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      text-decoration: none;
-      position: relative;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .hist-nav-btn:hover {
-      background: #dbeafe;
-      color: #1d6ce0;
-    }
-    .hist-nav-btn.active {
-      background: #dbeafe;
-      color: #1d6ce0;
-    }
-    .hist-nav-btn.active::before {
-      content: '';
-      position: absolute;
-      left: -9px;
-      top: 8px;
-      bottom: 8px;
-      width: 3px;
-      border-radius: 0 4px 4px 0;
-      background: #1d6ce0;
-    }
-    .hist-nav-btn svg {
-      width: 20px;
-      height: 20px;
-    }
     .hist-main-col {
       flex: 1;
       min-width: 0;
-      margin-left: 58px;
+      margin-left: 0;
       padding: 14px 18px;
       display: flex;
       flex-direction: column;
@@ -430,9 +368,6 @@
     .pill-pending { background: #fef3c7; color: #b45309; }
     .pill-resolved { background: #dcfce7; color: #15803d; }
     @media (max-width: 768px) {
-      .hist-nav-rail {
-        display: none;
-      }
       .hist-main-col {
         margin-left: 0;
         width: 100%;
@@ -657,12 +592,8 @@
     #histFeedbackList > div > div:first-child > span {
       color: #2563eb !important;
     }
-    html.hist-embed .hist-nav-rail,
     html.hist-embed .hist-topbar-head > div:last-child {
       display: none !important;
-    }
-    html.hist-embed .hist-main-col {
-      margin-left: 0 !important;
     }
     html.hist-embed .hist-shell {
       height: 100vh;

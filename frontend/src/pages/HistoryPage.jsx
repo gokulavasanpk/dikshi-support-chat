@@ -30,26 +30,6 @@ export default function HistoryPage() {
   </div>
 
   <div id="histApp" className="hist-shell wa-hidden">
-    <nav className="hist-nav-rail" aria-label="Analytics Navigation">
-      <div className="hist-nav-group">
-        <div style={{"position":"relative","marginBottom":"6px","display":"flex","alignItems":"center","justifyContent":"center","paddingBottom":"10px","borderBottom":"1px solid #f1f5f9"}}>
-          <div aria-hidden="true" style={{"width":"36px","height":"36px","borderRadius":"10px","background":"#2563eb","display":"flex","alignItems":"center","justifyContent":"center","boxShadow":"0 2px 6px rgba(37,99,235,0.28)"}}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff">
-              <path d="M12 3C7.03 3 3 6.58 3 11c0 2.13.94 4.06 2.47 5.49L4.5 20l3.87-1.55C9.49 18.81 10.72 19 12 19c4.97 0 9-3.58 9-8s-4.03-8-9-8z" />
-            </svg>
-          </div>
-          <span style={{"position":"absolute","top":"-2px","right":"-2px","width":"10px","height":"10px","borderRadius":"50%","background":"#f97316","border":"2px solid #ffffff"}}></span>
-        </div>
-        <a href="/history" className="hist-nav-btn active" title="Support Analytics &amp; History">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
-        </a>
-      </div>
-      <div className="hist-nav-group">
-        <button type="button" onClick={() => { if(window.history.length>1){window.history.back();}else{window.location.href='/';} }} className="hist-nav-btn" title="Back">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
-        </button>
-      </div>
-    </nav>
     <div className="hist-main-col">
     <header className="hist-topbar">
       <div className="hist-topbar-head" style={{"display":"flex","alignItems":"center","gap":"10px","justifyContent":"space-between","flex":"1","minWidth":"0"}}>
