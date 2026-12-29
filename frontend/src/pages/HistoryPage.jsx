@@ -40,7 +40,7 @@ export default function HistoryPage() {
           </div>
         </div>
         <div style={{"display":"flex","alignItems":"center","gap":"6px","flexShrink":"0"}}>
-          <button type="button" onClick={() => { if(window.history.length>1){window.history.back();}else{window.location.href='/';} }} className="wa-btn" style={{"background":"#e2e8f0","color":"#0f172a","fontSize":"12px","padding":"6px 10px"}}>← Back</button>
+          <button type="button" onClick={() => { if(window.history.length>1){window.history.back();}else{window.location.href=`${import.meta.env.BASE_URL}manage-support`;} }} className="wa-btn" style={{"background":"#e2e8f0","color":"#0f172a","fontSize":"12px","padding":"6px 10px"}}>← Back</button>
         </div>
       </div>
       <div className="hist-topbar-controls" style={{"display":"flex","gap":"8px","flexWrap":"wrap","alignItems":"center","justifyContent":"space-between","paddingTop":"10px","borderTop":"1px solid #f1f5f9"}}>

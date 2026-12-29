@@ -1,6 +1,6 @@
-import{u as s,j as e,c as n}from"./usePageScripts-D67le4jr.js";const a=["/socket.io/socket.io.js","/scripts/team-notifications.js?v=8","/scripts/reactbits-fx.js?v=64","/scripts/chat-media.js?v=79","/scripts/reminders.js?v=5","/scripts/screen-share-viewer.js?v=2","/scripts/filter-scroll.js?v=1","/scripts/admin-client.js?v=144","/scripts/staff-role-login.js?v=3","/scripts/embedded-history.js?v=2"],r=[`if (window.location.pathname === '/support' || window.location.pathname === '/manage-support/support') {\r
+import{u as s,j as e,c as n}from"./usePageScripts-D67le4jr.js";const a=["/socket.io/socket.io.js","/scripts/team-notifications.js?v=8","/scripts/reactbits-fx.js?v=64","/scripts/chat-media.js?v=79","/scripts/reminders.js?v=5","/scripts/screen-share-viewer.js?v=2","/scripts/filter-scroll.js?v=1","/scripts/admin-client.js?v=144","/scripts/staff-role-login.js?v=3","/scripts/embedded-history.js?v=2"],r=[`const cleanPath = window.location.pathname.replace(/\\/+$/, ''); if (cleanPath.endsWith('/support')) {\r
       document.documentElement.classList.add('support-login-page');\r
-    } else if (window.location.pathname === '/admin' || window.location.pathname.startsWith('/manage-support')) {\r
+    } else if (cleanPath.endsWith('/admin') || cleanPath.includes('/manage-support')) {\r
       document.documentElement.classList.add('admin-login-page');\r
     }`,`(function () {\r
       const moreBtn = document.getElementById('sidebarMoreBtn');\r
