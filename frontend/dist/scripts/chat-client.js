@@ -181,9 +181,30 @@
     const cleaned = String(rawPhone || '').trim();
     if (!/^[0-9+\-\s()]+$/.test(cleaned)) return '';
     const digits = cleaned.replace(/\D/g, '');
-    if (digits.length < 10 || digits.length > 15) return '';
-    return cleaned;
+    let local10 = '';
+    if (digits.length === 10) {
+      local10 = digits;
+    } else if (digits.length === 11 && digits.startsWith('0')) {
+      local10 = digits.slice(1);
+    } else if (digits.length === 12 && digits.startsWith('91')) {
+      local10 = digits.slice(2);
+    } else {
+      return '';
+    }
+    if (!/^[6-9]\d{9}$/.test(local10)) return '';
+    if (/^(\d)\1+$/.test(local10) || /^(\d{2})\1{4}$/.test(local10)) return '';
+    if ('01234567890123456789'.includes(local10) || '98765432109876543210'.includes(local10)) return '';
+    return local10;
   }
+
+  [userPhoneInput, editUserPhone].forEach((input) => {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const sanitized = input.value.replace(/[^0-9+\-\s()]/g, '');
+      if (sanitized !== input.value) input.value = sanitized;
+      input.setCustomValidity('');
+    });
+  });
 
   function formatTime(isoOrSqlite) {
     if (window.formatWaTime) return window.formatWaTime(isoOrSqlite);
@@ -558,7 +579,7 @@
       return;
     }
     if (!phone) {
-      showError('Please enter a valid 10-digit phone number.');
+      showError('Please enter a valid 10-digit mobile number.');
       userPhoneInput.focus();
       return;
     }
@@ -740,7 +761,7 @@
 
     const validEditPhone = validatePhoneNumber(editUserPhone.value);
     if (!validEditPhone) {
-      userProfileAlert.textContent = 'Please enter a valid 10-digit phone number.';
+      userProfileAlert.textContent = 'Please enter a valid 10-digit mobile number.';
       userProfileAlert.classList.remove('wa-hidden');
       editUserPhone.focus();
       return;
