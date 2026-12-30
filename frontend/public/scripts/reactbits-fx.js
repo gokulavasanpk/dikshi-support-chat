@@ -259,13 +259,37 @@
 
   document.querySelectorAll('.wa-composer').forEach(setupMobileComposer);
 
+  window.closeAllWaWorkspaceOverlays = function closeAllWaWorkspaceOverlays(exceptEl = null) {
+    document.querySelectorAll('.wa-workspace-page').forEach((m) => {
+      if (m !== exceptEl) window.closeWaWorkspacePage(m);
+    });
+    const modalSelectors = [
+      '#staffRemindersListModal',
+      '#staffReminderSetModal',
+      '#devMembersModal',
+      '#devTimelineModal',
+      '#externalCallModal',
+      '#quickRequestModal',
+      '.tn-modal',
+    ];
+    modalSelectors.forEach((sel) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (el !== exceptEl && !el.classList.contains('wa-hidden')) {
+          el.classList.add('wa-hidden');
+          if (el.classList.contains('tn-modal')) el.style.display = 'none';
+        }
+      });
+    });
+    document.getElementById('sidebarMoreMenu')?.classList.add('wa-hidden');
+    document.getElementById('devOutsideMenu')?.classList.add('wa-hidden');
+    document.getElementById('hwOutsideMenu')?.classList.add('wa-hidden');
+    document.getElementById('userChatDropdown')?.classList.add('wa-hidden');
+  };
+
   window.openWaWorkspacePage = function openWaWorkspacePage(modal) {
     if (!modal) return;
 
-    const activeWorkspaceModal = document.querySelector('.wa-workspace-page');
-    if (activeWorkspaceModal && activeWorkspaceModal !== modal) {
-      window.closeWaWorkspacePage(activeWorkspaceModal);
-    }
+    window.closeAllWaWorkspaceOverlays(modal);
 
     const app = document.querySelector('#adminApp:not(.wa-hidden), #devApp:not(.wa-hidden), #hwApp:not(.wa-hidden), #customerChatApp');
     if (!app) {
@@ -346,6 +370,17 @@
   });
 
   document.addEventListener('click', (e) => {
+    const anyRailBtn = e.target.closest('.wa-rail-btn, .dev-rail-btn, .hw-rail-btn');
+    if (anyRailBtn && !anyRailBtn.hasAttribute('data-open-settings')) {
+      const targetId = anyRailBtn.id;
+      const isToggleSelf =
+        (targetId === 'staffRemindersBellBtn' && !document.getElementById('staffRemindersListModal')?.classList.contains('wa-hidden')) ||
+        (targetId === 'railTeamNotifBtn' && !document.querySelector('.tn-modal')?.classList.contains('wa-hidden'));
+      if (!isToggleSelf) {
+        window.closeAllWaWorkspaceOverlays?.();
+      }
+    }
+
     const openSettings = e.target.closest('[data-open-settings]');
     const closeSettings = e.target.closest('[data-close-settings]');
     if (openSettings) {

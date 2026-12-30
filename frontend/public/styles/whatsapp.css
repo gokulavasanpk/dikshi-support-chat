@@ -181,6 +181,7 @@ html, body {
 }
 
 .wa-msg-row {
+  position: relative;
   display: flex;
   flex-direction: column;
   max-width: 78%;
@@ -1850,4 +1851,17 @@ select.wa-input,
   0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
   40% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.2); }
   100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+
+@media (max-width: 1024px) {
+  #desktopCustomerInfoPanel.mobile-info-open,
+  #devInfoModal.mobile-info-open,
+  #hwInfoModal.mobile-info-open {
+    display: flex !important;
+    position: fixed;
+    inset: 0;
+    width: 100vw !important;
+    height: 100dvh;
+    z-index: 65;
+  }
 }

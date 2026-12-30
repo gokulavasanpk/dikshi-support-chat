@@ -44,7 +44,6 @@
   const hwInfoBtn = document.getElementById('hwInfoBtn');
   const hwInfoModal = document.getElementById('hwInfoModal');
   const closeHwInfoBtn = document.getElementById('closeHwInfoBtn');
-  const doneHwInfoBtn = document.getElementById('doneHwInfoBtn');
   const hwSelfAssignModal = document.getElementById('hwSelfAssignModal');
   const hwSelfAssignText = document.getElementById('hwSelfAssignText');
   const closeHwSelfAssignBtn = document.getElementById('closeHwSelfAssignBtn');
@@ -231,7 +230,19 @@
       const av = document.createElement('div');
       av.className = 'wa-avatar';
       av.style.cssText = 'width:40px;height:40px;background:#dbeafe;color:#1e40af;flex-shrink:0;';
-      av.textContent = initials(c.name);
+      if (c.avatar_url) {
+        const img = document.createElement('img');
+        img.src = String(c.avatar_url).replace(/^https:\/\/app\.dikshitech\.com\/uploads\//i, 'https://app.dikshitech.com/reacttest/uploads/');
+        img.alt = c.name || '';
+        img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;';
+        img.onerror = () => {
+          av.textContent = initials(c.name);
+          av.appendChild(dot);
+        };
+        av.appendChild(img);
+      } else {
+        av.textContent = initials(c.name);
+      }
       const dot = document.createElement('span');
       dot.className = `wa-dot ${c.online ? 'online' : ''}`;
       av.appendChild(dot);
@@ -371,6 +382,7 @@
       hwActiveSub.textContent = conv.online ? 'Online' : 'Offline';
       hwActiveSub.style.color = conv.online ? '#1daa61' : 'var(--wa-muted)';
       const supBy = conv.hw_escalated_by || conv.assigned_to || 'Support Team';
+      populateHwInfo(conv);
       hwBanner.textContent = `Sent by ${supBy}${conv.hw_note ? ` • Issue: ${conv.hw_note}` : ''}${conv.location ? ` • Location: ${conv.location}` : ''}`;
     }
     renderConversations();
@@ -663,9 +675,8 @@
     }
   });
 
-  function openInfoModal() {
-    const conv = conversations.find((c) => c.user_id === activeUserId);
-    if (!conv) return;
+  function populateHwInfo(conv) {
+    if (!conv || !hwInfoModal) return;
     document.getElementById('hiName').textContent = conv.name || '—';
     const rawShop = String(conv.shop_name || '').trim();
     const trailingCodeMatch = rawShop.match(/\s*\(([^)]+)\)\s*$/);
@@ -683,12 +694,23 @@
       ? `<a href="tel:${conv.phone}" style="color:#2563eb;text-decoration:none;">${conv.phone}</a>` : '—';
     document.getElementById('hiLoc').textContent = conv.location || 'Not provided (ask customer in chat)';
     document.getElementById('hiIssue').textContent = `${conv.hw_escalated_by || conv.assigned_to || 'Support'} • ${conv.hw_note || 'Hardware/Field Issue'}`;
-    hwInfoModal.classList.remove('wa-hidden');
   }
-  hwInfoBtn.addEventListener('click', openInfoModal);
-  hwContactTrigger.addEventListener('click', openInfoModal);
-  closeHwInfoBtn.addEventListener('click', () => hwInfoModal.classList.add('wa-hidden'));
-  doneHwInfoBtn.addEventListener('click', () => hwInfoModal.classList.add('wa-hidden'));
+
+  function openInfoModal(forceOpen) {
+    const conv = conversations.find((c) => c.user_id === activeUserId);
+    if (!conv || !hwInfoModal) return;
+    populateHwInfo(conv);
+    if (window.innerWidth > 1024) {
+      const isOpening = typeof forceOpen === 'boolean' ? forceOpen : hwInfoModal.style.display === 'none';
+      hwInfoModal.style.display = isOpening ? 'flex' : 'none';
+    } else {
+      const isOpening = typeof forceOpen === 'boolean' ? forceOpen : !hwInfoModal.classList.contains('mobile-info-open');
+      hwInfoModal.classList.toggle('mobile-info-open', isOpening);
+    }
+  }
+  hwInfoBtn?.addEventListener('click', () => openInfoModal());
+  hwContactTrigger?.addEventListener('click', () => openInfoModal(true));
+  closeHwInfoBtn?.addEventListener('click', () => openInfoModal(false));
 
   hwComposerForm.addEventListener('submit', (e) => {
     e.preventDefault();

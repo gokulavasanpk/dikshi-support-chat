@@ -922,9 +922,7 @@ window.ChatMedia = (() => {
         activeDropdown.row.style.zIndex = '';
       }
       if (isCurrentlyOpen) {
-        dropdown.classList.add('wa-hidden');
-        menuBtn.classList.remove('open');
-        activeDropdown = null;
+        closeMenu();
       } else {
         dropdown.classList.remove('wa-hidden');
         menuBtn.classList.add('open');
@@ -935,7 +933,9 @@ window.ChatMedia = (() => {
         requestAnimationFrame(() => {
           const rect = bubble.getBoundingClientRect();
           const menuHeight = dropdown.getBoundingClientRect().height;
-          dropdown.classList.toggle('wa-bubble-dropdown-up', rect.bottom + menuHeight > window.innerHeight - 12);
+          const containerRect = row?.parentElement?.getBoundingClientRect();
+          const bottomLimit = containerRect ? Math.min(window.innerHeight - 12, containerRect.bottom - 8) : window.innerHeight - 12;
+          dropdown.classList.toggle('wa-bubble-dropdown-up', rect.bottom + menuHeight > bottomLimit && rect.top - menuHeight > 60);
         });
       }
     });

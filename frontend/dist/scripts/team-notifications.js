@@ -134,6 +134,7 @@
 
   function openModal() {
     if (!modal) return;
+    window.closeAllWaWorkspaceOverlays?.(modal);
     unreadCount = 0;
     notifications = notifications.map((item) => ({ ...item, read: true }));
     saveNotifications();

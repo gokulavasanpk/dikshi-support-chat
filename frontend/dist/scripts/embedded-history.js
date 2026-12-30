@@ -91,6 +91,7 @@
   }
 
   function openEmbeddedHistory(rawHref) {
+    window.closeAllWaWorkspaceOverlays?.();
     const targetUrl = buildEmbedUrl(rawHref);
     if (frame.getAttribute('src') !== targetUrl) {
       frame.setAttribute('src', targetUrl);
@@ -131,6 +132,10 @@
     }
   });
 
+  document.addEventListener('wa:workspace-page-open', () => {
+    closeEmbeddedHistory();
+  });
+
   document.addEventListener('click', (e) => {
     const link = e.target instanceof Element ? e.target.closest('a[href*="/history"]') : null;
     if (link && appEl.contains(link)) {
@@ -144,9 +149,9 @@
     }
 
     const railBtn = e.target instanceof Element
-      ? e.target.closest('.wa-rail-btn:not([href*="/history"])')
+      ? e.target.closest('.wa-rail-btn:not([href*="/history"]), .dev-rail-btn:not([href*="/history"]), .hw-rail-btn:not([href*="/history"])')
       : null;
-    if (railBtn && appEl.contains(railBtn) && !railBtn.hasAttribute('data-open-settings')) {
+    if (railBtn && appEl.contains(railBtn)) {
       closeEmbeddedHistory();
     }
   });

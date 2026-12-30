@@ -186,7 +186,8 @@ export default function HardwarePage() {
         </div>
       </div>
 
-      <div id="hwActiveChat" className="wa-wallpaper wa-hidden" style={{"display":"flex","flexDirection":"column","height":"100%"}}>
+      <div id="hwActiveChat" className="wa-hidden" style={{"display":"flex","flexDirection":"row","height":"100%","flex":"1","minWidth":"0"}}>
+        <div className="wa-wallpaper" style={{"flex":"1","minWidth":"0","display":"flex","flexDirection":"column","height":"100%"}}>
         <div className="hw-chat-topbar">
           <div className="hw-chat-topbar-left">
             <button id="hwMobileBackBtn" className="wa-back-btn" type="button">←</button>
@@ -268,45 +269,41 @@ export default function HardwarePage() {
             <span className="wa-desktop-only-label">Send</span>
           </button>
         </form>
+        </div>
+        <aside id="hwInfoModal" style={{"width":"285px","flexShrink":"0","background":"#ffffff","borderLeft":"1px solid #e2e8f0","display":"none","flexDirection":"column","overflowY":"auto"}}>
+          <div style={{"display":"flex","alignItems":"center","justifyContent":"space-between","padding":"15px 16px","borderBottom":"1px solid #e2e8f0"}}>
+            <span style={{"fontSize":"14px","fontWeight":"700","color":"#0f172a"}}>Customer Info</span>
+            <button id="closeHwInfoBtn" type="button" className="wa-icon-btn" style={{"width":"28px","height":"28px"}} title="Close panel">✕</button>
+          </div>
+          <div style={{"padding":"14px","display":"flex","flexDirection":"column","gap":"12px"}}>
+            <div style={{"border":"1px solid #e2e8f0","borderRadius":"12px","padding":"14px","background":"#ffffff"}}>
+              <div id="hiName" style={{"fontSize":"14.5px","fontWeight":"700","color":"#0f172a"}}>Customer</div>
+              <div id="hiShop" style={{"fontSize":"12px","color":"#64748b","marginTop":"2px"}}>—</div>
+              <div id="hiCompCodeRow" style={{"display":"none","marginTop":"8px","fontSize":"12.5px","color":"#334155"}}>
+                🏢 Company Code: <strong id="hiCompCode">—</strong>
+              </div>
+              <div style={{"marginTop":"10px","fontSize":"12.5px","color":"#334155","display":"flex","alignItems":"center","gap":"6px"}}>
+                <span>📞</span><span id="hiPhone" style={{"fontWeight":"600"}}>—</span>
+              </div>
+            </div>
+            <div style={{"border":"1px solid #e2e8f0","borderRadius":"12px","padding":"12px","display":"flex","alignItems":"flex-start","gap":"10px","background":"#ffffff"}}>
+              <div style={{"width":"32px","height":"32px","borderRadius":"9px","background":"#eff6ff","color":"#2563eb","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","fontSize":"15px"}}>📍</div>
+              <div style={{"minWidth":"0"}}>
+                <div style={{"fontSize":"12.5px","fontWeight":"700","color":"#0f172a"}}>Visit Location / Address</div>
+                <div id="hiLoc" style={{"fontSize":"12px","color":"#1d4ed8","fontWeight":"600","marginTop":"2px","wordBreak":"break-word"}}>—</div>
+              </div>
+            </div>
+            <div style={{"border":"1px solid #e2e8f0","borderRadius":"12px","padding":"12px","display":"flex","alignItems":"flex-start","gap":"10px","background":"#ffffff"}}>
+              <div style={{"width":"32px","height":"32px","borderRadius":"9px","background":"#f0fdf4","color":"#15803d","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","fontSize":"15px"}}>💬</div>
+              <div style={{"minWidth":"0"}}>
+                <div style={{"fontSize":"12.5px","fontWeight":"700","color":"#0f172a"}}>Issue / Escalated By</div>
+                <div id="hiIssue" style={{"fontSize":"12px","color":"#334155","fontWeight":"600","marginTop":"2px","wordBreak":"break-word"}}>—</div>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </main>
-  </div>
-
-  {/* Customer Shop & Location Modal */}
-  <div id="hwInfoModal" className="wa-camera-modal wa-hidden">
-    <div className="wa-camera-card" style={{"maxWidth":"380px","borderRadius":"16px","border":"1px solid #e2e8f0","boxShadow":"0 20px 50px rgba(15,23,42,0.16)"}}>
-      <div className="wa-camera-header">
-        <span style={{"fontSize":"14.5px","fontWeight":"700"}}>Customer Info</span>
-        <button id="closeHwInfoBtn" type="button" className="wa-icon-btn" style={{"width":"28px","height":"28px","color":"#64748b"}} title="Close">✕</button>
-      </div>
-      <div style={{"padding":"14px","display":"flex","flexDirection":"column","gap":"10px","background":"#f8fafc"}}>
-        <div style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderRadius":"12px","padding":"14px"}}>
-          <div id="hiName" style={{"fontSize":"15.5px","fontWeight":"700","color":"#0f172a"}}>Customer</div>
-          <div id="hiShop" style={{"fontSize":"12.5px","color":"#64748b","marginTop":"2px"}}>—</div>
-          <div id="hiCompCodeRow" style={{"display":"none","marginTop":"8px","fontSize":"12.5px","color":"#334155"}}>
-            🏢 Company Code: <strong id="hiCompCode">—</strong>
-          </div>
-          <div style={{"marginTop":"10px","fontSize":"12.5px","color":"#334155","display":"flex","alignItems":"center","gap":"6px"}}>
-            <span>📞</span><span id="hiPhone" style={{"fontWeight":"600"}}>—</span>
-          </div>
-        </div>
-        <div style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderRadius":"12px","padding":"12px","display":"flex","alignItems":"flex-start","gap":"10px"}}>
-          <div style={{"width":"32px","height":"32px","borderRadius":"9px","background":"#eff6ff","color":"#2563eb","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","fontSize":"15px"}}>📍</div>
-          <div style={{"minWidth":"0"}}>
-            <div style={{"fontSize":"12px","fontWeight":"700","color":"#0f172a"}}>Visit Location / Address</div>
-            <div id="hiLoc" style={{"fontSize":"12px","color":"#1d4ed8","fontWeight":"600","marginTop":"2px","wordBreak":"break-word"}}>—</div>
-          </div>
-        </div>
-        <div style={{"background":"#ffffff","border":"1px solid #e2e8f0","borderRadius":"12px","padding":"12px","display":"flex","alignItems":"flex-start","gap":"10px"}}>
-          <div style={{"width":"32px","height":"32px","borderRadius":"9px","background":"#f0fdf4","color":"#15803d","display":"flex","alignItems":"center","justifyContent":"center","flexShrink":"0","fontSize":"15px"}}>💬</div>
-          <div style={{"minWidth":"0"}}>
-            <div style={{"fontSize":"12px","fontWeight":"700","color":"#0f172a"}}>Issue / Escalated By</div>
-            <div id="hiIssue" style={{"fontSize":"12px","color":"#334155","fontWeight":"600","marginTop":"2px","wordBreak":"break-word"}}>—</div>
-          </div>
-        </div>
-        <button id="doneHwInfoBtn" type="button" className="wa-btn wa-btn-primary" style={{"width":"100%","background":"#2563eb","borderRadius":"10px","padding":"9px 14px","fontSize":"13px"}}>Close</button>
-      </div>
-    </div>
   </div>
 
   {/* Self-Assign Gate Modal */}

@@ -275,8 +275,10 @@
         Notification.requestPermission().catch(() => {});
       }
       ensureModals();
+      const listModal = document.getElementById('staffRemindersListModal');
+      window.closeAllWaWorkspaceOverlays?.(listModal);
       renderRemindersModal();
-      document.getElementById('staffRemindersListModal').classList.remove('wa-hidden');
+      listModal?.classList.remove('wa-hidden');
     });
     railGroup.appendChild(btn);
   }
