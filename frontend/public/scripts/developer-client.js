@@ -266,6 +266,21 @@
     });
   }
 
+  function updateDeletedMessage(msg) {
+    const row = devMessagesList?.querySelector(`[data-msg-id="${msg.id}"]`);
+    if (!row) return;
+    const bubble = row.querySelector('.wa-bubble');
+    if (!bubble) return;
+    bubble.innerHTML = '';
+    const deleted = document.createElement('div');
+    deleted.className = 'wa-deleted-msg';
+    deleted.textContent = '🚫 This message was deleted';
+    const meta = document.createElement('span');
+    meta.className = 'wa-msg-meta';
+    meta.innerHTML = `<span data-raw-time="${msg.created_at || ''}">${formatTime(msg.created_at)}</span>`;
+    bubble.append(deleted, meta);
+  }
+
   function appendMessage(msg) {
     if (window.ChatMedia?.isMessageHiddenForMe?.(msg)) return;
     if (renderedIds.has(msg.id)) return;
@@ -315,8 +330,16 @@
     bubble.appendChild(meta);
 
     if (!msg.deleted_for_everyone) {
-      window.ChatMedia.attachBubbleMenu(bubble, { message: msg });
+      window.ChatMedia.attachBubbleMenu(bubble, {
+        message: msg,
+        onDeleteEveryone: isOut ? () => {
+          socket?.emit('message:delete_everyone', { messageId: msg.id }, (ack) => {
+            if (ack?.ok && ack.message) updateDeletedMessage(ack.message);
+          });
+        } : null,
+      });
     }
+    if (msg.id) row.dataset.msgId = String(msg.id);
 
     if (!isOut && msg.sender_role === 'user') {
       row.classList.add('has-ext-avatar');
@@ -666,6 +689,10 @@
         renderConversations();
       }
       if (activeUserId === userId) appendMessage(message);
+    });
+
+    socket.on('message:deleted', (msg) => {
+      if (msg && activeUserId === msg.user_id) updateDeletedMessage(msg);
     });
 
     socket.on('dev:members_updated', ({ members }) => {
