@@ -368,6 +368,7 @@ export default function AdminPage() {
                 <button id="menuSearchChatBtn" type="button" className="wa-header-dropdown-item">Search messages</button>
                 <button id="menuSetReminderBtn" type="button" className="wa-header-dropdown-item mobile-chat-reminder-item">Set follow-up reminder</button>
                 <button id="menuExportAdminChatBtn" type="button" className="wa-header-dropdown-item">Export chat (.txt)</button>
+                <button type="button" className="wa-header-dropdown-item" data-clear-chat-history="1">Clear history</button>
                 <button id="menuCloseAdminChatBtn" type="button" className="wa-header-dropdown-item">Close chat</button>
                 <button id="deleteChatBtn" type="button" className="wa-header-dropdown-item danger">Delete chat</button>
               </div>

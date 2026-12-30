@@ -233,6 +233,7 @@ export default function DeveloperPage() {
                  <button type="button" className="wa-header-dropdown-item" data-dev-menu-target="devSearchBtn">Search messages</button>
                  <button type="button" className="wa-header-dropdown-item" data-dev-menu-target="devSetReminderBtn">Set reminder</button>
                  <button type="button" className="wa-header-dropdown-item" data-dev-menu-target="devExportBtn">Export chat (.txt)</button>
+                 <button type="button" className="wa-header-dropdown-item" data-clear-chat-history="1">Clear history</button>
                  <button type="button" className="wa-header-dropdown-item" data-open-settings="devSettingsModal">Settings</button>
                </div>
              </div>

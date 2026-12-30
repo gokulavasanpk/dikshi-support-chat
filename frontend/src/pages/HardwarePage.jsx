@@ -226,6 +226,7 @@ export default function HardwarePage() {
                  <button type="button" className="wa-header-dropdown-item" data-hw-menu-target="hwInfoBtn">Shop &amp; location info</button>
                  <button type="button" className="wa-header-dropdown-item" data-hw-menu-target="hwAskLocationBtn">Ask customer location</button>
                  <button type="button" className="wa-header-dropdown-item" data-hw-menu-target="hwSetReminderBtn">Set reminder</button>
+                 <button type="button" className="wa-header-dropdown-item" data-clear-chat-history="1">Clear history</button>
                  <button type="button" className="wa-header-dropdown-item" data-open-settings="hwSettingsModal">Settings</button>
                </div>
              </div>

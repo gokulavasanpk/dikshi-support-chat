@@ -572,6 +572,7 @@
   }
 
   function appendMessage(msg) {
+    if (window.ChatMedia?.isMessageHiddenForMe?.(msg)) return;
     if (renderedMsgIds.has(msg.id)) return;
     renderedMsgIds.add(msg.id);
 

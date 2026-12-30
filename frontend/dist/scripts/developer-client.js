@@ -267,6 +267,7 @@
   }
 
   function appendMessage(msg) {
+    if (window.ChatMedia?.isMessageHiddenForMe?.(msg)) return;
     if (renderedIds.has(msg.id)) return;
     renderedIds.add(msg.id);
     window.ChatMedia.maybeAppendDateDivider(devMessagesList, msg.created_at);

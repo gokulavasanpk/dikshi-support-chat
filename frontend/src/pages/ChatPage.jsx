@@ -87,6 +87,7 @@ export default function ChatPage() {
             <button id="editProfileBtn" type="button" className="wa-header-dropdown-item wa-hidden">Edit profile</button>
             <button type="button" className="wa-header-dropdown-item" data-open-settings="userSettingsModal">Settings</button>
             <button id="menuExportUserChatBtn" type="button" className="wa-header-dropdown-item wa-hidden">Export chat (.txt)</button>
+            <button type="button" className="wa-header-dropdown-item" data-clear-chat-history="1">Clear history</button>
             <button id="logoutBtn" type="button" className="wa-header-dropdown-item danger wa-hidden">Switch email</button>
           </div>
         </div>

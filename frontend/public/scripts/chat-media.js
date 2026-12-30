@@ -606,6 +606,48 @@ window.ChatMedia = (() => {
     }
   }
 
+  function getViewScope() {
+    const p = (window.location.pathname || '').toLowerCase().replace(/\/+$/, '');
+    if (p.endsWith('/support')) return 'support';
+    if (p.endsWith('/admin') || p.includes('/manage-support/admin')) return 'admin';
+    if (p.endsWith('/developer')) return 'developer';
+    if (p.endsWith('/hardware')) return 'hardware';
+    return 'customer';
+  }
+
+  function isMessageHiddenForMe(msg) {
+    if (!msg || !msg.id) return false;
+    const scope = getViewScope();
+    if (localStorage.getItem(`wa_del_me_${scope}_${msg.id}`) === '1') return true;
+    const userKey = msg.user_id || 'self';
+    const clearBefore = Number(localStorage.getItem(`wa_clear_before_${scope}_${userKey}`) || 0);
+    if (clearBefore > 0 && Number(msg.id) <= clearBefore) return true;
+    return false;
+  }
+
+  document.addEventListener('click', (e) => {
+    const clearBtn = e.target instanceof Element ? e.target.closest('[data-clear-chat-history]') : null;
+    if (!clearBtn) return;
+    clearBtn.closest('.wa-header-dropdown')?.classList.add('wa-hidden');
+    const container = document.querySelector(
+      '#adminMessagesList, #devMessagesList, #hwMessagesList, #messagesList'
+    );
+    if (!container) return;
+    if (!window.confirm('Clear all messages in this chat for you?')) return;
+    let maxId = 0;
+    container.querySelectorAll('[data-msg-id]').forEach((el) => {
+      const id = Number(el.dataset.msgId || 0);
+      if (id > maxId) maxId = id;
+    });
+    const scope = getViewScope();
+    const userKey = container.dataset.activeUserId || 'self';
+    if (maxId > 0) {
+      localStorage.setItem(`wa_clear_before_${scope}_${userKey}`, String(maxId));
+    }
+    container.innerHTML = '';
+    syncPinnedBanner(container);
+  });
+
   function clearReply(input) {
     delete input.dataset.replyTo;
     const form = input.closest('.wa-composer');
@@ -882,6 +924,19 @@ window.ChatMedia = (() => {
       }
     );
 
+    addItem('Delete for me', () => {
+      closeMenu();
+      const scope = getViewScope();
+      if (message.id) {
+        localStorage.setItem(`wa_del_me_${scope}_${message.id}`, '1');
+        localStorage.removeItem(`wa_pin_${message.id}`);
+      }
+      const row = bubble.closest('.wa-msg-row');
+      const container = row?.parentElement;
+      row?.remove();
+      if (container) syncPinnedBanner(container);
+    }, 'danger');
+
     if (typeof options.onDeleteEveryone === 'function') {
       addItem('Delete for everyone', () => {
         closeMenu();
@@ -900,6 +955,7 @@ window.ChatMedia = (() => {
     requestAnimationFrame(() => {
       const container = bubble.closest('.wa-msg-row')?.parentElement;
       if (container) {
+        if (message.user_id) container.dataset.activeUserId = String(message.user_id);
         ensurePinObserver(container);
         syncPinnedBanner(container);
       }
@@ -1446,6 +1502,7 @@ window.ChatMedia = (() => {
     uploadChatFile,
     setupVoiceRecorder,
     attachBubbleMenu,
+    isMessageHiddenForMe,
     prepareReply,
     getReply,
     clearReply,
