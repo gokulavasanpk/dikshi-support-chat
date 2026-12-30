@@ -347,6 +347,7 @@
       delete app.dataset.waWorkspaceHiddenView;
     }
     app?.classList.remove('wa-workspace-page-open');
+    document.dispatchEvent(new CustomEvent('wa:workspace-page-close'));
   };
 
   const savedTheme = localStorage.getItem(THEME_KEY)

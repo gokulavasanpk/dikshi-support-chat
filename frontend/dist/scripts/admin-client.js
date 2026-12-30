@@ -705,9 +705,17 @@
     }
   }
 
+  function isAdminActivelyViewingChat(userId) {
+    if (!userId || activeUserId !== userId || document.hidden) return false;
+    if (adminApp?.classList.contains('history-open')) return false;
+    if (document.querySelector('.wa-workspace-page')) return false;
+    if (window.innerWidth <= 1024 && !adminApp?.classList.contains('chat-open')) return false;
+    return true;
+  }
+
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      if (activeUserId && socket?.connected) {
+      if (isAdminActivelyViewingChat(activeUserId) && socket?.connected) {
         const activeConv = conversations.find((c) => c.user_id === activeUserId);
         if (activeConv && activeConv.unread_count > 0) {
           activeConv.unread_count = 0;
@@ -716,6 +724,17 @@
         socket.emit('admin:mark_read', { userId: activeUserId });
       }
       syncAdminState();
+    }
+  });
+
+  document.addEventListener('wa:workspace-page-close', () => {
+    if (isAdminActivelyViewingChat(activeUserId) && socket?.connected) {
+      const activeConv = conversations.find((c) => c.user_id === activeUserId);
+      if (activeConv && activeConv.unread_count > 0) {
+        activeConv.unread_count = 0;
+        renderConversations();
+      }
+      socket.emit('admin:mark_read', { userId: activeUserId });
     }
   });
 
@@ -783,7 +802,7 @@
 
       if (activeUserId === user.id) {
         appendMessage(message);
-        if (!document.hidden) {
+        if (isAdminActivelyViewingChat(user.id)) {
           socket.emit('admin:mark_read', { userId: user.id });
         } else {
           conv.unread_count = (conv.unread_count || 0) + 1;
@@ -842,6 +861,14 @@
       if (activeUserId === userId) {
         const conv = conversations.find((c) => c.user_id === userId);
         updateActiveHeader(conv);
+      }
+    });
+
+    socket.on('messages:delivered_ack', ({ userId, by }) => {
+      if (by === 'user' && activeUserId === userId) {
+        if (window.upgradeWaTicks) {
+          window.upgradeWaTicks('#adminMessagesList .wa-msg-row.out .wa-ticks', 'delivered');
+        }
       }
     });
 

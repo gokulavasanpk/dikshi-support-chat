@@ -445,11 +445,17 @@
     loginView.classList.remove('wa-hidden');
   }
 
+  function isCustomerActivelyViewingChat() {
+    return !document.hidden &&
+      !chatView.classList.contains('wa-hidden') &&
+      !document.querySelector('.wa-workspace-page');
+  }
+
   async function syncUserMessages() {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token || chatView.classList.contains('wa-hidden')) return;
     try {
-      const url = document.hidden ? '/api/messages?peek=1' : '/api/messages';
+      const url = isCustomerActivelyViewingChat() ? '/api/messages' : '/api/messages?peek=1';
       const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -469,7 +475,7 @@
           }
         }
       });
-      if (addedNew && !document.hidden && socket?.connected) {
+      if (addedNew && isCustomerActivelyViewingChat() && socket?.connected) {
         socket.emit('user:mark_read');
       }
     } catch {}
@@ -520,10 +526,16 @@
       }
     });
 
+    document.addEventListener('wa:workspace-page-close', () => {
+      if (isCustomerActivelyViewingChat() && socket?.connected) {
+        socket.emit('user:mark_read');
+      }
+    });
+
     socket.on('chat:new_message', (msg) => {
       appendMessage(msg);
       if (msg.sender_role !== 'user') {
-        if (!document.hidden) {
+        if (isCustomerActivelyViewingChat()) {
           socket.emit('user:mark_read');
         } else {
           hiddenUnreadCount += 1;
@@ -554,6 +566,12 @@
     socket.on('messages:read_ack', ({ by }) => {
       if (by === 'admin') {
         markAllOutgoingRead();
+      }
+    });
+
+    socket.on('messages:delivered_ack', ({ by }) => {
+      if (by === 'admin') {
+        markAllOutgoingDelivered();
       }
     });
 
