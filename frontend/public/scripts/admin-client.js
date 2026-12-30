@@ -690,7 +690,10 @@
     await loadConversations().catch(() => {});
     if (activeUserId) {
       try {
-        const data = await api(`/api/admin/conversations/${activeUserId}/messages`);
+        const msgUrl = isAdminActivelyViewingChat(activeUserId)
+          ? `/api/admin/conversations/${activeUserId}/messages`
+          : `/api/admin/conversations/${activeUserId}/messages?peek=1`;
+        const data = await api(msgUrl);
         data.messages.forEach((msg) => {
           if (!renderedMsgIds.has(msg.id)) {
             appendMessage(msg);
